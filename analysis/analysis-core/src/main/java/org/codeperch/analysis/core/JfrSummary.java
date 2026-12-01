@@ -16,6 +16,7 @@ final class JfrSummary {
         boolean moreDefinitions;
         FixtureTransactions.Collector transactions;
         ReplicaReads.Collector replica;
+        FixtureBranches branches;
     }
 
     private record Definition(long classId, Long loaderId) {}
@@ -73,6 +74,9 @@ final class JfrSummary {
             var declared = recording.readEventTypes();
             if (declared.size() > 4096) throw new IOException("JFR_TYPE_LIMIT");
             for (var type : declared) types.putIfAbsent(type.getName(), new Count());
+            var branchType = types.get(FixtureBranches.EVENT);
+            var branchEvidence =
+                    branchType == null ? null : new FixtureBranches.Collector(declared);
             int total = 0;
             while (recording.hasMoreEvents()) {
                 if (++total > 250000) throw new IOException("JFR_EVENT_LIMIT");
@@ -80,6 +84,7 @@ final class JfrSummary {
                 var count = types.get(event.getEventType().getName());
                 if (count == null) throw new IOException("INVALID_JFR_METADATA");
                 count.events++;
+                if (branchEvidence != null) branchEvidence.accept(event);
                 receiptMethod(event, count);
                 if (FixtureTransactions.EVENT.equals(event.getEventType().getName())) {
                     if (count.transactions == null)
@@ -95,6 +100,8 @@ final class JfrSummary {
                 if (count.last == null || event.getEndTime().isAfter(count.last))
                     count.last = event.getEndTime();
             }
+            if (branchEvidence != null && branchType.events > 0)
+                branchType.branches = branchEvidence.snapshot();
         }
         return types.entrySet().stream()
                 .map(
@@ -113,7 +120,8 @@ final class JfrSummary {
                                                 : e.getValue().transactions.snapshot(),
                                         e.getValue().replica == null
                                                 ? null
-                                                : e.getValue().replica.snapshot()))
+                                                : e.getValue().replica.snapshot(),
+                                        e.getValue().branches))
                 .toList();
     }
 }

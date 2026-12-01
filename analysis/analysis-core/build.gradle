@@ -6,5 +6,8 @@ dependencies {
 }
 tasks.named('test') {
     inputs.file(rootProject.file('verification/examples/order-review.codeperch-analysis.json'))
+    def branchSource = rootProject.file('fixtures/order-telemetry/src/main/java/demo/branch/BranchPolicy.java')
+    inputs.file(branchSource)
+    systemProperty 'codeperch.branch.source', branchSource.absolutePath
     doFirst { systemProperty 'codeperch.test.classpath', sourceSets.test.runtimeClasspath.asPath }
 }

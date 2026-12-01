@@ -1,0 +1,93 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "54582679e550e0313e6ea08271b9572d1b25c224",
+  "tree": "6afa9d3cef39531a8e06bdcfbaa7beaf28806221",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46749948851",
+  "conclusion": "success",
+  "artifactId": 15541308493,
+  "zipSha256": "109019ac2d8ad252e04f68094c0d0d22fbfcc49a925e4e49017f0dab3f749318",
+  "bytes": 14616929,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "109019ac2d8ad252e04f68094c0d0d22fbfcc49a925e4e49017f0dab3f749318",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.40.zip",
+        "bytes": 14616929,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "109019ac2d8ad252e04f68094c0d0d22fbfcc49a925e4e49017f0dab3f749318",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.40.zip",
+        "bytes": 14616929,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "109019ac2d8ad252e04f68094c0d0d22fbfcc49a925e4e49017f0dab3f749318",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "asyncTiming": {
+      "clock": "c4299a1c-f2ec-4891-a335-0f34dc8e2e4d",
+      "nanos": 27915390,
+      "sourceSha256": "c0c71975a70a25c62446e0eb3ee02b34af0ccbe962b1d36d31754b93517538c8",
+      "submissionLine": 70,
+      "sourceText": "                var submitted = clock.sample();",
+      "digests": {
+        "mixed-clock": "b69214f04cb4037781463a1e0dc151e04f0e1cf068e4d4c367be45e3e1fb1351",
+        "changed-source": "2b13677795629bea974ad72448fbaf4bb8fd19f0582a1675d07d3ff05c29b533",
+        "async": "47ce4f91b530681faf04e44397255dacec113e0a69ada8314a7b3aa6dd3e2f8a"
+      },
+      "worker": "384cabb1e4749d5a",
+      "queue": "66c655289a3f7a2e",
+      "checked": [
+        "mixed-clock unknown",
+        "changed-source refused",
+        "compiled submission line selected"
+      ]
+    }
+  },
+  "scope": "受测夹具提交采样和工作入口的同一单调时钟间隔。此区间包含提交调用。同行条件精确分支、主动方法探针、方法实验、原生行写入者及 4 核 8 GiB 仍待验。",
+  "reviewRegression": {
+    "realIDE": true,
+    "build": "IU-263.7307.353",
+    "zipSha256": "109019ac2d8ad252e04f68094c0d0d22fbfcc49a925e4e49017f0dab3f749318",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "review": [
+      "capture",
+      "pin",
+      "redacted-export",
+      "restart",
+      "original-range",
+      "rebound-import",
+      "imported-range"
+    ]
+  },
+  "reviewRetry": "首次在 263 项目重开后，系统通知遮挡“返回原始行”，原生面板和已保存的修订在截图中可见。用原生关闭通知快捷键重试同一工件。"
+}

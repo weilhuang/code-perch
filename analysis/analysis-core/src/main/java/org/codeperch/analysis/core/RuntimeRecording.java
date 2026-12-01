@@ -144,7 +144,8 @@ public record RuntimeRecording(
             @com.fasterxml.jackson.annotation.JsonInclude(
                             com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
                     FixtureTransactions transactions,
-            @JsonInclude(JsonInclude.Include.NON_NULL) ReplicaReads replicaReads) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) ReplicaReads replicaReads,
+            @JsonInclude(JsonInclude.Include.NON_NULL) FixtureBranches branches) {
         public EventType {
             receiptMethod = receiptMethod == null ? List.of() : List.copyOf(receiptMethod);
             moreDefinitions = Boolean.TRUE.equals(moreDefinitions);
@@ -152,6 +153,8 @@ public record RuntimeRecording(
                 throw new IllegalArgumentException("INVALID_FIXTURE_TX_EVENT");
             if (replicaReads != null && !ReplicaReads.EVENT.equals(name))
                 throw new IllegalArgumentException("INVALID_REPLICA_EVENT");
+            if (branches != null && !FixtureBranches.EVENT.equals(name))
+                throw new IllegalArgumentException("INVALID_BRANCH_EVENT");
             if (receiptMethod.size() > 20
                     || moreDefinitions && receiptMethod.size() != 20
                     || !receiptMethod.isEmpty()

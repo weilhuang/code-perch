@@ -247,3 +247,9 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 自建夹具在调用执行器前和任务代码入口分别采样本 JVM 的相对单调时钟。打开工作 span 后，明确指向排队 span 的 Link、同一时钟标识、相同编译输入摘要及有序采样齐备时，面板才给出两个采样点之间的纳秒差。这个区间包含提交调用本身。原始 OTLP 的起止时间继续按各自的 span 展示。[Java 单调时钟](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#nanoTime())
 
 点击“打开链接的 span”，再点“打开提交采样的源码行”。IDE 会核验当前项目中 AsyncOrders.java 的编译输入摘要，再选中实际记录的那一行。相同路径的源码发生变化时会提示漂移。可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=async-timing` 复测。
+
+## 同一行的条件与 JFR 指令位置（0.1.41）
+
+在“录制文件”打开分支夹具的 JFR，面板会并列显示 JVM 记录的类、加载器、方法描述符、源码行和字节码偏移。这里支持一个经 `javap -c -l -s` 核对的固定订单夹具版本。第 5 行的两个条件有三个可区分的后继调用；第 9 行的两个失败路径汇入同一条指令，只能定位到方法。“打开已定位的条件”先校验当前项目的编译源摘要，再选中具体条件文本。[JFR 栈帧](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jfr/jdk/jfr/consumer/RecordedFrame.html)
+
+`./gradlew :verification:isolatedIdeTest -PreviewScenario=branch-recording` 用 JDK 21 编译和运行原版、无行号表及重编译夹具，另用关闭重定义事件的录制检验覆盖缺失。精确定位要求原件中有该类初始定义、重定义和数据丢失监测的开启记录，且类与源摘要均匹配。受测范围限于独立夹具的初始类定义。

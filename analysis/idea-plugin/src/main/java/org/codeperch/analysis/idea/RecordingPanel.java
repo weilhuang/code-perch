@@ -4,6 +4,7 @@ import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
 import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
 import java.awt.*;
@@ -21,6 +22,8 @@ final class RecordingPanel extends JPanel {
     private final JButton compare = new JButton(msg("recordings.compare"));
     private final JButton follow = new JButton(msg("recordings.openLink"));
     private final JButton openSubmission = new JButton(msg("recordings.openSubmission"));
+    private final JButton openCondition = new JButton(msg("recordings.branch.open"));
+    private List<BranchChoice> branchChoices = List.of();
     private final JPanel controls = new JPanel(new GridLayout(0, 1, 2, 2));
     private List<LinkChoice> choices = List.of();
     private RuntimeRecording.SpanLink focused;
@@ -37,6 +40,17 @@ final class RecordingPanel extends JPanel {
     private record LinkChoice(RuntimeRecording.SpanLink link, String operation) {
         public String toString() {
             return operation + " · " + link.traceId() + " / " + link.spanId();
+        }
+    }
+
+    private record BranchChoice(FixtureBranches.Hit hit) {
+        public String toString() {
+            return hit.method()
+                    + hit.descriptor()
+                    + " · BCI "
+                    + hit.bci()
+                    + " · "
+                    + hit.condition();
         }
     }
 
@@ -71,6 +85,7 @@ final class RecordingPanel extends JPanel {
         compare.addActionListener(e -> compare());
         follow.addActionListener(e -> openLink());
         openSubmission.addActionListener(e -> openSubmission(project));
+        openCondition.addActionListener(e -> openCondition(project));
         controls.add(select);
         controls.add(compare);
         add(controls, BorderLayout.SOUTH);
@@ -156,6 +171,7 @@ final class RecordingPanel extends JPanel {
     }
 
     private void showSelected() {
+        branchChoices = List.of();
         var r = current;
         String trace = (String) traces.getSelectedItem();
         if (focused != null && !focused.traceId().equals(trace)) focused = null;
@@ -180,6 +196,14 @@ final class RecordingPanel extends JPanel {
             for (var event : r.eventTypes()) {
                 if (event.transactions() != null) appendTransactions(text, event.transactions());
                 if (event.replicaReads() != null) appendReplicaReads(text, event.replicaReads());
+                if (event.branches() != null) {
+                    appendBranches(text, event.branches());
+                    branchChoices =
+                            event.branches().hits().stream()
+                                    .filter(h -> h.condition() != null)
+                                    .map(BranchChoice::new)
+                                    .toList();
+                }
             }
             r.eventTypes().stream()
                     .filter(t -> t.observedCount() > 0)
@@ -285,6 +309,7 @@ final class RecordingPanel extends JPanel {
 
     private void linkChoices(List<LinkChoice> available) {
         choices = available;
+        updateButton(openCondition, !branchChoices.isEmpty());
         updateButton(follow, !choices.isEmpty());
         var target = focused == null ? null : linkedSpans.get(focused);
         updateButton(
@@ -324,6 +349,38 @@ final class RecordingPanel extends JPanel {
         long ticket = generation;
         SourceNavigation.open(
                 project, session, anchor, () -> ticket == generation && link.equals(focused));
+    }
+
+    private void openCondition(Project project) {
+        if (branchChoices.isEmpty()) return;
+        long ticket = generation;
+        if (branchChoices.size() == 1) {
+            openCondition(project, branchChoices.getFirst().hit(), ticket);
+            return;
+        }
+        JBPopupFactory.getInstance()
+                .createPopupChooserBuilder(branchChoices)
+                .setTitle(msg("recordings.branch.pick"))
+                .setItemChosenCallback(choice -> openCondition(project, choice.hit(), ticket))
+                .createPopup()
+                .showInCenterOf(this);
+    }
+
+    private void openCondition(Project project, FixtureBranches.Hit hit, long ticket) {
+        var anchor =
+                new Review.Anchor(
+                        "condition",
+                        "WORKTREE",
+                        "project",
+                        "src/main/java/demo/branch/BranchPolicy.java",
+                        "DISK_BYTES",
+                        hit.sourceSha(),
+                        hit.line(),
+                        hit.line(),
+                        null,
+                        null);
+        SourceNavigation.open(
+                project, session, anchor, () -> ticket == generation, hit.condition());
     }
 
     private void openLink() {
@@ -460,6 +517,37 @@ final class RecordingPanel extends JPanel {
             text.append(msg("recordings.tx.ignored", Integer.toString(reads.ignored())))
                     .append("\n");
         if (reads.more()) text.append(msg("recordings.replica.limit")).append("\n");
+    }
+
+    private static void appendBranches(StringBuilder text, FixtureBranches branches) {
+        text.append(msg("recordings.branch.title")).append("\n");
+        for (var hit : branches.hits()) {
+            text.append(hit.at())
+                    .append(" · demo.branch.BranchPolicy.")
+                    .append(hit.method())
+                    .append(hit.descriptor())
+                    .append("\n")
+                    .append(
+                            msg(
+                                    "recordings.branch.location",
+                                    Long.toString(hit.classId()),
+                                    Long.toString(hit.loaderId()),
+                                    Integer.toString(hit.bci()),
+                                    hit.line() > 0
+                                            ? Integer.toString(hit.line())
+                                            : msg("recordings.unknown")))
+                    .append("\n")
+                    .append(msg("recordings.branch." + hit.mapping().name()))
+                    .append("\n")
+                    .append(msg("recordings.branch." + hit.epoch().name()))
+                    .append("\n")
+                    .append(msg("recordings.branch.build", hit.classSha(), hit.sourceSha()))
+                    .append("\n\n");
+        }
+        if (branches.ignored() > 0)
+            text.append(msg("recordings.tx.ignored", Integer.toString(branches.ignored())))
+                    .append("\n");
+        if (branches.more()) text.append(msg("recordings.branch.limit")).append("\n");
     }
 
     private void compare() {

@@ -1,0 +1,193 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "c2867e2471a2a61868d9e1d595047db7169fa44e7199fb780a7b3f244b3ec8f2",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "branchPoints": {
+    "imports": {
+      "original": {
+        "sha256": "23f83830e7a1a200359fd4ec2a93734cc1ec796f002f577c2bb28a58ffb63760",
+        "classSha": "16ad2f7d90f4c944c826be8d1adb33e2a926209ca48320dc8d99a2275e87cedf",
+        "sourceSha": "f3b6bb4bdea803e4012ff0598527060c15645363f5fb61751da97be48442ad7d",
+        "frames": [
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 5,
+            "line": 5
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 16,
+            "line": 5
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 23,
+            "line": 5
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": 9
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": 9
+          }
+        ],
+        "returns": [
+          -1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "displayed": "three mapped, two shared"
+      },
+      "no-lines": {
+        "sha256": "b7711692f597d615600eda42affb4726a5e7959b02b6791843b6eb4ae7a09543",
+        "classSha": "54e8d7e0004fc7b289238b31ccdb796a277f1176d58ea4e5469a2f258cff4fef",
+        "sourceSha": "f3b6bb4bdea803e4012ff0598527060c15645363f5fb61751da97be48442ad7d",
+        "frames": [
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 5,
+            "line": -1
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 16,
+            "line": -1
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 23,
+            "line": -1
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": -1
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": -1
+          }
+        ],
+        "returns": [
+          -1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "displayed": "five method-only"
+      },
+      "rebuilt": {
+        "sha256": "85e9536faa143090074e62884125c39414a18f14c69e3e80081072bb3d0e283e",
+        "classSha": "b1ae50d633ead119d82818158364352c50ff8a4e6b74c256b28c573786de01c1",
+        "sourceSha": "ab50783838763629f9e710e60e8c15691e02619b01197c16e80a5944dfd804ea",
+        "frames": [
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 25,
+            "line": 5
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 18,
+            "line": 5
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 25,
+            "line": 5
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": 9
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": 9
+          }
+        ],
+        "returns": [
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "displayed": "five method-only"
+      },
+      "uncovered": {
+        "sha256": "ecb8f48dac04514f0629223ce43e4a2ca16a822379e2cb96edf9398d99bcf125",
+        "classSha": "16ad2f7d90f4c944c826be8d1adb33e2a926209ca48320dc8d99a2275e87cedf",
+        "sourceSha": "f3b6bb4bdea803e4012ff0598527060c15645363f5fb61751da97be48442ad7d",
+        "frames": [
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 5,
+            "line": 5
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 16,
+            "line": 5
+          },
+          {
+            "method": "choose",
+            "descriptor": "(I)I",
+            "bci": 23,
+            "line": 5
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": 9
+          },
+          {
+            "method": "shared",
+            "descriptor": "(IZ)I",
+            "bci": 17,
+            "line": 9
+          }
+        ],
+        "returns": [
+          -1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "displayed": "five method-only"
+      }
+    },
+    "selectedCondition": "rows == 0"
+  },
+  "scenario": "branch-recording"
+}

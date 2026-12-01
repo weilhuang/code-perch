@@ -2,7 +2,7 @@
 
 下表按用例登记。一次通过只适用于明确列出的入口与反例。构建平台与安装记录见 results/M0；实际导出的 JSON 位于 examples。最低版和较新版的窗口安装分别使用干净的 Linux 配置。
 
-M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均有实际 IDEA 验收记录。M1a 的 4 vCPU、8 GiB 参考配置仍待复测。M2 已验证自建 SQLite 的独立只读查询和 JDK 25 的文件内方法计数。M3 已验证订单夹具的事务完成、连接池借用、批处理、自动提交、物理备库回放及显式异步链接。主动探针、手动方法实验、原生行写入者及精确分支仍待验。
+M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均有实际 IDEA 验收记录。M1a 的 4 vCPU、8 GiB 参考配置仍待复测。M2 已验证自建 SQLite 的独立只读查询和 JDK 25 的文件内方法计数。M3 已验证订单夹具的事务完成、连接池借用、批处理、自动提交、物理备库回放及显式异步链接。已在固定编译的 Java 夹具中核对同行条件和共享指令。主动探针、手动方法实验及原生行写入者仍待验。
 
 | 用例与需求 | 已核对的结果 | 后续范围 |
 |---|---|---|
@@ -23,7 +23,7 @@ M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均�
 | T15 · CP-11/16 | 4 vCPU、16 GiB 云机，10,001 个 Java 文件索引完成，6 次预热及 30 次真实像素测量，0.1.32 原包选区反馈 p95 为 149.79 ms，首屏上下文 p95 为 265.46 ms。实测 cgroup 内存为 16 GiB。[30 次测量与实际限额](results/document/ci-6eaf41e.json) | 在 8 GiB 参考限额复测；四组目标 JVM 性能预算 |
 | T16 · CP-16/17 | 四种中英与明暗组合分别核对已保存的引用。键盘打开原行，1040×680 下到达完整的导出按钮和预览。[CI 原包](results/assessment/ci-2866437.json) | 后台保存修订后从编辑器复制了原选区，见[并发写回记录](results/leases/contention-local-261.json) |
 | T17 · CP-06/07/17 | 261 的九项协议工具、双项目、取消、重试均有确定性客户端记录。本地 Qwen3-4B 真实宿主完成提问、领取、引用、写回和离线重开。[宿主与路由](results/host) | 263 上无法确认调用会话身份的 MCP 操作返回 UNSUPPORTED |
-| T18 · CP-18 | 单个工作线程依次完成两个 Future。显式跨 trace 链接能在 IDEA 中选中原排队 span；缺少目标和未传播分别显示。[0.1.37 双版本安装和真实异步录制](results/recordings/ci-f01cab4.json) | [同一单调时钟与编译行](results/recordings/async-samples-local-261.json)已核对。同行条件的精确分支映射待验 |
+| T18 · CP-18 | 单个工作线程依次完成两个 Future。显式跨 trace 链接能在 IDEA 中选中原排队 span；缺少目标和未传播分别显示。[0.1.37 双版本安装和真实异步录制](results/recordings/ci-f01cab4.json) | [同一单调时钟及双版本 CI 原包](results/recordings/ci-5458267.json)。[同行条件和三组退化用例](results/recordings/branch-positions-local-261.json)已在最低版验证。映射范围限于已核对字节码的夹具构建 |
 
 realIDE 使用独立 IDEA/JBR 实例。actualAIClient 已在最低版本完成本地模型闭环；realJVM 已在最低版获选中帧，realDatabase 的 H2 独立真值已由夹具断言。0.1.30 已实测 nativeDatabaseTools 的绑定数据源节点，见 T13。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
 
@@ -158,3 +158,5 @@ T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解�
 0.1.40 在最低版 IDEA 导入了一份真实异步导出和两份各改一个字段的反例。完整文件按标准 Link 比较提交与工作入口的同域单调采样，窗口显示的纳秒差与原件两端计数相同。通过链接打开排队 span 后，IDE 选中了编译输入中的提交采样行。更换时钟标识后用时显示未知；改动来源摘要后报告 SOURCE_DRIFT。[原生导航与反例](results/recordings/async-samples-local-261.json)
 
 相同 0.1.40 本地 ZIP 在较新版 IDEA 复验了原有选区记录、重启及异目录导回，复用源码校验后仍能返回原行。[263 编辑器往返](results/selection/roundtrip-local-040-263.json)
+
+0.1.41 在最低版 IDEA 导入四份 JDK 21 实录。原构建中，第 5 行的三个调用点分别记录 BCI 5、16、23，第二个调用点可从位置列表直接选中编辑器中的 `rows == 0`。第 9 行两条不同路径均产生 BCI 17，只能定位方法。无行号表、编译输入改变、未开启类重定义监测三份录制中的 15 次命中也只定位到方法。[JFR 原件摘要、栈位置和实际选区](results/recordings/branch-positions-local-261.json)

@@ -20,6 +20,15 @@ final class SourceNavigation {
             AnalysisSession session,
             Review.Anchor a,
             java.util.function.BooleanSupplier current) {
+        open(project, session, a, current, null);
+    }
+
+    static void open(
+            Project project,
+            AnalysisSession session,
+            Review.Anchor a,
+            java.util.function.BooleanSupplier current,
+            String selectedText) {
         session.work(
                 () -> {
                     if (a.library() != null) return LibrarySource.resolve(project, a);
@@ -78,24 +87,46 @@ final class SourceNavigation {
                                     Messages.showInfoMessage(project, msg("drift"), "CodePerch");
                                     return;
                                 }
-                                openRange(project, file, a);
+                                openRange(project, file, a, selectedText);
                             });
                 });
     }
 
     static void openRange(
             Project project, com.intellij.openapi.vfs.VirtualFile file, Review.Anchor anchor) {
+        openRange(project, file, anchor, null);
+    }
+
+    private static void openRange(
+            Project project,
+            com.intellij.openapi.vfs.VirtualFile file,
+            Review.Anchor anchor,
+            String selectedText) {
         var doc = FileDocumentManager.getInstance().getDocument(file);
         if (doc == null || anchor.toLine() > doc.getLineCount()) {
             Messages.showInfoMessage(project, msg("drift"), "CodePerch");
             return;
         }
-        var target = new OpenFileDescriptor(project, file, anchor.fromLine() - 1, 0);
+        int start = doc.getLineStartOffset(anchor.fromLine() - 1);
+        int end = doc.getLineEndOffset(anchor.toLine() - 1);
+        if (selectedText != null) {
+            String line = doc.getImmutableCharSequence().subSequence(start, end).toString();
+            int column = line.indexOf(selectedText);
+            if (column < 0 || line.indexOf(selectedText, column + 1) >= 0) {
+                Messages.showInfoMessage(project, msg("drift"), "CodePerch");
+                return;
+            }
+            start += column;
+            end = start + selectedText.length();
+        }
+        var target = new OpenFileDescriptor(project, file, start);
         var editor = FileEditorManager.getInstance(project).openTextEditor(target, true);
-        if (editor != null)
-            editor.getSelectionModel()
-                    .setSelection(
-                            doc.getLineStartOffset(anchor.fromLine() - 1),
-                            doc.getLineEndOffset(anchor.toLine() - 1));
+        if (editor == null) return;
+        if (selectedText != null) {
+            editor.getCaretModel().moveToOffset(end);
+            editor.getScrollingModel()
+                    .scrollToCaret(com.intellij.openapi.editor.ScrollType.MAKE_VISIBLE);
+        }
+        editor.getSelectionModel().setSelection(start, end);
     }
 }

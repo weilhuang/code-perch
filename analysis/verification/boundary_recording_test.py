@@ -72,7 +72,7 @@ def verify(run, xdo, screen, wait_for, fixtures):
         saved = json.loads(path.read_bytes())
         event, = [e for e in saved["eventTypes"] if e.get("transactions")]
         groups = event["transactions"]
-        assert saved["schema"] in (5, 6) and event["observedCount"] == facts["observed"]
+        assert saved["schema"] in (5, 6, 7) and event["observedCount"] == facts["observed"]
         assert groups["ignoredEvents"] == 0 and len(groups["items"]) == 2
         for item in groups["items"]:
             source = facts["groups"][item["boundary"]]

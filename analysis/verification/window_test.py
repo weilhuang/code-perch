@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -91,6 +91,9 @@ if scenario in frame_scenarios:
     frame_policy = frame_policies.get(scenario)
     debug_info = partial_frame_info.get(scenario, "source,lines")
     frame_test.prepare(project, config, frame_policy, scenario == "frame-overload", scenario == "frame-loaders", debug_info)
+if scenario == "branch-recording":
+    import branch_recording_test
+    branch_points = branch_recording_test.prepare(run, project, config)
 if scenario == "async-timing":
     import async_timing_test
     async_samples = async_timing_test.prepare(run, project, config)
@@ -230,6 +233,14 @@ def menu_word(label, x_min, x_max):
 
 def panel_visible(expected):
     visible = screen()
+    if (scenario in ("review", "branch", "no-mcp", "method")
+            and (sdk / "build.txt").read_text().strip().startswith("IU-263.")
+            and any(label in visible.lower() for label in ("cannot update plugin", "automatic error reporting is now on",
+                                                           "unable to identify where codeperch"))):
+        # 263 会在项目重开后异步弹出通知，挡住返回原行的操作。
+        xdo("key", "ctrl+alt+shift+F9")
+        time.sleep(0.5)
+        visible = screen()
     # 重开后，插件更新通知也可能包含产品名。窗口标题只在工具栏区域判断。
     title_only = expected == "CodePerch"
     if not title_only and expected.lower() in visible.lower():
@@ -294,6 +305,8 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "branch-recording":
+            record["branchPoints"] = branch_recording_test.verify(run, xdo, screen, wait_for, branch_points)
         if scenario == "async-timing":
             record["asyncTiming"] = async_timing_test.verify(run, xdo, screen, wait_for, async_samples)
         if scenario == "async-links":

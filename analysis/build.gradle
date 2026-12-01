@@ -6,7 +6,7 @@ plugins {
 
 subprojects {
     group = 'com.github.weilhuang.codeperch.analysis'
-    version = '0.1.40'
+    version = '0.1.41'
     repositories { mavenCentral() }
     plugins.withId('java') {
         java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
@@ -26,9 +26,10 @@ spotless {
     java {
         target 'analysis-core/src/*/java/**/*.java', 'idea-plugin/src/*/java/**/*.java',
             'fixtures/*/src/*/java/**/*.java', 'verification/*.java'
-        // 两个源文件的原始字节和行号用于源码回放及运行证据校验。
+        // 这些夹具的原始字节、行号和同行条件用于运行证据校验。
         targetExclude 'fixtures/order-review/src/main/java/demo/ReceiptPolicy.java',
-            'fixtures/order-telemetry/src/main/java/demo/OrderTelemetry.java'
+            'fixtures/order-telemetry/src/main/java/demo/OrderTelemetry.java',
+            'fixtures/order-telemetry/src/main/java/demo/branch/BranchPolicy.java'
         googleJavaFormat('1.28.0').aosp()
     }
 }

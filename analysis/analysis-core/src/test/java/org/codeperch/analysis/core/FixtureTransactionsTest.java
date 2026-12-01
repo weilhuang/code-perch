@@ -77,7 +77,7 @@ class FixtureTransactionsTest {
             Files.write(file, ReviewFile.JSON.writeValueAsBytes(json));
             assertNull(transactions(imports.load(recording.importId())));
             assertEquals(recording, imports.importFile(source));
-            assertEquals(6, recording.schema());
+            assertEquals(7, recording.schema());
         }
         assertEquals(2, imports.ids().size());
     }
