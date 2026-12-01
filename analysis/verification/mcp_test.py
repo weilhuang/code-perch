@@ -154,6 +154,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     def select():
         xdo("mousemove", "700", "165", "click", "1")
         time.sleep(0.4)
+        xdo("key", "ctrl+shift+KP_Add")
         xdo("key", "--delay", "180", "ctrl+Home", "Down", "Down", "Down", "shift+Down", "shift+End")
         time.sleep(0.3)
         xdo("key", "Menu")

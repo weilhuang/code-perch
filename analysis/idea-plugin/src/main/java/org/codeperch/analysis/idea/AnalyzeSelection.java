@@ -1,7 +1,10 @@
 package org.codeperch.analysis.idea;
 
 import com.intellij.openapi.actionSystem.*;
+import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.project.DumbAwareAction;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.wm.ToolWindowManager;
 import org.codeperch.analysis.core.*;
@@ -29,7 +32,11 @@ public final class AnalyzeSelection extends DumbAwareAction {
         var doc = editor.getDocument();
         var selection = editor.getSelectionModel();
         if (!selection.hasSelection()) return;
-        int start = selection.getSelectionStart(), end = selection.getSelectionEnd();
+        askRange(project, file, doc, selection.getSelectionStart(), selection.getSelectionEnd(), AnalysisWindow.msg("question"));
+    }
+
+    static void askRange(Project project, VirtualFile file, Document doc, int start, int end, String prompt) {
+        if (start < 0 || start >= end || end > doc.getTextLength()) return;
         if (doc.getTextLength() > SourceAnchor.MAX_BYTES || end - start > 16384) {
             Messages.showErrorDialog(project, AnalysisWindow.msg("error", "LIMIT_EXCEEDED"), "CodePerch");
             return;
@@ -37,7 +44,7 @@ public final class AnalyzeSelection extends DumbAwareAction {
         // 在弹出输入框前冻结 Document，避免异步编辑改变本次选择。
         var frozen = doc.getImmutableCharSequence();
         int first = doc.getLineNumber(start) + 1, last = doc.getLineNumber(end - 1) + 1;
-        String question = Messages.showInputDialog(project, AnalysisWindow.msg("question"), "CodePerch", null);
+        String question = Messages.showInputDialog(project, prompt, "CodePerch", null);
         if (question == null || question.isBlank()) return;
         var session = project.getService(AnalysisSession.class);
         Path path = file.toNioPath();

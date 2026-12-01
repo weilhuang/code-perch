@@ -1,0 +1,17 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "218b731c6667fcf348a5b6e221cda403b65883b8f0111db7d535c083661b7aa8",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "disabledPlugin": "com.intellij.mcpServer",
+  "method": {
+    "overload": "shouldRecord(long)",
+    "range": [
+      8,
+      10
+    ],
+    "sourceSha256": "679de655c364cd12154fe7be7bb7ccafc352ac7e3460138ed876b3a9ec44c613",
+    "reopenedExactOverload": true
+  }
+}

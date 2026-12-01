@@ -21,6 +21,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     helper = Path(__file__).with_name("ReadSelection.java")
     def select_lines():
         xdo("mousemove", "700", "165", "click", "1")
+        xdo("key", "ctrl+shift+KP_Add")
         xdo("key", "--delay", "150", "ctrl+Home", "Down", "Down", "Down", "shift+Down", "shift+End", "ctrl+c")
         result = subprocess.run(["java", str(helper)], text=True, capture_output=True, timeout=20)
         return result.returncode == 0 and result.stdout.strip().splitlines() == [
@@ -70,6 +71,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
         return False
     wait_for(choose_json, 35, "JSON export format missing")
     wait_for(lambda: "File Name" in screen() or "File name" in screen(), 30, "Save chooser missing")
+    wait_for(lambda: click_text(run, xdo, "File name", offset_x=130), 15, "Filename field missing")
     exported = run / "shared.codeperch-analysis.json"
     xdo("key", "ctrl+a")
     xdo("type", str(exported))
@@ -82,7 +84,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     (run / "selection-result.json").write_text(json.dumps({"analysisId": data["analysisId"],
         "fromLine": 4, "toLine": 5, "sha256": anchor["sha256"], "realIDE": True}, indent=2))
 
-def click_text(run, xdo, label, max_x=1440):
+def click_text(run, xdo, label, max_x=1440, offset_x=0):
     image = run / "interaction.png"
     subprocess.run(["import", "-window", "root", str(image)], check=True)
     ocr = run / "interaction-ocr.png"
@@ -101,7 +103,7 @@ def click_text(run, xdo, label, max_x=1440):
                 phrase = " ".join(w["text"] for w in words[start:]).lower()
                 if not phrase.startswith(label.lower()) or int(first["left"]) // scale > max_x:
                     continue
-                xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // scale),
+                xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // scale + offset_x),
                     str((int(first["top"]) + int(first["height"]) // 2) // scale), "click", "1")
                 return True
     return False

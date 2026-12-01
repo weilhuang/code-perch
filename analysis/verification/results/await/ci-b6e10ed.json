@@ -1,0 +1,274 @@
+{
+  "repository": "weilhuang/code-perch",
+  "branch": "main",
+  "commit": "b6e10edf395ef4787cf356159a5b4b1a3d71f0f6",
+  "parent": "7da0304e4fd684de735529b852f20ce5133ca76d",
+  "tree": "7daca4fd7a8ed2d5bc05bcf8be49e3cbfcfff18f",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46627231380",
+  "conclusion": "success",
+  "artifactId": 15477610649,
+  "localBuildSha256": "8166e079718f4e17bd2b25f8d5d77229db4b908da4a456c08d2db5f5b133f3c8",
+  "installedZipSha256": "0728adf9fed6f638adc45f4713fba41d8373a34e11ee6ee72064b6ca3c52b106",
+  "buildTools": [
+    "JDK 21",
+    "Gradle Wrapper 9.5.0"
+  ],
+  "installation": "Original CI ZIP unpacked into clean temporary Linux IDEA config/plugins. Opened View > Tool Windows > CodePerch.",
+  "expandedContentDifference": "Only Build-OS in the plugin JAR manifest differs from the locally verified build.",
+  "coreTests": 29,
+  "fixtureTests": 3,
+  "ciZipNativeTests": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "0728adf9fed6f638adc45f4713fba41d8373a34e11ee6ee72064b6ca3c52b106",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "mcp": {
+        "transport": "loopback Streamable HTTP",
+        "client": "deterministic fixture 1",
+        "actualAIClient": false,
+        "mcpVersion": "2025-06-18",
+        "protocolVersion": "1.0",
+        "tools": [
+          "codeperch_analysis_apply",
+          "codeperch_analysis_await",
+          "codeperch_analysis_capabilities",
+          "codeperch_analysis_claim",
+          "codeperch_analysis_context",
+          "codeperch_analysis_create",
+          "codeperch_analysis_list",
+          "codeperch_analysis_read",
+          "codeperch_analysis_requests"
+        ],
+        "scenarios": [
+          "no grant",
+          "native approval",
+          "versioned projection",
+          "missing project",
+          "wrong project",
+          "read-only rejection",
+          "native write approval",
+          "create",
+          "replay",
+          "changed payload",
+          "consumed grant",
+          "editor focus retained",
+          "revoke",
+          "receipt after revoke",
+          "unshared review hidden",
+          "reviewed projection",
+          "stale cursor",
+          "scoped question",
+          "review access revoked"
+        ],
+        "range": [
+          4,
+          5
+        ],
+        "await": {
+          "timeoutObservedMs": 360,
+          "maxWaiters": 4,
+          "explicitCancellationReleasedSlot": true,
+          "otherSessionCancellationRejected": true,
+          "wokeOnNativeApproval": true
+        },
+        "created": {
+          "analysisId": "mcp-142202c7b297c9411502c445f11433a6bb9a96c1fdf0c9f76e8aea199d5b0813",
+          "revision": 1
+        },
+        "reply": {
+          "receipt": {
+            "receiptId": "a6865e03-2422-4912-95d8-96f376a426e8",
+            "resultId": "f-3ce21b00-e0fa-4c81-8a65-3e6b403f1aff",
+            "revision": 2
+          },
+          "citedEvidence": "e1",
+          "readOnlyClaimRejected": true,
+          "foreignEvidenceRejected": true,
+          "editorFocusRetained": true,
+          "replayAfterRevoke": true,
+          "committedReplyRecovered": true
+        },
+        "queue": {
+          "approvedRequest": "32f236c9-181a-4a87-bd52-34c9f854eb26",
+          "replacement": "95e4d105-80db-40be-a602-360597916734",
+          "cancelledRequestHidden": true,
+          "replacementNeedsApproval": true
+        },
+        "restart": [
+          "question restored",
+          "original lines copied",
+          "grant expired"
+        ]
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "0728adf9fed6f638adc45f4713fba41d8373a34e11ee6ee72064b6ca3c52b106",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "mcp": {
+        "selectionSharing": "UNSUPPORTED",
+        "reason": "RESTRICTED_TOOL_CATALOG_UNVERIFIED",
+        "nativeCatalog": [
+          "codeperch_analysis_apply",
+          "codeperch_analysis_await",
+          "codeperch_analysis_capabilities",
+          "codeperch_analysis_claim",
+          "codeperch_analysis_context",
+          "codeperch_analysis_create",
+          "codeperch_analysis_list",
+          "codeperch_analysis_read",
+          "codeperch_analysis_requests",
+          "execute_tool"
+        ],
+        "grantIssued": false,
+        "actualAIClient": false
+      }
+    }
+  ],
+  "localZipNativeTests": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "8166e079718f4e17bd2b25f8d5d77229db4b908da4a456c08d2db5f5b133f3c8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "mcp": {
+        "transport": "loopback Streamable HTTP",
+        "client": "deterministic fixture 1",
+        "actualAIClient": false,
+        "mcpVersion": "2025-06-18",
+        "protocolVersion": "1.0",
+        "tools": [
+          "codeperch_analysis_apply",
+          "codeperch_analysis_await",
+          "codeperch_analysis_capabilities",
+          "codeperch_analysis_claim",
+          "codeperch_analysis_context",
+          "codeperch_analysis_create",
+          "codeperch_analysis_list",
+          "codeperch_analysis_read",
+          "codeperch_analysis_requests"
+        ],
+        "scenarios": [
+          "no grant",
+          "native approval",
+          "versioned projection",
+          "missing project",
+          "wrong project",
+          "read-only rejection",
+          "native write approval",
+          "create",
+          "replay",
+          "changed payload",
+          "consumed grant",
+          "editor focus retained",
+          "revoke",
+          "receipt after revoke",
+          "unshared review hidden",
+          "reviewed projection",
+          "stale cursor",
+          "scoped question",
+          "review access revoked"
+        ],
+        "range": [
+          4,
+          5
+        ],
+        "await": {
+          "timeoutObservedMs": 361,
+          "maxWaiters": 4,
+          "explicitCancellationReleasedSlot": true,
+          "otherSessionCancellationRejected": true,
+          "wokeOnNativeApproval": true
+        },
+        "created": {
+          "analysisId": "mcp-d225ff89a4c34caf6618d2b51271111519c72fc90d1da9cbcc1b59cbac6ed46c",
+          "revision": 1
+        },
+        "reply": {
+          "receipt": {
+            "receiptId": "8cf88539-b833-4ac4-871d-da1618bfbb1b",
+            "resultId": "f-0d71d639-f588-4aa2-8145-c8575b76f4fa",
+            "revision": 2
+          },
+          "citedEvidence": "e1",
+          "readOnlyClaimRejected": true,
+          "foreignEvidenceRejected": true,
+          "editorFocusRetained": true,
+          "replayAfterRevoke": true,
+          "committedReplyRecovered": true
+        },
+        "queue": {
+          "approvedRequest": "4bab7eae-2eb0-43f9-af4c-ca8a372c0ead",
+          "replacement": "13affe7e-6d75-455d-bac9-2feaa177f317",
+          "cancelledRequestHidden": true,
+          "replacementNeedsApproval": true
+        },
+        "restart": [
+          "question restored",
+          "original lines copied",
+          "grant expired"
+        ]
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "8166e079718f4e17bd2b25f8d5d77229db4b908da4a456c08d2db5f5b133f3c8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "mcp": {
+        "selectionSharing": "UNSUPPORTED",
+        "reason": "RESTRICTED_TOOL_CATALOG_UNVERIFIED",
+        "nativeCatalog": [
+          "codeperch_analysis_apply",
+          "codeperch_analysis_await",
+          "codeperch_analysis_capabilities",
+          "codeperch_analysis_claim",
+          "codeperch_analysis_context",
+          "codeperch_analysis_create",
+          "codeperch_analysis_list",
+          "codeperch_analysis_read",
+          "codeperch_analysis_requests",
+          "execute_tool"
+        ],
+        "grantIssued": false,
+        "actualAIClient": false
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "8166e079718f4e17bd2b25f8d5d77229db4b908da4a456c08d2db5f5b133f3c8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "review": [
+        "capture",
+        "pin",
+        "redacted-export",
+        "restart",
+        "original-range",
+        "rebound-import",
+        "imported-range"
+      ]
+    }
+  ],
+  "awaitAcceptance": {
+    "timeoutObservedMs": 360,
+    "maxWaiters": 4,
+    "explicitCancellationReleasedSlot": true,
+    "otherSessionCancellationRejected": true,
+    "wokeOnNativeApproval": true
+  },
+  "limitations": [
+    "Deterministic local MCP client only. No live model in this acceptance run.",
+    "Build 263 reported a generic tool in its native catalog. CodePerch refused grants and only exposed diagnostics.",
+    "Named, session-bound cancellation passed. Native notifications/cancelled did not release a wait within four seconds on 261. Complete M1a, M1b, M2 and M3 pending."
+  ],
+  "harnessRetry": "The first minimum-build CI ZIP run selected lines 4–7 in a folded editor. After using the native Expand All action, the repeat verified the intended lines 4–5 and all protocol assertions on the same package."
+}

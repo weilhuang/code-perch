@@ -25,7 +25,7 @@ with zipfile.ZipFile(archive) as package:
 project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario in ("review", "branch", "no-mcp") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
     # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
     options = config / "options"
     options.mkdir(exist_ok=True)
@@ -35,11 +35,14 @@ if scenario in ("review", "branch", "no-mcp") and (sdk / "build.txt").read_text(
         <action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>
     </keymap>''')
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
-if scenario == "no-mcp":
+if scenario in ("no-mcp", "method"):
     (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
 if scenario == "mcp":
     import mcp_test
     port = mcp_test.prepare(config)
+if scenario == "method":
+    import method_test
+    method_test.prepare(project)
 if scenario == "java":
     import java_test
     java_test.prepare(project)
@@ -124,7 +127,7 @@ def open_window(expected):
     time.sleep(5)
     if "Islands Theme" in screen() or "Quick Tour" in screen():
         xdo("mousemove", "720", "650", "click", "1")
-    if scenario in ("review", "branch", "no-mcp") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+    if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
         xdo("key", "ctrl+alt+shift+F9")
     if panel_visible(expected):
         return
@@ -186,6 +189,14 @@ with (run / "startup.txt").open("w") as log:
                 assert after["applied"]["receiptId"] == record["mcp"]["reply"]["receipt"]["receiptId"]
                 record["mcp"]["reply"]["committedReplyRecovered"] = True
                 record["mcp"]["restart"] = ["question restored", "original lines copied", "grant expired"]
+        if scenario == "method":
+            record["disabledPlugin"] = "com.intellij.mcpServer"
+            record["method"] = method_test.verify(sdk, project, run, env, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("Return to original lines")
+            method_test.verify_reopened(run, xdo, wait_for)
+            record["method"]["reopenedExactOverload"] = True
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "diff":

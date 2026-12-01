@@ -1,5 +1,8 @@
 <idea-plugin>
     <actions>
+        <action id="CodePerch.Analysis.Method" class="org.codeperch.analysis.idea.AnalyzeMethod">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
         <action id="CodePerch.Analysis.JavaRelations" class="org.codeperch.analysis.idea.JavaRelations">
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
         </action>
