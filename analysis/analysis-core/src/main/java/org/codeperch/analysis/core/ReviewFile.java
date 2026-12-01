@@ -52,14 +52,25 @@ public final class ReviewFile {
 
     public static void validate(Review r) {
         require("codeperch.analysis".equals(r.kind()) && r.schemaVersion() == 1
-                && r.revision() >= 1 && id(r.analysisId()) && r.questions().size() == 1
+                && r.revision() >= 1 && id(r.analysisId()) && !r.questions().isEmpty() && r.questions().size() <= 200
                 && r.anchors().size() == 1 && r.evidence().size() == 1 && r.findings().size() <= 200);
-        var q = r.questions().getFirst();
         var a = r.anchors().getFirst();
         var e = r.evidence().getFirst();
         a.source();
-        require(id(q.id()) && id(a.id()) && id(e.id()) && id(a.root()) && text(q.text()) && q.parentId() == null
-                && q.id().equals(r.rootQuestionId()) && a.id().equals(q.anchorId()) && a.id().equals(e.anchorId()));
+        require(id(a.id()) && id(e.id()) && id(a.root()) && a.id().equals(e.anchorId()));
+        var questions = new java.util.HashMap<String, Review.Question>();
+        for (var q : r.questions()) {
+            require(id(q.id()) && text(q.text()) && a.id().equals(q.anchorId()) && questions.put(q.id(), q) == null);
+        }
+        for (var q : questions.values()) {
+            var path = new HashSet<String>();
+            while (q.parentId() != null) {
+                require(path.add(q.id()) && !q.id().equals(r.rootQuestionId()));
+                q = questions.get(q.parentId());
+                require(q != null);
+            }
+            require(q.id().equals(r.rootQuestionId()));
+        }
         if ("NATIVE_DIFF".equals(a.type())) {
             require(a.diff() != null && a.path().equals(a.diff().selected().path()) && a.sha256().equals(a.diff().selected().sha256())
                     && "DOCUMENT_UTF8".equals(a.contentBasis()));
@@ -68,10 +79,16 @@ public final class ReviewFile {
                 && "SOURCE".equals(e.kind()) && a.type().equals(e.origin()) && "COMPLETE".equals(e.completeness())
                 && text(e.summary()) && text(e.scope()));
         Instant.parse(e.observedAt());
-        var seen = new HashSet<String>();
+        var seen = new java.util.HashMap<String, Review.Finding>();
         for (var f : r.findings()) {
-            require(id(f.id()) && seen.add(f.id()) && q.id().equals(f.questionId()) && text(f.text())
+            require(id(f.id()) && !seen.containsKey(f.id()) && questions.containsKey(f.questionId()) && text(f.text())
                     && Set.of("SOURCE_VERIFIED", "INFERRED").contains(f.status()) && java.util.List.of(e.id()).equals(f.evidenceIds()));
+            require(f.reviewState() == null || Set.of("ACCEPTED", "QUESTIONED").contains(f.reviewState()));
+            if (f.supersedes() != null) {
+                var prior = seen.get(f.supersedes());
+                require(prior != null && prior.questionId().equals(f.questionId()));
+            }
+            seen.put(f.id(), f);
         }
     }
 

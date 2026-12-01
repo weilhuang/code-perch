@@ -153,9 +153,11 @@ with (run / "startup.txt").open("w") as log:
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "diff":
             record["nativeDiff"] = diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline)
-        if scenario == "review":
-            from selection_test import verify_selection, verify_navigation, verify_import
+        if scenario in ("review", "branch"):
+            from selection_test import verify_selection, verify_navigation, verify_import, verify_branch
             verify_selection(sdk, project, run, env, xdo, screen, wait_for)
+            if scenario == "branch":
+                record["branchReview"] = verify_branch(run, xdo, screen, wait_for)
             stop_ide(process)
             process = launch(project, log)
             open_window("Return to original lines")

@@ -23,9 +23,11 @@ final class AnalysisPanel extends JPanel {
     private final JComboBox<String> entries = new JComboBox<>();
     private final JTextArea detail = new JTextArea();
     private final JPanel commands = new JPanel();
+    private final JBScrollPane commandScroll = new JBScrollPane(commands);
     private Review review;
     private String selectedText = "";
     private long generation;
+    private String activeQuestion;
 
     AnalysisPanel(Project project, AnalysisSession session) {
         super(new BorderLayout(4, 4));
@@ -41,7 +43,9 @@ final class AnalysisPanel extends JPanel {
         detail.setText(msg("window.empty"));
         add(new JBScrollPane(detail), BorderLayout.CENTER);
         commands.setLayout(new GridLayout(0, 1, 2, 2));
-        add(commands, BorderLayout.SOUTH);
+        commandScroll.setBorder(JBUI.Borders.empty());
+        commandScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        add(commandScroll, BorderLayout.SOUTH);
         buttons();
     }
 
@@ -68,19 +72,31 @@ final class AnalysisPanel extends JPanel {
             if (ticket != generation) return;
             review = loaded.review;
             selectedText = loaded.excerpt;
-            var anchor = review.anchors().getFirst();
-            var body = new StringBuilder(review.questions().getFirst().text()).append("\n\n")
-                    .append(anchor.path()).append(" · ").append(anchor.fromLine()).append("–").append(anchor.toLine())
-                    .append("\n").append(anchor.contentBasis()).append(" · SHA-256 ").append(anchor.sha256())
-                    .append("\n").append(msg("revision", review.revision()));
-            if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
-            if (!selectedText.isEmpty()) body.append("\n\n").append(selectedText);
-            for (var f : review.findings()) body.append("\n\n").append(msg("finding." + f.status())).append(" · ")
-                    .append(f.evidenceIds().getFirst()).append("\n").append(f.text());
-            detail.setText(body.toString());
-            detail.setCaretPosition(0);
-            buttons();
+            if (review.questions().stream().noneMatch(q -> q.id().equals(activeQuestion))) activeQuestion = review.rootQuestionId();
+            render();
         });
+    }
+
+    private void render() {
+        var anchor = review.anchors().getFirst();
+        var q = review.questions().stream().filter(item -> item.id().equals(activeQuestion)).findFirst().orElseThrow();
+        var body = new StringBuilder(q.text()).append("\n\n")
+                .append(anchor.path()).append(" · ").append(anchor.fromLine()).append("–").append(anchor.toLine())
+                .append("\n").append(anchor.contentBasis()).append(" · SHA-256 ").append(anchor.sha256())
+                .append("\n").append(msg("revision", review.revision()));
+        if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
+        if (!selectedText.isEmpty()) body.append("\n\n").append(selectedText);
+        for (var f : review.findings()) {
+            if (f.questionId().equals(activeQuestion)) body.append("\n\n").append(findingText(f));
+        }
+        detail.setText(body.toString());
+        detail.setCaretPosition(0);
+        buttons();
+    }
+
+    private static String findingText(Review.Finding f) {
+        String assessment = f.reviewState() == null ? "" : " · " + msg("review." + f.reviewState());
+        return msg("finding." + f.status()) + assessment + " · " + f.evidenceIds().getFirst() + "\n" + f.text();
     }
 
     private void buttons() {
@@ -88,10 +104,16 @@ final class AnalysisPanel extends JPanel {
         if (review != null) {
             button("open.source", this::navigate);
             button("pin", this::pin);
+            button("follow", this::follow);
+            if (review.questions().size() > 1) button("questions", this::chooseQuestion);
+            if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion))) button("assess", this::assess);
+            if (review.revision() > 1) button("history", this::history);
             button("share", this::share);
         }
         button("import", this::importFile);
+        commandScroll.setPreferredSize(new Dimension(160, Math.min(JBUI.scale(230), commands.getPreferredSize().height + 2)));
         commands.revalidate();
+        revalidate();
         commands.repaint();
     }
 
@@ -151,7 +173,68 @@ final class AnalysisPanel extends JPanel {
         var item = review;
         var note = Messages.showInputDialog(project, msg("pin.prompt"), msg("pin"), null);
         if (note == null || note.isBlank()) return;
-        session.work(() -> session.store().save(item.pin(note), item.revision(), ""), saved -> session.select(saved.analysisId()));
+        String question = activeQuestion;
+        session.work(() -> session.store().save(item.pin(question, note), item.revision(), ""), saved -> session.select(saved.analysisId()));
+    }
+
+    private record Choice<T>(String title, T value) {
+        @Override public String toString() { return title; }
+    }
+
+    private void follow() {
+        var item = review;
+        String parent = activeQuestion;
+        String text = Messages.showInputDialog(project, msg("follow.prompt"), msg("follow"), null);
+        if (text == null || text.isBlank()) return;
+        session.work(() -> session.store().save(item.follow(parent, text), item.revision(), ""), saved -> {
+            activeQuestion = saved.questions().getLast().id();
+            session.select(saved.analysisId());
+        });
+    }
+
+    private void chooseQuestion() {
+        var choices = review.questions().stream().map(q -> new Choice<>(
+                (q.parentId() == null ? msg("root.question") : msg("follow")) + " · " + q.text(), q.id())).toArray();
+        var selected = JOptionPane.showInputDialog(this, msg("questions"), "CodePerch", JOptionPane.PLAIN_MESSAGE, null, choices, null);
+        if (selected instanceof Choice<?> c) {
+            activeQuestion = (String) c.value();
+            render();
+        }
+    }
+
+    private void assess() {
+        var item = review;
+        var choices = item.findings().stream().filter(f -> f.questionId().equals(activeQuestion))
+                .map(f -> new Choice<>(findingText(f).replace('\n', ' '), f.id())).toArray();
+        var selected = choices.length == 1 ? choices[0] : JOptionPane.showInputDialog(this, msg("assess"), "CodePerch", JOptionPane.PLAIN_MESSAGE, null, choices, null);
+        if (!(selected instanceof Choice<?> choice)) return;
+        String[] states = {msg("review.ACCEPTED"), msg("review.QUESTIONED"), msg("cancel")};
+        int result = JOptionPane.showOptionDialog(this, choice.title(), msg("assess"), JOptionPane.DEFAULT_OPTION,
+                JOptionPane.PLAIN_MESSAGE, null, states, states[2]);
+        if (result != 0 && result != 1) return;
+        String state = result == 0 ? "ACCEPTED" : "QUESTIONED";
+        session.work(() -> session.store().save(item.assess((String) choice.value(), state), item.revision(), ""),
+                saved -> session.select(saved.analysisId()));
+    }
+
+    private void history() {
+        var item = review;
+        session.work(() -> session.store().history(item.analysisId()), versions -> {
+            if (review != item) return;
+            var choices = versions.stream().map(v -> new Choice<>(msg("revision", v.revision()), v)).toArray();
+            var selected = JOptionPane.showInputDialog(this, msg("history"), "CodePerch", JOptionPane.PLAIN_MESSAGE, null, choices, null);
+            if (!(selected instanceof Choice<?> c)) return;
+            var version = (Review) c.value();
+            var text = new StringBuilder();
+            for (var q : version.questions()) {
+                text.append(q.text()).append("\n");
+                for (var f : version.findings()) if (q.id().equals(f.questionId())) text.append(findingText(f)).append("\n");
+                text.append("\n");
+            }
+            var output = new JTextArea(text.toString(), 15, 55);
+            output.setEditable(false);
+            JOptionPane.showMessageDialog(this, new JBScrollPane(output), c.title(), JOptionPane.PLAIN_MESSAGE);
+        });
     }
 
     private void importFile() {
@@ -168,15 +251,20 @@ final class AnalysisPanel extends JPanel {
 
     private void share() {
         var item = review;
-        var prompt = Messages.showInputDialog(project, msg("share.question"), msg("share"), null, msg("share.default"), null);
-        if (prompt == null || prompt.isBlank()) return;
+        var publicQuestions = new java.util.ArrayList<String>();
+        for (int i = 0; i < item.questions().size(); i++) {
+            String text = Messages.showInputDialog(project, msg("share.question") + " (" + (i + 1) + "/" + item.questions().size() + ")",
+                    msg("share"), null, msg("share.default"), null);
+            if (text == null || text.isBlank()) return;
+            publicQuestions.add(text);
+        }
         var summaries = new java.util.ArrayList<String>();
         for (int i = 0; i < item.findings().size(); i++) {
             String note = Messages.showInputDialog(project, msg("share.finding", i + 1), msg("share"), null, msg("share.default.finding"), null);
             if (note == null || note.isBlank()) return;
             summaries.add(note);
         }
-        var safe = item.share(prompt, summaries);
+        var safe = item.share(publicQuestions, summaries);
         session.work(() -> new String(ReviewFile.encode(safe), StandardCharsets.UTF_8), json -> {
             var preview = new JTextArea(json, 20, 60);
             preview.setEditable(false);
@@ -189,7 +277,7 @@ final class AnalysisPanel extends JPanel {
             if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
             var path = chooser.getSelectedFile().toPath();
             var a = safe.anchors().getFirst();
-            String output = format == 0 ? json : "# " + prompt + "\n\n" + a.path() + " · " + a.fromLine() + "–" + a.toLine()
+            String output = format == 0 ? json : "# " + String.join("\n\n## ", publicQuestions) + "\n\n" + a.path() + " · " + a.fromLine() + "–" + a.toLine()
                     + "\n\nSHA-256 " + a.sha256() + "\n\n" + String.join("\n\n", summaries) + "\n";
             session.work(() -> Files.writeString(path, output, StandardOpenOption.CREATE_NEW), saved ->
                     Messages.showInfoMessage(project, msg("exported"), "CodePerch"));

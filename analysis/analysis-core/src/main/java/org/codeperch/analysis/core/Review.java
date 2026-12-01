@@ -14,7 +14,8 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
     }
     public record Evidence(String id, String kind, String origin, String anchorId, String scope, String completeness,
                            String observedAt, String summary) {}
-    public record Finding(String id, String questionId, String status, String text, List<String> evidenceIds) {}
+    public record Finding(String id, String questionId, String status, String text, List<String> evidenceIds,
+                          String reviewState, String supersedes) {}
 
     public static Review create(SourceAnchor source, String question) {
         var anchor = new Anchor("a1", "WORKTREE", "project", source.path(), "DOCUMENT_UTF8",
@@ -35,26 +36,58 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
                 List.of(new Question("q1", question, "a1", null)), List.of(anchor), List.of(fact), List.of());
     }
 
-    public Review pin(String text) {
-        var items = new java.util.ArrayList<>(findings);
-        items.add(new Finding("f" + (items.size() + 1), rootQuestionId, "INFERRED", text, List.of(evidence.getFirst().id())));
-        return new Review(kind, schemaVersion, analysisId, revision + 1, rootQuestionId,
-                questions, anchors, evidence, List.copyOf(items));
+    public Review follow(String parent, String text) {
+        var start = questions.stream().filter(q -> q.id.equals(parent)).findFirst().orElseThrow();
+        var next = new java.util.ArrayList<>(questions);
+        next.add(new Question("q-" + UUID.randomUUID(), text, start.anchorId, parent));
+        return revised(next, findings);
     }
 
-    // 分享保留引用关系和版本。自由文本默认为空白语义标签，需用户另写可分享的说明。
+    public Review pin(String text) { return pin(rootQuestionId, text); }
+
+    public Review pin(String question, String text) {
+        var items = new java.util.ArrayList<>(findings);
+        items.add(new Finding("f-" + UUID.randomUUID(), question, "INFERRED", text,
+                List.of(evidence.getFirst().id()), null, null));
+        return revised(questions, items);
+    }
+
+    public Review assess(String finding, String state) {
+        if (!java.util.Set.of("ACCEPTED", "QUESTIONED").contains(state)) throw new IllegalArgumentException("INVALID_REVIEW");
+        var prior = findings.stream().filter(f -> f.id.equals(finding)).findFirst().orElseThrow();
+        var items = new java.util.ArrayList<>(findings);
+        items.add(new Finding("f-" + UUID.randomUUID(), prior.questionId, prior.status, prior.text,
+                prior.evidenceIds, state, prior.id));
+        return revised(questions, items);
+    }
+
+    private Review revised(List<Question> qs, List<Finding> fs) {
+        return new Review(kind, schemaVersion, analysisId, Math.incrementExact(revision), rootQuestionId,
+                List.copyOf(qs), anchors, evidence, List.copyOf(fs));
+    }
+
     public Review share(String publicQuestion, List<String> publicFindings) {
-        if (publicFindings.size() != findings.size()) throw new IllegalArgumentException("INVALID_REFERENCE");
+        return share(List.of(publicQuestion), publicFindings);
+    }
+
+    // 分享保留树和引用；所有自由文本都由用户重新填写。
+    public Review share(List<String> publicQuestions, List<String> publicFindings) {
+        if (publicFindings.size() != findings.size() || publicQuestions.size() != questions.size())
+            throw new IllegalArgumentException("INVALID_REFERENCE");
         var clean = new java.util.ArrayList<Finding>();
         for (int i = 0; i < findings.size(); i++) {
             var f = findings.get(i);
-            clean.add(new Finding(f.id, f.questionId, f.status, publicFindings.get(i), f.evidenceIds));
+            clean.add(new Finding(f.id, f.questionId, f.status, publicFindings.get(i), f.evidenceIds, f.reviewState, f.supersedes));
         }
-        var q = questions.getFirst();
+        var qs = new java.util.ArrayList<Question>();
+        for (int i = 0; i < questions.size(); i++) {
+            var q = questions.get(i);
+            qs.add(new Question(q.id, publicQuestions.get(i), q.anchorId, q.parentId));
+        }
         var fact = evidence.getFirst();
         var safe = new Evidence(fact.id, "SOURCE", fact.origin, fact.anchorId, "selected lines",
                 fact.completeness, fact.observedAt, "Versioned source selection");
         return new Review(kind, schemaVersion, analysisId, revision, rootQuestionId,
-                List.of(new Question(q.id, publicQuestion, q.anchorId, null)), anchors, List.of(safe), List.copyOf(clean));
+                List.copyOf(qs), anchors, List.of(safe), List.copyOf(clean));
     }
 }

@@ -11,15 +11,17 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env,
                    capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 40, "Java editor missing")
-    xdo("key", "Escape", "ctrl+g")
-    time.sleep(1)
-    xdo("key", "ctrl+a")
-    xdo("type", "4:1")
-    xdo("key", "Return")
-    time.sleep(0.8)
-    xdo("key", "shift+Down", "shift+End")
-    time.sleep(0.5)
-    xdo("mousemove", "700", "187", "click", "3")
+    # 从真实编辑器复制并核对选区后才打开菜单，避免窗口初次获得焦点时丢键。
+    from pathlib import Path
+    helper = Path(__file__).with_name("ReadSelection.java")
+    def select_lines():
+        xdo("mousemove", "700", "165", "click", "1")
+        xdo("key", "--delay", "150", "ctrl+Home", "Down", "Down", "Down", "shift+Down", "shift+End", "ctrl+c")
+        result = subprocess.run(["java", str(helper)], text=True, capture_output=True, timeout=20)
+        return result.returncode == 0 and result.stdout.strip().splitlines() == [
+            "public static boolean shouldRecord(int affectedRows) {", "        return affectedRows == 1;"]
+    wait_for(select_lines, 25, "Source range could not be selected")
+    xdo("key", "Menu")
     wait_for(lambda: click_text(run, xdo, "Analyze with CodePerch"), 30, "Editor context menu action missing")
     wait_for(lambda: "understand" in screen().lower(), 30, "Question dialog missing")
     xdo("type", "When should the local receipt be recorded?")
@@ -77,8 +79,10 @@ def click_text(run, xdo, label, max_x=1440):
         row = (item["block_num"], item["par_num"], item["line_num"])
         rows.setdefault(row, []).append(item)
     for words in rows.values():
-        if int(words[0]["left"]) // 2 <= max_x and label.lower() in " ".join(w["text"] for w in words).lower():
-            first = words[0]
+        for start, first in enumerate(words):
+            phrase = " ".join(w["text"] for w in words[start:]).lower()
+            if not phrase.startswith(label.lower()) or int(first["left"]) // 2 > max_x:
+                continue
             xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // 2),
                 str((int(first["top"]) + int(first["height"]) // 2) // 2), "click", "1")
             return True
@@ -86,13 +90,14 @@ def click_text(run, xdo, label, max_x=1440):
 
 def verify_navigation(run, xdo, wait_for):
     wait_for(lambda: click_text(run, xdo, "Return to original lines"), 40, "Return control missing")
-    time.sleep(1.2)
-    xdo("key", "ctrl+c")
     from pathlib import Path
     helper = Path(__file__).with_name("ReadSelection.java")
-    copied = subprocess.check_output(["java", str(helper)], text=True, timeout=20).strip()
-    assert copied.splitlines() == ["public static boolean shouldRecord(int affectedRows) {",
-                                   "        return affectedRows == 1;"], copied
+    def copied_lines_match():
+        xdo("key", "ctrl+c")
+        copied = subprocess.run(["java", str(helper)], text=True, capture_output=True, timeout=20)
+        return copied.returncode == 0 and copied.stdout.strip().splitlines() == [
+            "public static boolean shouldRecord(int affectedRows) {", "        return affectedRows == 1;"]
+    wait_for(copied_lines_match, 40, "Reopened editor did not copy the expected range")
 
 def verify_import(run, xdo, screen, wait_for):
     wait_for(lambda: click_text(run, xdo, "Import review"), 30, "Import control missing")
@@ -109,3 +114,32 @@ def verify_import(run, xdo, screen, wait_for):
                 return True
         return False
     wait_for(imported, 20, "Imported revision missing")
+
+def verify_branch(run, xdo, screen, wait_for):
+    current = next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
+    def read():
+        return json.loads((current.parent / (current.read_text() + ".json")).read_text())
+    def click(label):
+        wait_for(lambda: click_text(run, xdo, label), 35, label)
+    click("Follow up")
+    wait_for(lambda: "follow-up" in screen().lower(), 25, "Follow-up dialog missing")
+    xdo("type", "What would prove that this run occurred?")
+    xdo("key", "Return")
+    wait_for(lambda: read()["revision"] == 3, 25, "Follow-up missing")
+    branch = read()["questions"][-1]
+    assert branch["parentId"] == read()["rootQuestionId"]
+    click("Pin finding")
+    wait_for(lambda: "interpretation" in screen().lower(), 25, "Follow-up pin missing")
+    xdo("type", "The source alone cannot establish a runtime hit.")
+    xdo("key", "Return")
+    wait_for(lambda: read()["revision"] == 4, 25, "Branch finding missing")
+    assert read()["findings"][-1]["questionId"] == branch["id"]
+    click("Review a finding")
+    wait_for(lambda: "Accepted" in screen(), 25, "Assessment choices missing")
+    # Cancel initially owns focus. Move back one button to Questioned.
+    xdo("key", "shift+Tab", "space")
+    wait_for(lambda: read()["revision"] == 5, 25, "Assessment missing")
+    assert read()["findings"][-1]["reviewState"] == "QUESTIONED"
+    assert read()["findings"][-1]["supersedes"] == read()["findings"][-2]["id"]
+    return {"root": read()["rootQuestionId"], "questions": len(read()["questions"]), "revision": read()["revision"],
+            "assessment": read()["findings"][-1]["reviewState"]}

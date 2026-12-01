@@ -63,11 +63,30 @@ public final class ReviewStore {
                 if (selectedText.length() > 16384) throw new IOException("LIMIT_EXCEEDED");
                 writeAtomic(dir.resolve("selected.txt"), selectedText.getBytes(StandardCharsets.UTF_8));
             }
+            if (baseRevision > 0) {
+                writeAtomic(dir.resolve(hash + ".parent"), Files.readAllBytes(dir.resolve("current")));
+            }
             writeAtomic(dir.resolve("current"), hash.getBytes(StandardCharsets.US_ASCII));
             return next;
         } catch (OverlappingFileLockException busy) {
             throw new IOException("BUSY");
         }
+    }
+
+    /** 从已提交指针向上读取，排除失败写入遗留的孤立文件。 */
+    public List<Review> history(String id) throws IOException {
+        Path dir = directory(id);
+        String hash = Files.readString(dir.resolve("current"));
+        var reviews = new java.util.ArrayList<Review>();
+        var seen = new java.util.HashSet<String>();
+        while (reviews.size() < 20) {
+            if (!hash.matches("[0-9a-f]{64}") || !seen.add(hash)) throw new IOException("CORRUPT_SNAPSHOT");
+            reviews.add(ReviewFile.read(dir.resolve(hash + ".json")));
+            var parent = dir.resolve(hash + ".parent");
+            if (!Files.isRegularFile(parent)) break;
+            hash = Files.readString(parent);
+        }
+        return List.copyOf(reviews);
     }
 
     public void keepVersion(String digest, String content) throws IOException {

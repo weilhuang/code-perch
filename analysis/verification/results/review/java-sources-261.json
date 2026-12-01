@@ -1,0 +1,21 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "ac8b901e9f29f6f076af9c299cb9ef83eabf447fab48150c18316d02436f060a",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "javaSources": [
+    {
+      "module": "client1",
+      "library": "demo:receipt-policy:1.0",
+      "selectedOverload": "int",
+      "sourceSha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d"
+    },
+    {
+      "module": "client2",
+      "library": "demo:receipt-policy:2.0",
+      "selectedOverload": "int",
+      "sourceSha256": "1ad9af0d62bbd83d657c87518cfdf55ee2c4138d59f5728c76516dcf24f19a25"
+    }
+  ]
+}

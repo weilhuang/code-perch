@@ -1,0 +1,34 @@
+package org.codeperch.analysis.core;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ReviewBranchTest {
+    @TempDir Path root;
+    @Test void preservesQuestionTreeAssessmentsAndCommittedHistory() throws Exception {
+        var store = new ReviewStore(root, root);
+        var original = Review.create(new SourceAnchor("p.java", SourceAnchor.digest("x"), 1, 1), "root-private");
+        store.save(original, 0, "x");
+        var branch = original.follow(original.rootQuestionId(), "branch-private");
+        store.save(branch, 1, "");
+        var question = branch.questions().getLast();
+        var found = branch.pin(question.id(), "private-interpretation");
+        store.save(found, 2, "");
+        var assessed = found.assess(found.findings().getFirst().id(), "QUESTIONED");
+        store.save(assessed, 3, "");
+        assertEquals(List.of(4, 3, 2, 1), store.history(original.analysisId()).stream().map(Review::revision).toList());
+        assertNull(store.history(original.analysisId()).get(1).findings().getFirst().reviewState());
+        var share = assessed.share(List.of("public root", "public branch"), List.of("first", "later"));
+        byte[] bytes = ReviewFile.encode(share);
+        assertFalse(new String(bytes).contains("private"));
+        assertEquals(share.rootQuestionId(), share.questions().getLast().parentId());
+        assertEquals(share.findings().getFirst().id(), share.findings().getLast().supersedes());
+        assertEquals("QUESTIONED", share.findings().getLast().reviewState());
+        assertThrows(IllegalArgumentException.class, () -> ReviewFile.validate(new Review(
+                share.kind(), 1, share.analysisId(), 4, share.rootQuestionId(), List.of(share.questions().getFirst(),
+                new Review.Question(question.id(), "loop", "a1", question.id())), share.anchors(), share.evidence(), share.findings())));
+    }
+}
