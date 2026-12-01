@@ -21,10 +21,10 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
-                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left",
-                    "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts"}:
+                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
+                    "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
@@ -81,17 +81,29 @@ if scenario == "method":
 if scenario in ("binary", "binary-symbols"):
     import binary_test
     binary_test.prepare(project, config)
+if scenario in {"git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents"}:
+    import history_test
+    history = history_test.prepare(project, config, scenario)
+if scenario == "multi-release":
+    import mr_test
+    archive_evidence = mr_test.prepare(project, config)
 if scenario == "java":
     import java_test
     java_test.prepare(project)
 if scenario in ("library-follow", "library-recovery"):
     import library_follow_test
     baseline = library_follow_test.prepare(project, config)
-if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot"):
+if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot", "diff-unsaved"):
     import diff_test
-    baseline = diff_test.prepare(project, nested=scenario in ("diff-left", "diff-multiroot"), staged=scenario == "diff-index",
+    baseline = diff_test.prepare(project, nested=scenario in ("diff-left", "diff-multiroot"), staged=scenario in {"diff-index", "diff-unsaved"},
                                  second_root=scenario == "diff-multiroot")
-    if scenario == "diff-index":
+    if scenario == "diff-unsaved":
+        import history_test
+        history_test.diff_shortcut(config)
+        # 只观察已跟踪的订单源码，隐藏临时 IDEA 模块与本地生成物。
+        with (project / ".git/info/exclude").open("a") as ignores:
+            ignores.write("\n*\n")
+    if scenario in {"diff-index", "diff-unsaved"}:
         options = config / "options"
         options.mkdir(exist_ok=True)
         (options / "git.xml").write_text('<application><component name="Git.Application.Settings"><option name="STAGING_AREA_ENABLED" value="true"/></component></application>')
@@ -277,6 +289,8 @@ with (run / "startup.txt").open("w") as log:
         if scenario == "relations":
             record["disabledPlugin"] = "com.intellij.mcpServer"
             record["relations"] = relations_test.verify(sdk, project, run, env, xdo, screen, wait_for)
+        if scenario in {"git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents"}:
+            record["gitHistory"] = history_test.verify(run, xdo, screen, wait_for, history, scenario)
         if scenario == "method":
             record["disabledPlugin"] = "com.intellij.mcpServer"
             record["method"] = method_test.verify(sdk, project, run, env, xdo, screen, wait_for)
@@ -422,8 +436,13 @@ with (run / "startup.txt").open("w") as log:
             record["linked"]["changedJar"] = "SOURCE_DRIFT"
         if scenario in ("binary", "binary-symbols"):
             record["binaries"] = binary_test.verify(sdk, project, run, env, xdo, screen, wait_for, scenario == "binary-symbols")
+        if scenario == "multi-release":
+            record["multiRelease"] = archive_evidence
+            record["sourcePerModule"] = mr_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
+        if scenario == "diff-unsaved":
+            record["unsavedDiff"] = diff_test.unsaved(project, run, xdo, screen, wait_for)
         if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot"):
             left = scenario in ("diff-left", "diff-multiroot")
             record["nativeDiff"] = diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline,

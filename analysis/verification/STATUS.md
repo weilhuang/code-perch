@@ -6,8 +6,8 @@
 |---|---|---|
 | T01 | Java 编辑器第 4–5 行右键发起；两版 IDEA 在 MCP 禁用时还从 long 重载发起并重启回到第 8–10 行。两版从接口 long 重载进入正确调用点及实现，原生 Back 两次回到同一光标 | 索引补全前后的编辑焦点 |
 | T02 | 原生窗口从根问题固定发现，分叉追问，在分支固定并标记存疑（修订 1–5）。核对 parentId、questionId、supersedes。核心测试读回历史，拒绝循环、悬空引用和错误证据类型 | 0.1.10 实测存疑、复查理由及旧版窗口。0.1.11 已从原生 Diff 分叉到模块依赖源码；同一对照内的完整复查操作仍待联测 |
-| T03 | IDEA 原生 Commit → Show Diff 右侧第 5 行发起问题，核对左侧 Git OID、两侧摘要和文本。切换分支并将条件改为 > 99 后，在原生历史 Diff 实际复制到 == 1 | 0.1.19 已核对嵌套仓库左侧与暂存区右侧；0.1.22 原包已核对两仓同路径及私有副本缺失。根提交、合并父与重命名仍待验收 |
-| T04 | 两个模块分别解析同名重载到 1.0 和 2.0 的 sources JAR；复制编辑器全文与独立源文件逐字比对，核对只存在于源码的标记和 SHA-256 | 0.1.11 已实测附源码 JAR 被替换时拒绝导航。0.1.20 已核对仅二进制库及不附源码的 JDK；0.1.22 实测已保存库行在同目录与 Gradle 缓存布局的恢复。多版本 JAR 及跨机库锚点待验收 |
+| T03 | IDEA 原生 Commit → Show Diff 右侧第 5 行发起问题，核对左侧 Git OID、两侧摘要和文本。切换分支并将条件改为 > 99 后，在原生历史 Diff 实际复制到 == 1 | 0.1.19 已核对嵌套仓库左侧与暂存区右侧；0.1.22 原包已核对两仓同路径及私有副本缺失。0.1.24 原包已从 Git 日志分别验收根提交、删除及重命名，见下方记录。已核对同一合并提交的两个父，以及暂存区对未保存编辑器。独立分支对分支与任意提交区间仍需验收 |
+| T04 | 两个模块分别解析同名重载到 1.0 和 2.0 的 sources JAR；复制编辑器全文与独立源文件逐字比对，核对只存在于源码的标记和 SHA-256 | 0.1.11 已实测附源码 JAR 被替换时拒绝导航。0.1.20 已核对仅二进制库及不附源码的 JDK；0.1.22 实测已保存库行在同目录与 Gradle 缓存布局的恢复。0.1.23 原包在同一 multi-release JAR 上验证了 JDK 8 与 21 的实际运行及源码分派。跨机库锚点仍待验收 |
 | T05 | 核心测试重开记录、过时写入冲突、重复导入幂等，沿提交链读取最近修订。0.1.4 两个独立 JVM 分别在创建的指针替换前后退出，核对可见性、重领授权和回执重放。两个并发核心调用只生成一条记录 | 0.1.7 已核对申请租约、提交点前后退出和回执重放；0.1.23 完成两个原生 MCP 客户端的同时领取及提交。崩溃时点由独立测试 JVM 核对 |
 | T06 | 两个干净配置通过原生“从磁盘安装”加载同一 CI 包并打开窗口；真实 IDE 导出脱敏 JSON，核心验证换项目导入、未知版本、路径边界、重复键、超限与 ID 冲突 | 完整协议及所有来源类型 |
 | T07 | 在 261 / JDK 21 上由 IDEA 同时 Run、Debug 两个真实夹具 JVM，独立核对 PID、执行 ID、代次与实际退出；重开后第三次启动取得新身份 | 0.1.16 已实测五个目标 JDK 的暂停帧与同名类查询；旧事件批次、并行加载器的事件归属及 M2 探针仍待验收 |
@@ -108,3 +108,9 @@ T05 在[原生 MCP 双客户端测试](results/leases/contention-local-261.json)
 T08 的[异常断点记录](results/frames/exception-local-261.json)来自 IDEA 管理的两个本地 JDK 21 Debug 会话。顶帧为 NoLocals.pause 第 4 行，用户选中的调用方为 LocalRunFixture.review 第 11 行，两个快照保留同一异常事件位置和各自的帧位置。原生 JDI 事件策略在两次均为 EVENT_THREAD；IDEA 的暂停上下文分别是 EVENT_THREAD、ALL。独立夹具工作线程只在第一种暂停期间应答，恢复后两次业务返回均为 2。重开仍可查看历史。复测入口为 `exception-thread` 和 `exception-all`。事件位置的定义见 [JDI ExceptionEvent](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/event/ExceptionEvent.html)。
 
 T10 的[无行数用例](results/recordings/no-counts-ci-fd2ff73.json)让正式 OTLP 导出器用 `--omit-row-counts` 再跑同一订单夹具。三个原文件都没有更新行数。0.1.22 的原始 ZIP 在真实窗口中对照 A 和 B，结果指出 recordReceipt 路径的差异与缺失的计数依据。复测场景为 `missing-counts`。
+
+T03 在 IDEA 的 Git Log 选择提交，再从 Changed Files 打开 Show Diff。根提交只保存右侧，删除只保存左侧。重命名保留旧路径 ReceiptPolicy.java 和新路径 ArchivedPolicy.java。三次均在原生编辑器复制第 5 行，再核对所选侧、各侧 Git OID 及源码字节摘要。复测场景为 `git-history`、`git-delete`、`git-rename`。[原包与三次结果](results/comparison/log-ci-2c5909b.json)
+
+T04 的 `multi-release` 场景给两个模块分别配置 JDK 8 和 21，链接同一个多版本依赖并从相同调用进入源码。两台目标 JVM 对输入 1 分别返回 true 和 false；两个编辑器缓冲区的全文分别与对应源码一致。运行前将 `CODEPERCH_MR_JDK8` 指向自建夹具使用的 JDK 8，`JAVA_HOME` 指向 JDK 21。[原包与两种源码摘要](results/library/mr-ci-3c75a45.json)
+
+T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解决。从 Git Log 的 Show Changes to Parents 分别打开两个父分组，实际复制的左侧条件为 `== 2`、`== 3`，右侧同为 `== 4`。对比合并提交的有序父 OID、两个原生请求与各侧完整文本摘要。`diff-unsaved` 在 Commit 的 Unstaged 分组核对 index 和工作文件的全文，直接修改 Diff 右侧后建立问题：暂存条件为 `== 1`，采集时磁盘仍为 `> 42`，冻结的未保存版本为 `> 73`。[CI 原包的两个实机用例](results/comparison/parents-and-document-ci-c23d1d2.json)

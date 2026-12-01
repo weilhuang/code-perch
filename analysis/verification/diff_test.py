@@ -115,3 +115,46 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_lin
     copied = subprocess.check_output(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, timeout=20)
     assert expected_line in copied and "> 99" not in copied, copied
     return a
+
+
+def unsaved(project, run, xdo, screen, wait_for):
+    import hashlib
+    from library_follow_test import selection
+    from history_test import select_line, save_line
+    from selection_test import click_text
+    relative = "src/main/java/demo/ReceiptPolicy.java"
+    source = project / relative
+    disk = source.read_bytes()
+    staged = subprocess.check_output(["git", "-C", project, "show", ":" + relative])
+    assert b"> 42" in disk and b"== 1" in staged
+    xdo("key", "alt+0")
+    wait_for(lambda: click_text(run, xdo, "Unstaged", max_x=420), 40, "Unstaged group missing")
+    xdo("key", "--delay", "200", "ctrl+KP_Add", "End", "ctrl+d")
+    def correct_pair():
+        for x, body in [(622, staged), (849, disk)]:
+            xdo("mousemove", str(x), "230", "click", "1", "key", "ctrl+a")
+            if selection(xdo) != body.decode():
+                screen()
+                return False
+        return True
+    wait_for(correct_pair, 35, "Native INDEX and WORKTREE contents differ from Git and disk")
+    select_line(xdo, screen, wait_for, "return affectedRows > 42;")
+    # 在可编辑的右侧修改数字。保留已有空格，采集前独立检查磁盘仍是旧版。
+    # 先把光标移到行尾分号之前，再逐字符验证要替换的两个数字。
+    xdo("key", "--delay", "130", "End", "Left", "shift+Left", "shift+Left")
+    assert selection(xdo) == "42"
+    xdo("type", "--delay", "80", "73")
+    xdo("key", "--delay", "75", "Home", "shift+End")
+    actual = selection(xdo).strip()
+    screen()
+    assert actual == "return affectedRows > 73;", actual[:100]
+    assert source.read_bytes() == disk
+    anchor = save_line(run, xdo, screen, wait_for)
+    diff = anchor["diff"]
+    assert diff["side"] == "RIGHT" and anchor["fromLine"] == anchor["toLine"] == 5
+    for side, basis, body in [("left", "INDEX", staged), ("right", "UNSAVED_DOCUMENT", disk.replace(b"> 42", b"> 73"))]:
+        v = diff[side]
+        assert v["path"] == relative and v["basis"] == basis and v["vcsRoot"] == ".", v
+        assert v["sha256"] == hashlib.sha256(body).hexdigest(), v
+    return {"anchor": anchor, "diskAtCapture": hashlib.sha256(disk).hexdigest(), "indexBlob":
+            subprocess.check_output(["git", "-C", project, "rev-parse", ":" + relative], text=True).strip()}
