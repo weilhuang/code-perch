@@ -1,0 +1,98 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "ed6bb2d8750b9a8cad5d143e8d790010b76d287b",
+  "tree": "846b062b2d376489693a66aedfe2d91bd898826f",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46757744712",
+  "conclusion": "success",
+  "artifactId": 15544729958,
+  "zipSha256": "d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87",
+  "bytes": 14633368,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.42.zip",
+        "bytes": 14633368,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.42.zip",
+        "bytes": 14633368,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "nativeTestCaller": {
+      "source": "demo.ReceiptPolicy.shouldRecord(int)",
+      "caller": "demo.ReceiptPolicyTest.recordsExactlyOneAffectedRow",
+      "fixtureResultsBeforeNativeRun": [],
+      "userAction": "IDEA Run context, Ctrl+Shift+F10",
+      "junit": [
+        "junit-jupiter-engine-5.12.2.jar"
+      ],
+      "nativeTestPassed": 3,
+      "observations": {
+        "2": "false",
+        "0": "false",
+        "1": "true"
+      }
+    }
+  },
+  "scope": "在自建项目中按真实 Java PSI 调用进入 JUnit，由 IDEA 原生 Run 动作在测试 JVM 运行。普通测试辅助方法只有静态调用关系。运行中 JVM 的结构化方法实验、主动探针、原生行写入者和 4 核 8 GiB 参考测试仍待验。",
+  "reviewRegression": {
+    "realIDE": true,
+    "build": "IU-263.7307.353",
+    "zipSha256": "d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "review": [
+      "capture",
+      "pin",
+      "redacted-export",
+      "restart",
+      "original-range",
+      "rebound-import",
+      "imported-range"
+    ]
+  },
+  "nativeRunScreenshotSha256": "bb92c896c59406530c6cc82eceb03fb1c1f83f7449184d9e61244324b58a01d8",
+  "localBuildChecks": {
+    "analysisCore": 56,
+    "orderPolicyFixture": 3,
+    "telemetryFixture": 1,
+    "transactionFixture": 1,
+    "hostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  }
+}
