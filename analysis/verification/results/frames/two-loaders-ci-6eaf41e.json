@@ -1,0 +1,122 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "frame": {
+    "secondDefinitionFrame": {
+      "id": "33c43335-a3e7-40d9-bf7c-9cd5f2a5df69",
+      "runId": "208e9bf5-b9cd-47f3-9300-6addac7ff4d3",
+      "pauseId": "516d7652-8afa-48a8-87c2-6f78216d251e",
+      "capturedAt": 1796151615928,
+      "threadId": 1,
+      "frameIndex": 0,
+      "owner": "demo.NoLocals",
+      "method": "pause",
+      "descriptor": "(I)I",
+      "classObjectId": 693,
+      "loaderId": 1000,
+      "codeIndex": 0,
+      "sourceName": "NoLocals.java",
+      "line": 4,
+      "localsStatus": "NO_VARIABLE_TABLE",
+      "numbers": {},
+      "exceptionType": null,
+      "definitions": {
+        "reported": 2,
+        "items": [
+          {
+            "classObjectId": 693,
+            "loaderId": 1000,
+            "prepared": true
+          },
+          {
+            "classObjectId": 996,
+            "loaderId": 999,
+            "prepared": true
+          }
+        ]
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "exceptionSite": null
+    },
+    "businessResult": 5,
+    "targetRuntime": "21.0.13.1+2-LTS",
+    "top": {
+      "id": "aef1faa6-0a72-4480-ae2e-0cb570597802",
+      "runId": "208e9bf5-b9cd-47f3-9300-6addac7ff4d3",
+      "pauseId": "3c2871e9-cf02-4ec7-a61e-eddf1d4e5567",
+      "capturedAt": 1796151585321,
+      "threadId": 1,
+      "frameIndex": 0,
+      "owner": "demo.NoLocals",
+      "method": "pause",
+      "descriptor": "(I)I",
+      "classObjectId": 996,
+      "loaderId": 999,
+      "codeIndex": 0,
+      "sourceName": "NoLocals.java",
+      "line": 4,
+      "localsStatus": "NO_VARIABLE_TABLE",
+      "numbers": {},
+      "exceptionType": null,
+      "definitions": {
+        "reported": 2,
+        "items": [
+          {
+            "classObjectId": 693,
+            "loaderId": 1000,
+            "prepared": true
+          },
+          {
+            "classObjectId": 996,
+            "loaderId": 999,
+            "prepared": true
+          }
+        ]
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "exceptionSite": null
+    },
+    "selectedCaller": {
+      "id": "b11d634e-1f85-4138-8d71-6ac70c4b2b79",
+      "runId": "208e9bf5-b9cd-47f3-9300-6addac7ff4d3",
+      "pauseId": "3c2871e9-cf02-4ec7-a61e-eddf1d4e5567",
+      "capturedAt": 1796151593732,
+      "threadId": 1,
+      "frameIndex": 1,
+      "owner": "demo.LocalRunFixture",
+      "method": "review",
+      "descriptor": "(I)I",
+      "classObjectId": 445,
+      "loaderId": 999,
+      "codeIndex": 7,
+      "sourceName": "LocalRunFixture.java",
+      "line": 11,
+      "localsStatus": "AVAILABLE",
+      "numbers": {
+        "affectedRows": 13
+      },
+      "exceptionType": null,
+      "definitions": {
+        "reported": 1,
+        "items": [
+          {
+            "classObjectId": 445,
+            "loaderId": 999,
+            "prepared": true
+          }
+        ]
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "exceptionSite": null
+    },
+    "actualPid": 393659,
+    "afterResume": "unavailable",
+    "historicalAfterRestart": true
+  }
+}

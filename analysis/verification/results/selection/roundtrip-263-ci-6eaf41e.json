@@ -1,0 +1,39 @@
+{
+  "realIDE": true,
+  "build": "IU-263.7307.353",
+  "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "branchReview": {
+    "root": "q1",
+    "questions": 2,
+    "revision": 6,
+    "assessment": "RECHECKED",
+    "priorRevision": 5,
+    "historicalReasonCopied": true
+  },
+  "review": [
+    "capture",
+    "pin",
+    "redacted-export",
+    "restart",
+    "original-range",
+    "rebound-import",
+    "imported-range"
+  ],
+  "commit": "6eaf41e5908e450c614aca925d053fa776227e7b",
+  "artifactId": 15525158626,
+  "scenario": "branch",
+  "modelUsed": false,
+  "exportSha256": "a1fa8fca9ea58a333f7919335760d51184bd77862aaa458bca291dcbb3968c86",
+  "exportedRevision": 2,
+  "localAndImportedRevisions": {
+    "original": 6,
+    "rebound": 2
+  },
+  "actualEditorRange": [
+    4,
+    5
+  ],
+  "privateSentinelAbsentFromExport": true
+}

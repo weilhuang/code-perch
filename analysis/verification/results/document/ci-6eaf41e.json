@@ -1,0 +1,151 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "performance": {
+    "index": {
+      "javaFiles": 10001,
+      "indexStart": "2026-12-01T19:09:23.06506844Z",
+      "indexEnd": "2026-12-01T19:09:28.155906683Z"
+    },
+    "warmups": 6,
+    "samples": [
+      {
+        "feedbackMs": 47.84,
+        "contextMs": 83.26
+      },
+      {
+        "feedbackMs": 47.1,
+        "contextMs": 91.21
+      },
+      {
+        "feedbackMs": 56.61,
+        "contextMs": 82.99
+      },
+      {
+        "feedbackMs": 113.23,
+        "contextMs": 112.99
+      },
+      {
+        "feedbackMs": 62.97,
+        "contextMs": 82.23
+      },
+      {
+        "feedbackMs": 69.95,
+        "contextMs": 82.86
+      },
+      {
+        "feedbackMs": 47.13,
+        "contextMs": 79.04
+      },
+      {
+        "feedbackMs": 51.3,
+        "contextMs": 95.49
+      },
+      {
+        "feedbackMs": 45.3,
+        "contextMs": 101.5
+      },
+      {
+        "feedbackMs": 50.64,
+        "contextMs": 94.93
+      },
+      {
+        "feedbackMs": 82.84,
+        "contextMs": 126.25
+      },
+      {
+        "feedbackMs": 66.08,
+        "contextMs": 88.29
+      },
+      {
+        "feedbackMs": 149.79,
+        "contextMs": 85.37
+      },
+      {
+        "feedbackMs": 32.21,
+        "contextMs": 100.51
+      },
+      {
+        "feedbackMs": 70.72,
+        "contextMs": 74.52
+      },
+      {
+        "feedbackMs": 49.57,
+        "contextMs": 272.85
+      },
+      {
+        "feedbackMs": 38.48,
+        "contextMs": 72.32
+      },
+      {
+        "feedbackMs": 72.16,
+        "contextMs": 108.76
+      },
+      {
+        "feedbackMs": 53.8,
+        "contextMs": 93.42
+      },
+      {
+        "feedbackMs": 151.63,
+        "contextMs": 97.79
+      },
+      {
+        "feedbackMs": 54.16,
+        "contextMs": 80.86
+      },
+      {
+        "feedbackMs": 51.27,
+        "contextMs": 75.37
+      },
+      {
+        "feedbackMs": 97.83,
+        "contextMs": 75.92
+      },
+      {
+        "feedbackMs": 32.51,
+        "contextMs": 77.32
+      },
+      {
+        "feedbackMs": 51.25,
+        "contextMs": 58.64
+      },
+      {
+        "feedbackMs": 57.64,
+        "contextMs": 265.46
+      },
+      {
+        "feedbackMs": 51.82,
+        "contextMs": 66.55
+      },
+      {
+        "feedbackMs": 66.27,
+        "contextMs": 70.59
+      },
+      {
+        "feedbackMs": 69.28,
+        "contextMs": 101.07
+      },
+      {
+        "feedbackMs": 38.16,
+        "contextMs": 75.58
+      }
+    ],
+    "discarded": 0,
+    "feedbackP95Ms": 149.79,
+    "contextP95Ms": 265.46,
+    "metStaticBudget": true,
+    "cpuQuota": "400000 100000",
+    "effectiveCpuCount": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "referenceLimitsMatch": false
+  },
+  "commit": "6eaf41e5908e450c614aca925d053fa776227e7b",
+  "artifactId": 15525158626,
+  "scenario": "selection-performance",
+  "jdk": "Temurin 21.0.13.1+2-LTS",
+  "uiRuntime": "25.0.3+9-b329.124",
+  "machine": "Debian GNU/Linux 13 x86_64, cgroup v2"
+}

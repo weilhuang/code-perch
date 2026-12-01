@@ -21,9 +21,9 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "frame-menu", "frame-overload", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "frame-menu", "frame-overload", "frame-loaders", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
-                    "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
+                    "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
@@ -82,17 +82,17 @@ if scenario in ("selection-index", "selection-index-drift"):
 if scenario == "document":
     import document_test
     document_test.prepare(config)
-if scenario in ("frame", "frame-menu", "frame-overload", "exception-all", "exception-thread"):
+if scenario in ("frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread"):
     import frame_test
     frame_policy = {"exception-all":"ALL", "exception-thread":"THREAD"}.get(scenario)
-    frame_test.prepare(project, config, frame_policy, scenario == "frame-overload")
+    frame_test.prepare(project, config, frame_policy, scenario == "frame-overload", scenario == "frame-loaders")
 if scenario == "receipt-replay":
     import receipt_replay_test
     replay_root = receipt_replay_test.prepare(project, config)
-if scenario in ("provenance", "runtime-review", "runtime-site", "recording-coverage"):
+if scenario in ("provenance", "runtime-review", "runtime-site", "recording-coverage", "comparison-sites"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
-    if scenario == "recording-coverage":
+    if scenario in ("recording-coverage", "comparison-sites"):
         import recording_coverage_test
         external_recordings = recording_coverage_test.prepare(run)
 if scenario in ("recordings", "missing-batch", "missing-counts"):
@@ -203,10 +203,14 @@ def menu_word(label, x_min, x_max):
     return False
 
 def panel_visible(expected):
-    if expected.lower() in screen().lower():
+    visible = screen()
+    # 重开后，插件更新通知也可能包含产品名。窗口标题只在工具栏区域判断。
+    title_only = expected == "CodePerch"
+    if not title_only and expected.lower() in visible.lower():
         return True
     panel = run / "panel.png"
-    subprocess.run(["convert", str(run / "window.png"), "-crop", "465x805+925+55", "-resize", "250%",
+    region = "790x74+600+52" if title_only else "465x805+925+55"
+    subprocess.run(["convert", str(run / "window.png"), "-crop", region, "-resize", "250%",
                     "-colorspace", "Gray", "-negate", "-auto-level", str(panel)], check=True)
     label = subprocess.check_output(["tesseract", str(panel), "stdout", "--psm", "11"], text=True,
                                    stderr=subprocess.DEVNULL, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
@@ -359,8 +363,8 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             document_test.reopen(project, run, xdo, screen, wait_for)
             record["document"]["reopenedReadOnly"] = True
-        if scenario in ("frame", "frame-menu", "frame-overload", "exception-all", "exception-thread"):
-            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario in ("frame-menu", "frame-overload"), long_overload=scenario == "frame-overload")
+        if scenario in ("frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread"):
+            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario in ("frame-menu", "frame-overload"), long_overload=scenario == "frame-overload", switch_loader=scenario == "frame-loaders")
             stop_ide(process)
             process = launch(project, log)
             open_window("CodePerch")
@@ -444,6 +448,15 @@ with (run / "startup.txt").open("w") as log:
             open_window("CodePerch")
             newer = receipt_replay_test.launch(run, replay_root, xdo, screen, wait_for, 2)
             record["receiptReplay"] = receipt_replay_test.inspect(run, replay_root, xdo, screen, wait_for, older, newer)
+        if scenario == "comparison-sites":
+            from selection_test import capture_question
+            import comparison_sites_test
+            current = capture_question(sdk, project, run, env, xdo, screen, wait_for, "Where do completed and rolled-back attempts diverge?")
+            traced = recording_coverage_test.verify(fixture_recordings, external_recordings, run, xdo, screen, wait_for, current)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            record["comparisonSites"] = comparison_sites_test.reopen(project, run, xdo, screen, wait_for, traced["comparisonSites"])
         if scenario == "recording-coverage":
             record["sourceCoverage"] = recording_coverage_test.verify(fixture_recordings, external_recordings, run, xdo, screen, wait_for)
         if scenario == "provenance":
@@ -571,5 +584,9 @@ with (run / "startup.txt").open("w") as log:
             record["review"] = ["capture", "pin", "redacted-export", "restart", "original-range", "rebound-import", "imported-range"]
         (run / "result.json").write_text(json.dumps(record, indent=2))
         print(json.dumps(record), run)
+        if scenario == "selection-performance":
+            measured = record["performance"]
+            if measured["referenceLimitsMatch"] and not measured["metStaticBudget"]:
+                raise AssertionError(f"Reference runner exceeded the static latency budget: {run / 'result.json'}")
     finally:
         stop_ide(process)

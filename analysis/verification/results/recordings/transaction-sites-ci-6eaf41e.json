@@ -1,0 +1,45 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "comparisonSites": {
+    "analysisId": "33ac831d-de23-4e78-86b8-db204f9380c2",
+    "revision": 2,
+    "evidenceId": "e-8b125feb-21db-40b8-81aa-4ae02c4dd314",
+    "sides": {
+      "left": {
+        "importId": "OTLP_JSON-0ef3c326cecf1e7d0c711410d1c71335b405d42c61464a19078555e9e0d84f8d",
+        "traceId": "86d89b1af3bed470e3fee174ea0657f1",
+        "spanId": "8a070b9c8d2330a5",
+        "runId": "659c8990-4432-400d-a40d-01a14e8378ed",
+        "operation": "rollback",
+        "site": {
+          "sha256": "e8b837cf16e2542046bafe21606d7a356c2ad16573a950340f3fd6893daed6c4",
+          "line": 101
+        },
+        "copiedLine": "step(\"rollback\", s -> { app.rollback(); return null; });",
+        "actualLine": 101,
+        "sourceSha256": "e8b837cf16e2542046bafe21606d7a356c2ad16573a950340f3fd6893daed6c4"
+      },
+      "right": {
+        "importId": "OTLP_JSON-2d255e5aef92eb42a24d651fc798f0af056d555df43607e214cdfe2fa8e90a40",
+        "traceId": "ccce7b028dd1415120369501e56cc8ef",
+        "spanId": "3e0b16eac84dcc2e",
+        "runId": "659c8990-4432-400d-a40d-01a14e8378ed",
+        "operation": "commit",
+        "site": {
+          "sha256": "e8b837cf16e2542046bafe21606d7a356c2ad16573a950340f3fd6893daed6c4",
+          "line": 98
+        },
+        "copiedLine": "step(\"commit\", s -> { app.commit(); return null; });",
+        "actualLine": 98,
+        "sourceSha256": "e8b837cf16e2542046bafe21606d7a356c2ad16573a950340f3fd6893daed6c4"
+      }
+    }
+  },
+  "commit": "6eaf41e5908e450c614aca925d053fa776227e7b",
+  "artifactId": 15525158626,
+  "scenario": "comparison-sites"
+}

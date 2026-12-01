@@ -1,0 +1,96 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "6eaf41e5908e450c614aca925d053fa776227e7b",
+  "tree": "2d55879b2a30974e150c62344d9b125009df85fb",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46719995857",
+  "conclusion": "success",
+  "artifactId": 15525158626,
+  "originalFilename": "CodePerch-Analysis-0.1.32.zip",
+  "bytes": 14575243,
+  "sha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "analysisCore": 44,
+    "orderReview": 3,
+    "orderTelemetry": 1,
+    "llmClient": 4
+  },
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.32.zip",
+        "bytes": 14575243,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.32.zip",
+        "bytes": 14575243,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "fixtureReplay": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "receiptReplay": {
+      "old": {
+        "generation": 1,
+        "runId": "86f5e334-4e88-42a7-8dea-58110cc41887",
+        "pid": 396553,
+        "build": "dd3cce7f7c3ebe7dd0e8be1a0d3ce4c8e7c5559d15f439db6802e1f3a039438e",
+        "files": [
+          "445dcd6aebde02c34825d8f6cbd77f03b1cab45d61bc95397c75946bb1438cff",
+          "46b8f7c69892911966b1e5e9567f653c782e4a214c7e18bd4bf570900dbd730d",
+          "aebf46ffa2bacb54c7fe70ae17cc7e249b02e6f1239007d267cb88e8d7b72f90",
+          "c786ce17252aa9ea4fdf3652213827c55640bdff8ae90032030c123f72ba0e8f"
+        ]
+      },
+      "new": {
+        "generation": 2,
+        "runId": "b0828653-70b7-414e-947b-0a607bb1fe0c",
+        "pid": 397507,
+        "build": "dd3cce7f7c3ebe7dd0e8be1a0d3ce4c8e7c5559d15f439db6802e1f3a039438e",
+        "files": [
+          "5436ab27701e16fefd436019930d6040a169273f26b07fb7f6b2373e5a19fd39",
+          "934e74856d5371dc168583a9a7014ebc070f776ae4843e9d50ce6e2a6ec4c1e9",
+          "955f7cf23779bdd4c3622c0bb16522f7afcf59213a6526a96df0834d69f11141",
+          "aa00dba57458017f17bfc44a11a5d76584b48a047cc05aded7d8b0e1b4a888de"
+        ]
+      },
+      "identicalOldReceiptsReplayed": 4,
+      "additionalIdenticalNewReceipts": 4,
+      "importsDisplayedWithRespectiveRuns": true,
+      "activeMethodsShownUnavailable": true
+    }
+  },
+  "localJdk": "Temurin 21.0.13.1+2-LTS",
+  "independentReadReport": "../database/ci-c32e401.json",
+  "sameMethodTwoLoaders": "../frames/two-loaders-ci-6eaf41e.json"
+}

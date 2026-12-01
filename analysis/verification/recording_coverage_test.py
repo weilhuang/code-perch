@@ -7,7 +7,7 @@ import sqlite3
 import subprocess
 
 import provenance_test
-from recording_test import copied
+from recording_test import copied, file_chooser
 from selection_test import click_text
 
 
@@ -45,7 +45,7 @@ def prepare(run):
     return foreign, build, aggregate
 
 
-def verify(inputs, reference, run, xdo, screen, wait_for):
+def verify(inputs, reference, run, xdo, screen, wait_for, review_pointer=None):
     known = provenance_test.verify(inputs, run, xdo, screen, wait_for)
     launch = known["launch"]
     builds = {source["mainClassSha256"] for source in known["sources"]}
@@ -55,7 +55,7 @@ def verify(inputs, reference, run, xdo, screen, wait_for):
 
     def imported(path):
         wait_for(lambda: click_text(run, xdo, "Import OTLP JSON"), 30, "Recording import missing")
-        wait_for(lambda: "file name" in screen().lower(), 30, "Recording chooser missing")
+        wait_for(lambda: file_chooser(screen), 30, "Recording chooser missing")
         xdo("key", "ctrl+a")
         xdo("type", str(path))
         xdo("key", "Return")
@@ -79,8 +79,15 @@ def verify(inputs, reference, run, xdo, screen, wait_for):
         text = copied(xdo, 1090, 430)
         return ("First difference in observed operations" in text and "A · rollback" in text
                 and "B · commit" in text and all(compare[n]["sha256"] in text for n in ("A.json", "C.json")))
-    wait_for(actual_paths, 45, "Actual C/A commit and rollback comparison missing")
-    xdo("key", "Escape")
+    pinned = {}
+    if review_pointer is None:
+        wait_for(actual_paths, 45, "Actual C/A commit and rollback comparison missing")
+        xdo("key", "Escape")
+    else:
+        wait_for(lambda: "selected question" in screen().lower() or "pin observed" in screen().lower(),
+                 35, "Verified comparison is not available for the selected question")
+        from comparison_sites_test import pin
+        pinned["comparisonSites"] = pin(review_pointer, run, xdo, wait_for, compare)
     with sqlite3.connect((inputs / "orders.sqlite").as_uri() + "?mode=ro", uri=True) as observer:
         states = observer.execute("SELECT tenant,id,state FROM orders ORDER BY tenant,id").fetchall()
     assert states == [("other", 1001, "PENDING"), ("training", 1001, "PAID"), ("training", 1002, "PENDING")]
@@ -94,7 +101,7 @@ def verify(inputs, reference, run, xdo, screen, wait_for):
     assert "without request attribution" in display and "JVM identity unverified" in display
     assert "PRIVATE_AGGREGATE_SENTINEL" not in json.dumps(summary) and launch["runId"] not in display
     assert len(list(store.glob("*/runs/sources/*/*.json"))) == 4
-    return {"localClassSha256": builds.pop(), "localRun": launch["runId"], "foreignClassSha256": foreign_build,
+    return {**pinned, "localClassSha256": builds.pop(), "localRun": launch["runId"], "foreignClassSha256": foreign_build,
             "foreignImport": other["fileSha256"], "foreignBinding": "UNVERIFIED",
             "aggregateFileSha256": summary["fileSha256"], "aggregateEvents": 2, "attributedRequests": 0,
             "attempts": compare, "cRootStatus": "ERROR", "cComparedToA": ["rollback", "commit"],

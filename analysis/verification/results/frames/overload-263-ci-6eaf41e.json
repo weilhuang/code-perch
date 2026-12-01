@@ -1,0 +1,88 @@
+{
+  "realIDE": true,
+  "build": "IU-263.7307.353",
+  "zipSha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "frame": {
+    "callerEntry": "Debug > Frames > Capture selected Java frame with CodePerch",
+    "targetRuntime": "21.0.13.1+2-LTS",
+    "top": {
+      "id": "4b2b96c3-db94-4976-b62a-71779bbded09",
+      "runId": "579ea03d-c0cb-4bc6-a226-90949809aedb",
+      "pauseId": "7694da8e-f31a-47ae-88a1-01d6b439e15a",
+      "capturedAt": 1796152507846,
+      "threadId": 1,
+      "frameIndex": 0,
+      "owner": "demo.NoLocals",
+      "method": "pause",
+      "descriptor": "(I)I",
+      "classObjectId": 994,
+      "loaderId": 998,
+      "codeIndex": 0,
+      "sourceName": "NoLocals.java",
+      "line": 4,
+      "localsStatus": "NO_VARIABLE_TABLE",
+      "numbers": {},
+      "exceptionType": null,
+      "definitions": {
+        "reported": 2,
+        "items": [
+          {
+            "classObjectId": 693,
+            "loaderId": 999,
+            "prepared": true
+          },
+          {
+            "classObjectId": 994,
+            "loaderId": 998,
+            "prepared": true
+          }
+        ]
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "exceptionSite": null
+    },
+    "selectedCaller": {
+      "id": "34950c32-0964-4988-b92f-7c5489c26c38",
+      "runId": "579ea03d-c0cb-4bc6-a226-90949809aedb",
+      "pauseId": "7694da8e-f31a-47ae-88a1-01d6b439e15a",
+      "capturedAt": 1796152529031,
+      "threadId": 1,
+      "frameIndex": 1,
+      "owner": "demo.LocalRunFixture",
+      "method": "review",
+      "descriptor": "(J)I",
+      "classObjectId": 445,
+      "loaderId": 998,
+      "codeIndex": 8,
+      "sourceName": "LocalRunFixture.java",
+      "line": 15,
+      "localsStatus": "AVAILABLE",
+      "numbers": {
+        "affectedRows": 41
+      },
+      "exceptionType": null,
+      "definitions": {
+        "reported": 1,
+        "items": [
+          {
+            "classObjectId": 445,
+            "loaderId": 998,
+            "prepared": true
+          }
+        ]
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "exceptionSite": null
+    },
+    "actualPid": 402787,
+    "afterResume": "unavailable",
+    "historicalAfterRestart": true
+  },
+  "commit": "6eaf41e5908e450c614aca925d053fa776227e7b",
+  "artifactId": 15525158626,
+  "scenario": "frame-overload"
+}

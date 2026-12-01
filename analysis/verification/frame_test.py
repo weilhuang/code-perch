@@ -9,7 +9,7 @@ import local_run_test
 from selection_test import click_text
 
 
-def prepare(project, config, policy=None, long_overload=False):
+def prepare(project, config, policy=None, long_overload=False, switch_loader=False):
     local_run_test.prepare(project, config)
     target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"])).resolve()
     build_jdk = Path(os.environ["JAVA_HOME"]).resolve()
@@ -60,6 +60,17 @@ public class NoLocals {
     }
 }
 ''')
+    extra_sources = []
+    if switch_loader:
+        route = lib_source / "demo/FixtureEntry.java"
+        route.write_text("package demo; public final class FixtureEntry implements java.util.function.IntUnaryOperator {"
+                         " public int applyAsInt(int value) { return NoLocals.pause(value); } }")
+        extra_sources.append(route)
+        caller.write_text(caller.read_text()
+                .replace("int result = review(13);", 'int result = review(13); Files.write(Paths.get("switching-loader"), new byte[]{1}); result += secondStep.applyAsInt(3);')
+                .replace("private static Class<?> otherDefinition;", "private static Class<?> otherDefinition; private static java.util.function.IntUnaryOperator secondStep;")
+                .replace('otherDefinition = Class.forName("demo.NoLocals", true, isolated);',
+                         'otherDefinition = Class.forName("demo.NoLocals", true, isolated); secondStep = Class.forName("demo.FixtureEntry", true, isolated).asSubclass(java.util.function.IntUnaryOperator.class).getDeclaredConstructor().newInstance();'))
     if policy:
         assert policy in ("THREAD", "ALL")
         caller.write_text(caller.read_text().replace("prepareCopies();", "FrameProbe.start(); prepareCopies();")
@@ -89,7 +100,7 @@ final class FrameProbe {
     lib_classes.mkdir()
     jar = project / "libs/no-locals.jar"
     jar.parent.mkdir()
-    subprocess.run(["javac", "--release", "8", "-g:source,lines", "-d", lib_classes, top], check=True)
+    subprocess.run(["javac", "--release", "8", "-g:source,lines", "-d", lib_classes, top, *extra_sources], check=True)
     subprocess.run(["jar", "cf", jar, "-C", lib_classes, "."], check=True)
     disassembly = subprocess.check_output(["javap", "-l", "-classpath", jar, "demo.NoLocals"], text=True)
     assert "LineNumberTable" in disassembly and "LocalVariableTable" not in disassembly
@@ -114,11 +125,12 @@ final class FrameProbe {
         doc.write(workspace, encoding="utf-8")
     (config / "keymaps").mkdir(exist_ok=True)
     (config / "keymaps/Frame.xml").write_text('<keymap version="1" name="Frame" parent="$default">'
+        '<action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>'
         '<action id="CodePerch.Analysis.DebugFrame"><keyboard-shortcut first-keystroke="control alt shift F6"/></action></keymap>')
     (config / "options/keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="Frame"/></component></application>')
 
 
-def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, long_overload=False):
+def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, long_overload=False, switch_loader=False):
     expected_rows = 41 if long_overload else 13
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Recording toggle missing")
@@ -129,7 +141,7 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, l
     def frames():
         return sorted((json.loads(p.read_text()) for p in base.glob("*/runs/frames/*/*.json")), key=lambda f: f["capturedAt"])
     def capture(count):
-        if frame_menu and count == 2:
+        if (frame_menu and count == 2) or (switch_loader and count == 3):
             xdo("key", "Menu")
             wait_for(lambda: click_text(run, xdo, "Capture selected Java frame with CodePerch"), 30, "Native frame menu action missing")
         else:
@@ -187,23 +199,53 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, l
         assert caller["contextSuspendPolicy"] == top["contextSuspendPolicy"]
         assert caller["exceptionType"] == top["exceptionType"] and "FRAME_PRIVATE_EXCEPTION" not in json.dumps(frames())
         if policy == "ALL": assert not (project / "probe-ack").exists()
+    changed = {}
+    total_frames = 2
+    if switch_loader:
+        last_continue = 0.
+        def reached_second_call():
+            nonlocal last_continue
+            if (project / "switching-loader").is_file(): return True
+            if time.monotonic() - last_continue > 4:
+                if click_text(run, xdo, "review:", max_x=1000) or click_text(run, xdo, "review,", max_x=1000):
+                    xdo("key", "F9")
+                    last_continue = time.monotonic()
+            return False
+        wait_for(reached_second_call, 70, "Original application did not advance to the second call")
+        wait_for(lambda: "affected = 3" in screen().lower(), 45, "The second invocation did not stop with its own fixture argument")
+        if not click_text(run, xdo, "NoLocals", max_x=310):
+            xdo("mousemove", "157", "687", "click", "1")
+        switched = capture(3)
+        total_frames = 3
+        assert all(switched[k] == top[k] for k in ("runId", "threadId", "owner", "method", "descriptor", "line", "codeIndex"))
+        assert switched["pauseId"] != top["pauseId"] and switched["frameIndex"] == 0
+        assert switched["classObjectId"] != top["classObjectId"] and switched["loaderId"] != top["loaderId"]
+        for snap in (top, switched):
+            actual = {(d["classObjectId"], d["loaderId"]) for d in snap["definitions"]["items"]}
+            assert actual == {(top["classObjectId"], top["loaderId"]), (switched["classObjectId"], switched["loaderId"])}
+        changed = {"secondDefinitionFrame": switched, "businessResult": 5}
     last_resume = 0.
     def resumed():
         nonlocal last_resume
         if (project / "finished").is_file(): return True
         if time.monotonic() - last_resume > 4:
             # 关闭授权框后须让原生调试帧重新获得焦点。
-            if click_text(run, xdo, "review:", max_x=1000) or click_text(run, xdo, "review,", max_x=1000):
+            label = "pause" if switch_loader else "review"
+            chosen = click_text(run, xdo, label + ":", max_x=1000) or click_text(run, xdo, label + ",", max_x=1000)
+            if switch_loader and not chosen:
+                xdo("mousemove", "157", "687", "click", "1")
+                chosen = True
+            if chosen:
                 xdo("key", "F9")
                 last_resume = time.monotonic()
         return False
     wait_for(resumed, 75, "Debug fixture did not resume")
-    assert (project / "finished").read_text() == "2"
+    assert (project / "finished").read_text() == ("5" if switch_loader else "2")
     if policy: wait_for(lambda: (project / "probe-ack").is_file(), 12, "Fixture worker did not finish")
     xdo("key", "ctrl+alt+shift+F6")
     wait_for(lambda: "pause a registered" in screen().lower(), 25, "Expired frame not rejected")
     xdo("key", "Return")
-    assert len(frames()) == 2 and "FRAME_PRIVATE_" not in json.dumps(frames())
+    assert len(frames()) == total_frames and "FRAME_PRIVATE_" not in json.dumps(frames())
     runtime = (project / "target-version").read_text()
     target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"]))
     properties = subprocess.check_output([target / "bin/java", "-XshowSettings:properties", "-version"],
@@ -211,11 +253,13 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, l
     assert f"java.runtime.version = {runtime}" in properties
     reported = {} if not policy else {"workerAnsweredDuringPause": policy == "THREAD", "workerAnsweredByExit":True,
                                           "fixtureReturnAfterResume":2}
-    return {**reported, **({"callerEntry": "Debug > Frames > Capture selected Java frame with CodePerch"} if frame_menu else {}), "targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
+    return {**changed, **reported, **({"callerEntry": "Debug > Frames > Capture selected Java frame with CodePerch"} if frame_menu else {}), "targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
 
 
 def reopen(run, xdo, screen, wait_for, saved):
     local_run_test.open_runs(run, xdo, wait_for)
+    # 首次启动的通知会遮住窗口底部的历史按钮，用 IDE 自带动作收起。
+    xdo("key", "ctrl+alt+shift+F9")
     wait_for(lambda: click_text(run, xdo, "Saved frame snapshots"), 30, "Frame history entry missing")
     wait_for(lambda: "Historical snapshot" in screen(), 30, "Frame history missing")
     def copied_history():
