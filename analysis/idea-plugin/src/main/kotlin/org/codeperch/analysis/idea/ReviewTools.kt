@@ -6,13 +6,16 @@ import com.intellij.mcpserver.annotations.McpTool
 import com.intellij.mcpserver.mcpCallInfoOrNull
 import com.intellij.openapi.project.Project
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import kotlin.coroutines.coroutineContext
 
 /** IDEA 提供真正的调用路由。客户端传入的路径只作比对，不能用来打开项目或文件。 */
 class ReviewTools : McpToolset {
-    private suspend fun routed(call: (Project) -> JsonObject): String {
+    private suspend fun routed(vararg fields: String, call: suspend (Project) -> JsonObject): String {
         val info = coroutineContext.mcpCallInfoOrNull
         val project = info?.project
         val args = info?.rawArguments
@@ -24,7 +27,8 @@ class ReviewTools : McpToolset {
             requested.isAbsolute && requested.normalize() == Path.of(project.basePath!!).normalize()
         } catch (_: InvalidPathException) { false }
         if (!matches) return error("WRONG_PROJECT")
-        if (args.keys != setOf("projectPath")) return error("UNSUPPORTED")
+        if (args.keys != setOf("projectPath", *fields)) return error("UNSUPPORTED")
+        if (fields.any { (args[it] as? JsonPrimitive)?.isString != true }) return error("INVALID_REQUEST")
         return call(project).toString()
     }
 
@@ -39,7 +43,10 @@ class ReviewTools : McpToolset {
             val supported = GrantSelection.supportsSelectionSharing()
             putJsonArray("operations") {
                 add("codeperch_analysis_capabilities")
-                if (supported) add("codeperch_analysis_context")
+                if (supported) {
+                    add("codeperch_analysis_context")
+                    add("codeperch_analysis_create")
+                }
             }
             putJsonArray("sources") { if (supported) add("WORKTREE_LOCATION") }
             if (supported) put("selectionTtlSeconds", 120)
@@ -67,4 +74,26 @@ class ReviewTools : McpToolset {
             }
         }
     }
+
+    @McpTool
+    @McpDescription("Save one local review question with a creation-enabled selection and an idempotency key.")
+    suspend fun codeperch_analysis_create(selectionId: String, question: String, clientRequestId: String): String =
+        routed("selectionId", "question", "clientRequestId") { project ->
+            if (!GrantSelection.supportsSelectionSharing()) return@routed buildJsonObject { put("error", "UNSUPPORTED") }
+            val session = project.getService(AnalysisSession::class.java)
+            try {
+                val receipt = withContext(Dispatchers.IO) {
+                    session.store().create(session.grant, selectionId, question, clientRequestId)
+                }
+                session.createdInBackground(receipt.analysisId())
+                buildJsonObject {
+                    put("analysisId", receipt.analysisId())
+                    put("revision", receipt.revision())
+                }
+            } catch (failure: IOException) {
+                val exposed = setOf("INVALID_REQUEST", "WRITE_NOT_GRANTED", "STALE_SELECTION", "GRANT_CONSUMED",
+                    "REQUEST_CONFLICT", "BUSY")
+                buildJsonObject { put("error", failure.message?.takeIf { it in exposed } ?: "READ_WRITE_ERROR") }
+            }
+        }
 }

@@ -25,7 +25,7 @@ with zipfile.ZipFile(archive) as package:
 project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario in ("review", "branch") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+if scenario in ("review", "branch", "no-mcp") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
     # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
     options = config / "options"
     options.mkdir(exist_ok=True)
@@ -124,7 +124,7 @@ def open_window(expected):
     time.sleep(5)
     if "Islands Theme" in screen() or "Quick Tour" in screen():
         xdo("mousemove", "720", "650", "click", "1")
-    if scenario in ("review", "branch") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+    if scenario in ("review", "branch", "no-mcp") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
         xdo("key", "ctrl+alt+shift+F9")
     if panel_visible(expected):
         return
@@ -170,11 +170,21 @@ with (run / "startup.txt").open("w") as log:
             record["disabledPlugin"] = "com.intellij.mcpServer"
         if scenario == "mcp":
             record["mcp"] = mcp_test.verify(sdk, project, run, env, xdo, screen, wait_for, port)
+            if "created" in record["mcp"]:
+                from selection_test import verify_navigation
+                stop_ide(process)
+                process = launch(project, log)
+                open_window("Return to original lines")
+                verify_navigation(run, xdo, wait_for)
+                client = mcp_test.Client(port)
+                client.initialize()
+                assert mcp_test.payload(client.call("codeperch_analysis_context", {"projectPath": str(project)})) == {"error": "STALE_SELECTION"}
+                record["mcp"]["restart"] = ["question restored", "original lines copied", "grant expired"]
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "diff":
             record["nativeDiff"] = diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline)
-        if scenario in ("review", "branch"):
+        if scenario in ("review", "branch", "no-mcp"):
             from selection_test import verify_selection, verify_navigation, verify_import, verify_branch
             verify_selection(sdk, project, run, env, xdo, screen, wait_for)
             if scenario == "branch":

@@ -1,0 +1,50 @@
+{
+  "repository": "weilhuang/code-perch",
+  "branch": "main",
+  "commit": "682370e2460946912eb391fad5233d6d6fa0e703",
+  "workflowRun": 46610024547,
+  "conclusion": "success",
+  "artifactId": 15467821311,
+  "installedZipSha256": "35874202682dd2545a574aa986b45739d0958c36dc0c779a321be90f007cc0dc",
+  "localBuildSha256": "88473013ff2876958b83b4cd6b3d862c42cbcec62a7ccde2f7864b4697128593",
+  "difference": "Only Build-OS in idea-plugin-0.1.3.jar META-INF/MANIFEST.MF differs in the expanded content.",
+  "ciZipNativeTests": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "35874202682dd2545a574aa986b45739d0958c36dc0c779a321be90f007cc0dc",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "mcp": {
+        "transport": "loopback Streamable HTTP",
+        "client": "deterministic fixture 1",
+        "actualAIClient": false,
+        "mcpVersion": "2025-06-18",
+        "protocolVersion": "1.0",
+        "tools": [
+          "codeperch_analysis_capabilities",
+          "codeperch_analysis_context"
+        ],
+        "scenarios": [
+          "no grant",
+          "native approval",
+          "versioned projection",
+          "missing project",
+          "wrong project",
+          "revoke"
+        ],
+        "range": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "35874202682dd2545a574aa986b45739d0958c36dc0c779a321be90f007cc0dc",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions"
+    }
+  ]
+}

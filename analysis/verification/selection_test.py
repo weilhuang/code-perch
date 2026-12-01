@@ -55,7 +55,13 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     xdo("key", "ctrl+a")
     xdo("type", "The source tests for exactly one affected row.")
     xdo("key", "Return")
-    click("JSON")
+    def choose_json():
+        if click_text(run, xdo, "JSON"):
+            return True
+        if "public summary" in screen().lower():
+            xdo("key", "Return")
+        return False
+    wait_for(choose_json, 35, "JSON export format missing")
     wait_for(lambda: "File Name" in screen() or "File name" in screen(), 30, "Save chooser missing")
     exported = run / "shared.codeperch-analysis.json"
     xdo("key", "ctrl+a")
@@ -105,7 +111,13 @@ def verify_navigation(run, xdo, wait_for):
     wait_for(copied_lines_match, 40, "Reopened editor did not copy the expected range")
 
 def verify_import(run, xdo, screen, wait_for):
-    wait_for(lambda: click_text(run, xdo, "Import review"), 30, "Import control missing")
+    def open_import():
+        if click_text(run, xdo, "Import review"):
+            return True
+        if any(label in screen().lower() for label in ("cannot update plugin", "automatic error reporting")):
+            xdo("key", "ctrl+alt+shift+F9")
+        return False
+    wait_for(open_import, 40, "Import control missing")
     wait_for(lambda: "File name" in screen() or "File Name" in screen(), 30, "Open chooser missing")
     xdo("type", str(run / "shared.codeperch-analysis.json"))
     xdo("key", "Return")

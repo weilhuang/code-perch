@@ -1,0 +1,30 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "9a1afe322b27192d3c22435f6927f12cc21d7de7a46ec4b49f4078f5ee130f4c",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "nativeDiff": {
+    "id": "a1",
+    "type": "NATIVE_DIFF",
+    "root": "project",
+    "path": "src/main/java/demo/ReceiptPolicy.java",
+    "contentBasis": "DOCUMENT_UTF8",
+    "sha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+    "fromLine": 5,
+    "toLine": 5,
+    "diff": {
+      "left": {
+        "path": "src/main/java/demo/ReceiptPolicy.java",
+        "sha256": "5ffaa49e68f0dbc9d423f21db9a3515e92baa39ab704df2a73ddb1dfb10a5e9e",
+        "commit": "278d5ddae2abe6e0ad6d014d8712e3c1e6301928"
+      },
+      "right": {
+        "path": "src/main/java/demo/ReceiptPolicy.java",
+        "sha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+        "commit": null
+      },
+      "side": "RIGHT"
+    }
+  }
+}

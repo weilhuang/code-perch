@@ -60,10 +60,25 @@
 
 平台工具窗口及本地 SDK 接口依据 JetBrains SDK 文档。[工具窗口](https://plugins.jetbrains.com/docs/intellij/tool-windows.html) · [Gradle SDK 依赖](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html)
 
-## 选区位置授权（0.1.3）
+## 选区位置和问题创建授权（0.1.4）
 
 当前在 261 系列启用选区分享，实际验收 build 为 261.25134.95。在 Java 编辑器选区右键选择“向 AI 分享选区位置”。预览列出项目相对路径、行区间及文档 SHA-256。确认后，插件在该项目的内存中保留一份 120 秒授权。重新授权会替换上一份，右键“收回 AI 选区授权”可提前撤销。关闭项目即释放授权。
 
-当前 MCP 提供 codeperch_analysis_capabilities 和 codeperch_analysis_context。每次请求都需 projectPath，并与 IDEA 实际路由核对。context 只返回用户确认的位置、版本、选区 ID 及有效期；正文、笔记、运行及数据库均未进入此接口。IDEA MCP 是可选依赖，业务模块与授权数据使用 Java 21。原生挂起函数由一个 Kotlin 适配类实现。
+当前 MCP 提供 codeperch_analysis_capabilities、codeperch_analysis_context 和 codeperch_analysis_create。每次请求都需 projectPath，并与 IDEA 实际路由核对。context 只返回用户确认的位置、版本、选区 ID 及有效期；正文、笔记、运行及数据库均未进入此接口。IDEA MCP 是可选依赖，业务模块与授权数据使用 Java 21。原生挂起函数由一个 Kotlin 适配类实现。
 
-隔离验证使用原生服务器的回环端口，客户端校验原生工具目录，并仅调用上述两个 CodePerch 工具。263.7307.353 在过滤后仍列出宿主的通用路由工具。该系列的插件会报告位置分享不可用，离线编辑器审查仍可使用。-PreviewScenario=mcp 运行协议用例，-PreviewScenario=no-mcp 在禁用该可选插件的干净配置中打开窗口。测过的版本及边界见 verification/STATUS.md。
+隔离验证使用原生服务器的回环端口，客户端校验原生工具目录，并仅调用这三个 CodePerch 工具。263.7307.353 在过滤后仍列出宿主的通用路由工具。该系列的插件会报告位置分享不可用，离线编辑器审查仍可使用。-PreviewScenario=mcp 运行协议用例，-PreviewScenario=no-mcp 在禁用该可选插件的干净配置中打开窗口。测过的版本及边界见 verification/STATUS.md。
+
+授权默认只分享位置。选择“允许保存一个问题”后，客户端可用 selectionId、question 和 clientRequestId 在该版本的选区上建立一条分析。问题保存在当前项目，正在查看的记录保持选中。相同请求重试返回首次的 analysisId 和 revision；同键且载荷不同返回 REQUEST_CONFLICT，已经用于创建的授权不能用于第二个键。撤销或过期后可以凭原始请求重取此前的回执。新建、读取选区位置均需有效授权。完整源码、创建键和回执指纹不会进入分享文件。
+
+创建调用的参数由同一打开项目提供。客户端先调用 context 取得短期 selectionId，再发送下列字段。
+
+```json
+{
+  "projectPath": "/path/to/open-project",
+  "selectionId": "<IDE 签发的选区 ID>",
+  "question": "此版本中，什么条件会记录本地回执？",
+  "clientRequestId": "receipt-policy-1"
+}
+```
+
+首次成功与精确重放均返回 analysisId 和创建时的 revision。并发保存期间可能返回 BUSY，客户端可原样重试。失败且确认尚未提交时，本次授权可以改用另一个请求键；若已成功，另建问题需重新授权。

@@ -18,21 +18,25 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
                           String reviewState, String supersedes) {}
 
     public static Review create(SourceAnchor source, String question) {
+        return create(source, question, UUID.randomUUID().toString());
+    }
+
+    static Review create(SourceAnchor source, String question, String id) {
         var anchor = new Anchor("a1", "WORKTREE", "project", source.path(), "DOCUMENT_UTF8",
                 source.sha256(), source.fromLine(), source.toLine(), null);
-        return start(anchor, question);
+        return start(anchor, question, id);
     }
 
     public static Review fromDiff(DiffOrigin diff, int first, int last, String question) {
         var selected = diff.selected();
         return start(new Anchor("a1", "NATIVE_DIFF", "project", selected.path(), "DOCUMENT_UTF8",
-                selected.sha256(), first, last, diff), question);
+                selected.sha256(), first, last, diff), question, UUID.randomUUID().toString());
     }
 
-    private static Review start(Anchor anchor, String question) {
+    private static Review start(Anchor anchor, String question, String id) {
         var fact = new Evidence("e1", "SOURCE", anchor.type(), "a1", "selected lines", "COMPLETE",
                 Instant.now().toString(), "Versioned source selection");
-        return new Review("codeperch.analysis", 1, UUID.randomUUID().toString(), 1, "q1",
+        return new Review("codeperch.analysis", 1, id, 1, "q1",
                 List.of(new Question("q1", question, "a1", null)), List.of(anchor), List.of(fact), List.of());
     }
 

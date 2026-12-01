@@ -1,4 +1,4 @@
-"""从隔离回环客户端调用 IDEA 自带的 MCP，客户端仅调用这两个 CodePerch 工具。"""
+"""从隔离回环客户端调用 IDEA 自带的 MCP，客户端仅调用显式允许的 CodePerch 工具。"""
 import http.client
 import json
 import socket
@@ -7,7 +7,7 @@ import time
 
 from selection_test import click_text
 
-OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context"}
+OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context", "codeperch_analysis_create"}
 
 
 def prepare(config):
@@ -68,6 +68,12 @@ class Client:
         finally:
             conn.close()
 
+    def initialize(self):
+        hello = self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                         "clientInfo": {"name": "CodePerch fixture", "version": "1"}})["result"]
+        self.rpc("notifications/initialized", {}, True)
+        return hello
+
     def call(self, name, args):
         assert name in OPERATIONS, name
         return self.rpc("tools/call", {"name": name, "arguments": args})
@@ -82,9 +88,7 @@ def payload(reply):
 
 def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     client = Client(port)
-    hello = client.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                      "clientInfo": {"name": "CodePerch fixture", "version": "1"}})["result"]
-    client.rpc("notifications/initialized", {}, True)
+    hello = client.initialize()
     tools = client.rpc("tools/list", {})["result"]["tools"]
     names = {item["name"] for item in tools}
     if (sdk / "build.txt").read_text().strip().startswith("IU-263."):
@@ -94,6 +98,8 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
         assert advertised["operations"] == ["codeperch_analysis_capabilities"]
         assert advertised["missing"] == "RESTRICTED_TOOL_CATALOG_UNVERIFIED"
         assert payload(client.call("codeperch_analysis_context", args)) == {"error": "UNSUPPORTED"}
+        create_args = {**args, "selectionId": "00000000-0000-0000-0000-000000000000", "question": "fixture?", "clientRequestId": "new"}
+        assert payload(client.call("codeperch_analysis_create", create_args)) == {"error": "UNSUPPORTED"}
         return {"selectionSharing": "UNSUPPORTED", "reason": advertised["missing"], "nativeCatalog": sorted(names),
                 "grantIssued": False, "actualAIClient": False}
     assert names == OPERATIONS, names
@@ -126,10 +132,44 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
         rejected = client.call("codeperch_analysis_context", invalid)
         assert active["selectionId"] not in json.dumps(rejected)
         assert "error" in rejected or rejected["result"].get("isError") or payload(rejected) == {"error": "WRONG_PROJECT"}
+    question = "Does the selected policy require one updated row?"
+    def create(selection, key, text=question):
+        return payload(client.call("codeperch_analysis_create", {**args, "selectionId": selection,
+                       "question": text, "clientRequestId": key}))
+    assert create(active["selectionId"], "fixture-1") == {"error": "WRITE_NOT_GRANTED"}
+    wait_for(select, 30, "Missing second share action")
+    wait_for(lambda: "two minutes" in screen().lower(), 30, "No question grant preview")
+    wait_for(lambda: click_text(run, xdo, "Allow one question"), 25, "Write permission missing")
+    wait_for(lambda: context().get("selectionId") not in (active["selectionId"], None), 15, "Grant was not replaced")
+    authorized = context()["selectionId"]
+    receipt = create(authorized, "fixture-1")
+    assert set(receipt) == {"analysisId", "revision"} and receipt["revision"] == 1, receipt
+    assert create(authorized, "fixture-1") == receipt
+    assert create(authorized, "fixture-1", "Changed question?") == {"error": "REQUEST_CONFLICT"}
+    assert create(authorized, "fixture-2") == {"error": "GRANT_CONSUMED"}
+    records = list((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
+    assert len(records) == 1
+    current = records[0]
+    review = json.loads((current.parent / (current.read_text() + ".json")).read_text())
+    assert review["analysisId"] == receipt["analysisId"] and review["questions"][0]["text"] == question
+    assert review["anchors"][0]["sha256"] == active["sha256"]
+    assert not (current.parent / "selected.txt").read_text()
+    wait_for(lambda: "one updated row" in screen().lower(), 25, "Created question absent from the tool window")
+    # 后台写入后直接复制；测试此前没有复制过源码，也没有重新点编辑器。
+    from pathlib import Path
+    helper = Path(__file__).with_name("ReadSelection.java")
+    xdo("key", "ctrl+c")
+    copied = subprocess.run(["java", str(helper)], text=True, capture_output=True, timeout=20, check=True)
+    assert copied.stdout.strip().splitlines() == [
+        "public static boolean shouldRecord(int affectedRows) {", "        return affectedRows == 1;"]
     xdo("mousemove", "700", "165", "click", "3")
     wait_for(lambda: click_text(run, xdo, "selection access"), 25, "No revoke action")
     wait_for(lambda: context() == {"error": "STALE_SELECTION"}, 15, "Grant survived revoke")
+    assert create(authorized, "fixture-2") == {"error": "STALE_SELECTION"}
+    assert create(authorized, "fixture-1") == receipt
     return {"transport": "loopback Streamable HTTP", "client": "deterministic fixture 1", "actualAIClient": False,
             "mcpVersion": hello["protocolVersion"], "protocolVersion": capabilities["protocolVersion"],
             "tools": sorted(OPERATIONS), "scenarios": ["no grant", "native approval", "versioned projection",
-            "missing project", "wrong project", "revoke"], "range": [4, 5]}
+            "missing project", "wrong project", "read-only rejection", "native write approval", "create", "replay",
+            "changed payload", "consumed grant", "editor focus retained", "revoke", "receipt after revoke"], "range": [4, 5],
+            "created": receipt}

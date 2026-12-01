@@ -27,14 +27,22 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline):
     xdo("key", "alt+0")
     wait_for(lambda: click_text(run, xdo, "ReceiptPolicy.java", max_x=500), 40, "Changed file in Commit missing")
     xdo("key", "ctrl+d")
-    wait_for(lambda: any(word in screen() for word in ("Side-by-side", "Side-by-Side", "Viewer", "Unified", "difference", "Changes")), 45, "Native Git Diff missing")
+    wait_for(lambda: "difference" in screen().lower(), 45, "Native Git Diff missing")
     # 固定尺寸的 Xvfb 中，右侧源码的行文本由实际 Diff 呈现。
     time.sleep(2)
     subprocess.run(["import", "-window", "root", str(run / "diff.png")], check=True)
     xdo("mousemove", "862", "234", "click", "1")
     xdo("key", "Home", "shift+End")
+    time.sleep(0.6)
     xdo("mousemove", "862", "234", "click", "3")
-    wait_for(lambda: click_text(run, xdo, "Analyze Diff with CodePerch"), 30, "Diff context menu action missing")
+    def open_diff_action():
+        if click_text(run, xdo, "Analyze Diff with CodePerch"):
+            return True
+        visible = screen().lower()
+        if "difference" in visible and "clipboard" not in visible and "context actions" not in visible:
+            xdo("mousemove", "862", "234", "click", "3")
+        return False
+    wait_for(open_diff_action, 40, "Diff context menu action missing")
     wait_for(lambda: "understand" in screen().lower(), 25, "Diff question missing")
     xdo("type", "Which condition is in the reviewed version?")
     xdo("key", "Return")

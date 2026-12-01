@@ -46,8 +46,9 @@ public final class GrantSelection extends DumbAwareAction {
         var session = project.getService(AnalysisSession.class);
         session.work(() -> SourceAnchor.capture(session.root(), file.toNioPath(), frozen.toString(), first, last), source -> {
             String preview = AnalysisWindow.msg("grant.preview", source.path(), first, last, source.sha256());
-            if (Messages.showOkCancelDialog(project, preview, "CodePerch", AnalysisWindow.msg("grant.allow"),
-                    AnalysisWindow.msg("cancel"), null) == Messages.OK) session.grant.allow(source);
+            String[] options = {AnalysisWindow.msg("grant.allow"), AnalysisWindow.msg("grant.question"), AnalysisWindow.msg("cancel")};
+            int choice = Messages.showDialog(project, preview, "CodePerch", options, 0, Messages.getQuestionIcon());
+            if (choice == 0 || choice == 1) session.grant.allow(source, choice == 1);
         });
     }
 

@@ -1,0 +1,29 @@
+{
+  "runner": "Gradle 9.5.0, JDK 21",
+  "suites": [
+    {
+      "name": "CreateReviewTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        "twoClientsCannotConsumeTheSameGrantTwice()",
+        "orphanReceiptIsInvisibleAndCannotAuthorizeAnImport()",
+        "lostAcknowledgementCannotProduceASecondRecord()",
+        "oneQuestionPerApprovalAndDurableReceipt()"
+      ]
+    },
+    {
+      "name": "PointerExitTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "cases": [
+        "[1] false",
+        "[2] true"
+      ]
+    }
+  ],
+  "coreTotal": 14,
+  "fixtureTotal": 3
+}

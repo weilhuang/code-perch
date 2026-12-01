@@ -49,6 +49,13 @@ final class AnalysisPanel extends JPanel {
         buttons();
     }
 
+    void addIfMissing(String id) {
+        for (int i = 0; i < entries.getItemCount(); i++) {
+            if (id.equals(entries.getItemAt(i))) return;
+        }
+        entries.addItem(id);
+    }
+
     void reload(String id) {
         long ticket = ++generation;
         session.work(() -> session.store().ids(), ids -> {

@@ -35,6 +35,12 @@ public final class AnalysisSession {
         panel.reload(selected);
     }
 
+    void createdInBackground(String id) {
+        ApplicationManager.getApplication().invokeLater(() -> {
+            if (!project.isDisposed() && panel != null) panel.addIfMissing(id);
+        });
+    }
+
     void select(String id) {
         selected = id;
         if (panel != null) panel.reload(id);
