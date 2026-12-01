@@ -15,7 +15,7 @@ import kotlin.coroutines.coroutineContext
 
 /** IDEA 提供真正的调用路由。客户端传入的路径只作比对，不能用来打开项目或文件。 */
 class ReviewTools : McpToolset {
-    private suspend fun routed(vararg fields: String, optional: Set<String> = emptySet(), call: suspend (Project) -> JsonObject): String {
+    private suspend fun routed(vararg fields: String, optional: Set<String> = emptySet(), numbers: Set<String> = emptySet(), call: suspend (Project) -> JsonObject): String {
         val info = coroutineContext.mcpCallInfoOrNull
         val project = info?.project
         val args = info?.rawArguments
@@ -29,7 +29,12 @@ class ReviewTools : McpToolset {
         if (!matches) return error("WRONG_PROJECT")
         val required = setOf("projectPath", *fields)
         if (!args.keys.containsAll(required) || args.keys.any { it !in required && it !in optional }) return error("UNSUPPORTED")
-        if (args.values.any { (it as? JsonPrimitive)?.isString != true }) return error("INVALID_REQUEST")
+        for ((name, value) in args) {
+            val scalar = value as? JsonPrimitive ?: return error("INVALID_REQUEST")
+            if (name in numbers) {
+                if (scalar.isString || scalar.intOrNull == null) return error("INVALID_REQUEST")
+            } else if (!scalar.isString) return error("INVALID_REQUEST")
+        }
         return call(project).toString()
     }
 
@@ -50,6 +55,8 @@ class ReviewTools : McpToolset {
                     add("codeperch_analysis_list")
                     add("codeperch_analysis_read")
                     add("codeperch_analysis_requests")
+                    add("codeperch_analysis_claim")
+                    add("codeperch_analysis_apply")
                 }
             }
             putJsonArray("sources") { if (supported) add("WORKTREE_LOCATION") }
@@ -144,6 +151,51 @@ class ReviewTools : McpToolset {
             } catch (failure: IOException) {
                 val code = failure.message?.takeIf { it == "STALE_CURSOR" || it == "INVALID_REQUEST" } ?: "READ_WRITE_ERROR"
                 buildJsonObject { put("error", code) }
+            }
+        }
+
+    private suspend fun changeRequest(project: Project, analysisId: String, change: (AnalysisSession) -> JsonObject): JsonObject {
+        if (!GrantSelection.supportsSelectionSharing()) return buildJsonObject { put("error", "UNSUPPORTED") }
+        val session = project.getService(AnalysisSession::class.java)
+        return try {
+            val result = withContext(Dispatchers.IO) { change(session) }
+            session.changedInBackground(analysisId)
+            result
+        } catch (failure: IOException) {
+            val exposed = setOf("INVALID_REQUEST", "INVALID_REFERENCE", "WRITE_NOT_GRANTED", "BUSY", "REVISION_CONFLICT",
+                "REQUEST_NOT_PENDING", "REQUEST_CONFLICT", "LEASE_EXPIRED", "LIMIT_EXCEEDED")
+            buildJsonObject { put("error", failure.message?.takeIf { it in exposed } ?: "READ_WRITE_ERROR") }
+        }
+    }
+
+    @McpTool
+    @McpDescription("Claim the single request explicitly approved for a cited reply. Keep the returned token private.")
+    suspend fun codeperch_analysis_claim(analysisId: String, requestId: String, clientId: String): String =
+        routed("analysisId", "requestId", "clientId") { project ->
+            changeRequest(project, analysisId) { session ->
+                val lease = session.store().claim(session.shared, analysisId, requestId, clientId)
+                buildJsonObject {
+                    put("leaseToken", lease.leaseToken())
+                    put("baseRevision", lease.baseRevision())
+                    put("expiresAt", java.time.Instant.ofEpochMilli(lease.expiresAt()).toString())
+                }
+            }
+        }
+
+    @McpTool
+    @McpDescription("Submit one cited interpretation (kind=finding) or follow-up (kind=followUp) for the leased question.")
+    suspend fun codeperch_analysis_apply(analysisId: String, requestId: String, leaseToken: String, baseRevision: Int,
+                                         proposalId: String, kind: String, evidenceId: String, text: String): String =
+        routed("analysisId", "requestId", "leaseToken", "baseRevision", "proposalId", "kind", "evidenceId", "text",
+            numbers = setOf("baseRevision")) { project ->
+            changeRequest(project, analysisId) { session ->
+                val ack = session.store().apply(session.shared, analysisId, requestId, leaseToken, baseRevision,
+                    proposalId, kind, evidenceId, text)
+                buildJsonObject {
+                    put("receiptId", ack.receiptId())
+                    put("resultId", ack.resultId())
+                    put("revision", ack.revision())
+                }
             }
         }
 

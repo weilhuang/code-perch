@@ -17,12 +17,18 @@ public final class ReviewStore {
     }
 
     private final PointerMove pointerMove;
+    private final java.time.Clock clock;
     private final Path analyses;
     public ReviewStore(Path privateConfig, Path projectRoot) throws IOException {
         this(privateConfig, projectRoot, ReviewStore::atomicMove);
     }
 
     ReviewStore(Path privateConfig, Path projectRoot, PointerMove pointerMove) throws IOException {
+        this(privateConfig, projectRoot, pointerMove, java.time.Clock.systemUTC());
+    }
+
+    ReviewStore(Path privateConfig, Path projectRoot, PointerMove pointerMove, java.time.Clock clock) throws IOException {
+        this.clock = clock;
         this.pointerMove = pointerMove;
         String key = SourceAnchor.digest(projectRoot.toRealPath().toString());
         analyses = privateConfig.resolve("codeperch-analysis/projects").resolve(key).resolve("analyses");
@@ -37,7 +43,7 @@ public final class ReviewStore {
     }
 
     private Path directory(String id) throws IOException {
-        if (!id.matches("[A-Za-z0-9_-]{1,96}")) throw new IOException("INVALID_ID");
+        if (id == null || !id.matches("[A-Za-z0-9_-]{1,96}")) throw new IOException("INVALID_ID");
         return analyses.resolve(id);
     }
 
@@ -45,15 +51,40 @@ public final class ReviewStore {
         return snapshot(id).review();
     }
 
-    public enum RequestState { PENDING, CANCELLED }
+    public enum RequestState { PENDING, CANCELLED, CLAIMED, APPLIED }
 
-    public record Request(String requestId, String questionId, RequestState state) {
-        public Request {
-            if (requestId == null || !requestId.matches("[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")
-                    || questionId == null || !questionId.matches("[A-Za-z0-9_-]{1,96}") || state == null)
+    public record Lease(String clientDigest, String tokenDigest, String grantId, long expiresAt, int baseRevision) {
+        public Lease {
+            if (!digest(clientDigest) || !digest(tokenDigest) || !identifier(grantId) || expiresAt < 1 || baseRevision < 1)
                 throw new IllegalArgumentException("INVALID_REQUEST");
         }
     }
+
+    public record Applied(String proposalId, String payloadDigest, String receiptId, String resultId, int revision) {
+        public Applied {
+            if (!identifier(proposalId) || !digest(payloadDigest) || !identifier(receiptId)
+                    || !identifier(resultId) || revision < 2) throw new IllegalArgumentException("INVALID_REQUEST");
+        }
+    }
+
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    public record Request(String requestId, String questionId, RequestState state, Lease lease, Applied applied) {
+        public Request(String requestId, String questionId, RequestState state) { this(requestId, questionId, state, null, null); }
+        public Request {
+            if (requestId == null || !requestId.matches("[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")
+                    || !identifier(questionId) || state == null
+                    || (state == RequestState.CLAIMED || state == RequestState.APPLIED) != (lease != null)
+                    || (state == RequestState.APPLIED) != (applied != null))
+                throw new IllegalArgumentException("INVALID_REQUEST");
+        }
+
+        public boolean available(long now) {
+            return state == RequestState.PENDING || (state == RequestState.CLAIMED && now >= lease.expiresAt());
+        }
+    }
+
+    private static boolean digest(String text) { return text != null && text.matches("[a-f0-9]{64}"); }
+    private static boolean identifier(String text) { return text != null && text.matches("[a-zA-Z0-9_-]{1,96}"); }
 
     public record Snapshot(Review review, List<Request> requests) {}
 
@@ -178,7 +209,7 @@ public final class ReviewStore {
             }
             var questions = next.questions().stream().map(Review.Question::id).collect(java.util.stream.Collectors.toSet());
             if (requests.stream().anyMatch(r -> !questions.contains(r.questionId()))) throw new IOException("INVALID_REFERENCE");
-            commit(dir, new LocalHead(1, hash, requests));
+            commit(dir, new LocalHead(previous == null ? 1 : previous.version(), hash, requests));
             return next;
         });
     }
@@ -199,15 +230,112 @@ public final class ReviewStore {
             var current = requests.stream().filter(r -> r.questionId().equals(question)).findFirst().orElse(null);
             if (!java.util.Objects.equals(expectedRequest, current == null ? null : current.requestId()))
                 throw new IOException("REQUEST_CONFLICT");
+            if (current != null && current.state() == RequestState.APPLIED) throw new IOException("REQUEST_ALREADY_APPLIED");
+            if (enqueue && current != null && current.state() == RequestState.CLAIMED) throw new IOException("REQUEST_CONFLICT");
             if (enqueue && current != null && current.state() == RequestState.PENDING) return old;
             if (!enqueue && current == null) throw new IOException("INVALID_REFERENCE");
             if (!enqueue && current.state() == RequestState.CANCELLED) return old;
             requests.remove(current);
             requests.add(enqueue ? pending(question) : new Request(current.requestId(), question, RequestState.CANCELLED));
-            var updated = new LocalHead(1, head.reviewHash(), requests);
+            var updated = new LocalHead(head.version(), head.reviewHash(), requests);
             commit(dir, updated);
             return new Snapshot(old.review(), updated.requests());
         });
+    }
+
+    public record Claimed(String leaseToken, int baseRevision, long expiresAt) {}
+    public record Receipt(String receiptId, String resultId, int revision) {}
+
+    private static Request request(LocalHead head, String requestId) throws IOException {
+        return head.requests().stream().filter(r -> r.requestId().equals(requestId)).findFirst()
+                .orElseThrow(() -> new IOException("INVALID_REFERENCE"));
+    }
+
+    private static LocalHead replace(LocalHead head, String hash, Request previous, Request next) {
+        var items = new java.util.ArrayList<>(head.requests());
+        items.set(items.indexOf(previous), next);
+        return new LocalHead(2, hash, items);
+    }
+
+    public Claimed claim(SharedReviews grants, String analysisId, String requestId, String clientId) throws IOException {
+        if (!identifier(clientId) || !identifier(requestId)) throw new IOException("INVALID_REQUEST");
+        var approved = grants.permit(analysisId, requestId);
+        Path dir = directory(analysisId);
+        return locked(dir, () -> {
+            var head = LocalHead.read(dir);
+            int base = snapshot(dir, head).review().revision();
+            if (base != approved.revision() || !approved.equals(grants.permit(analysisId, requestId))) throw new IOException("REVISION_CONFLICT");
+            var old = request(head, requestId);
+            long now = clock.millis();
+            if (!old.available(now)) throw new IOException(old.state() == RequestState.CLAIMED ? "BUSY" : "REQUEST_NOT_PENDING");
+            String token = java.util.UUID.randomUUID().toString();
+            var lease = new Lease(SourceAnchor.digest(clientId), SourceAnchor.digest(token), approved.grantId(), now + 120000, base);
+            var next = new Request(requestId, old.questionId(), RequestState.CLAIMED, lease, null);
+            commit(dir, replace(head, head.reviewHash(), old, next));
+            return new Claimed(token, base, lease.expiresAt());
+        });
+    }
+
+    public Receipt apply(SharedReviews grants, String analysisId, String requestId, String token, int base,
+                         String proposal, String kind, String evidence, String text) throws IOException {
+        if (!identifier(requestId) || !identifier(token) || !identifier(proposal) || !identifier(evidence) || base < 1
+                || !("finding".equals(kind) || "followUp".equals(kind)) || text == null || text.isBlank()
+                || text.length() > 4096 || !StandardCharsets.UTF_8.newEncoder().canEncode(text)) throw new IOException("INVALID_REQUEST");
+        Path dir = directory(analysisId);
+        String payload = SourceAnchor.digest(base + "\n" + kind + "\n" + evidence + "\n" + text);
+        String tokenDigest = SourceAnchor.digest(token);
+        // 旧租约可凭原凭证取回已提交的回执。未授权的失败对外不区分记录是否存在。
+        try {
+            grants.permit(analysisId, requestId);
+        } catch (IOException ungranted) {
+            LocalHead head;
+            try {
+                head = LocalHead.read(dir);
+            } catch (IOException unavailable) {
+                throw ungranted;
+            }
+            for (var row : head.requests()) {
+                if (row.requestId().equals(requestId) && row.lease() != null && row.lease().tokenDigest().equals(tokenDigest)) {
+                    if (row.applied() != null) return replay(row.applied(), proposal, payload);
+                    if (clock.millis() >= row.lease().expiresAt()) throw new IOException("LEASE_EXPIRED");
+                }
+            }
+            throw ungranted;
+        }
+        return locked(dir, () -> {
+            var head = LocalHead.read(dir);
+            var old = request(head, requestId);
+            if (old.lease() == null || !old.lease().tokenDigest().equals(tokenDigest)) throw new IOException("LEASE_EXPIRED");
+            if (old.applied() != null) return replay(old.applied(), proposal, payload);
+            if (clock.millis() >= old.lease().expiresAt()) throw new IOException("LEASE_EXPIRED");
+            var review = snapshot(dir, head).review();
+            var permit = grants.permit(analysisId, requestId);
+            if (!permit.grantId().equals(old.lease().grantId())) throw new IOException("LEASE_EXPIRED");
+            if (base != old.lease().baseRevision() || base != review.revision() || base != permit.revision())
+                throw new IOException("REVISION_CONFLICT");
+            var cited = review.evidence().getFirst();
+            var target = review.questions().stream().filter(q -> q.id().equals(old.questionId())).findFirst().orElseThrow();
+            if (!cited.id().equals(evidence) || !cited.anchorId().equals(target.anchorId())) throw new IOException("INVALID_REFERENCE");
+            boolean finding = kind.equals("finding");
+            if ((finding ? review.findings().size() : review.questions().size()) >= 200) throw new IOException("LIMIT_EXCEEDED");
+            var next = finding ? review.pin(target.id(), text) : review.follow(target.id(), text);
+            String result = finding ? next.findings().getLast().id() : next.questions().getLast().id();
+            var applied = new Applied(proposal, payload, java.util.UUID.randomUUID().toString(), result, next.revision());
+            var consumed = new Request(requestId, target.id(), RequestState.APPLIED, old.lease(), applied);
+            byte[] data = ReviewFile.encode(next);
+            String hash = SourceAnchor.digest(new String(data, StandardCharsets.UTF_8));
+            writeAtomic(dir.resolve(hash + ".json"), data);
+            writeAtomic(dir.resolve(hash + ".parent"), head.reviewHash().getBytes(StandardCharsets.US_ASCII));
+            if (clock.millis() >= old.lease().expiresAt()) throw new IOException("LEASE_EXPIRED");
+            if (!permit.equals(grants.permit(analysisId, requestId))) throw new IOException("WRITE_NOT_GRANTED");
+            commit(dir, replace(head, hash, old, consumed));
+            return new Receipt(applied.receiptId(), result, applied.revision());
+        });
+    }
+
+    private static Receipt replay(Applied accepted, String proposal, String payload) throws IOException {
+        if (!accepted.proposalId().equals(proposal) || !accepted.payloadDigest().equals(payload)) throw new IOException("REQUEST_CONFLICT");
+        return new Receipt(accepted.receiptId(), accepted.resultId(), accepted.revision());
     }
 
     private void commit(Path dir, LocalHead head) throws IOException {

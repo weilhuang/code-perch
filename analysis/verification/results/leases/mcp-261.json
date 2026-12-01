@@ -1,0 +1,77 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "d225530143838d25873d0203d114e64a89d13e706054067890a72b020d8613e2",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "mcp": {
+    "transport": "loopback Streamable HTTP",
+    "client": "deterministic fixture 1",
+    "actualAIClient": false,
+    "mcpVersion": "2025-06-18",
+    "protocolVersion": "1.0",
+    "tools": [
+      "codeperch_analysis_apply",
+      "codeperch_analysis_capabilities",
+      "codeperch_analysis_claim",
+      "codeperch_analysis_context",
+      "codeperch_analysis_create",
+      "codeperch_analysis_list",
+      "codeperch_analysis_read",
+      "codeperch_analysis_requests"
+    ],
+    "scenarios": [
+      "no grant",
+      "native approval",
+      "versioned projection",
+      "missing project",
+      "wrong project",
+      "read-only rejection",
+      "native write approval",
+      "create",
+      "replay",
+      "changed payload",
+      "consumed grant",
+      "editor focus retained",
+      "revoke",
+      "receipt after revoke",
+      "unshared review hidden",
+      "reviewed projection",
+      "stale cursor",
+      "scoped question",
+      "review access revoked"
+    ],
+    "range": [
+      4,
+      5
+    ],
+    "created": {
+      "analysisId": "mcp-11ffc198c2b377de8a0a75592c76799cdb9df9c7dd4a1d7d69ccbe9166994146",
+      "revision": 1
+    },
+    "reply": {
+      "receipt": {
+        "receiptId": "d717c607-7a79-4f86-9d11-4cd136f71479",
+        "resultId": "f-7ae613d3-316c-42b7-97bc-809a8ef12a10",
+        "revision": 2
+      },
+      "citedEvidence": "e1",
+      "readOnlyClaimRejected": true,
+      "foreignEvidenceRejected": true,
+      "editorFocusRetained": true,
+      "replayAfterRevoke": true,
+      "committedReplyRecovered": true
+    },
+    "queue": {
+      "approvedRequest": "46c3c6c6-bc55-4be2-820a-14c9a3332c9e",
+      "replacement": "ae697526-a2b8-494e-942f-84d155c48a39",
+      "cancelledRequestHidden": true,
+      "replacementNeedsApproval": true
+    },
+    "restart": [
+      "question restored",
+      "original lines copied",
+      "grant expired"
+    ]
+  }
+}

@@ -35,14 +35,15 @@ public final class SharedReviews {
             var local = snapshot.review();
             var safe = local.share(questions, findings);
             byte[] bytes = ReviewFile.encode(safe);
-            var pending = snapshot.requests().stream().filter(r -> r.state() == ReviewStore.RequestState.PENDING).toList();
+            var pending = snapshot.requests().stream().filter(r -> r.available(System.currentTimeMillis()))
+                    .map(r -> new ReviewStore.Request(r.requestId(), r.questionId(), ReviewStore.RequestState.PENDING)).toList();
             if (bytes.length + ReviewFile.JSON.writeValueAsBytes(pending).length > 32768) throw new IOException("LIMIT_EXCEEDED");
             return new Preview(safe.analysisId(), safe.revision(), new String(bytes, StandardCharsets.UTF_8), pending);
         }
     }
     public record Item(String analysisId, int revision, Instant expiresAt) {}
     public record Page(List<Item> items, String nextCursor) {}
-    private record Entry(Preview preview, Instant expiresAt) {}
+    private record Entry(Preview preview, Instant expiresAt, String writableRequest, String grantId) {}
 
     private final Clock clock;
     private final TreeMap<String, Entry> shared = new TreeMap<>();
@@ -51,10 +52,25 @@ public final class SharedReviews {
     public SharedReviews(Clock clock) { this.clock = clock; }
 
     public synchronized void allow(Preview preview) throws IOException {
+        allow(preview, null);
+    }
+
+    public synchronized void allow(Preview preview, String writableRequest) throws IOException {
         expire();
+        if (writableRequest != null && preview.pending.stream().noneMatch(r -> r.requestId().equals(writableRequest)))
+            throw new IOException("INVALID_REFERENCE");
         if (shared.size() >= 20 && !shared.containsKey(preview.analysisId())) throw new IOException("LIMIT_EXCEEDED");
-        shared.put(preview.analysisId(), new Entry(preview, clock.instant().plusSeconds(120)));
+        shared.put(preview.analysisId(), new Entry(preview, clock.instant().plusSeconds(120), writableRequest, UUID.randomUUID().toString()));
         changed();
+    }
+
+    record Permit(String grantId, int revision) {}
+
+    synchronized Permit permit(String analysisId, String requestId) throws IOException {
+        expire();
+        var entry = shared.get(analysisId);
+        if (entry == null || !requestId.equals(entry.writableRequest)) throw new IOException("WRITE_NOT_GRANTED");
+        return new Permit(entry.grantId, entry.preview.revision);
     }
 
     public synchronized Page list(String cursor) throws IOException {
@@ -92,9 +108,10 @@ public final class SharedReviews {
             if (preview.pending.isEmpty()) continue;
             var saved = store.snapshot(preview.analysisId);
             if (preview.revision != saved.review().revision()) continue;
-            var live = new java.util.HashSet<>(saved.requests());
+            var live = saved.requests().stream().filter(r -> r.available(clock.millis()))
+                    .map(ReviewStore.Request::requestId).collect(java.util.stream.Collectors.toSet());
             for (var approved : preview.pending) {
-                if (live.contains(approved))
+                if (live.contains(approved.requestId()))
                     items.add(new Available(preview.analysisId, preview.revision, approved.requestId(), approved.questionId()));
             }
         }

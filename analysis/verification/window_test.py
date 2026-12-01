@@ -169,7 +169,7 @@ with (run / "startup.txt").open("w") as log:
         if scenario == "no-mcp":
             record["disabledPlugin"] = "com.intellij.mcpServer"
         if scenario == "mcp":
-            record["mcp"] = mcp_test.verify(sdk, project, run, env, xdo, screen, wait_for, port)
+            record["mcp"] = mcp_test.verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible)
             if "created" in record["mcp"]:
                 from selection_test import verify_navigation
                 stop_ide(process)
@@ -182,8 +182,9 @@ with (run / "startup.txt").open("w") as log:
                 assert mcp_test.payload(client.call("codeperch_analysis_requests", {"projectPath": str(project)})) == {"items": []}
                 current = next((config / "codeperch-analysis/projects").glob("*/analyses/*/current"))
                 after = json.loads(current.read_text())["requests"][0]
-                assert after["requestId"] == record["mcp"]["queue"]["replacement"] and after["state"] == "PENDING"
-                record["mcp"]["queue"]["localPendingRecovered"] = True
+                assert after["requestId"] == record["mcp"]["queue"]["replacement"] and after["state"] == "APPLIED"
+                assert after["applied"]["receiptId"] == record["mcp"]["reply"]["receipt"]["receiptId"]
+                record["mcp"]["reply"]["committedReplyRecovered"] = True
                 record["mcp"]["restart"] = ["question restored", "original lines copied", "grant expired"]
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)

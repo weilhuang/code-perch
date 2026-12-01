@@ -13,7 +13,7 @@ import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 @Service(Service.Level.PROJECT)
-public final class AnalysisSession {
+public final class AnalysisSession implements com.intellij.openapi.Disposable {
     final org.codeperch.analysis.core.SelectionGrant grant = new org.codeperch.analysis.core.SelectionGrant(java.time.Clock.systemUTC());
     final org.codeperch.analysis.core.SharedReviews shared = new org.codeperch.analysis.core.SharedReviews(java.time.Clock.systemUTC());
     private final Project project;
@@ -21,6 +21,11 @@ public final class AnalysisSession {
     private String selected;
 
     public AnalysisSession(Project project) { this.project = project; }
+
+    @Override public void dispose() {
+        grant.revoke();
+        shared.revoke();
+    }
 
     Path root() throws IOException {
         if (project.getBasePath() == null) throw new IOException("UNBOUND_PROJECT");
@@ -39,6 +44,12 @@ public final class AnalysisSession {
     void createdInBackground(String id) {
         ApplicationManager.getApplication().invokeLater(() -> {
             if (!project.isDisposed() && panel != null) panel.addIfMissing(id);
+        });
+    }
+
+    void changedInBackground(String id) {
+        ApplicationManager.getApplication().invokeLater(() -> {
+            if (!project.isDisposed() && panel != null) panel.refreshIfSelected(id);
         });
     }
 

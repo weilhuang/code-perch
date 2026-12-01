@@ -9,7 +9,8 @@ import time
 from selection_test import click_text, click_command, committed_review
 
 OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context", "codeperch_analysis_create",
-              "codeperch_analysis_list", "codeperch_analysis_read", "codeperch_analysis_requests"}
+              "codeperch_analysis_list", "codeperch_analysis_read", "codeperch_analysis_requests",
+              "codeperch_analysis_claim", "codeperch_analysis_apply"}
 
 
 def prepare(config):
@@ -88,7 +89,7 @@ def payload(reply):
     return json.loads(value) if isinstance(value, str) else value
 
 
-def verify(sdk, project, run, env, xdo, screen, wait_for, port):
+def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     client = Client(port)
     hello = client.initialize()
     tools = client.rpc("tools/list", {})["result"]["tools"]
@@ -105,6 +106,10 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
         assert payload(client.call("codeperch_analysis_list", args)) == {"error": "UNSUPPORTED"}
         assert payload(client.call("codeperch_analysis_read", {**args, "analysisId": "fixture"})) == {"error": "UNSUPPORTED"}
         assert payload(client.call("codeperch_analysis_requests", args)) == {"error": "UNSUPPORTED"}
+        scope = {**args, "analysisId": "fixture", "requestId": "fixture"}
+        assert payload(client.call("codeperch_analysis_claim", {**scope, "clientId": "fixture"})) == {"error": "UNSUPPORTED"}
+        assert payload(client.call("codeperch_analysis_apply", {**scope, "baseRevision": 1, "leaseToken": "none",
+                    "proposalId": "p1", "kind": "finding", "evidenceId": "e1", "text": "fixture"})) == {"error": "UNSUPPORTED"}
         return {"selectionSharing": "UNSUPPORTED", "reason": advertised["missing"], "nativeCatalog": sorted(names),
                 "grantIssued": False, "actualAIClient": False}
     assert names == OPERATIONS, names
@@ -198,6 +203,8 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     pending = json.loads(current.read_text())["requests"][0]
     identity = {"analysisId": receipt["analysisId"], "revision": 1, "questionId": "q1", "requestId": pending["requestId"]}
     assert requests() == {"items": [identity]}
+    claim = lambda rid: payload(client.call("codeperch_analysis_claim", {**shared_args, "requestId": rid, "clientId": "fixture"}))
+    assert claim(pending["requestId"]) == {"error": "WRITE_NOT_GRANTED"}
     assert requests(analysisId=receipt["analysisId"]) == {"items": [identity]}
     assert requests(analysisId="different") == {"items": []}
     assert requests(cursor="unrelated") == {"error": "STALE_CURSOR"}
@@ -220,11 +227,47 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     wait_for(lambda: click_command(run, xdo, "Stop sharing reviews"), 30, "Review revocation missing")
     wait_for(lambda: not listing()["items"], 10, "Review remained listed")
     assert read() == {"error": "REVIEW_NOT_SHARED"}
+    new_id = replacement()
+    wait_for(lambda: click_command(run, xdo, "Share review with"), 30, "Reply sharing action missing")
+    wait_for(lambda: "public question" in screen().lower(), 25, "Public question prompt missing")
+    xdo("key", "ctrl+a")
+    xdo("type", "Explain the cited source condition.")
+    xdo("key", "Return")
+    wait_for(lambda: "cited interpretation" in screen().lower(), 25, "One-reply permission missing")
+    # 原生对话框初始焦点为取消，前一个按钮才授权一次回复。
+    xdo("key", "shift+Tab", "space")
+    wait_for(lambda: bool(requests()["items"]), 10, "Approved request missing")
+    # 先选择另一行，再让客户端写回。随后从编辑器直接复制，以区分先前剪贴板中的两行。
+    xdo("mousemove", "700", "165", "click", "1")
+    time.sleep(0.4)
+    xdo("key", "--delay", "160", "ctrl+Home", "Down", "Down", "Down", "Down", "Home", "shift+End")
+    lease = claim(new_id)
+    assert set(lease) == {"leaseToken", "expiresAt", "baseRevision"} and lease["baseRevision"] == 1
+    assert claim(new_id) == {"error": "BUSY"}
+    wait_for(lambda: panel_visible("Claimed until"), 20, "Lease not visible")
+    write = {**shared_args, "requestId": new_id, "leaseToken": lease["leaseToken"], "baseRevision": 1,
+             "proposalId": "proposal-one", "kind": "finding", "evidenceId": "e1", "text": "This version requires exactly one updated row."}
+    apply = lambda **extra: payload(client.call("codeperch_analysis_apply", {**write, **extra}))
+    assert apply(evidenceId="foreign") == {"error": "INVALID_REFERENCE"}
+    ack = apply()
+    assert set(ack) == {"receiptId", "resultId", "revision"} and ack["revision"] == 2, ack
+    wait_for(lambda: panel_visible("Client interpretation"), 25, "Cited interpretation absent")
+    xdo("key", "ctrl+c")
+    copied = subprocess.run(["java", str(helper)], text=True, capture_output=True, timeout=20, check=True)
+    assert copied.stdout.strip() == "return affectedRows == 1;", copied.stdout
+    saved = committed_review(current)
+    assert saved["revision"] == 2 and saved["findings"][0]["id"] == ack["resultId"] and saved["findings"][0]["evidenceIds"] == ["e1"]
+    assert lease["leaseToken"] not in current.read_text()
+    assert apply() == ack and apply(text="Different proposal") == {"error": "REQUEST_CONFLICT"}
+    wait_for(lambda: click_command(run, xdo, "Stop sharing reviews"), 30, "Reply revocation missing")
+    assert apply() == ack
     return {"transport": "loopback Streamable HTTP", "client": "deterministic fixture 1", "actualAIClient": False,
             "mcpVersion": hello["protocolVersion"], "protocolVersion": capabilities["protocolVersion"],
             "tools": sorted(OPERATIONS), "scenarios": ["no grant", "native approval", "versioned projection",
             "missing project", "wrong project", "read-only rejection", "native write approval", "create", "replay",
             "changed payload", "consumed grant", "editor focus retained", "revoke", "receipt after revoke",
             "unshared review hidden", "reviewed projection", "stale cursor", "scoped question", "review access revoked"], "range": [4, 5],
-            "created": receipt, "queue": {"approvedRequest": pending["requestId"], "replacement": replacement(),
+            "created": receipt, "reply": {"receipt": ack, "citedEvidence": "e1", "readOnlyClaimRejected": True,
+            "foreignEvidenceRejected": True, "editorFocusRetained": True, "replayAfterRevoke": True},
+            "queue": {"approvedRequest": pending["requestId"], "replacement": new_id,
             "cancelledRequestHidden": True, "replacementNeedsApproval": True}}

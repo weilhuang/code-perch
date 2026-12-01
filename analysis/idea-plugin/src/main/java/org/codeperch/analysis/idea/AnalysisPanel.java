@@ -25,6 +25,7 @@ final class AnalysisPanel extends JPanel {
     private final JPanel commands = new JPanel();
     private final JBScrollPane commandScroll = new JBScrollPane(commands);
     private Review review;
+    private final Timer leaseExpiry = new Timer(1, e -> { if (review != null && isShowing()) render(); });
     private String selectedText = "";
     private long generation;
     private String activeQuestion;
@@ -34,6 +35,7 @@ final class AnalysisPanel extends JPanel {
         super(new BorderLayout(4, 4));
         this.project = project;
         this.session = session;
+        leaseExpiry.setRepeats(false);
         setBorder(JBUI.Borders.empty(8));
         entries.getAccessibleContext().setAccessibleName(msg("reviews"));
         entries.addActionListener(event -> loadSelection());
@@ -86,7 +88,22 @@ final class AnalysisPanel extends JPanel {
         });
     }
 
+    void refreshIfSelected(String id) {
+        if (id.equals(entries.getSelectedItem())) loadSelection();
+    }
+
+    @Override public void removeNotify() {
+        leaseExpiry.stop();
+        super.removeNotify();
+    }
+
+    @Override public void addNotify() {
+        super.addNotify();
+        if (review != null) render();
+    }
+
     private void render() {
+        leaseExpiry.stop();
         var anchor = review.anchors().getFirst();
         var q = review.questions().stream().filter(item -> item.id().equals(activeQuestion)).findFirst().orElseThrow();
         var body = new StringBuilder(q.text()).append("\n\n")
@@ -94,7 +111,20 @@ final class AnalysisPanel extends JPanel {
                 .append("\n").append(anchor.contentBasis()).append(" · SHA-256 ").append(anchor.sha256())
                 .append("\n").append(msg("revision", review.revision()));
         var request = activeRequest();
-        if (request != null) body.append("\n").append(msg("request." + request.state()));
+        if (request != null) {
+            String state;
+            if (request.state() == ReviewStore.RequestState.CLAIMED) {
+                long remaining = request.lease().expiresAt() - System.currentTimeMillis();
+                if (remaining <= 0) state = msg("request.expired");
+                else {
+                    state = request.lease().baseRevision() != review.revision() ? msg("request.stale")
+                            : msg("request.CLAIMED", java.time.Instant.ofEpochMilli(request.lease().expiresAt()).toString());
+                    leaseExpiry.setInitialDelay((int) Math.min(120001, remaining + 1));
+                    leaseExpiry.restart();
+                }
+            } else state = msg("request." + request.state());
+            body.append("\n").append(state);
+        }
         if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
         if (!selectedText.isEmpty()) body.append("\n\n").append(selectedText);
         for (var f : review.findings()) {
@@ -105,9 +135,10 @@ final class AnalysisPanel extends JPanel {
         buttons();
     }
 
-    private static String findingText(Review.Finding f) {
+    private String findingText(Review.Finding f) {
         String assessment = f.reviewState() == null ? "" : " · " + msg("review." + f.reviewState());
-        return msg("finding." + f.status()) + assessment + " · " + f.evidenceIds().getFirst() + "\n" + f.text();
+        boolean client = requests.stream().anyMatch(r -> r.applied() != null && r.applied().resultId().equals(f.id()));
+        return (client ? msg("finding.client") : msg("finding." + f.status())) + assessment + " · " + f.evidenceIds().getFirst() + "\n" + f.text();
     }
 
     private void buttons() {
@@ -121,7 +152,8 @@ final class AnalysisPanel extends JPanel {
             if (review.revision() > 1) button("history", this::history);
             var request = activeRequest();
             boolean enqueue = request == null || request.state() == ReviewStore.RequestState.CANCELLED;
-            button(enqueue ? "request.queue" : "request.cancel", () -> changeRequest(request, enqueue));
+            if (request == null || request.state() != ReviewStore.RequestState.APPLIED)
+                button(enqueue ? "request.queue" : "request.cancel", () -> changeRequest(request, enqueue));
             button("share", () -> share(false));
             if (GrantSelection.supportsSelectionSharing() && com.intellij.openapi.actionSystem.ActionManager.getInstance()
                     .getAction("CodePerch.Analysis.Grant") != null) button("share.ai", () -> share(true));
@@ -282,6 +314,7 @@ final class AnalysisPanel extends JPanel {
     private void share(boolean toClient) {
         var item = review;
         var snapshot = new ReviewStore.Snapshot(item, requests);
+        var selectedRequest = activeRequest();
         String title = msg(toClient ? "share.ai" : "share");
         var publicQuestions = new java.util.ArrayList<String>();
         for (int i = 0; i < item.questions().size(); i++) {
@@ -307,12 +340,18 @@ final class AnalysisPanel extends JPanel {
                 }
                 var fields = new JTextArea(content.toString(), 16, 55);
                 fields.setEditable(false);
-                var prompt = new Object[]{msg("share.ai.scope"), new JBScrollPane(fields)};
-                var choices = new String[]{msg("share.ai.allow"), msg("cancel")};
-                if (JOptionPane.showOptionDialog(this, prompt, title, JOptionPane.DEFAULT_OPTION,
-                        JOptionPane.PLAIN_MESSAGE, null, choices, choices[1]) == 0) {
+                boolean offerReply = selectedRequest != null && preview.pending().stream()
+                        .anyMatch(r -> r.requestId().equals(selectedRequest.requestId()));
+                var prompt = new Object[]{msg("share.ai.scope"), new JBScrollPane(fields),
+                        offerReply ? new String[]{msg("reply.scope"), selectedRequest.requestId()} : ""};
+                String[] choices = offerReply
+                        ? new String[]{msg("share.ai.allow"), msg("reply.allow"), msg("cancel")}
+                        : new String[]{msg("share.ai.allow"), msg("cancel")};
+                int choice = JOptionPane.showOptionDialog(this, prompt, title, JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.PLAIN_MESSAGE, null, choices, choices[choices.length - 1]);
+                if (choice == 0 || (offerReply && choice == 1)) {
                     try {
-                        session.shared.allow(preview);
+                        session.shared.allow(preview, choice == 1 ? selectedRequest.requestId() : null);
                         buttons();
                     } catch (IOException limit) {
                         Messages.showErrorDialog(project, msg("error", "LIMIT_EXCEEDED"), title);

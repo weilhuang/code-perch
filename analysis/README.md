@@ -96,3 +96,14 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 本机 current 提交点同时保存修订摘要和请求状态。旧版的纯摘要指针可直接打开。已带队列的记录需要 0.1.6 或更高版本读取，分享文件仍使用 schema 1。授权、请求 ID 和队列状态均留在分享 JSON 和 Markdown 之外。
 
 向 AI 分享时，预览另列将公开的待处理请求 ID 和问题 ID。codeperch_analysis_requests 在已核对的项目内按页列出这些标识和修订，可选 analysisId 和 cursor，每页最多 20 条。取消、重新排队或修订变更后，旧授权不再列出相应请求。关闭 IDE 后本机队列仍在，客户端需要重新取得授权。
+
+## 领取请求与带引用的回复（0.1.7）
+
+在审查窗口选择待处理的问题，再选择“向 AI 分享审查记录”。确认“允许读取审查记录”时，客户端只能读取预览和请求目录。另选“允许一次带引用的回复”才授权客户端领取当前问题。其他问题继续按各自的授权处理。
+
+1. 客户端从 requests 取得当前请求 ID，从 read 取得本次公开的证据 ID。
+2. codeperch_analysis_claim 接收 projectPath、analysisId、requestId、clientId，返回私有 leaseToken、baseRevision 和 expiresAt。租约最多 120 秒，领取冲突返回 BUSY。丢失领取回包后可等待租约到期，并由用户重新确认已过期的共享授权。
+3. codeperch_analysis_apply 接收项目、分析、请求、租约、整数 baseRevision、proposalId、kind、evidenceId 及 text。finding 保存带来源引用的客户端推断，followUp 在该请求对应的问题上建立追问。文本上限 4096 个字符。错误引用、过时修订、取消和失效租约均会阻止写入。
+4. 新修订、请求消费和回执通过同一原子提交点保存。即使连接中断、授权撤销或项目重开，持原租约和完整原提案可取回同一 receiptId、resultId 与 revision。同键更改载荷会产生冲突。UI 显示领取截止时刻、待重审修订和已应用的回复。授权与租约均排除在导出文件之外。
+
+保存租约和回执时使用本机提交点版本 2。旧版摘要和 0.1.6 本地队列继续可读，分享文件仍为 schema 1。

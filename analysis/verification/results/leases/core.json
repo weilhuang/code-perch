@@ -1,0 +1,20 @@
+{
+  "coreTests": 29,
+  "cases": {
+    "PointerExitTest": [
+      "applicationConsumesTheRequestAtTheSameCommitAsItsFinding(boolean) committed=false",
+      "applicationConsumesTheRequestAtTheSameCommitAsItsFinding(boolean) committed=true",
+      "onlyCommittedCreationCanBeReplayedAfterProcessExit(boolean) committed=false",
+      "onlyCommittedCreationCanBeReplayedAfterProcessExit(boolean) committed=true",
+      "cancelledRequestAndReviewRecoverFromOnePointer(boolean) committed=false",
+      "cancelledRequestAndReviewRecoverFromOnePointer(boolean) committed=true"
+    ],
+    "LeasedReplyTest": [
+      "followUpUsesTheLeasedQuestionAsParent()",
+      "second writer while claim is committing",
+      "second writer while apply is committing",
+      "expiryRevocationAndRevisionDriftPreventWrites()",
+      "replyRequiresWriteApprovalAndExactlyOneCitedRevision()"
+    ]
+  }
+}

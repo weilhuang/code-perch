@@ -51,6 +51,32 @@ public class PointerExitTest {
                 recovered.requests().getFirst().state());
     }
 
+    @ParameterizedTest(name = "{displayName} committed={0}")
+    @ValueSource(booleans = {false, true})
+    void applicationConsumesTheRequestAtTheSameCommitAsItsFinding(boolean committed) throws Exception {
+        interrupted("apply", committed);
+        Path retained = project.resolve("client-retry.tmp");
+        String token = Files.readString(retained);
+        Files.delete(retained);
+        var store = new ReviewStore(project, project);
+        String id = store.ids().getFirst();
+        var snapshot = store.snapshot(id);
+        var row = snapshot.requests().getFirst();
+        assertEquals(committed ? 2 : 1, snapshot.review().revision());
+        assertEquals(committed ? 1 : 0, snapshot.review().findings().size());
+        assertEquals(committed ? ReviewStore.RequestState.APPLIED : ReviewStore.RequestState.CLAIMED, row.state());
+        var empty = new SharedReviews(Clock.systemUTC());
+        if (committed) {
+            var receipt = store.apply(empty, id, row.requestId(), token, 1, "p", "finding", "e1", "Source interpretation");
+            assertEquals(row.applied().receiptId(), receipt.receiptId());
+            assertEquals(snapshot.review().findings().getFirst().id(), receipt.resultId());
+        } else {
+            assertEquals("WRITE_NOT_GRANTED", assertThrows(IOException.class,
+                    () -> store.apply(empty, id, row.requestId(), token, 1, "p", "finding", "e1", "Source interpretation")).getMessage());
+        }
+        assertEquals(snapshot.review().revision(), store.history(id).size());
+    }
+
     private void interrupted(String operation, boolean committed) throws Exception {
         Path bin = Path.of(System.getProperty("java.home"), "bin");
         String java = bin.resolve(Files.isRegularFile(bin.resolve("java.exe")) ? "java.exe" : "java").toString();
@@ -71,6 +97,19 @@ public class PointerExitTest {
             if (commit) Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             Runtime.getRuntime().halt(73);
         });
+        if (args[2].equals("apply")) {
+            var normal = new ReviewStore(root, root);
+            var review = normal.saveQuestion(Review.create(SOURCE, "fixture?"), 0, "");
+            var snap = normal.snapshot(review.analysisId());
+            String request = snap.requests().getFirst().requestId();
+            var grants = new SharedReviews(Clock.systemUTC());
+            grants.allow(SharedReviews.Preview.prepare(snap, java.util.List.of("public?"), java.util.List.of()), request);
+            var lease = normal.claim(grants, review.analysisId(), request, "fixture");
+            // 模拟客户端在 IDE 外保留回执重试所需的凭证。仅使用 JUnit 临时目录。
+            Files.writeString(root.resolve("client-retry.tmp"), lease.leaseToken());
+            store.apply(grants, review.analysisId(), request, lease.leaseToken(), 1, "p", "finding", "e1", "Source interpretation");
+            throw new AssertionError("Expected process exit during apply");
+        }
         if (args[2].equals("cancel")) {
             String id = store.ids().getFirst();
             var pending = store.snapshot(id).requests().getFirst();
