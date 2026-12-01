@@ -156,7 +156,7 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 
 打开 CodePerch 窗口的“运行记录 / Recordings”，选择本机的 OTLP JSON（resourceSpans）或 JFR 文件。每份文件以类型和 SHA-256 标识。OTLP 只保存 trace/span 父子、时钟、状态、丢失标记及允许的操作和行数；JFR 按文件内的事件类型统计数量和时间范围。界面标出来源 JVM 尚未验证。选择两份 OTLP 中的 trace，可对照首个已观察到的更新行数、操作或状态差异。单文件上限 64 MiB。
 
-自建 order-telemetry 夹具使用两条 H2 内存库连接、OpenTelemetry Java SDK 导出器和 JDK Flight Recorder。运行 `./gradlew :fixtures:order-telemetry:run --args="/tmp/order-example"` 生成 A/B/C 三次尝试及 JFR；使用新的输出目录。加入 `--omit-row-counts` 可复验缺少具体行数时的降级。
+自建 order-telemetry 夹具使用SQLite 文件 orders.sqlite、独立写连接和只读观察连接、OpenTelemetry Java SDK 导出器和 JDK Flight Recorder。运行 `./gradlew :fixtures:order-telemetry:run --args="/tmp/order-example"` 生成 A/B/C 三次尝试及 JFR；使用新的输出目录。加入 `--omit-row-counts` 可复验缺少具体行数时的降级。
 
 在同意采集当前本机 Debug 帧后，插件也会用该帧声明类的完整名称查询同一 JVM 已加载的定义。历史窗口列出类对象标识与加载器标识，标出选中帧的定义。最多展示 20 项，历史记录保留采集时刻。
 
@@ -185,3 +185,5 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 原生 Java Diff 问题可用“查看已保存行中的调用”按原侧的文本查找声明。候选项显示当前调用模块和可解析的库版本。该操作只读取保存范围、打开使用者选定的声明。运行 `-PreviewScenario=reviewed-calls` 可复验修改当前重载后返回历史调用的过程。
 
 两个模块共用同一个 sources JAR 时，在库源码行上追问会列出实际挂载该来源的模块。选择后，项目重开和导入均按模块、制品与源码条目摘要定位。取消选择会保留当前问题修订。
+
+使用 `-PreviewScenario=recording-coverage` 可复测订单对照和导入范围。夹具通过 SQLite JDBC 3.54.1.0 创建新的 orders.sqlite 文件，按租户与主键查询。观察连接使用 SQLite URI 的 `mode=ro`。场景另编译一个独立构建并生成只有批次总数的 JFR，验收界面分别保留文件身份和事件计数。

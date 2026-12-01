@@ -4,7 +4,7 @@ dependencies {
     implementation project(':fixtures:order-review')
     implementation 'io.opentelemetry:opentelemetry-sdk:1.68.0'
     implementation 'io.opentelemetry:opentelemetry-exporter-logging-otlp:1.68.0'
-    runtimeOnly 'com.h2database:h2:2.5.252'
+    runtimeOnly 'org.xerial:sqlite-jdbc:3.54.1.0'
 }
 
 // 将编译输入的摘要内联到夹具主类；运行回执已经分别核对该类和导出文件的字节。

@@ -12,7 +12,7 @@ import java.sql.*;
 import java.util.*;
 import java.util.logging.*;
 
-/** 仅使用进程内 H2 和两条独立连接。OTLP 来源于 Java SDK 的正式导出器。 */
+/** SQLite 夹具使用独立写连接和只读观察连接。OTLP 来源于 Java SDK 的正式导出器。 */
 public final class OrderTelemetry {
     @Name("demo.CodePerchOrderStep") @Label("Fixture order step")
     static class StepEvent extends Event { String operation; String traceId; String spanId; }
@@ -61,11 +61,32 @@ public final class OrderTelemetry {
         }
     }
 
+    private static final class BeforeCommit extends SQLException {
+        final int rows;
+        final String appState, otherState;
+        BeforeCommit(int rows, String appState, String otherState) {
+            super("Fixture failure before commit");
+            this.rows = rows;
+            this.appState = appState;
+            this.otherState = otherState;
+        }
+    }
+
     private Outcome attempt(String label, int order, boolean fail) throws SQLException {
+        try {
+            return payment(label, order, fail);
+        } catch (BeforeCommit expected) {
+            // 根 span 已因真实异常退出；观察者在回滚后重新读取。
+            return new Outcome(label, expected.rows, expected.appState, expected.otherState,
+                    state(observer, order), receipts);
+        }
+    }
+
+    private Outcome payment(String label, int order, boolean fail) throws SQLException {
         return step("applyPayment", root -> {
             int affected = step("markPaid", update -> {
                 try (var stmt = app.prepareStatement("UPDATE orders SET state='PAID' WHERE tenant=? AND id=? AND state='PENDING'")) {
-                    stmt.setInt(1, 1); stmt.setInt(2, order);
+                    stmt.setString(1, "training"); stmt.setInt(2, order);
                     int rows = stmt.executeUpdate();
                     if (includeCounts) update.setAttribute("app.order.rows_affected", (long) rows);
                     return rows;
@@ -73,30 +94,34 @@ public final class OrderTelemetry {
             });
             String local = state(app, order), other = state(observer, order);
             try {
-                if (fail) throw new SQLException("Fixture failure before commit");
+                if (fail) throw new BeforeCommit(affected, local, other);
                 step("commit", s -> { app.commit(); return null; });
                 if (ReceiptPolicy.shouldRecord(affected)) step("recordReceipt", s -> ++receipts);
             } catch (SQLException failure) {
                 step("rollback", s -> { app.rollback(); return null; });
-                root.setStatus(StatusCode.ERROR);
-                if (!fail) throw failure;
+                throw failure;
             }
             return new Outcome(label, affected, local, other, state(observer, order), receipts);
         });
     }
 
     private static String state(Connection connection, int id) throws SQLException {
-        try (var stmt = connection.prepareStatement("SELECT state FROM orders WHERE tenant=1 AND id=?")) {
+        try (var stmt = connection.prepareStatement("SELECT state FROM orders WHERE tenant='training' AND id=?")) {
             stmt.setInt(1, id);
             try (var row = stmt.executeQuery()) { if (!row.next()) throw new SQLException("Missing fixture row"); return row.getString(1); }
         }
+    }
+
+    static Connection observer(Path database) throws SQLException {
+        return DriverManager.getConnection("jdbc:sqlite:" + database.toUri().toASCIIString() + "?mode=ro");
     }
 
     public static List<Outcome> generate(Path output, boolean counts) throws Exception {
         Files.createDirectories(output);
         for (String file : List.of("A.json", "B.json", "C.json", "orders.jfr"))
             if (Files.exists(output.resolve(file))) throw new FileAlreadyExistsException(file);
-        String url = "jdbc:h2:mem:fixture_" + UUID.randomUUID();
+        Path database = Files.createFile(output.resolve("orders.sqlite"));
+        String url = "jdbc:sqlite:" + database.toUri().toASCIIString() + "?mode=rw";
         var batches = new ArrayList<String>();
         var logger = Logger.getLogger(OtlpJsonLoggingSpanExporter.class.getName());
         var collector = new Handler() {
@@ -108,12 +133,12 @@ public final class OrderTelemetry {
             boolean previous = logger.getUseParentHandlers();
             logger.setUseParentHandlers(false); logger.addHandler(collector);
             try (var provider = SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(OtlpJsonLoggingSpanExporter.create())).build();
-                 var recording = new Recording(); var app = DriverManager.getConnection(url); var observer = DriverManager.getConnection(url)) {
+                 var recording = new Recording(); var app = DriverManager.getConnection(url); var observer = observer(database)) {
                 recording.enable(StepEvent.class).withoutStackTrace();
                 recording.start();
                 try (var setup = app.createStatement()) {
-                    setup.execute("CREATE TABLE orders(tenant INT,id INT,state VARCHAR(12),PRIMARY KEY(tenant,id))");
-                    setup.execute("INSERT INTO orders VALUES(1,1001,'PENDING'),(1,1002,'PENDING'),(2,1001,'PENDING')");
+                    setup.execute("CREATE TABLE orders(tenant TEXT NOT NULL,id INTEGER NOT NULL,state TEXT NOT NULL,PRIMARY KEY(tenant,id))");
+                    setup.execute("INSERT INTO orders VALUES('training',1001,'PENDING'),('training',1002,'PENDING'),('other',1001,'PENDING')");
                 }
                 app.setAutoCommit(false);
                 var fixture = new OrderTelemetry(provider.get("codeperch-fixture"), app, observer, counts);
@@ -127,7 +152,7 @@ public final class OrderTelemetry {
                 }
                 recording.stop();
                 recording.dump(output.resolve("orders.jfr"));
-                try (var check = observer.createStatement(); var rows = check.executeQuery("SELECT state FROM orders WHERE tenant=2 AND id=1001")) {
+                try (var check = observer.createStatement(); var rows = check.executeQuery("SELECT state FROM orders WHERE tenant='other' AND id=1001")) {
                     if (!rows.next() || !"PENDING".equals(rows.getString(1))) throw new IllegalStateException("Fixture tenant crossed");
                 }
                 return List.copyOf(results);

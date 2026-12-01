@@ -1,0 +1,64 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "c9aea55d7285ad5aa669e02330b7c711f31b8a8d289f2f64f1395f4e79a61c6b",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "sourceCoverage": {
+    "localClassSha256": "072df8c014a120a6cae1a83587102bac2a0d30d65a4ec43219f4289cb76dda6b",
+    "localRun": "5e51f1c7-755c-4a17-87bd-b43846bbf693",
+    "foreignClassSha256": "a7f5020f9e48ac0b86ab14f186bd51d90121a43d47ac3ddff4e323166d20ed45",
+    "foreignImport": "18ee249d1ae7bc35d6f82d40ecd1243acd6225e50e7dc26cbd1e5355346edfce",
+    "foreignBinding": "UNVERIFIED",
+    "aggregateFileSha256": "939eb1f54dae6d447db4c871018e2451b0966304247ba1db9bcf0091d5e57046",
+    "aggregateEvents": 2,
+    "attributedRequests": 0,
+    "attempts": {
+      "A.json": {
+        "sha256": "e0d5768b617feac47b5dc4caaf17864b7fbac69c53ae58b2844f136d0d40ab0a",
+        "spans": 4,
+        "rows": 1,
+        "traceId": "cc8fd806b59b7d85d9adbfbc58fdef69"
+      },
+      "B.json": {
+        "sha256": "c77be0a9cde617b7dd439ab029e4855af8dadf380407cf0d30bb852040228839",
+        "spans": 3,
+        "rows": 0,
+        "traceId": "93359a9bdfcfa0822a29cd2440e5d254"
+      },
+      "C.json": {
+        "sha256": "c78d6cf9d817525246f5c6ce79095f9ebc6cdcc4eb9aaca704a2c684e2b6f715",
+        "spans": 3,
+        "rows": 1,
+        "traceId": "87a8a313e3c19a1e7b29eb07bc685627"
+      },
+      "orders.jfr": {
+        "sha256": "a6277af055435638ba54828f87eb1202d9be58f2f961289a2fa6299e3af3776a",
+        "observedSteps": 10,
+        "requestAttribution": false
+      }
+    },
+    "cRootStatus": "ERROR",
+    "cComparedToA": [
+      "rollback",
+      "commit"
+    ],
+    "readOnlyStatesAfterEnd": [
+      [
+        "other",
+        1001,
+        "PENDING"
+      ],
+      [
+        "training",
+        1001,
+        "PAID"
+      ],
+      [
+        "training",
+        1002,
+        "PENDING"
+      ]
+    ]
+  }
+}

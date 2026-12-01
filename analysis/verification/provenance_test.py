@@ -1,4 +1,4 @@
-"""从 IDEA 启动独立的 H2/OTLP/JFR 夹具，从磁盘导入并核实来源回执。"""
+"""从 IDEA 启动独立的 SQLite/OTLP/JFR 夹具，从磁盘导入并核实来源回执。"""
 import hashlib
 import json
 import os

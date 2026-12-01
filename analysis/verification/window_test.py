@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
-                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
+                    "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
@@ -72,9 +72,12 @@ if scenario in ("frame", "exception-all", "exception-thread"):
     import frame_test
     frame_policy = {"exception-all":"ALL", "exception-thread":"THREAD"}.get(scenario)
     frame_test.prepare(project, config, frame_policy)
-if scenario in ("provenance", "runtime-review", "runtime-site"):
+if scenario in ("provenance", "runtime-review", "runtime-site", "recording-coverage"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
+    if scenario == "recording-coverage":
+        import recording_coverage_test
+        external_recordings = recording_coverage_test.prepare(run)
 if scenario in ("recordings", "missing-batch", "missing-counts"):
     import recording_test
     recording_inputs = recording_test.prepare(run, config, scenario != "missing-counts")
@@ -394,6 +397,8 @@ with (run / "startup.txt").open("w") as log:
                     xdo("mousemove", "1158", "596", "click", "1")
                 wait_for(lambda: "SOURCE_DRIFT" in screen().upper(), 35, "Changed source was accepted")
                 record["changedSite"] = "SOURCE_DRIFT"
+        if scenario == "recording-coverage":
+            record["sourceCoverage"] = recording_coverage_test.verify(fixture_recordings, external_recordings, run, xdo, screen, wait_for)
         if scenario == "provenance":
             record["provenance"] = provenance_test.verify(fixture_recordings, run, xdo, screen, wait_for)
             stop_ide(process)
