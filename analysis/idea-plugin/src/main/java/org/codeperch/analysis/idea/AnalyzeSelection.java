@@ -1,0 +1,51 @@
+package org.codeperch.analysis.idea;
+
+import com.intellij.openapi.actionSystem.*;
+import com.intellij.openapi.project.DumbAwareAction;
+import com.intellij.openapi.ui.Messages;
+import com.intellij.openapi.wm.ToolWindowManager;
+import org.codeperch.analysis.core.*;
+import org.jetbrains.annotations.NotNull;
+import java.nio.file.Path;
+
+public final class AnalyzeSelection extends DumbAwareAction {
+    @Override public @NotNull ActionUpdateThread getActionUpdateThread() { return ActionUpdateThread.BGT; }
+
+    @Override public void update(@NotNull AnActionEvent event) {
+        var file = event.getData(CommonDataKeys.VIRTUAL_FILE);
+        var editor = event.getData(CommonDataKeys.EDITOR);
+        event.getPresentation().setEnabledAndVisible(event.getProject() != null && file != null && file.isInLocalFileSystem()
+                && "java".equalsIgnoreCase(file.getExtension()) && editor != null && editor.getSelectionModel().hasSelection());
+    }
+
+    @Override public void actionPerformed(@NotNull AnActionEvent event) {
+        var project = event.getProject();
+        var editor = event.getData(CommonDataKeys.EDITOR);
+        var file = event.getData(CommonDataKeys.VIRTUAL_FILE);
+        if (project == null || file == null || editor == null || !file.isInLocalFileSystem()
+                || !"java".equalsIgnoreCase(file.getExtension())) return;
+        var doc = editor.getDocument();
+        var selection = editor.getSelectionModel();
+        if (!selection.hasSelection()) return;
+        int start = selection.getSelectionStart(), end = selection.getSelectionEnd();
+        if (doc.getTextLength() > SourceAnchor.MAX_BYTES || end - start > 16384) {
+            Messages.showErrorDialog(project, AnalysisWindow.msg("error", "LIMIT_EXCEEDED"), "CodePerch");
+            return;
+        }
+        // 在弹出输入框前冻结 Document，避免异步编辑改变本次选择。
+        var frozen = doc.getImmutableCharSequence();
+        int first = doc.getLineNumber(start) + 1, last = doc.getLineNumber(end - 1) + 1;
+        String question = Messages.showInputDialog(project, AnalysisWindow.msg("question"), "CodePerch", null);
+        if (question == null || question.isBlank()) return;
+        var session = project.getService(AnalysisSession.class);
+        Path path = file.toNioPath();
+        session.work(() -> {
+            var anchor = SourceAnchor.capture(session.root(), path, frozen.toString(), first, last);
+            return session.store().save(Review.create(anchor, question), 0, frozen.subSequence(start, end).toString());
+        }, result -> {
+            session.select(result.analysisId());
+            var window = ToolWindowManager.getInstance(project).getToolWindow(AnalysisWindow.ID);
+            if (window != null) window.show(null);
+        });
+    }
+}

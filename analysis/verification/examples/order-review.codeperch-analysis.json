@@ -1,0 +1,40 @@
+{
+  "kind" : "codeperch.analysis",
+  "schemaVersion" : 1,
+  "analysisId" : "8d3cc32f-bbfb-451c-9ac8-9fbd7d180b23",
+  "revision" : 2,
+  "rootQuestionId" : "q1",
+  "questions" : [ {
+    "id" : "q1",
+    "text" : "When does the policy record a receipt?",
+    "anchorId" : "a1",
+    "parentId" : null
+  } ],
+  "anchors" : [ {
+    "id" : "a1",
+    "type" : "WORKTREE",
+    "root" : "project",
+    "path" : "src/main/java/demo/ReceiptPolicy.java",
+    "contentBasis" : "DOCUMENT_UTF8",
+    "sha256" : "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+    "fromLine" : 4,
+    "toLine" : 5
+  } ],
+  "evidence" : [ {
+    "id" : "e1",
+    "kind" : "SOURCE",
+    "origin" : "WORKTREE",
+    "anchorId" : "a1",
+    "scope" : "selected lines",
+    "completeness" : "COMPLETE",
+    "observedAt" : "2026-12-01T07:22:18.370675120Z",
+    "summary" : "Versioned source selection"
+  } ],
+  "findings" : [ {
+    "id" : "f1",
+    "questionId" : "q1",
+    "status" : "INFERRED",
+    "text" : "The source tests for exactly one affected row.",
+    "evidenceIds" : [ "e1" ]
+  } ]
+}

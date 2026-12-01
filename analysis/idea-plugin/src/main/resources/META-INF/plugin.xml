@@ -11,5 +11,8 @@
     </extensions>
     <actions>
         <action id="CodePerch.Analysis.Open" class="org.codeperch.analysis.idea.OpenAnalysis"/>
+        <action id="CodePerch.Analysis.Selection" class="org.codeperch.analysis.idea.AnalyzeSelection">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
     </actions>
 </idea-plugin>

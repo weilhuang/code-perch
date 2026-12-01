@@ -1,0 +1,59 @@
+package org.codeperch.analysis.idea;
+
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.PathManager;
+import com.intellij.openapi.components.Service;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.Messages;
+import com.intellij.util.concurrency.AppExecutorUtil;
+import org.codeperch.analysis.core.ReviewStore;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+
+@Service(Service.Level.PROJECT)
+public final class AnalysisSession {
+    private final Project project;
+    private AnalysisPanel panel;
+    private String selected;
+
+    public AnalysisSession(Project project) { this.project = project; }
+
+    Path root() throws IOException {
+        if (project.getBasePath() == null) throw new IOException("UNBOUND_PROJECT");
+        return Path.of(project.getBasePath());
+    }
+
+    ReviewStore store() throws IOException {
+        return new ReviewStore(Path.of(PathManager.getConfigPath()), root());
+    }
+
+    void attach(AnalysisPanel next) {
+        panel = next;
+        panel.reload(selected);
+    }
+
+    void select(String id) {
+        selected = id;
+        if (panel != null) panel.reload(id);
+    }
+
+    <T> void work(Callable<T> operation, Consumer<T> callback) {
+        AppExecutorUtil.getAppExecutorService().execute(() -> {
+            try {
+                T result = operation.call();
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!project.isDisposed()) callback.accept(result);
+                });
+            } catch (Exception error) {
+                String code = error.getMessage();
+                String key = code != null && code.matches("[A-Z_]+") ? code : "READ_WRITE_ERROR";
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!project.isDisposed()) Messages.showErrorDialog(project,
+                            AnalysisWindow.msg("error", key), "CodePerch");
+                });
+            }
+        });
+    }
+}

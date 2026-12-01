@@ -1,0 +1,77 @@
+package org.codeperch.analysis.core;
+
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.StreamReadConstraints;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+
+/** 导入前先核对预算、协议和引用，再交给本机存储。 */
+public final class ReviewFile {
+    public static final int MAX_SIZE = 1024 * 1024;
+    private static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
+                    .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                    .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(12).maxStringLength(8192).build()).build())
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS).build();
+
+    private ReviewFile() {}
+
+    public static Review read(Path file) throws IOException {
+        try (InputStream input = Files.newInputStream(file)) {
+            byte[] data = input.readNBytes(MAX_SIZE + 1);
+            if (data.length > MAX_SIZE) throw new IOException("LIMIT_EXCEEDED");
+            var node = JSON.readTree(data);
+            if (node == null || !node.path("schemaVersion").isInt() || node.path("schemaVersion").intValue() != 1
+                    || !"codeperch.analysis".equals(node.path("kind").textValue())) throw new IOException("UNSUPPORTED_SCHEMA");
+            try {
+                var review = JSON.treeToValue(node, Review.class);
+                validate(review);
+                return review;
+            } catch (IllegalArgumentException | NullPointerException | java.time.DateTimeException invalid) {
+                throw new IOException("INVALID_RECORD");
+            }
+        }
+    }
+
+    public static byte[] encode(Review review) throws IOException {
+        validate(review);
+        byte[] bytes = JSON.writerWithDefaultPrettyPrinter().writeValueAsBytes(review);
+        if (bytes.length > MAX_SIZE) throw new IOException("LIMIT_EXCEEDED");
+        return bytes;
+    }
+
+    public static void validate(Review r) {
+        require("codeperch.analysis".equals(r.kind()) && r.schemaVersion() == 1
+                && r.revision() >= 1 && id(r.analysisId()) && r.questions().size() == 1
+                && r.anchors().size() == 1 && r.evidence().size() == 1 && r.findings().size() <= 200);
+        var q = r.questions().getFirst();
+        var a = r.anchors().getFirst();
+        var e = r.evidence().getFirst();
+        a.source();
+        require(id(q.id()) && id(a.id()) && id(e.id()) && id(a.root()) && text(q.text()) && q.parentId() == null
+                && q.id().equals(r.rootQuestionId()) && a.id().equals(q.anchorId()) && a.id().equals(e.anchorId()));
+        require("WORKTREE".equals(a.type()) && Set.of("DOCUMENT_UTF8", "DISK_BYTES").contains(a.contentBasis())
+                && "SOURCE".equals(e.kind()) && a.type().equals(e.origin()) && "COMPLETE".equals(e.completeness())
+                && text(e.summary()) && text(e.scope()));
+        Instant.parse(e.observedAt());
+        var seen = new HashSet<String>();
+        for (var f : r.findings()) {
+            require(id(f.id()) && seen.add(f.id()) && q.id().equals(f.questionId()) && text(f.text())
+                    && Set.of("SOURCE_VERIFIED", "INFERRED").contains(f.status()) && java.util.List.of(e.id()).equals(f.evidenceIds()));
+        }
+    }
+
+    private static boolean id(String s) { return s != null && s.matches("[A-Za-z0-9_-]{1,96}"); }
+    private static boolean text(String s) { return s != null && !s.isBlank() && s.length() <= 4096; }
+    private static void require(boolean ok) { if (!ok) throw new IllegalArgumentException("INVALID_REFERENCE"); }
+}

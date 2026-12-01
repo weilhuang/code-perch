@@ -1,0 +1,16 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "fc2e11cb0bd317bce5183bd033c7c0f6d77e17bc19bf543aa359c7a4760c68f4",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "review": [
+    "capture",
+    "pin",
+    "redacted-export",
+    "restart",
+    "original-range",
+    "rebound-import",
+    "imported-range"
+  ]
+}

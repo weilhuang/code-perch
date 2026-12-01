@@ -13,7 +13,7 @@ import tempfile
 import time
 import zipfile
 
-sdk, archive, output = map(lambda name: Path(name).resolve(), sys.argv[1:])
+sdk, archive, output = map(lambda name: Path(name).resolve(), sys.argv[1:4])
 output.mkdir(parents=True, exist_ok=True)
 run = Path(tempfile.mkdtemp(prefix="install-", dir=output))
 config = run / "config"
@@ -87,40 +87,67 @@ def menu_word(label, x_min, x_max):
             return True
     return False
 
-with (run / "startup.txt").open("w") as log:
-    process = subprocess.Popen([sdk / "bin/idea", project], env=env, stdout=log, stderr=log, start_new_session=True)
-    try:
-        wait_for(project_window, 180, "Project window missing")
-        time.sleep(5)
-        if "Islands Theme" in screen() or "Quick Tour" in screen():
-            xdo("mousemove", "720", "650", "click", "1")
-        opened = False
-        for attempt in range(4):
-            xdo("key", "Escape", "Escape")
-            xdo("mousemove", "127", "37", "click", "1")
-            time.sleep(0.6)
-            xdo("mousemove", "184", "72")
+def open_window(expected):
+    wait_for(project_window, 180, "Project window missing")
+    time.sleep(5)
+    if "Islands Theme" in screen() or "Quick Tour" in screen():
+        xdo("mousemove", "720", "650", "click", "1")
+    if expected in screen():
+        return
+    opened = False
+    for attempt in range(4):
+        xdo("key", "Escape", "Escape")
+        xdo("mousemove", "127", "37", "click", "1")
+        time.sleep(0.6)
+        xdo("mousemove", "184", "72")
+        time.sleep(1)
+        if menu_word("CodePerch", 250, 650):
+            xdo("click", "1")
             time.sleep(1)
-            if menu_word("CodePerch", 250, 650):
-                xdo("click", "1")
-                time.sleep(1)
-                if "No saved questions" in screen():
-                    opened = True
-                    break
-            time.sleep(2)
-        if not opened:
-            raise RuntimeError(f"CodePerch tool window missing: {run}")
+            if expected in screen():
+                opened = True
+                break
+        time.sleep(2)
+    if not opened:
+        raise RuntimeError(f"CodePerch tool window missing: {run}")
+
+def launch(folder, log):
+    return subprocess.Popen([sdk / "bin/idea", folder], env=env, stdout=log, stderr=log, start_new_session=True)
+
+def stop_ide(instance):
+    if instance.poll() is None:
+        os.killpg(instance.pid, signal.SIGTERM)
+        try:
+            instance.wait(20)
+        except subprocess.TimeoutExpired:
+            os.killpg(instance.pid, signal.SIGKILL)
+            instance.wait(10)
+
+with (run / "startup.txt").open("w") as log:
+    process = launch(project, log)
+    try:
+        open_window("No saved questions")
         record = {
             "realIDE": True, "build": (sdk / "build.txt").read_text().strip(),
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if len(sys.argv) > 4 and sys.argv[4] == "review":
+            from selection_test import verify_selection, verify_navigation, verify_import
+            verify_selection(sdk, project, run, env, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("Return to original lines")
+            verify_navigation(run, xdo, wait_for)
+            stop_ide(process)
+            rebound = run / "order-review-rebound"
+            shutil.copytree(project / "src", rebound / "src")
+            process = launch(rebound, log)
+            open_window("No saved questions")
+            verify_import(run, xdo, screen, wait_for)
+            verify_navigation(run, xdo, wait_for)
+            record["review"] = ["capture", "pin", "redacted-export", "restart", "original-range", "rebound-import", "imported-range"]
         (run / "result.json").write_text(json.dumps(record, indent=2))
         print(json.dumps(record), run)
     finally:
-        if process.poll() is None:
-            os.killpg(process.pid, signal.SIGTERM)
-            try:
-                process.wait(12)
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
+        stop_ide(process)
