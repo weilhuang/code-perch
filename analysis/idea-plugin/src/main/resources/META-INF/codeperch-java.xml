@@ -1,4 +1,8 @@
 <idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceInterface="org.codeperch.analysis.idea.SelectionDeclaration$Resolver"
+                        serviceImplementation="org.codeperch.analysis.idea.JavaSelectionResolver"/>
+    </extensions>
     <projectListeners>
         <listener class="org.codeperch.analysis.idea.LocalJavaLaunches" topic="com.intellij.execution.ExecutionListener"/>
     </projectListeners>

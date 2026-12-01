@@ -1,0 +1,46 @@
+{
+  "unchanged": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "59a8b13702f8cc65109b845fb07e57bbfff8bcca695d714876ed4cbe4a398279",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "indexSelection": {
+      "nativeIndexHold": "DumbMode",
+      "mcp": "disabled",
+      "recordRevision": 1,
+      "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+      "range": [
+        5,
+        5
+      ],
+      "pendingText": "return affectedRows == 1;",
+      "enclosingMethod": "demo.ReceiptPolicy.shouldRecord(int)",
+      "sourceChangedBeforeIndexReady": false,
+      "sourceSha256WhenReady": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+      "editorLineAfterIndexReady": "public static boolean shouldRecord(int affectedRows) {"
+    }
+  },
+  "externallyChanged": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "59a8b13702f8cc65109b845fb07e57bbfff8bcca695d714876ed4cbe4a398279",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "indexSelection": {
+      "nativeIndexHold": "DumbMode",
+      "mcp": "disabled",
+      "recordRevision": 1,
+      "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+      "range": [
+        5,
+        5
+      ],
+      "pendingText": "return affectedRows == 1;",
+      "enclosingMethod": null,
+      "sourceChangedBeforeIndexReady": true,
+      "sourceSha256WhenReady": "23444f95b14c7a75acbcdf1b17eeec736cdca5542923931bdec0023da3a74c72",
+      "editorLineAfterIndexReady": "public static boolean shouldRecord(int affectedRows) {"
+    }
+  }
+}

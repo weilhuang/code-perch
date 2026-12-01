@@ -23,6 +23,7 @@ final class AnalysisPanel extends JPanel {
     private final AnalysisSession session;
     private final JComboBox<String> entries = new JComboBox<>();
     private final JTextArea detail = new JTextArea();
+    private final SelectionDeclaration declaration;
     private final JPanel commands = new JPanel();
     private final JBScrollPane commandScroll = new JBScrollPane(commands);
     private Review review;
@@ -45,7 +46,11 @@ final class AnalysisPanel extends JPanel {
         setBorder(JBUI.Borders.empty(8));
         entries.getAccessibleContext().setAccessibleName(msg("reviews"));
         entries.addActionListener(event -> loadSelection());
-        add(entries, BorderLayout.NORTH);
+        declaration = new SelectionDeclaration(project);
+        var header = new JPanel(new BorderLayout());
+        header.add(entries, BorderLayout.NORTH);
+        header.add(declaration, BorderLayout.SOUTH);
+        add(header, BorderLayout.NORTH);
         detail.setEditable(false);
         detail.setLineWrap(true);
         detail.setWrapStyleWord(true);
@@ -83,6 +88,7 @@ final class AnalysisPanel extends JPanel {
         long ticket = ++generation;
         String id = (String) entries.getSelectedItem();
         review = null;
+        declaration.clear();
         selectedText = "";
         detail.setText(msg("window.empty"));
         buttons();
@@ -128,6 +134,7 @@ final class AnalysisPanel extends JPanel {
     private void render() {
         leaseExpiry.stop();
         var anchor = review.anchorFor(activeQuestion);
+        declaration.showFor(review.analysisId(), anchor);
         var q =
                 review.questions().stream()
                         .filter(item -> item.id().equals(activeQuestion))

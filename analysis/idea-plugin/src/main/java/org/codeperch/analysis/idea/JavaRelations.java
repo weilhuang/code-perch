@@ -203,17 +203,7 @@ public final class JavaRelations extends AnAction {
             PsiMethod method,
             PsiElement location,
             com.intellij.openapi.module.Module module) {
-        var owner = method.getContainingClass();
-        String signature =
-                (owner == null ? "" : owner.getQualifiedName() + ".")
-                        + method.getName()
-                        + "("
-                        + String.join(
-                                ", ",
-                                Arrays.stream(method.getParameterList().getParameters())
-                                        .map(p -> p.getType().getCanonicalText())
-                                        .toList())
-                        + ")";
+        String signature = signature(method);
         var nav = location.getNavigationElement();
         String source = "";
         var file = nav.getContainingFile();
@@ -234,6 +224,21 @@ public final class JavaRelations extends AnAction {
                 AnalysisWindow.msg(kind) + " · " + signature + source,
                 SmartPointerManager.getInstance(method.getProject())
                         .createSmartPsiElementPointer(nav));
+    }
+
+    static String signature(PsiMethod method) {
+        var owner = method.getContainingClass();
+        var name = owner == null ? null : owner.getQualifiedName();
+        if (name == null && owner != null) name = owner.getName();
+        return (name == null ? "" : name + ".")
+                + method.getName()
+                + "("
+                + String.join(
+                        ", ",
+                        Arrays.stream(method.getParameterList().getParameters())
+                                .map(p -> p.getType().getCanonicalText())
+                                .toList())
+                + ")";
     }
 
     private static String origin(

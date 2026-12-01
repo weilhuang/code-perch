@@ -21,7 +21,7 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -59,6 +59,9 @@ if scenario == "relations":
 if scenario == "selection-performance":
     import selection_performance_test
     selection_performance_test.prepare(project, config)
+if scenario in ("selection-index", "selection-index-drift"):
+    import index_selection_test
+    index_selection_test.prepare(config)
 if scenario == "document":
     import document_test
     document_test.prepare(config)
@@ -114,6 +117,9 @@ properties.write_text("\n".join([
     "idea.trust.all.projects=true", "idea.initially.ask.config=false",
     "jb.consents.confirmation.enabled=false", "ide.show.tips.on.startup.default.value=false",
 ]))
+if scenario in ("selection-index", "selection-index-drift"):
+    with properties.open("a") as opts:
+        opts.write("\nidea.is.internal=true\n")
 env = os.environ.copy()
 env["IDEA_PROPERTIES"] = str(properties)
 env.pop("JAVA_TOOL_OPTIONS", None)
@@ -299,6 +305,9 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             method_test.verify_reopened(run, xdo, wait_for)
             record["method"]["reopenedExactOverload"] = True
+        if scenario in ("selection-index", "selection-index-drift"):
+            record["indexSelection"] = index_selection_test.verify(sdk, project, run, env, xdo, screen, wait_for,
+                                                                    scenario == "selection-index-drift")
         if scenario == "document":
             record["document"] = document_test.capture(sdk, project, run, env, xdo, screen, wait_for)
             stop_ide(process)
