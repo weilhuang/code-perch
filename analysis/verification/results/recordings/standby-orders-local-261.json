@@ -1,0 +1,82 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "6c28f4c24af54d97676d8caeb661c9456853e4c73ee4e01df1a2d93460889404",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "standby": {
+    "postgres": "postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)",
+    "primaryRows": 1,
+    "otherTenant": "PENDING",
+    "transport": "private Unix sockets",
+    "recordings": {
+      "complete": {
+        "sha256": "15574321fe3a498de2c10d8e4387955d17b336ffb4adbe1a0fa5746ce467434f",
+        "reads": [
+          {
+            "attemptId": "dd024d81-9aef-4e8d-b150-1173dd7a7906",
+            "scopeId": "c9f4c26e-c29d-4642-bda9-e0861fd65656",
+            "primaryDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "standbyDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "updateCount": 1,
+            "afterCommit": "0/3000148",
+            "received": "0/3000148",
+            "replayed": "0/3000000",
+            "inRecovery": true,
+            "paused": true,
+            "state": "PENDING",
+            "readAt": "2026-12-01T21:15:40.867039Z"
+          },
+          {
+            "attemptId": "dd024d81-9aef-4e8d-b150-1173dd7a7906",
+            "scopeId": "c9f4c26e-c29d-4642-bda9-e0861fd65656",
+            "primaryDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "standbyDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "updateCount": 1,
+            "afterCommit": "0/3000148",
+            "received": "0/3000148",
+            "replayed": "0/3000148",
+            "inRecovery": true,
+            "paused": false,
+            "state": "PAID",
+            "readAt": "2026-12-01T21:15:40.892628Z"
+          }
+        ]
+      },
+      "missing-reference": {
+        "sha256": "ab4339ab4310424337b82b0ac45fe7022bf8a6bd8247989625fd6577a14b8002",
+        "reads": [
+          {
+            "attemptId": "dd024d81-9aef-4e8d-b150-1173dd7a7906",
+            "scopeId": "c9f4c26e-c29d-4642-bda9-e0861fd65656",
+            "primaryDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "standbyDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "updateCount": 1,
+            "afterCommit": null,
+            "received": "0/3000148",
+            "replayed": "0/3000000",
+            "inRecovery": true,
+            "paused": true,
+            "state": "PENDING",
+            "readAt": "2026-12-01T21:15:40.867039Z"
+          },
+          {
+            "attemptId": "dd024d81-9aef-4e8d-b150-1173dd7a7906",
+            "scopeId": "c9f4c26e-c29d-4642-bda9-e0861fd65656",
+            "primaryDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "standbyDomain": "d7064c370050dca382e681d790afdd7ee3c5e266c6f6f3869c9f5367f70d80fa",
+            "updateCount": 1,
+            "afterCommit": null,
+            "received": "0/3000148",
+            "replayed": "0/3000148",
+            "inRecovery": true,
+            "paused": false,
+            "state": "PAID",
+            "readAt": "2026-12-01T21:15:40.892628Z"
+          }
+        ]
+      }
+    }
+  },
+  "scenario": "replica-recording"
+}

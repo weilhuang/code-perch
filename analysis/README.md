@@ -235,3 +235,9 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 在“录制文件”导入订单夹具的 JFR，批内序号连接同一次 MyBatis flush 的入队顺序和 JDBC 驱动结果。入队时影响行数未知；驱动返回的成功但行数未知、执行失败分别显示。应用连接在 flush 前后的值、独立只读连接在提交前后的值各自带观察时刻。[MyBatis 批执行器](https://mybatis.org/mybatis-3/xref/org/apache/ibatis/executor/BatchExecutor.html) · [JDBC 批结果](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html#executeBatch())
 
 `./gradlew :verification:isolatedIdeTest -PreviewScenario=boundary-recording` 同时验证独立的自动提交语句。只有同一文件、同一夹具事务内唯一且先后可分辨的开启自动提交及更新返回记录，才能显示该方式的完成证据。移除模式记录后，仍可查看 JDBC 实际返回的行数和另一个连接的读值。[JDBC 自动提交语义](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html#setAutoCommit(boolean))
+
+## PostgreSQL 备库可见性（0.1.39）
+
+在“录制文件”打开夹具的 JFR，可查看主库提交后的 WAL 采样、备库接收及回放位置、独立查询时刻和订单状态。只有两端的文件内集群及时间线标识匹配、位置完整，才能比较回放进度。提交后采样取自独立语句。主库实际更新行数和备库读值各有来源。[PostgreSQL 热备](https://www.postgresql.org/docs/17/hot-standby.html) · [WAL 位置和回放控制](https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-RECOVERY-CONTROL)
+
+设置 `CODEPERCH_PG_BIN` 为官方 PostgreSQL 17 安装的 bin 目录，再运行 `./gradlew :verification:isolatedIdeTest -PreviewScenario=replica-recording`。测试在随机私有目录初始化主库、从真实基础备份启动物理备库，只通过 Unix 套接字连接。结束时关闭两端并清理临时数据库。插件只读取操作者选择的 JFR。

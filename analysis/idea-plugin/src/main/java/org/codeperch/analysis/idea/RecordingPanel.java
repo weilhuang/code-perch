@@ -175,8 +175,10 @@ final class RecordingPanel extends JPanel {
             text.append(msg("recordings.jfr", Integer.toString(r.eventTypes().size())))
                     .append("\n");
             appendReceiptMethods(text, r.eventTypes());
-            for (var event : r.eventTypes())
+            for (var event : r.eventTypes()) {
                 if (event.transactions() != null) appendTransactions(text, event.transactions());
+                if (event.replicaReads() != null) appendReplicaReads(text, event.replicaReads());
+            }
             r.eventTypes().stream()
                     .filter(t -> t.observedCount() > 0)
                     .limit(200)
@@ -378,6 +380,37 @@ final class RecordingPanel extends JPanel {
                                     Integer.toString(transactions.ignoredEvents())))
                     .append("\n");
         if (transactions.moreTransactions()) text.append(msg("recordings.tx.limit")).append("\n");
+    }
+
+    private static void appendReplicaReads(StringBuilder text, ReplicaReads reads) {
+        text.append(msg("recordings.replica.title")).append("\n");
+        String unknown = msg("recordings.unknown");
+        for (var p : reads.samples()) {
+            text.append(msg("recordings.replica.read", p.readAt(), p.state()))
+                    .append("\n")
+                    .append(
+                            msg(
+                                    "recordings.replica.attempt",
+                                    p.attemptId(),
+                                    p.scopeId(),
+                                    Integer.toString(p.updateCount())))
+                    .append("\n")
+                    .append(
+                            msg(
+                                    "recordings.replica.positions",
+                                    Objects.toString(p.afterCommit(), unknown),
+                                    Objects.toString(p.received(), unknown),
+                                    Objects.toString(p.replayed(), unknown)))
+                    .append("\n")
+                    .append(msg("recordings.replica." + p.progress().name()))
+                    .append("\n");
+            if (p.paused()) text.append(msg("recordings.replica.paused")).append("\n");
+            text.append("\n");
+        }
+        if (reads.ignored() > 0)
+            text.append(msg("recordings.tx.ignored", Integer.toString(reads.ignored())))
+                    .append("\n");
+        if (reads.more()) text.append(msg("recordings.replica.limit")).append("\n");
     }
 
     private void compare() {

@@ -15,6 +15,7 @@ final class JfrSummary {
         final Map<Definition, MethodCounter> methods = new LinkedHashMap<>();
         boolean moreDefinitions;
         FixtureTransactions.Collector transactions;
+        ReplicaReads.Collector replica;
     }
 
     private record Definition(long classId, Long loaderId) {}
@@ -85,6 +86,10 @@ final class JfrSummary {
                         count.transactions = new FixtureTransactions.Collector();
                     count.transactions.accept(event);
                 }
+                if (ReplicaReads.EVENT.equals(event.getEventType().getName())) {
+                    if (count.replica == null) count.replica = new ReplicaReads.Collector();
+                    count.replica.accept(event);
+                }
                 if (count.first == null || event.getStartTime().isBefore(count.first))
                     count.first = event.getStartTime();
                 if (count.last == null || event.getEndTime().isAfter(count.last))
@@ -105,7 +110,10 @@ final class JfrSummary {
                                         e.getValue().moreDefinitions,
                                         e.getValue().transactions == null
                                                 ? null
-                                                : e.getValue().transactions.snapshot()))
+                                                : e.getValue().transactions.snapshot(),
+                                        e.getValue().replica == null
+                                                ? null
+                                                : e.getValue().replica.snapshot()))
                 .toList();
     }
 }

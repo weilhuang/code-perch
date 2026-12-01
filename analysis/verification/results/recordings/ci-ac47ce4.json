@@ -1,0 +1,303 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "ac47ce44818d5046c18d798275b28e5e447f5fc5",
+  "tree": "4f327b2ac8f0cc5486f1be73a934a5b580d4812e",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46745443427",
+  "conclusion": "success",
+  "artifactId": 15538964821,
+  "zipSha256": "7dc2225440a634d11855469a79ec7864144a1b68d0b7c4582b9caa56e6499aca",
+  "bytes": 14603731,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "7dc2225440a634d11855469a79ec7864144a1b68d0b7c4582b9caa56e6499aca",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.38.zip",
+        "bytes": 14603731,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "7dc2225440a634d11855469a79ec7864144a1b68d0b7c4582b9caa56e6499aca",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.38.zip",
+        "bytes": 14603731,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "7dc2225440a634d11855469a79ec7864144a1b68d0b7c4582b9caa56e6499aca",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "boundaries": {
+      "complete": {
+        "fileSha256": "93289ff95c16f0cb6a3a9856b9d58f65bec7634dc107f0d6c9efbdfb6a2fcd2d",
+        "eventCount": 13,
+        "projection": {
+          "items": [
+            {
+              "id": "9ca5fb3d-c56e-41cd-9005-5be5a5cb1a68",
+              "scopeId": "9b5f1929-d268-4e0d-b668-036f33ddee3c",
+              "completion": "COMMITTED",
+              "steps": [
+                {
+                  "phase": "BATCH_QUEUED",
+                  "rows": -1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:19.359927154Z",
+                  "slot": 1
+                },
+                {
+                  "phase": "BATCH_QUEUED",
+                  "rows": -1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:19.360768702Z",
+                  "slot": 2
+                },
+                {
+                  "phase": "APPLICATION_BEFORE_FLUSH",
+                  "rows": -1,
+                  "state": "PENDING",
+                  "at": "2026-12-01T21:14:19.362486129Z"
+                },
+                {
+                  "phase": "BATCH_RESULT",
+                  "rows": 1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:19.366710384Z",
+                  "slot": 1
+                },
+                {
+                  "phase": "BATCH_RESULT",
+                  "rows": 0,
+                  "state": "",
+                  "at": "2026-12-01T21:14:19.366734119Z",
+                  "slot": 2
+                },
+                {
+                  "phase": "APPLICATION_READ",
+                  "rows": -1,
+                  "state": "PAID",
+                  "at": "2026-12-01T21:14:19.366836531Z"
+                },
+                {
+                  "phase": "INDEPENDENT_BEFORE",
+                  "rows": -1,
+                  "state": "PENDING",
+                  "at": "2026-12-01T21:14:19.368270148Z"
+                },
+                {
+                  "phase": "COMMITTED",
+                  "rows": -1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:19.376478932Z"
+                },
+                {
+                  "phase": "INDEPENDENT_AFTER",
+                  "rows": -1,
+                  "state": "PAID",
+                  "at": "2026-12-01T21:14:19.378191983Z"
+                }
+              ],
+              "boundary": "SPRING_BATCH"
+            },
+            {
+              "id": "88fd1e2d-eb6f-4505-b789-3f25d3bbcf88",
+              "scopeId": "e33eddbb-7d64-4a51-82af-33340bd19a08",
+              "completion": "JDBC_AUTOCOMMIT_OBSERVED",
+              "steps": [
+                {
+                  "phase": "INDEPENDENT_BEFORE",
+                  "rows": -1,
+                  "state": "PENDING",
+                  "at": "2026-12-01T21:14:19.379484790Z"
+                },
+                {
+                  "phase": "JDBC_AUTO_ON",
+                  "rows": -1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:19.379561083Z"
+                },
+                {
+                  "phase": "JDBC_DML_RETURN",
+                  "rows": 1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:19.381900172Z"
+                },
+                {
+                  "phase": "INDEPENDENT_AFTER",
+                  "rows": -1,
+                  "state": "PAID",
+                  "at": "2026-12-01T21:14:19.382783653Z"
+                }
+              ],
+              "boundary": "JDBC_AUTOCOMMIT"
+            }
+          ],
+          "ignoredEvents": 0,
+          "moreTransactions": false
+        },
+        "independentRows": [
+          [
+            "other",
+            1001,
+            "PENDING"
+          ],
+          [
+            "training",
+            1001,
+            "PAID"
+          ],
+          [
+            "training",
+            1002,
+            "PAID"
+          ]
+        ]
+      },
+      "omitted": {
+        "fileSha256": "7e2fb4abc2922b22395d01081c6fb0f67252d75486d562507c434aadc32295af",
+        "eventCount": 12,
+        "projection": {
+          "items": [
+            {
+              "id": "fe32e398-4004-4d39-ad75-99aca3c87fff",
+              "scopeId": "c419cc39-00a5-49d6-9824-cd387009aa5c",
+              "completion": "COMMITTED",
+              "steps": [
+                {
+                  "phase": "BATCH_QUEUED",
+                  "rows": -1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:20.988837483Z",
+                  "slot": 1
+                },
+                {
+                  "phase": "BATCH_QUEUED",
+                  "rows": -1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:20.989532243Z",
+                  "slot": 2
+                },
+                {
+                  "phase": "APPLICATION_BEFORE_FLUSH",
+                  "rows": -1,
+                  "state": "PENDING",
+                  "at": "2026-12-01T21:14:20.992408189Z"
+                },
+                {
+                  "phase": "BATCH_RESULT",
+                  "rows": 1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:21.001287568Z",
+                  "slot": 1
+                },
+                {
+                  "phase": "BATCH_RESULT",
+                  "rows": 0,
+                  "state": "",
+                  "at": "2026-12-01T21:14:21.001340296Z",
+                  "slot": 2
+                },
+                {
+                  "phase": "APPLICATION_READ",
+                  "rows": -1,
+                  "state": "PAID",
+                  "at": "2026-12-01T21:14:21.001599570Z"
+                },
+                {
+                  "phase": "INDEPENDENT_BEFORE",
+                  "rows": -1,
+                  "state": "PENDING",
+                  "at": "2026-12-01T21:14:21.002647094Z"
+                },
+                {
+                  "phase": "COMMITTED",
+                  "rows": -1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:21.009657341Z"
+                },
+                {
+                  "phase": "INDEPENDENT_AFTER",
+                  "rows": -1,
+                  "state": "PAID",
+                  "at": "2026-12-01T21:14:21.010755159Z"
+                }
+              ],
+              "boundary": "SPRING_BATCH"
+            },
+            {
+              "id": "e7e80750-3adf-4533-85f5-d8c54aed289d",
+              "scopeId": "65028a99-cc18-4ebb-8973-c2e94cce4e2d",
+              "completion": "UNCONFIRMED_AUTOCOMMIT",
+              "steps": [
+                {
+                  "phase": "INDEPENDENT_BEFORE",
+                  "rows": -1,
+                  "state": "PENDING",
+                  "at": "2026-12-01T21:14:21.011687442Z"
+                },
+                {
+                  "phase": "JDBC_DML_RETURN",
+                  "rows": 1,
+                  "state": "",
+                  "at": "2026-12-01T21:14:21.013631314Z"
+                },
+                {
+                  "phase": "INDEPENDENT_AFTER",
+                  "rows": -1,
+                  "state": "PAID",
+                  "at": "2026-12-01T21:14:21.014121742Z"
+                }
+              ],
+              "boundary": "JDBC_AUTOCOMMIT"
+            }
+          ],
+          "ignoredEvents": 0,
+          "moreTransactions": false
+        },
+        "independentRows": [
+          [
+            "other",
+            1001,
+            "PENDING"
+          ],
+          [
+            "training",
+            1001,
+            "PAID"
+          ],
+          [
+            "training",
+            1002,
+            "PAID"
+          ]
+        ]
+      }
+    }
+  },
+  "scope": "单一自建 SQLite 上的实际批处理及 JDBC 自动提交。驱动本次返回精确行数。读副本、原生行写入者、4 核 8 GiB、主动方法能力仍待验。"
+}
