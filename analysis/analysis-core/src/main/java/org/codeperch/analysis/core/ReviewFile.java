@@ -65,6 +65,8 @@ public final class ReviewFile {
                         && a.sha256().equals(a.diff().selected().sha256()) && "DOCUMENT_UTF8".equals(a.contentBasis()));
             } else if ("LIBRARY".equals(a.type())) {
                 require(r.schemaVersion() == 2 && a.diff() == null && a.library() != null && "DOCUMENT_UTF8".equals(a.contentBasis()));
+            } else if ("DOCUMENT_SNAPSHOT".equals(a.type())) {
+                require(r.schemaVersion() == 2 && a.diff() == null && a.library() == null && "DOCUMENT_UTF8".equals(a.contentBasis()));
             } else require("WORKTREE".equals(a.type()) && a.diff() == null && a.library() == null);
             require(Set.of("DOCUMENT_UTF8", "DISK_BYTES").contains(a.contentBasis()));
         }

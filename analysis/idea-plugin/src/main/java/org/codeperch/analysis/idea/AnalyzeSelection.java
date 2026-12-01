@@ -43,14 +43,19 @@ public final class AnalyzeSelection extends DumbAwareAction {
         }
         // 在弹出输入框前冻结 Document，避免异步编辑改变本次选择。
         var frozen = doc.getImmutableCharSequence();
+        boolean unsaved = com.intellij.openapi.fileEditor.FileDocumentManager.getInstance().isDocumentUnsaved(doc);
         int first = doc.getLineNumber(start) + 1, last = doc.getLineNumber(end - 1) + 1;
         String question = Messages.showInputDialog(project, prompt, "CodePerch", null);
         if (question == null || question.isBlank()) return;
         var session = project.getService(AnalysisSession.class);
         Path path = file.toNioPath();
         session.work(() -> {
-            var anchor = SourceAnchor.capture(session.root(), path, frozen.toString(), first, last);
-            return session.store().saveQuestion(Review.create(anchor, question), 0, frozen.subSequence(start, end).toString());
+            String body = frozen.toString();
+            var anchor = SourceAnchor.capture(session.root(), path, body, first, last);
+            var store = session.store();
+            if (unsaved) store.keepVersion(anchor.sha256(), body);
+            var review = unsaved ? Review.fromUnsavedDocument(anchor, question) : Review.create(anchor, question);
+            return store.saveQuestion(review, 0, frozen.subSequence(start, end).toString());
         }, result -> {
             session.select(result.analysisId());
             var window = ToolWindowManager.getInstance(project).getToolWindow(AnalysisWindow.ID);

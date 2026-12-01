@@ -1,0 +1,143 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "3e778eccbaf807662092078f21f44a62d1f83102c0a62babb2afdac522c42598",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "performance": {
+    "index": {
+      "javaFiles": 10001,
+      "indexStart": "2026-12-01T12:24:51.766847827Z",
+      "indexEnd": "2026-12-01T12:24:57.133757648Z"
+    },
+    "warmups": 6,
+    "samples": [
+      {
+        "feedbackMs": 47.27,
+        "contextMs": 78.68
+      },
+      {
+        "feedbackMs": 49.73,
+        "contextMs": 78.27
+      },
+      {
+        "feedbackMs": 66.96,
+        "contextMs": 88.79
+      },
+      {
+        "feedbackMs": 50.26,
+        "contextMs": 82.74
+      },
+      {
+        "feedbackMs": 63.1,
+        "contextMs": 101.2
+      },
+      {
+        "feedbackMs": 47.17,
+        "contextMs": 88.94
+      },
+      {
+        "feedbackMs": 33.73,
+        "contextMs": 88.47
+      },
+      {
+        "feedbackMs": 72.59,
+        "contextMs": 65.38
+      },
+      {
+        "feedbackMs": 68.22,
+        "contextMs": 73.34
+      },
+      {
+        "feedbackMs": 37.45,
+        "contextMs": 72.85
+      },
+      {
+        "feedbackMs": 47.98,
+        "contextMs": 89.15
+      },
+      {
+        "feedbackMs": 41.35,
+        "contextMs": 90.43
+      },
+      {
+        "feedbackMs": 177.38,
+        "contextMs": 96.1
+      },
+      {
+        "feedbackMs": 43.97,
+        "contextMs": 61.04
+      },
+      {
+        "feedbackMs": 58.32,
+        "contextMs": 82.85
+      },
+      {
+        "feedbackMs": 140.0,
+        "contextMs": 77.31
+      },
+      {
+        "feedbackMs": 50.5,
+        "contextMs": 74.9
+      },
+      {
+        "feedbackMs": 54.26,
+        "contextMs": 64.71
+      },
+      {
+        "feedbackMs": 28.77,
+        "contextMs": 105.48
+      },
+      {
+        "feedbackMs": 49.08,
+        "contextMs": 65.86
+      },
+      {
+        "feedbackMs": 41.11,
+        "contextMs": 72.52
+      },
+      {
+        "feedbackMs": 57.09,
+        "contextMs": 63.98
+      },
+      {
+        "feedbackMs": 45.5,
+        "contextMs": 83.8
+      },
+      {
+        "feedbackMs": 30.36,
+        "contextMs": 61.01
+      },
+      {
+        "feedbackMs": 51.17,
+        "contextMs": 103.39
+      },
+      {
+        "feedbackMs": 80.87,
+        "contextMs": 71.99
+      },
+      {
+        "feedbackMs": 54.2,
+        "contextMs": 67.52
+      },
+      {
+        "feedbackMs": 32.85,
+        "contextMs": 62.21
+      },
+      {
+        "feedbackMs": 69.79,
+        "contextMs": 70.36
+      },
+      {
+        "feedbackMs": 34.11,
+        "contextMs": 82.28
+      }
+    ],
+    "discarded": 0,
+    "feedbackP95Ms": 140.0,
+    "contextP95Ms": 103.39,
+    "metStaticBudget": true,
+    "cpuQuota": "400000 100000",
+    "memoryLimitBytes": 17179869184
+  }
+}

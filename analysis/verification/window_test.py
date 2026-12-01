@@ -51,6 +51,12 @@ if scenario in ("mcp", "host"):
 if scenario == "relations":
     import relations_test
     relations_test.prepare(project)
+if scenario == "selection-performance":
+    import selection_performance_test
+    selection_performance_test.prepare(project, config)
+if scenario == "document":
+    import document_test
+    document_test.prepare(config)
 if scenario == "method":
     import method_test
     method_test.prepare(project)
@@ -188,6 +194,8 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "selection-performance":
+            record["performance"] = selection_performance_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "presentation":
             record["presentation"] = []
             for lang, theme in (("en", "dark"), ("en", "light"), ("zh-CN", "light"), ("zh-CN", "dark")):
@@ -248,6 +256,15 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             method_test.verify_reopened(run, xdo, wait_for)
             record["method"]["reopenedExactOverload"] = True
+        if scenario == "document":
+            record["document"] = document_test.capture(sdk, project, run, env, xdo, screen, wait_for)
+            stop_ide(process)
+            source = project / "src/main/java/demo/ReceiptPolicy.java"
+            source.write_text(source.read_text().replace("== 7", "> 99").replace("== 1", "> 99"))
+            process = launch(project, log)
+            open_window("Return to original lines")
+            document_test.reopen(project, run, xdo, screen, wait_for)
+            record["document"]["reopenedReadOnly"] = True
         if scenario == "library-follow":
             record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline)
             stop_ide(process)

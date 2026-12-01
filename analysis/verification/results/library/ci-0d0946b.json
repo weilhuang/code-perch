@@ -1,0 +1,165 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "0d0946bb87143a61eed50ba48271be1ca6e39443",
+  "tree": "8da9a45c5304300e53e0ec94aac54b2d36c512ec",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46643632417",
+  "conclusion": "success",
+  "artifactId": 15486811235,
+  "filename": "CodePerch-Analysis-0.1.11-CI-0d0946b.zip",
+  "originalFilename": "CodePerch-Analysis-0.1.11.zip",
+  "bytes": 2323989,
+  "sha256": "6339e881fdb36798853826d40971d0cdb6da86e38e18eb07e558025c136363ae",
+  "libraryId": "libfile_b722c3c5317481918d030b72c1956366",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "analysisCore": 30,
+    "orderReview": 3,
+    "scopedClient": 4
+  },
+  "ciZipInstall": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "6339e881fdb36798853826d40971d0cdb6da86e38e18eb07e558025c136363ae",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.11-CI-0d0946b.zip",
+        "bytes": 2323989,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "6339e881fdb36798853826d40971d0cdb6da86e38e18eb07e558025c136363ae",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.11-CI-0d0946b.zip",
+        "bytes": 2323989,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    }
+  ],
+  "ciZipLibraryFollow": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "6339e881fdb36798853826d40971d0cdb6da86e38e18eb07e558025c136363ae",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "linked": {
+      "root": "NATIVE_DIFF",
+      "baseline": "85308d4e338aa658f8dda0c19b91bbf7be10156d",
+      "library": {
+        "id": "a-b1816680-8a21-493c-bd6f-6495b2cc7416",
+        "type": "LIBRARY",
+        "root": "project",
+        "path": "demo/DependencyPolicy.java",
+        "contentBasis": "DOCUMENT_UTF8",
+        "sha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d",
+        "fromLine": 4,
+        "toLine": 4,
+        "diff": null,
+        "library": {
+          "module": "client1",
+          "artifact": "demo:receipt-policy:1.0",
+          "entrySha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d"
+        }
+      },
+      "pendingFor": "q-b1816680-8a21-493c-bd6f-6495b2cc7416",
+      "revision": 3,
+      "reopenedLibrarySelection": true,
+      "markdownSha256": "e7f590185af703c5eedb49f93f2dcc67cc29d7d07e3a0968871b94c05245d6e0",
+      "changedJar": "SOURCE_DRIFT"
+    }
+  },
+  "ciZipLocalHost": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "6339e881fdb36798853826d40971d0cdb6da86e38e18eb07e558025c136363ae",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "host": {
+      "actualAIClient": true,
+      "host": {
+        "llm": "0.38",
+        "codeperch-llm-local": "0.1.0",
+        "mcp": "1.30.0"
+      },
+      "modelAlias": "fixture-qwen",
+      "transport": "loopback Streamable HTTP",
+      "nativeTools": [
+        "codeperch_analysis_apply",
+        "codeperch_analysis_capabilities",
+        "codeperch_analysis_claim",
+        "codeperch_analysis_read"
+      ],
+      "modelToolCalls": [
+        "CodePerch_read",
+        "CodePerch_claim",
+        "CodePerch_apply"
+      ],
+      "modelCallMatchedPersistedReply": true,
+      "logPrivacyCheck": "native and host files up to 16 MiB",
+      "revision": 2,
+      "receiptId": "d0348101-03f9-4586-ab56-5664d6178b1b",
+      "findingId": "f-9152d62a-14e2-4567-a0bd-30b10bdebb42",
+      "citedEvidence": [
+        "e1"
+      ],
+      "interpretation": "The source range recorded is lines 4-5 of ReceiptPolicy.java. Runtime evidence would require confirming the actual execution behavior of the code within this range.",
+      "offlineRestart": [
+        "MCP disabled",
+        "original lines copied",
+        "same finding and receipt"
+      ]
+    }
+  },
+  "localLibraryFollow": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "ae47cb2ee8fe2619e9d816222e8d23d1c7dce282ac0b6c2cfe03c9afd18e96a3",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "linked": {
+      "root": "NATIVE_DIFF",
+      "baseline": "b91abcf6bd47e9f140b86df0874fc9545a0707b1",
+      "library": {
+        "id": "a-d939d4ff-b76e-4bd0-a149-d3176e2ef764",
+        "type": "LIBRARY",
+        "root": "project",
+        "path": "demo/DependencyPolicy.java",
+        "contentBasis": "DOCUMENT_UTF8",
+        "sha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d",
+        "fromLine": 4,
+        "toLine": 4,
+        "diff": null,
+        "library": {
+          "module": "client1",
+          "artifact": "demo:receipt-policy:1.0",
+          "entrySha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d"
+        }
+      },
+      "pendingFor": "q-d939d4ff-b76e-4bd0-a149-d3176e2ef764",
+      "revision": 3,
+      "reopenedLibrarySelection": true,
+      "markdownSha256": "bcd7f5cf24369b53db4571548fdc4e368472c0ff11e8d462d1028d7efe480e67",
+      "changedJar": "SOURCE_DRIFT"
+    }
+  },
+  "missing": [
+    "其他 Git 比较及根、完整依赖回退、完整 M1a 验收",
+    "M1b 运行、帧与 OTLP/JFR 的首版验收",
+    "M2/M3",
+    "macOS、Windows 实机"
+  ]
+}

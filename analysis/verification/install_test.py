@@ -13,12 +13,15 @@ def install(archive, plugins, run, xdo, screen, wait_for):
         if "Islands Theme" in current or "Quick Tour" in current:
             xdo("mousemove", "720", "650", "click", "1")
             return False
+        if "Recent Projects" in current and "Appearance" in current:
+            xdo("key", "Escape")
+            return False
         if "Appearance" in current or "Keymap" in current:
             return click_text(run, xdo, "Plugins", max_x=450, whole_line=True)
         if "Settings" in current and click_text(run, xdo, "Settings", max_x=270):
             time.sleep(2)
             return False
-        xdo("mousemove", "42", "37", "click", "1")
+        xdo("key", "ctrl+alt+s")
         time.sleep(1)
         return False
     wait_for(open_settings, 65, "Plugins settings missing")

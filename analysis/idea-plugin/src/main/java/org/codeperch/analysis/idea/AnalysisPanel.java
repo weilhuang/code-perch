@@ -134,6 +134,7 @@ final class AnalysisPanel extends JPanel {
             } else state = msg("request." + request.state());
             body.append("\n").append(state);
         }
+        if ("DOCUMENT_SNAPSHOT".equals(anchor.type())) body.append("\n").append(msg("snapshot.origin"));
         if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
         if (anchor.library() != null) body.append("\n").append(anchor.library().module()).append(" · ").append(anchor.library().artifact());
         if (anchor.id().equals(review.anchorFor(review.rootQuestionId()).id()) && !selectedText.isEmpty()) body.append("\n\n").append(selectedText);
@@ -213,9 +214,39 @@ final class AnalysisPanel extends JPanel {
             HistoricalDiff.open(project, session, a, current);
             return;
         }
+        if ("DOCUMENT_SNAPSHOT".equals(a.type())) {
+            session.work(() -> {
+                try {
+                    return session.store().version(a.sha256());
+                } catch (IOException missing) {
+                    if ("MISSING_DIFF_VERSION".equals(missing.getMessage())) return null;
+                    throw missing;
+                }
+            }, body -> {
+                if (!current.getAsBoolean()) return;
+                if (body == null) navigateLive(a, current);
+                else {
+                    var type = com.intellij.openapi.fileTypes.FileTypeManager.getInstance().getFileTypeByFileName(a.path());
+                    String name = Path.of(a.path()).getFileName().toString();
+                    var frozen = new com.intellij.testFramework.LightVirtualFile(msg("snapshot.name", name, a.sha256().substring(0, 12)), type, body);
+                    frozen.setWritable(false);
+                    openRange(frozen, a);
+                }
+            });
+            return;
+        }
+        navigateLive(a, current);
+    }
+
+    private void navigateLive(Review.Anchor a, java.util.function.BooleanSupplier current) {
         session.work(() -> {
             if (a.library() != null) return LibrarySource.resolve(project, a);
-            Path path = a.source().resolve(session.root());
+            Path path;
+            try {
+                path = a.source().resolve(session.root());
+            } catch (NoSuchFileException absent) {
+                throw new IOException("DOCUMENT_SNAPSHOT".equals(a.type()) ? "MISSING_DOCUMENT_SNAPSHOT" : "MISSING_SOURCE");
+            }
             if (Files.size(path) > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
             var file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
             if (file == null) throw new IOException("MISSING_SOURCE");
@@ -245,12 +276,21 @@ final class AnalysisPanel extends JPanel {
                     Messages.showInfoMessage(project, msg("drift"), "CodePerch");
                     return;
                 }
-                var target = new OpenFileDescriptor(project, file, a.fromLine() - 1, 0);
-                var editor = FileEditorManager.getInstance(project).openTextEditor(target, true);
-                if (editor != null) editor.getSelectionModel().setSelection(
-                        doc.getLineStartOffset(a.fromLine() - 1), doc.getLineEndOffset(a.toLine() - 1));
+                openRange(file, a);
             });
         });
+    }
+
+    private void openRange(com.intellij.openapi.vfs.VirtualFile file, Review.Anchor anchor) {
+        var doc = FileDocumentManager.getInstance().getDocument(file);
+        if (doc == null || anchor.toLine() > doc.getLineCount()) {
+            Messages.showInfoMessage(project, msg("drift"), "CodePerch");
+            return;
+        }
+        var target = new OpenFileDescriptor(project, file, anchor.fromLine() - 1, 0);
+        var editor = FileEditorManager.getInstance(project).openTextEditor(target, true);
+        if (editor != null) editor.getSelectionModel().setSelection(doc.getLineStartOffset(anchor.fromLine() - 1),
+                doc.getLineEndOffset(anchor.toLine() - 1));
     }
 
     private void pin() {
