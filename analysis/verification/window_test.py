@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -91,6 +91,9 @@ if scenario in frame_scenarios:
     frame_policy = frame_policies.get(scenario)
     debug_info = partial_frame_info.get(scenario, "source,lines")
     frame_test.prepare(project, config, frame_policy, scenario == "frame-overload", scenario == "frame-loaders", debug_info)
+if scenario == "test-caller":
+    import native_test_caller
+    junit_fixture = native_test_caller.prepare(project, config)
 if scenario == "branch-recording":
     import branch_recording_test
     branch_points = branch_recording_test.prepare(run, project, config)
@@ -305,6 +308,8 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "test-caller":
+            record["nativeTestCaller"] = native_test_caller.verify(sdk, project, run, env, xdo, screen, wait_for, junit_fixture)
         if scenario == "branch-recording":
             record["branchPoints"] = branch_recording_test.verify(run, xdo, screen, wait_for, branch_points)
         if scenario == "async-timing":

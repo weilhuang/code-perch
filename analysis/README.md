@@ -253,3 +253,7 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 在“录制文件”打开分支夹具的 JFR，面板会并列显示 JVM 记录的类、加载器、方法描述符、源码行和字节码偏移。这里支持一个经 `javap -c -l -s` 核对的固定订单夹具版本。第 5 行的两个条件有三个可区分的后继调用；第 9 行的两个失败路径汇入同一条指令，只能定位到方法。“打开已定位的条件”先校验当前项目的编译源摘要，再选中具体条件文本。[JFR 栈帧](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jfr/jdk/jfr/consumer/RecordedFrame.html)
 
 `./gradlew :verification:isolatedIdeTest -PreviewScenario=branch-recording` 用 JDK 21 编译和运行原版、无行号表及重编译夹具，另用关闭重定义事件的录制检验覆盖缺失。精确定位要求原件中有该类初始定义、重定义和数据丢失监测的开启记录，且类与源摘要均匹配。受测范围限于独立夹具的初始类定义。
+
+### 从 Java 方法打开项目测试
+
+在 Java 编辑器使用“用 CodePerch 查看 Java 方法关系”。直接调用来自项目测试源目录，且 IDEA 的测试框架识别了外层方法时，列表显示“测试调用点”。选中后到达实际调用行，可用 IDEA 的“运行上下文配置”手动运行这个测试。普通辅助方法仍显示“调用点”。运行结果由 IDEA 的 Run 窗口展示，运行中 JVM 的结构化方法实验仍显示未支持。[JetBrains 测试运行说明](https://www.jetbrains.com/help/idea/performing-tests.html) · [最低版测试方法识别接口](https://github.com/JetBrains/intellij-community/blob/idea/261.25134.95/java/java-psi-api/src/com/intellij/codeInsight/TestFrameworks.java)

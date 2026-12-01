@@ -1,0 +1,242 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "99a858f6440571a8c4599fea2c42182bf4ddcf82",
+  "tree": "652fa11ca6b219205a65aca8c6fb63806154eea1",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46755246682",
+  "conclusion": "success",
+  "artifactId": 15543578539,
+  "zipSha256": "9398d8f5719021b1a7781a873f0bc3794a4e6c67f5a7149575036b529d13e597",
+  "bytes": 14633046,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "9398d8f5719021b1a7781a873f0bc3794a4e6c67f5a7149575036b529d13e597",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.41.zip",
+        "bytes": 14633046,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "9398d8f5719021b1a7781a873f0bc3794a4e6c67f5a7149575036b529d13e597",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.41.zip",
+        "bytes": 14633046,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "9398d8f5719021b1a7781a873f0bc3794a4e6c67f5a7149575036b529d13e597",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "branchPoints": {
+      "imports": {
+        "original": {
+          "sha256": "b20a8ae26bb1d9da6a7e14c74bca39ce3654e055eb75f0e602d1520a7f194a75",
+          "classSha": "16ad2f7d90f4c944c826be8d1adb33e2a926209ca48320dc8d99a2275e87cedf",
+          "sourceSha": "f3b6bb4bdea803e4012ff0598527060c15645363f5fb61751da97be48442ad7d",
+          "frames": [
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 5,
+              "line": 5
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 16,
+              "line": 5
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 23,
+              "line": 5
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": 9
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": 9
+            }
+          ],
+          "returns": [
+            -1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "displayed": "three mapped, two shared"
+        },
+        "no-lines": {
+          "sha256": "05296ffcb147cbd661e4a29d0ec6f65b18450e8c2324fb8c08856e544e7617dd",
+          "classSha": "54e8d7e0004fc7b289238b31ccdb796a277f1176d58ea4e5469a2f258cff4fef",
+          "sourceSha": "f3b6bb4bdea803e4012ff0598527060c15645363f5fb61751da97be48442ad7d",
+          "frames": [
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 5,
+              "line": -1
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 16,
+              "line": -1
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 23,
+              "line": -1
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": -1
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": -1
+            }
+          ],
+          "returns": [
+            -1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "displayed": "five method-only"
+        },
+        "rebuilt": {
+          "sha256": "7725165d94beb77deda23029968c77b9a3e9b56ce6df16d255c7cee5d541d8c7",
+          "classSha": "b1ae50d633ead119d82818158364352c50ff8a4e6b74c256b28c573786de01c1",
+          "sourceSha": "ab50783838763629f9e710e60e8c15691e02619b01197c16e80a5944dfd804ea",
+          "frames": [
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 25,
+              "line": 5
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 18,
+              "line": 5
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 25,
+              "line": 5
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": 9
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": 9
+            }
+          ],
+          "returns": [
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "displayed": "five method-only"
+        },
+        "uncovered": {
+          "sha256": "a75983533cdd7f6d072622cf0f42475f2e2fada28f32adac6505a6b0405cf0dd",
+          "classSha": "16ad2f7d90f4c944c826be8d1adb33e2a926209ca48320dc8d99a2275e87cedf",
+          "sourceSha": "f3b6bb4bdea803e4012ff0598527060c15645363f5fb61751da97be48442ad7d",
+          "frames": [
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 5,
+              "line": 5
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 16,
+              "line": 5
+            },
+            {
+              "method": "choose",
+              "descriptor": "(I)I",
+              "bci": 23,
+              "line": 5
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": 9
+            },
+            {
+              "method": "shared",
+              "descriptor": "(IZ)I",
+              "bci": 17,
+              "line": 9
+            }
+          ],
+          "returns": [
+            -1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "displayed": "five method-only"
+        }
+      },
+      "selectedCondition": "rows == 0"
+    }
+  },
+  "scope": "JDK 21 固定编译夹具的五个实际栈位置与三种退化录制。共享后继只定位方法。通用构建、主动方法探针、结构化方法实验、原生行写入者及 4 核 8 GiB 仍待验。"
+}

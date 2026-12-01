@@ -9,6 +9,23 @@ from xml.sax.saxutils import escape
 from selection_test import click_text, open_tool_tab
 
 
+def prepare_jdk_project(project, config):
+    jdk = Path(os.environ["JAVA_HOME"]).resolve()
+    options = config / "options"
+    options.mkdir(exist_ok=True)
+    (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\nintellij.debuggerMcp\n")
+    (options / "jdk.table.xml").write_text(f'''<application><component name="ProjectJdkTable"><jdk version="2">
+<name value="Fixture21"/><type value="JavaSDK"/><homePath value="{escape(str(jdk))}"/><roots><classPath><root type="composite">
+<root type="simple" url="jrt://{escape(str(jdk))}!/java.base"/></root></classPath></roots></jdk></component></application>''')
+    idea = project / ".idea"
+    idea.mkdir(exist_ok=True)
+    (idea / "misc.xml").write_text('<project version="4"><component name="ProjectRootManager" version="2" languageLevel="JDK_21" '
+        'project-jdk-name="Fixture21" project-jdk-type="JavaSDK"><output url="file://$PROJECT_DIR$/classes"/></component></project>')
+    (idea / "modules.xml").write_text('<project version="4"><component name="ProjectModuleManager"><modules>'
+        '<module fileurl="file://$PROJECT_DIR$/fixture.iml" filepath="$PROJECT_DIR$/fixture.iml"/></modules></component></project>')
+    return idea
+
+
 def prepare(project, config):
     source = project / "src/main/java/demo/LocalRunFixture.java"
     source.write_text('''package demo;
@@ -28,19 +45,7 @@ public class LocalRunFixture {
     out = project / "classes"
     out.mkdir()
     subprocess.run(["javac", "-g", "--release", "21", "-d", str(out), str(source)], check=True)
-    jdk = Path(os.environ["JAVA_HOME"]).resolve()
-    options = config / "options"
-    options.mkdir(exist_ok=True)
-    (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\nintellij.debuggerMcp\n")
-    (options / "jdk.table.xml").write_text(f'''<application><component name="ProjectJdkTable"><jdk version="2">
-<name value="Fixture21"/><type value="JavaSDK"/><homePath value="{escape(str(jdk))}"/><roots><classPath><root type="composite">
-<root type="simple" url="jrt://{escape(str(jdk))}!/java.base"/></root></classPath></roots></jdk></component></application>''')
-    idea = project / ".idea"
-    idea.mkdir(exist_ok=True)
-    (idea / "misc.xml").write_text('<project version="4"><component name="ProjectRootManager" version="2" languageLevel="JDK_21" '
-        'project-jdk-name="Fixture21" project-jdk-type="JavaSDK"><output url="file://$PROJECT_DIR$/classes"/></component></project>')
-    (idea / "modules.xml").write_text('<project version="4"><component name="ProjectModuleManager"><modules>'
-        '<module fileurl="file://$PROJECT_DIR$/fixture.iml" filepath="$PROJECT_DIR$/fixture.iml"/></modules></component></project>')
+    idea = prepare_jdk_project(project, config)
     (project / "fixture.iml").write_text('<module type="JAVA_MODULE" version="4"><component name="NewModuleRootManager" inherit-compiler-output="false">'
         '<output url="file://$MODULE_DIR$/classes"/><exclude-output/><content url="file://$MODULE_DIR$">'
         '<sourceFolder url="file://$MODULE_DIR$/src/main/java" isTestSource="false"/></content><orderEntry type="inheritedJdk"/>'

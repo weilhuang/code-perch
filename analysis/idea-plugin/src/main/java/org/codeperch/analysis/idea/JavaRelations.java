@@ -1,5 +1,6 @@
 package org.codeperch.analysis.idea;
 
+import com.intellij.codeInsight.TestFrameworks;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.application.ReadAction;
@@ -145,8 +146,22 @@ public final class JavaRelations extends AnAction {
                                                             element, PsiMethod.class);
                                             if (caller == null) return true;
                                             if (callers.size() == LIMIT) return false;
+                                            var source =
+                                                    caller.getContainingFile().getVirtualFile();
+                                            boolean test =
+                                                    source != null
+                                                            && ProjectFileIndex.getInstance(project)
+                                                                    .isInTestSourceContent(source)
+                                                            && TestFrameworks.getInstance()
+                                                                    .isTestMethod(caller);
                                             callers.add(
-                                                    entry("java.caller", caller, element, module));
+                                                    entry(
+                                                            test
+                                                                    ? "java.testCaller"
+                                                                    : "java.caller",
+                                                            caller,
+                                                            element,
+                                                            module));
                                             return true;
                                         });
         entries.addAll(callers);

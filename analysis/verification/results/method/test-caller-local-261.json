@@ -1,0 +1,28 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "6fbca244771d23164445fa2f6026b50052418e9d47bb4874a941b68d846c310b",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "nativeTestCaller": {
+    "source": "demo.ReceiptPolicy.shouldRecord(int)",
+    "caller": "demo.ReceiptPolicyTest.recordsExactlyOneAffectedRow",
+    "fixtureResultsBeforeNativeRun": [],
+    "userAction": "IDEA Run context, Ctrl+Shift+F10",
+    "junit": [
+      "junit-jupiter-engine-5.12.2.jar"
+    ],
+    "nativeTestPassed": 3,
+    "observations": {
+      "2": "false",
+      "0": "false",
+      "1": "true"
+    }
+  },
+  "existingOverloadNavigation": {
+    "declaration": "boolean record(long rows);",
+    "caller": "GateUse.fromLong",
+    "implementation": "LocalReceiptRule.record(long)",
+    "nativeBackRestoredCaret": true
+  }
+}
