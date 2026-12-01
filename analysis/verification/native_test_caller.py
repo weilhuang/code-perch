@@ -47,10 +47,13 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, fixture):
     source = fixture["source"]
     subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env,
                    capture_output=True, timeout=40, check=True)
+    wait_for(lambda: "receiptpolicy" in screen().lower(), 45, "The Java source editor did not open")
     helper = Path(__file__).with_name("ReadSelection.java")
     def copied():
         xdo("key", "ctrl+c")
-        return subprocess.run(["java", str(helper)], capture_output=True, text=True, timeout=20, check=True).stdout
+        result = subprocess.run(["java", str(helper)], capture_output=True, text=True, timeout=20)
+        # 干净 Xvfb 的剪贴板可能还没有文本。外层只接受夹具的精确源码。
+        return result.stdout if result.returncode == 0 else ""
     def on_method():
         xdo("mousemove", "700", "166", "click", "1")
         xdo("key", "--delay", "90", "ctrl+shift+KP_Add", "ctrl+Home", "Down", "Down", "Down", "Home", "shift+End")

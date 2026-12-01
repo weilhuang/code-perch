@@ -1,0 +1,108 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "44fa279050c72e22df6229aaa4882d2aab7ada14",
+  "tree": "2177dcc0d7b77ddaedb1c589827a5aa2d1679b32",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46759516389",
+  "conclusion": "success",
+  "artifactId": 15547026433,
+  "zipSha256": "cc3e3208ca0b23a0502f72ae89b9dedab4b1af7dcbb46133a9764fa68a5933b8",
+  "bytes": 14633370,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "cc3e3208ca0b23a0502f72ae89b9dedab4b1af7dcbb46133a9764fa68a5933b8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.42.zip",
+        "bytes": 14633370,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "cc3e3208ca0b23a0502f72ae89b9dedab4b1af7dcbb46133a9764fa68a5933b8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.42.zip",
+        "bytes": 14633370,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "cc3e3208ca0b23a0502f72ae89b9dedab4b1af7dcbb46133a9764fa68a5933b8",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "nativeTestCaller": {
+      "source": "demo.ReceiptPolicy.shouldRecord(int)",
+      "caller": "demo.ReceiptPolicyTest.recordsExactlyOneAffectedRow",
+      "fixtureResultsBeforeNativeRun": [],
+      "userAction": "IDEA Run context, Ctrl+Shift+F10",
+      "junit": [
+        "junit-jupiter-engine-5.12.2.jar"
+      ],
+      "nativeTestPassed": 3,
+      "observations": {
+        "2": "false",
+        "0": "false",
+        "1": "true"
+      }
+    }
+  },
+  "scope": "在自建项目中按真实 Java PSI 调用进入 JUnit，由 IDEA 原生 Run 动作在测试 JVM 运行。普通测试辅助方法只有静态调用关系。运行中 JVM 的结构化方法实验、主动探针、原生行写入者和 4 核 8 GiB 参考测试仍待验。",
+  "reviewRegression": {
+    "realIDE": true,
+    "build": "IU-263.7307.353",
+    "zipSha256": "cc3e3208ca0b23a0502f72ae89b9dedab4b1af7dcbb46133a9764fa68a5933b8",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "review": [
+      "capture",
+      "pin",
+      "redacted-export",
+      "restart",
+      "original-range",
+      "rebound-import",
+      "imported-range"
+    ]
+  },
+  "nativeRunScreenshotSha256": "372523bb6fe94fe3dfb584f08f73fed73054af303b0aad143f22a9d5bd609a24",
+  "localBuildChecks": {
+    "analysisCore": 56,
+    "orderPolicyFixture": 3,
+    "telemetryFixture": 1,
+    "transactionFixture": 1,
+    "hostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  },
+  "nativeTestRetry": "第一次在选区校验辅助程序读取 X 剪贴板时退出 1，未运行 JUnit。重跑等待源编辑器出现，只接受与夹具完全一致的复制结果。",
+  "featureCommit": "ed6bb2d8750b9a8cad5d143e8d790010b76d287b",
+  "featureZipSha256": "d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87",
+  "rebuildDifference": {
+    "changedFile": "CodePerch-Analysis/lib/idea-plugin-0.1.42.jar!/META-INF/MANIFEST.MF",
+    "field": "Build-OS",
+    "feature": "Linux 7.0.0-1018-aws amd64",
+    "main": "Linux 7.0.0-1020-azure amd64",
+    "repositoryReport": "https://github.com/weilhuang/code-perch/blob/44fa279050c72e22df6229aaa4882d2aab7ada14/analysis/verification/results/method/ci-ed6bb2d.json"
+  }
+}

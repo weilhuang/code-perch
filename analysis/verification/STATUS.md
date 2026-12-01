@@ -164,3 +164,5 @@ T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解�
 0.1.42 在最低版 IDEA 区分了直接调用同一方法的 JUnit 测试和测试源目录中的普通辅助方法。选择测试调用点回到实际 Java 调用行，此时尚无测试结果。使用原生 Run 上下文动作后，JUnit Jupiter 5.12.2 报告三个测试通过，独立夹具在各组断言通过后分别写下 false、true、false。现有 long 重载的调用、实现和原生回退均已回归。[本机实测](results/method/test-caller-local-261.json)
 
 0.1.42 的 CI 工件 SHA-256 为 `d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87`。在 261.25134.95 和 263.7307.353 的干净配置中通过 Settings → Plugins → Install Plugin from Disk 安装，两个沙箱各 6 个 JAR 均与 ZIP 中的文件一致。最低版通过 JUnit 原生入口，较新版完成选区保存、固定发现、脱敏导出、重开、原行回跳和异目录导回。[CI 构建](https://github.com/weilhuang/code-perch/actions/runs/46757744712) · [安装、测试及离线回归记录](results/method/ci-ed6bb2d.json)
+
+验收归档提交 44fa279 在另一个 Linux 内核上重建了 0.1.42。逐项核对后，包内唯一的内容差异为插件清单的 Build-OS 字段。该 ZIP 的 SHA-256 为 `cc3e3208ca0b23a0502f72ae89b9dedab4b1af7dcbb46133a9764fa68a5933b8`。它也通过了两版真实磁盘安装、最低版 JUnit 三组输入与较新版离线重开。最低版首次读取沙箱剪贴板时退出，调整验收脚本等待有效选区后用相同 ZIP 在新沙箱重跑通过。[重建包的实装与回归](results/method/ci-44fa279.json)
