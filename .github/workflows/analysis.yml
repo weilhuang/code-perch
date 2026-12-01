@@ -2,9 +2,9 @@ name: CodePerch Analysis
 on:
   push:
     branches: [main]
-    paths: ['analysis/**', '.github/workflows/analysis.yml']
+    paths: ['README.md', 'analysis/**', '.github/workflows/analysis.yml']
   pull_request:
-    paths: ['analysis/**', '.github/workflows/analysis.yml']
+    paths: ['README.md', 'analysis/**', '.github/workflows/analysis.yml']
 permissions:
   contents: read
 jobs:
