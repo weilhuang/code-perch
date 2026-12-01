@@ -1,0 +1,140 @@
+package org.codeperch.analysis.idea;
+
+import com.intellij.openapi.application.PathManager;
+import com.intellij.openapi.project.Project;
+import com.intellij.ui.components.JBScrollPane;
+import com.intellij.util.ui.JBUI;
+import org.codeperch.analysis.core.*;
+import javax.swing.*;
+import java.awt.*;
+import java.math.BigInteger;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.List;
+import static org.codeperch.analysis.idea.AnalysisWindow.msg;
+
+final class RecordingPanel extends JPanel {
+    private final AnalysisSession session;
+    private final JComboBox<String> files = new JComboBox<>(), traces = new JComboBox<>();
+    private final JTextArea body = new JTextArea();
+    private final JButton compare = new JButton(msg("recordings.compare"));
+    private RuntimeRecording current;
+    private long generation;
+
+    RecordingPanel(Project project) {
+        super(new BorderLayout(4, 4));
+        session = project.getService(AnalysisSession.class);
+        setBorder(JBUI.Borders.empty(8));
+        var header = new JPanel(new GridLayout(0,1,2,2));
+        files.getAccessibleContext().setAccessibleName(msg("recordings.tab"));
+        traces.getAccessibleContext().setAccessibleName("Trace ID");
+        files.addActionListener(e -> load());
+        traces.addActionListener(e -> showSelected());
+        header.add(files); header.add(traces);
+        add(header, BorderLayout.NORTH);
+        body.setEditable(false); body.setLineWrap(true); body.setWrapStyleWord(true);
+        add(new JBScrollPane(body), BorderLayout.CENTER);
+        var controls = new JPanel(new GridLayout(0,1,2,2));
+        var select = new JButton(msg("recordings.import"));
+        select.addActionListener(e -> {
+            var chooser = new JFileChooser();
+            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("OTLP JSON / JFR", "json", "jfr"));
+            if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+            Path input = chooser.getSelectedFile().toPath();
+            session.work(() -> store().importFile(input), saved -> reload(saved.importId()));
+        });
+        compare.addActionListener(e -> compare());
+        controls.add(select); controls.add(compare); add(controls, BorderLayout.SOUTH);
+        reload(null);
+    }
+
+    private RecordingImports store() throws java.io.IOException {
+        return new RecordingImports(Path.of(PathManager.getConfigPath()), session.root());
+    }
+
+    private void reload(String pick) {
+        long token = ++generation;
+        session.work(() -> store().ids(), ids -> {
+            if (token != generation) return;
+            files.setModel(new DefaultComboBoxModel<>(ids.toArray(String[]::new)));
+            if (pick != null) files.setSelectedItem(pick);
+            load();
+        });
+    }
+
+    private static String[] traces(RuntimeRecording r) {
+        return r.spans().stream().map(RuntimeRecording.Span::traceId).distinct().sorted().toArray(String[]::new);
+    }
+
+    private void load() {
+        long token = ++generation;
+        current = null;
+        traces.setModel(new DefaultComboBoxModel<>());
+        showSelected();
+        String id = (String) files.getSelectedItem();
+        if (id == null) return;
+        session.work(() -> store().load(id), recording -> {
+            if (token != generation) return;
+            current = recording;
+            traces.setModel(new DefaultComboBoxModel<>(traces(recording)));
+            showSelected();
+        });
+    }
+
+    private void showSelected() {
+        var r = current;
+        String trace = (String) traces.getSelectedItem();
+        traces.setVisible(r != null && !r.spans().isEmpty());
+        compare.setEnabled(trace != null);
+        if (r == null) { body.setText(msg("recordings.empty")); return; }
+        var text = new StringBuilder(msg("recordings.unbound")).append("\nSHA-256 ").append(r.fileSha256()).append("\n\n");
+        if (r.source().equals("JFR")) {
+            text.append(msg("recordings.jfr", Integer.toString(r.eventTypes().size()))).append("\n");
+            r.eventTypes().stream().filter(t -> t.observedCount() > 0).limit(200).forEach(t ->
+                    text.append(t.name()).append(" × ").append(t.observedCount()).append("\n")
+                            .append(t.firstObserved()).append(" – ").append(t.lastObserved()).append("\n"));
+        } else if (trace != null) {
+            var spans = r.spans().stream().filter(s -> s.traceId().equals(trace))
+                    .sorted(Comparator.comparing(s -> new BigInteger(s.startUnixNano()))).toList();
+            text.append(msg("recordings.trace", Integer.toString(spans.size()))).append("\n");
+            for (var s : spans.stream().limit(200).toList()) {
+                text.append(s.operation()).append(" · ").append(s.spanId());
+                if (s.parentSpanId() != null) text.append(" ← ").append(s.parentSpanId());
+                text.append("\n").append(s.startUnixNano()).append(" – ").append(s.endUnixNano()).append(" ns");
+                text.append(" · status ").append(s.status()).append(" · flags ").append(s.flags())
+                        .append(" · ").append(msg((s.flags() & 1) == 1 ? "recordings.sampled" : "recordings.noSampleFlag"));
+                if (s.droppedAttributes() + s.droppedEvents() + s.droppedLinks() > 0) text.append("\n").append(msg("recordings.dropped",
+                        Long.toString(s.droppedAttributes()), Long.toString(s.droppedEvents()), Long.toString(s.droppedLinks())));
+                if (s.rows() != null) text.append("\napp.order.rows_affected = ").append(s.rows());
+                text.append("\n");
+            }
+        } else text.append(msg("recordings.noSpans"));
+        body.setText(text.toString()); body.setCaretPosition(0);
+    }
+
+    private void compare() {
+        var first = current;
+        String left = (String) traces.getSelectedItem();
+        if (first == null || left == null) return;
+        var choices = new ArrayList<String>();
+        for (int i = 0; i < files.getItemCount(); i++) if (files.getItemAt(i).startsWith("OTLP_JSON-")) choices.add(files.getItemAt(i));
+        Object picked = JOptionPane.showInputDialog(this, msg("recordings.other"), msg("recordings.compare"),
+                JOptionPane.PLAIN_MESSAGE, null, choices.toArray(), null);
+        if (!(picked instanceof String id)) return;
+        session.work(() -> store().load(id), other -> {
+            var candidates = traces(other);
+            if (candidates.length == 0) return;
+            String selection = candidates.length == 1 ? candidates[0] : (String) JOptionPane.showInputDialog(this, "Trace ID",
+                    msg("recordings.compare"), JOptionPane.PLAIN_MESSAGE, null, candidates, null);
+            if (selection == null) return;
+            session.work(() -> TraceComparison.compare(first, left, other, selection), result -> {
+                String detail = msg("recordings." + result.kind()) + "\nA · " + Objects.toString(result.left(), "—")
+                        + " · " + Objects.toString(result.leftRows(), "—") + "\nB · " + Objects.toString(result.right(), "—")
+                        + " · " + Objects.toString(result.rightRows(), "—") + (result.missingRows() ? "\n" + msg("recordings.missingRows") : "");
+                var output = new JTextArea(detail + "\n\nA · " + left + "\nB · " + selection, 9, 50);
+                output.setEditable(false); output.setLineWrap(true); output.setWrapStyleWord(true);
+                JOptionPane.showMessageDialog(this, new JBScrollPane(output), msg("recordings.compare"), JOptionPane.PLAIN_MESSAGE);
+            });
+        });
+    }
+}

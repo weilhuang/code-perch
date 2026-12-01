@@ -1,0 +1,8 @@
+plugins { id 'application' }
+application { mainClass = 'demo.OrderTelemetry' }
+dependencies {
+    implementation project(':fixtures:order-review')
+    implementation 'io.opentelemetry:opentelemetry-sdk:1.68.0'
+    implementation 'io.opentelemetry:opentelemetry-exporter-logging-otlp:1.68.0'
+    runtimeOnly 'com.h2database:h2:2.5.252'
+}

@@ -1,0 +1,131 @@
+package demo;
+
+import io.opentelemetry.api.trace.*;
+import io.opentelemetry.context.Scope;
+import io.opentelemetry.exporter.logging.otlp.OtlpJsonLoggingSpanExporter;
+import io.opentelemetry.sdk.trace.SdkTracerProvider;
+import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
+import jdk.jfr.*;
+
+import java.nio.file.*;
+import java.sql.*;
+import java.util.*;
+import java.util.logging.*;
+
+/** 仅使用进程内 H2 和两条独立连接。OTLP 来源于 Java SDK 的正式导出器。 */
+public final class OrderTelemetry {
+    @Name("demo.CodePerchOrderStep") @Label("Fixture order step")
+    static class StepEvent extends Event { String operation; String traceId; String spanId; }
+
+    @FunctionalInterface private interface Work<T> { T run(Span span) throws SQLException; }
+    public record Outcome(String attempt, int affected, String appBeforeEnd, String otherBeforeEnd,
+                          String otherAfterEnd, int receipts) {}
+
+    private final Tracer tracer;
+    private final Connection app, observer;
+    private final boolean includeCounts;
+    private int receipts;
+
+    private OrderTelemetry(Tracer tracer, Connection app, Connection observer, boolean counts) {
+        this.tracer = tracer; this.app = app; this.observer = observer; this.includeCounts = counts;
+    }
+
+    private <T> T step(String operation, Work<T> work) throws SQLException {
+        var span = tracer.spanBuilder(operation).startSpan();
+        span.setAttribute("app.order.operation", operation);
+        span.setAttribute("fixture.private", "PRIVATE_OTLP_SENTINEL");
+        var event = new StepEvent();
+        event.operation = operation;
+        event.traceId = span.getSpanContext().getTraceId();
+        event.spanId = span.getSpanContext().getSpanId();
+        event.begin();
+        try (Scope ignored = span.makeCurrent()) {
+            return work.run(span);
+        } catch (SQLException failed) {
+            span.setStatus(StatusCode.ERROR);
+            throw failed;
+        } finally {
+            event.commit();
+            span.end();
+        }
+    }
+
+    private Outcome attempt(String label, int order, boolean fail) throws SQLException {
+        return step("applyPayment", root -> {
+            int affected = step("markPaid", update -> {
+                try (var stmt = app.prepareStatement("UPDATE orders SET state='PAID' WHERE tenant=? AND id=? AND state='PENDING'")) {
+                    stmt.setInt(1, 1); stmt.setInt(2, order);
+                    int rows = stmt.executeUpdate();
+                    if (includeCounts) update.setAttribute("app.order.rows_affected", (long) rows);
+                    return rows;
+                }
+            });
+            String local = state(app, order), other = state(observer, order);
+            try {
+                if (fail) throw new SQLException("Fixture failure before commit");
+                step("commit", s -> { app.commit(); return null; });
+                if (ReceiptPolicy.shouldRecord(affected)) step("recordReceipt", s -> ++receipts);
+            } catch (SQLException failure) {
+                step("rollback", s -> { app.rollback(); return null; });
+                root.setStatus(StatusCode.ERROR);
+                if (!fail) throw failure;
+            }
+            return new Outcome(label, affected, local, other, state(observer, order), receipts);
+        });
+    }
+
+    private static String state(Connection connection, int id) throws SQLException {
+        try (var stmt = connection.prepareStatement("SELECT state FROM orders WHERE tenant=1 AND id=?")) {
+            stmt.setInt(1, id);
+            try (var row = stmt.executeQuery()) { if (!row.next()) throw new SQLException("Missing fixture row"); return row.getString(1); }
+        }
+    }
+
+    public static List<Outcome> generate(Path output, boolean counts) throws Exception {
+        Files.createDirectories(output);
+        for (String file : List.of("A.json", "B.json", "C.json", "orders.jfr"))
+            if (Files.exists(output.resolve(file))) throw new FileAlreadyExistsException(file);
+        String url = "jdbc:h2:mem:fixture_" + UUID.randomUUID();
+        var batches = new ArrayList<String>();
+        var logger = Logger.getLogger(OtlpJsonLoggingSpanExporter.class.getName());
+        var collector = new Handler() {
+            @Override public void publish(LogRecord r) { batches.add(r.getMessage()); }
+            @Override public void flush() {}
+            @Override public void close() {}
+        };
+        synchronized (OrderTelemetry.class) {
+            boolean previous = logger.getUseParentHandlers();
+            logger.setUseParentHandlers(false); logger.addHandler(collector);
+            try (var provider = SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(OtlpJsonLoggingSpanExporter.create())).build();
+                 var recording = new Recording(); var app = DriverManager.getConnection(url); var observer = DriverManager.getConnection(url)) {
+                recording.enable(StepEvent.class).withoutStackTrace();
+                recording.start();
+                try (var setup = app.createStatement()) {
+                    setup.execute("CREATE TABLE orders(tenant INT,id INT,state VARCHAR(12),PRIMARY KEY(tenant,id))");
+                    setup.execute("INSERT INTO orders VALUES(1,1001,'PENDING'),(1,1002,'PENDING'),(2,1001,'PENDING')");
+                }
+                app.setAutoCommit(false);
+                var fixture = new OrderTelemetry(provider.get("codeperch-fixture"), app, observer, counts);
+                var results = new ArrayList<Outcome>();
+                for (String label : List.of("A", "B", "C")) {
+                    batches.clear();
+                    results.add(fixture.attempt(label, label.equals("C") ? 1002 : 1001, label.equals("C")));
+                    if (batches.isEmpty()) throw new IllegalStateException("No OTLP resource spans exported");
+                    Files.writeString(output.resolve(label + ".json"), "{\"resourceSpans\":[" + String.join(",", batches) + "]}",
+                            StandardOpenOption.CREATE_NEW);
+                }
+                recording.stop();
+                recording.dump(output.resolve("orders.jfr"));
+                try (var check = observer.createStatement(); var rows = check.executeQuery("SELECT state FROM orders WHERE tenant=2 AND id=1001")) {
+                    if (!rows.next() || !"PENDING".equals(rows.getString(1))) throw new IllegalStateException("Fixture tenant crossed");
+                }
+                return List.copyOf(results);
+            } finally { logger.removeHandler(collector); logger.setUseParentHandlers(previous); }
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1 && !(args.length == 2 && args[1].equals("--omit-row-counts"))) throw new IllegalArgumentException("Output directory required");
+        for (var result : generate(Path.of(args[0]), args.length == 1)) System.out.println(result);
+    }
+}

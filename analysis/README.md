@@ -151,3 +151,9 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 先在“本机 Java 运行”启用记录，用 IDEA Debug 启动本机 Java Application。在断点处从原生 Debug 窗口选择帧，再使用 **Tools → 用 CodePerch 捕获所选 Java 帧** 或运行面板里的同名按钮。确认后将该帧与 runId、暂停代次、线程、帧序号、类加载器、类对象 ID、方法签名、字节码偏移和可取得的源位置一并保存。
 
 当前字段范围限定为整型的 `affected`、`affectedRows` 和 `rowsAffected`。缺少局部变量表时仍保留方法及位置。插件没有求值表达式、调用 getter 或读取对象正文的入口。用户恢复执行后可在对应运行的“已保存的帧快照”中复核捕获时的内容。该视图只在本机显示；记录的行号来自运行字节码的调试信息，尚未核对源码构建映射。[JDI StackFrame](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/StackFrame.html)
+
+### 导入运行记录
+
+打开 CodePerch 窗口的“运行记录 / Recordings”，选择本机的 OTLP JSON（resourceSpans）或 JFR 文件。每份文件以类型和 SHA-256 标识。OTLP 只保存 trace/span 父子、时钟、状态、丢失标记及允许的操作和行数；JFR 按文件内的事件类型统计数量和时间范围。界面标出来源 JVM 尚未验证。选择两份 OTLP 中的 trace，可对照首个已观察到的更新行数、操作或状态差异。单文件上限 64 MiB。
+
+自建 order-telemetry 夹具使用两条 H2 内存库连接、OpenTelemetry Java SDK 导出器和 JDK Flight Recorder。运行 `./gradlew :fixtures:order-telemetry:run --args="/tmp/order-example"` 生成 A/B/C 三次尝试及 JFR；使用新的输出目录。加入 `--omit-row-counts` 可复验缺少具体行数时的降级。

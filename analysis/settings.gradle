@@ -1,2 +1,3 @@
 rootProject.name = 'codeperch-analysis'
 include 'analysis-core', 'idea-plugin', 'fixtures:order-review', 'verification'
+include 'fixtures:order-telemetry'

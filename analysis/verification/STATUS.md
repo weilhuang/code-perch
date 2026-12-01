@@ -74,3 +74,5 @@ T17 实际宿主使用 LLM CLI 0.38、CodePerch 工具箱 0.1.0、MCP SDK 1.30.0
 0.1.13 的 T07 启动部分用同一 Java Application 配置先 Run、再 Debug，两份进程信号文件与 IDE 记录逐一匹配。两个进程并存；两份回执均收到各自的退出码 0。重开 IDEA 后读取历史，再次启用记录并启动第三个 JVM，代次增至 3。设备为云端 Linux，目标 JDK 21。未连接运行事件 Provider，也未采集暂停帧、类加载或方法命中。复测入口为 `-PreviewScenario=local-run`。
 
 0.1.14 在最低版的真实 Debug 会话中先选顶帧，再选调用方。顶帧缺失局部变量表，调用方第 11 行读到了明确允许的整数 affectedRows=13。两条回执使用相同 runId、pauseId 与线程标识，并分别保存帧序号、类对象标识及字节码位置。恢复运行后采集入口不可用，重开 IDEA 后仍能读取两条记录。此结果来自本地构建，详见 [T08 原生验收记录](results/frames/local-261.json)。尚未覆盖多 JDK 和同名类的多个类加载器。
+
+0.1.15 的 [T09/T10 本地构建记录](results/recordings/local-261.json)来自最低版原生窗口。用户选择导入 A/B/C 和 JFR 后再次导入 B，重启时仍为四份。真实 OTLP 导出器记录的更新行数依次为 1/0/1，A 和 B 的 UI 对照定位到更新行数；C 的 trace 显示 rollback。独立 H2 连接验证 C 回滚后仍为 PENDING。JFR 的 10 个订单事件只按整份录制展示。移除行数的夹具在核心测试中只发现回执路径分歧；本阶段文件保持独立身份，尚未把它们绑定至已登记 JVM 或版本化源码。入口为 `-PreviewScenario=recordings :verification:isolatedIdeTest`。

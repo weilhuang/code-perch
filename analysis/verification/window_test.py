@@ -60,6 +60,9 @@ if scenario == "document":
 if scenario == "frame":
     import frame_test
     frame_test.prepare(project, config)
+if scenario == "recordings":
+    import recording_test
+    recording_inputs = recording_test.prepare(run, config)
 if scenario == "local-run":
     import local_run_test
     local_run_test.prepare(project, config)
@@ -278,6 +281,13 @@ with (run / "startup.txt").open("w") as log:
             open_window("Local Java runs")
             frame_test.reopen(run, xdo, screen, wait_for, record["frame"])
             record["frame"]["historicalAfterRestart"] = True
+        if scenario == "recordings":
+            record["recordings"] = recording_test.verify(recording_inputs, run, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("Recordings")
+            recording_test.reopen(run, xdo, screen, wait_for)
+            record["independentImportsAfterRestart"] = True
         if scenario == "local-run":
             record["localRuns"] = local_run_test.verify(project, run, xdo, screen, wait_for)
             stop_ide(process)

@@ -1,0 +1,68 @@
+package org.codeperch.analysis.core;
+
+import demo.OrderTelemetry;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class RecordingImportsTest {
+    @TempDir Path dir;
+    @Test void realOtlpAndJfrKeepTraceScopeAndDropRawAttributes() throws Exception {
+        var root = Files.createDirectory(dir.resolve("project"));
+        var data = dir.resolve("real");
+        OrderTelemetry.generate(data, true);
+        var imports = new RecordingImports(dir, root);
+        var a = imports.importFile(data.resolve("A.json"));
+        var duplicate = imports.importFile(data.resolve("A.json"));
+        assertEquals(a, duplicate);
+        assertEquals(4, a.spans().size());
+        var parent = a.spans().stream().filter(s -> s.parentSpanId() == null).findFirst().orElseThrow();
+        assertEquals("applyPayment", parent.operation());
+        assertTrue(a.spans().stream().filter(s -> !s.equals(parent)).allMatch(s ->
+                s.traceId().equals(parent.traceId()) && s.parentSpanId().equals(parent.spanId())));
+        var update = a.spans().stream().filter(s -> s.operation().equals("markPaid")).findFirst().orElseThrow();
+        assertEquals(1L, update.rows());
+        assertFalse(ReviewFile.JSON.writeValueAsString(a).contains("PRIVATE_OTLP_SENTINEL"));
+        var b = imports.importFile(data.resolve("B.json"));
+        assertEquals(0L, b.spans().stream().filter(s -> s.operation().equals("markPaid")).findFirst().orElseThrow().rows());
+        var c = imports.importFile(data.resolve("C.json"));
+        assertTrue(c.spans().stream().anyMatch(s -> s.operation().equals("rollback")));
+        var diff = TraceComparison.compare(a, parent.traceId(), b, b.spans().getFirst().traceId());
+        assertEquals("OBSERVED_ROW_COUNT", diff.kind()); assertEquals(1L, diff.leftRows()); assertEquals(0L, diff.rightRows());
+        var rollback = TraceComparison.compare(a, parent.traceId(), c, c.spans().getFirst().traceId());
+        assertEquals("OBSERVED_PATH", rollback.kind()); assertEquals("rollback", rollback.right());
+        var jfr = imports.importFile(data.resolve("orders.jfr"));
+        assertTrue(jfr.spans().isEmpty());
+        assertEquals(10, jfr.eventTypes().stream().filter(t -> t.name().equals("demo.CodePerchOrderStep")).findFirst().orElseThrow().observedCount());
+        assertEquals(4, imports.ids().size());
+        assertEquals(jfr, new RecordingImports(dir, root).load(jfr.importId()));
+        assertThrows(IOException.class, () -> imports.load("../external"));
+        assertThrows(IOException.class, () -> imports.importFile(Files.writeString(dir.resolve("bad.json"), "{\"spans\":[]}")));
+    }
+    @Test void missingRowCountsLeaveOnlyAnObservedPath(@TempDir Path root) throws Exception {
+        var data = root.resolve("no-counts");
+        OrderTelemetry.generate(data, false);
+        var imports = new RecordingImports(dir, root);
+        var a = imports.importFile(data.resolve("A.json"));
+        var b = imports.importFile(data.resolve("B.json"));
+        var result = TraceComparison.compare(a, a.spans().getFirst().traceId(), b, b.spans().getFirst().traceId());
+        assertEquals("OBSERVED_PATH", result.kind());
+        assertEquals("recordReceipt", result.left()); assertNull(result.right());
+        assertTrue(result.missingRows()); assertNull(result.leftRows()); assertNull(result.rightRows());
+    }
+    @Test void incompleteAndOversizedInputsLeaveNoProjection() throws Exception {
+        var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("p")));
+        Path malformed = Files.writeString(dir.resolve("incomplete.json"), "{\"resourceSpans\":[");
+        assertThrows(IOException.class, () -> imports.importFile(malformed));
+        var jfr = Files.write(dir.resolve("short.jfr"), new byte[]{'F','L','R',0});
+        assertThrows(IOException.class, () -> imports.importFile(jfr));
+        try (var file = new java.io.RandomAccessFile(dir.resolve("large.json").toFile(), "rw")) {
+            file.setLength(RecordingImports.MAX_BYTES + 1L);
+        }
+        assertThrows(IOException.class, () -> imports.importFile(dir.resolve("large.json")));
+        assertTrue(imports.ids().isEmpty());
+    }
+}

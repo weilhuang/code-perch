@@ -1,0 +1,33 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "23dadd3aa8296788f972f46bb3973a3e90acda86aa15c66ea71203c5b7e4474c",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "recordings": {
+    "A.json": {
+      "sha256": "a1853094e64086213b8886e3633b87e09d8c4d0520200a7a449f9b27bbc29c53",
+      "spans": 4,
+      "rows": 1,
+      "traceId": "fb85b7ea53a7bc82ed3e027e20f25b87"
+    },
+    "B.json": {
+      "sha256": "750b831985f891086239223de12311cf7b6fd9ef352ce5b88e6cc23acc3a04b8",
+      "spans": 3,
+      "rows": 0,
+      "traceId": "653e224ff955fec04072a8a1121c867c"
+    },
+    "C.json": {
+      "sha256": "8658d073c257462913aeaeae0f7dfb84935a55ec4b193924b6d932d9560d29f1",
+      "spans": 3,
+      "rows": 1,
+      "traceId": "78b72f99737d7c7d96ed24ed1f643d67"
+    },
+    "orders.jfr": {
+      "sha256": "7d095d58c5f6731d01c0deb84ec8eacb324bb76196a6b13584c0f2b52b38ace5",
+      "observedSteps": 10,
+      "requestAttribution": false
+    }
+  },
+  "independentImportsAfterRestart": true
+}
