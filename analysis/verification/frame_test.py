@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import local_run_test
@@ -121,8 +122,17 @@ def verify(project, run, xdo, screen, wait_for):
     assert caller["sourceName"] == "LocalRunFixture.java" and caller["line"] == 11
     receipt = json.loads(next(base.glob("*/runs/*.json")).read_text())
     assert receipt["launch"]["runId"] == caller["runId"] and receipt["launch"]["pid"] == int((project / "debug-pid").read_text())
-    xdo("key", "F9")
-    wait_for(lambda: (project / "finished").is_file(), 75, "Debug fixture did not resume")
+    last_resume = 0.
+    def resumed():
+        nonlocal last_resume
+        if (project / "finished").is_file(): return True
+        if time.monotonic() - last_resume > 4:
+            # 关闭授权框后须让原生调试帧重新获得焦点。
+            if click_text(run, xdo, "review:", max_x=1000) or click_text(run, xdo, "review,", max_x=1000):
+                xdo("key", "F9")
+                last_resume = time.monotonic()
+        return False
+    wait_for(resumed, 75, "Debug fixture did not resume")
     assert (project / "finished").read_text() == "2"
     xdo("key", "ctrl+alt+shift+F6")
     wait_for(lambda: "pause a registered" in screen().lower(), 25, "Expired frame not rejected")

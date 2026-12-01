@@ -21,6 +21,10 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
+if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+                    "library-follow", "mcp", "host", "selection-performance", "document", "frame", "runtime-review",
+                    "provenance", "recordings", "local-run", "java", "diff"}:
+    raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -60,7 +64,7 @@ if scenario == "document":
 if scenario == "frame":
     import frame_test
     frame_test.prepare(project, config)
-if scenario == "provenance":
+if scenario in ("provenance", "runtime-review"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
 if scenario == "recordings":
@@ -284,6 +288,25 @@ with (run / "startup.txt").open("w") as log:
             open_window("CodePerch")
             frame_test.reopen(run, xdo, screen, wait_for, record["frame"])
             record["frame"]["historicalAfterRestart"] = True
+        if scenario == "runtime-review":
+            from selection_test import capture_question, click_text, click_command
+            current = capture_question(sdk, project, run, env, xdo, screen, wait_for, "Why did the receipt path change?")
+            record["provenance"] = provenance_test.verify(fixture_recordings, run, xdo, screen, wait_for, current)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            if not click_text(run, xdo, "Source review"):
+                xdo("mousemove", "1310", "72", "click", "1")
+                wait_for(lambda: click_text(run, xdo, "Source review"), 35, "Source review tab missing")
+            wait_for(lambda: click_command(run, xdo, "Inspect runtime evidence"), 40, "Pinned runtime evidence missing")
+            wait_for(lambda: "spanid" in screen().lower(), 35, "Private span details missing")
+            evidence = record["provenance"]["pinned"]["privateBasis"]
+            def inspected():
+                from recording_test import copied
+                text = copied(xdo, 1000, 396)
+                return all(evidence[key]["spanId"] in text and evidence[key]["runId"] in text for key in ("left", "right"))
+            wait_for(inspected, 35, "The reopened evidence did not identify both original spans")
+            record["pinnedAfterRestart"] = True
         if scenario == "provenance":
             record["provenance"] = provenance_test.verify(fixture_recordings, run, xdo, screen, wait_for)
             stop_ide(process)

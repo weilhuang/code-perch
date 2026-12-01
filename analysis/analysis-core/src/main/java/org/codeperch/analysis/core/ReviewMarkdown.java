@@ -31,6 +31,13 @@ public final class ReviewMarkdown {
                 if (finding.supersedes() != null) out.append(" · supersedes ").append(finding.supersedes());
                 out.append("\n\n");
                 literal(out, finding.text());
+                var fact = shared.evidence().stream().filter(e -> finding.evidenceIds().contains(e.id())).findFirst().orElseThrow();
+                var observed = fact.comparison();
+                if (observed != null) {
+                    out.append("OTLP · ").append(observed.kind()).append(" · ").append(fact.observedAt()).append("\n\n");
+                    literal(out, "A · " + java.util.Objects.toString(observed.left(), "—") + " · " + java.util.Objects.toString(observed.leftRows(), "—"));
+                    literal(out, "B · " + java.util.Objects.toString(observed.right(), "—") + " · " + java.util.Objects.toString(observed.rightRows(), "—"));
+                }
             }
         }
         return out.toString();

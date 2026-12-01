@@ -1,0 +1,141 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "71ef4a3fe6e440268bf895417c0a873005f57ab5",
+  "tree": "67ef2a8a522e3ef214122b44df02de393c8057eb",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46657401832",
+  "conclusion": "success",
+  "artifactId": 15492905964,
+  "originalFilename": "CodePerch-Analysis-0.1.17.zip",
+  "filename": "CodePerch-Analysis-0.1.17-CI-71ef4a3.zip",
+  "bytes": 2401274,
+  "sha256": "ffc6223f8119283ee717d9c79b24ae3073a3786ff3779da8c13e150d4ef9f21c",
+  "libraryId": "libfile_5cae0bcd5e748191a54bed6988e33d53",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 38,
+    "orderFixture": 3,
+    "telemetryFixture": 1,
+    "llmClient": 4
+  },
+  "checks": {
+    "minimumDisk": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "ffc6223f8119283ee717d9c79b24ae3073a3786ff3779da8c13e150d4ef9f21c",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.17-CI-71ef4a3.zip",
+        "bytes": 2401274,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "newerDisk": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "ffc6223f8119283ee717d9c79b24ae3073a3786ff3779da8c13e150d4ef9f21c",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.17-CI-71ef4a3.zip",
+        "bytes": 2401274,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "verifiedProducer": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "ffc6223f8119283ee717d9c79b24ae3073a3786ff3779da8c13e150d4ef9f21c",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "provenance": {
+        "launch": {
+          "runId": "3d2545b4-e886-44f0-8f2a-5850ea86499a",
+          "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+          "module": "fixture",
+          "executor": "Run",
+          "executionId": 2,
+          "pid": 197571,
+          "startedAt": 1796132223277
+        },
+        "sources": [
+          {
+            "runId": "3d2545b4-e886-44f0-8f2a-5850ea86499a",
+            "pid": 197571,
+            "processStartedAt": 1796132222210,
+            "windowStart": 1796132223132,
+            "windowEnd": 1796132225200,
+            "source": "OTLP_JSON",
+            "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+            "fileSha256": "3c5a951e3fe438fa177b5076cfccd7a32cc08750e26f04681981d3ba2d1e834d"
+          },
+          {
+            "runId": "3d2545b4-e886-44f0-8f2a-5850ea86499a",
+            "pid": 197571,
+            "processStartedAt": 1796132222210,
+            "windowStart": 1796132223132,
+            "windowEnd": 1796132225200,
+            "source": "OTLP_JSON",
+            "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+            "fileSha256": "854b1608a80ad163f79dd406964692b183fbbfd3cac2d822fe13e9f5c410751f"
+          },
+          {
+            "runId": "3d2545b4-e886-44f0-8f2a-5850ea86499a",
+            "pid": 197571,
+            "processStartedAt": 1796132222210,
+            "windowStart": 1796132223132,
+            "windowEnd": 1796132225200,
+            "source": "OTLP_JSON",
+            "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+            "fileSha256": "2b6da17eeda86c1c181f6cb1a385cb1be4592e2cecec40eb2a0695521d91e9df"
+          },
+          {
+            "runId": "3d2545b4-e886-44f0-8f2a-5850ea86499a",
+            "pid": 197571,
+            "processStartedAt": 1796132222210,
+            "windowStart": 1796132223132,
+            "windowEnd": 1796132225200,
+            "source": "JFR",
+            "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+            "fileSha256": "a81c853c2d7cded6e3db872492f16d5b5adefe8aba8f092505f527d54c81ae9f"
+          }
+        ],
+        "imports": {
+          "A.json": {
+            "sha256": "854b1608a80ad163f79dd406964692b183fbbfd3cac2d822fe13e9f5c410751f",
+            "spans": 4,
+            "rows": 1,
+            "traceId": "b3ee233608744e0bf64c4a8fcb723f3e"
+          },
+          "B.json": {
+            "sha256": "2b6da17eeda86c1c181f6cb1a385cb1be4592e2cecec40eb2a0695521d91e9df",
+            "spans": 3,
+            "rows": 0,
+            "traceId": "3160a04d50d72bdd8708ce29aad4b451"
+          },
+          "C.json": {
+            "sha256": "3c5a951e3fe438fa177b5076cfccd7a32cc08750e26f04681981d3ba2d1e834d",
+            "spans": 3,
+            "rows": 1,
+            "traceId": "5e7fbeb5ca2d9448c0f761ae20951815"
+          },
+          "orders.jfr": {
+            "sha256": "a81c853c2d7cded6e3db872492f16d5b5adefe8aba8f092505f527d54c81ae9f",
+            "observedSteps": 10,
+            "requestAttribution": false
+          }
+        },
+        "unboundEditedFile": "bd389a5f5e38a47503f55a96d7e4552c29a54627c6bf932f8a1697e8fa5bdfe9"
+      },
+      "verifiedAfterRestart": true
+    }
+  }
+}

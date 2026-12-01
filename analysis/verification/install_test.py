@@ -1,5 +1,6 @@
 """用空的用户插件目录，从设置中实际安装所给发行 ZIP。"""
 import hashlib
+import subprocess
 import time
 import zipfile
 
@@ -33,16 +34,30 @@ def install(archive, plugins, run, xdo, screen, wait_for):
         current = screen().lower()
         return "type / to see options" in current or "marketplace" in current or "bundled" in current
     wait_for(plugin_page, 40, "Plugin settings page missing")
+    # 无窗口管理器的 Xvfb 有时将 Settings 放在 (0,0)。按如今的实际窗口大小居中后再操作。
+    try:
+        settings = xdo("search", "--onlyvisible", "--name", "^Settings$").splitlines()[-1]
+        geometry = dict(row.split("=", 1) for row in xdo("getwindowgeometry", "--shell", settings).splitlines() if "=" in row)
+        xdo("windowmove", "--sync", settings, str((1440-int(geometry["WIDTH"]))//2), str((900-int(geometry["HEIGHT"]))//2))
+    except (IndexError, KeyError, subprocess.CalledProcessError):
+        pass
     # 两个受测版本的设置布局不同，都是固定 1440×900 的干净沙箱。
     unified_page = "bundled" in screen().lower()
     if unified_page:
         xdo("mousemove", "957", "120", "click", "1")
     else:
         click_text(run, xdo, "Got It")
-        xdo("mousemove", "902", "121", "click", "1")
+        if not click_text(run, xdo, "Installed", offset_x=82):
+            xdo("mousemove", "902", "121", "click", "1")
     wait_for(lambda: "install plugin from disk" in screen().lower(), 20, "Install from disk action missing")
-    xdo("key", "--delay", "100", "Home", "Down", "Down", "Down", "Down", "Return")
-    wait_for(lambda: "ZIP archives" in screen(), 25, "Archive chooser missing")
+    def choose_disk():
+        current = screen().lower()
+        if "zip archives" in current:
+            return True
+        if "install plugin from disk" in current:
+            xdo("key", "--delay", "120", "Home", "Down", "Down", "Down", "Down", "Return")
+        return False
+    wait_for(choose_disk, 30, "Archive chooser missing")
     xdo("key", "ctrl+a")
     xdo("type", str(archive))
     time.sleep(1)

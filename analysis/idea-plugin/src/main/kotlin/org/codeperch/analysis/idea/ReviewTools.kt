@@ -46,7 +46,11 @@ class ReviewTools : McpToolset {
         buildJsonObject {
             put("protocolVersion", "1.0")
             put("schemaVersion", 1)
-            putJsonArray("supportedSchemaVersions") { add(1); add(2) }
+            putJsonArray("supportedSchemaVersions") {
+                add(1)
+                add(2)
+                add(3)
+            }
             val supported = GrantSelection.supportsSelectionSharing()
             putJsonArray("operations") {
                 add("codeperch_analysis_capabilities")

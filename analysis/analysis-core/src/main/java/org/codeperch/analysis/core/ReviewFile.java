@@ -31,7 +31,7 @@ public final class ReviewFile {
             byte[] data = input.readNBytes(MAX_SIZE + 1);
             if (data.length > MAX_SIZE) throw new IOException("LIMIT_EXCEEDED");
             var node = JSON.readTree(data);
-            if (node == null || !node.path("schemaVersion").isInt() || !Set.of(1, 2).contains(node.path("schemaVersion").intValue())
+            if (node == null || !node.path("schemaVersion").isInt() || !Set.of(1, 2, 3).contains(node.path("schemaVersion").intValue())
                     || !"codeperch.analysis".equals(node.path("kind").textValue())) throw new IOException("UNSUPPORTED_SCHEMA");
             try {
                 var review = JSON.treeToValue(node, Review.class);
@@ -51,11 +51,11 @@ public final class ReviewFile {
     }
 
     public static void validate(Review r) {
-        require("codeperch.analysis".equals(r.kind()) && Set.of(1, 2).contains(r.schemaVersion())
+        require("codeperch.analysis".equals(r.kind()) && Set.of(1, 2, 3).contains(r.schemaVersion())
                 && r.revision() >= 1 && id(r.analysisId()) && !r.questions().isEmpty() && r.questions().size() <= 200
                 && !r.anchors().isEmpty() && r.anchors().size() <= 200
-                && r.evidence().size() == r.anchors().size() && r.findings().size() <= 200);
-        require(r.schemaVersion() == 2 || r.anchors().size() == 1);
+                && r.evidence().size() <= 400 && r.findings().size() <= 200);
+        require(r.schemaVersion() >= 2 || r.anchors().size() == 1);
         var sources = new java.util.HashMap<String, Review.Anchor>();
         for (var a : r.anchors()) {
             a.source();
@@ -64,9 +64,9 @@ public final class ReviewFile {
                 require(a.library() == null && a.diff() != null && a.path().equals(a.diff().selected().path())
                         && a.sha256().equals(a.diff().selected().sha256()) && "DOCUMENT_UTF8".equals(a.contentBasis()));
             } else if ("LIBRARY".equals(a.type())) {
-                require(r.schemaVersion() == 2 && a.diff() == null && a.library() != null && "DOCUMENT_UTF8".equals(a.contentBasis()));
+                require(r.schemaVersion() >= 2 && a.diff() == null && a.library() != null && "DOCUMENT_UTF8".equals(a.contentBasis()));
             } else if ("DOCUMENT_SNAPSHOT".equals(a.type())) {
-                require(r.schemaVersion() == 2 && a.diff() == null && a.library() == null && "DOCUMENT_UTF8".equals(a.contentBasis()));
+                require(r.schemaVersion() >= 2 && a.diff() == null && a.library() == null && "DOCUMENT_UTF8".equals(a.contentBasis()));
             } else require("WORKTREE".equals(a.type()) && a.diff() == null && a.library() == null);
             require(Set.of("DOCUMENT_UTF8", "DISK_BYTES").contains(a.contentBasis()));
         }
@@ -74,11 +74,15 @@ public final class ReviewFile {
         var covered = new HashSet<String>();
         for (var e : r.evidence()) {
             var a = sources.get(e.anchorId());
-            require(id(e.id()) && a != null && covered.add(a.id()) && facts.put(e.id(), e) == null
-                    && "SOURCE".equals(e.kind()) && a.type().equals(e.origin()) && "COMPLETE".equals(e.completeness())
-                    && text(e.summary()) && text(e.scope()));
+            require(id(e.id()) && a != null && facts.put(e.id(), e) == null && text(e.summary()) && text(e.scope()));
+            if ("SOURCE".equals(e.kind())) {
+                require(covered.add(a.id()) && a.type().equals(e.origin()) && "COMPLETE".equals(e.completeness()) && e.comparison() == null);
+            } else require(r.schemaVersion() == 3 && "RUNTIME".equals(e.kind()) && "OTLP_JSON".equals(e.origin())
+                    && "PARTIAL".equals(e.completeness()) && "selected traces".equals(e.scope()) && e.comparison() != null);
             Instant.parse(e.observedAt());
         }
+        require(covered.size() == sources.size());
+        require(r.schemaVersion() < 3 || r.evidence().size() > sources.size());
         var questions = new java.util.HashMap<String, Review.Question>();
         for (var q : r.questions()) {
             require(id(q.id()) && text(q.text()) && sources.containsKey(q.anchorId()) && questions.put(q.id(), q) == null);
@@ -95,9 +99,10 @@ public final class ReviewFile {
         var seen = new java.util.HashMap<String, Review.Finding>();
         for (var f : r.findings()) {
             require(id(f.id()) && !seen.containsKey(f.id()) && questions.containsKey(f.questionId()) && text(f.text())
-                    && Set.of("SOURCE_VERIFIED", "INFERRED").contains(f.status()) && f.evidenceIds().size() == 1);
+                    && Set.of("SOURCE_VERIFIED", "INFERRED", "OBSERVED").contains(f.status()) && f.evidenceIds().size() == 1);
             var cited = facts.get(f.evidenceIds().getFirst());
             require(cited != null && cited.anchorId().equals(questions.get(f.questionId()).anchorId()));
+            require("OBSERVED".equals(f.status()) == "RUNTIME".equals(cited.kind()));
             require(f.reviewState() == null || (Review.validAssessment(f.reviewState()) && f.supersedes() != null));
             require(f.reviewReason() == null || (f.reviewState() != null && text(f.reviewReason())));
             if (f.supersedes() != null) {

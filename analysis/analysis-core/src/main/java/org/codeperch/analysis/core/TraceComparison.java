@@ -6,7 +6,7 @@ import static org.codeperch.analysis.core.RuntimeRecording.Span;
 
 /** 跨文件仅对照用户选定的两条 trace。时钟从不用于连接两次运行。 */
 public final class TraceComparison {
-    public record Result(String kind, String left, String right, Long leftRows, Long rightRows, boolean missingRows) {}
+    public record Result(String kind, String left, String right, Long leftRows, Long rightRows, boolean missingRows, String leftSpan, String rightSpan) {}
     private record Tree(Span root, Map<String,List<Span>> children) {}
     private final Tree a, b;
     private boolean missingRows;
@@ -15,9 +15,9 @@ public final class TraceComparison {
 
     public static Result compare(RuntimeRecording first, String firstTrace, RuntimeRecording second, String secondTrace) {
         var a = tree(first, firstTrace); var b = tree(second, secondTrace);
-        if (a == null || b == null) return new Result("INCOMPLETE_TRACE", null, null, null, null, true);
+        if (a == null || b == null) return new Result("INCOMPLETE_TRACE", null, null, null, null, true, null, null);
         if (!a.root.operation().equals(b.root.operation()) || a.root.operation().equals("UNKNOWN"))
-            return new Result("UNMATCHED_ROOT", a.root.operation(), b.root.operation(), null, null, true);
+            return new Result("UNMATCHED_ROOT", a.root.operation(), b.root.operation(), null, null, true, null, null);
         var comparison = new TraceComparison(a, b);
         var result = comparison.visit(a.root, b.root, 0);
         return result == null ? comparison.result("NO_OBSERVED_DIFFERENCE", null, null) : result;
@@ -72,6 +72,7 @@ public final class TraceComparison {
 
     private Result result(String kind, Span first, Span second) {
         return new Result(kind, first == null ? null : first.operation(), second == null ? null : second.operation(),
-                first == null ? null : first.rows(), second == null ? null : second.rows(), missingRows);
+                first == null ? null : first.rows(), second == null ? null : second.rows(), missingRows,
+                first == null ? null : first.spanId(), second == null ? null : second.spanId());
     }
 }

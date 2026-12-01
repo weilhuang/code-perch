@@ -35,7 +35,7 @@ def prepare(project, config):
     return project / "reports"
 
 
-def verify(inputs, run, xdo, screen, wait_for):
+def verify(inputs, run, xdo, screen, wait_for, review_pointer=None):
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 35, "Launch consent missing")
     wait_for(lambda: click_text(run, xdo, "Verify file receipts"), 35, "File receipt consent missing")
@@ -51,7 +51,23 @@ def verify(inputs, run, xdo, screen, wait_for):
         assert record["mainClassSha256"] == actual_build
     evidence = recording_test.verify(inputs, run, xdo, screen, wait_for)
     assert {r["fileSha256"] for r in records} == {r["sha256"] for r in evidence.values()}
-    xdo("key", "Escape")
+    if review_pointer is None:
+        xdo("key", "Escape")
+    else:
+        from selection_test import committed_review
+        wait_for(lambda: "selected question" in screen().lower(), 35, "Comparison target missing")
+        # 对话框默认聚焦取消，Shift+Tab 聚焦其左侧的固定按钮。
+        xdo("key", "--delay", "180", "shift+Tab", "space")
+        wait_for(lambda: committed_review(review_pointer)["revision"] == 2, 35, "Observation did not reach the review")
+        review = committed_review(review_pointer)
+        assert review["schemaVersion"] == 3 and review["findings"][0]["status"] == "OBSERVED"
+        evidence_id = review["findings"][0]["evidenceIds"][0]
+        observed = next(e for e in review["evidence"] if e["id"] == evidence_id)
+        assert observed["comparison"]["leftRows"] == 0 and observed["comparison"]["rightRows"] == 1
+        basis = json.loads((review_pointer.parent / "comparisons" / (evidence_id + ".json")).read_text())
+        for side, name in (("left", "B.json"), ("right", "A.json")):
+            assert basis[side]["runId"] == launch["runId"] and basis[side]["traceId"] == evidence[name]["traceId"]
+            assert basis[side]["importId"].endswith(evidence[name]["sha256"])
     wait_for(lambda: launch["runId"] in recording_test.copied(xdo, 1130, 322), 30, "Bound run missing in trace panel")
     # 相同 traceId、时钟、主体，但字节摘要不同，不能继承运行回执。
     edited = inputs / "edited.json"
@@ -65,7 +81,9 @@ def verify(inputs, run, xdo, screen, wait_for):
         return edited_hash in text and "JVM identity unverified" in text and launch["runId"] not in text
     wait_for(independent, 35, "Modified file inherited a run binding")
     assert len(witnesses()) == 4
-    return {"launch": launch, "sources": records, "imports": evidence, "unboundEditedFile": edited_hash}
+    pinned = {} if review_pointer is None else {"analysisId":review["analysisId"],"revision":review["revision"],
+            "observed":observed,"privateBasis":basis}
+    return {"pinned":pinned, "launch": launch, "sources": records, "imports": evidence, "unboundEditedFile": edited_hash}
 
 
 def reopen(run, xdo, wait_for, prior):

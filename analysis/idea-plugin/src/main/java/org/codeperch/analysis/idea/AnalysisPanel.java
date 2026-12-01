@@ -160,6 +160,33 @@ final class AnalysisPanel extends JPanel {
                 + (f.reviewReason() == null ? "" : "\n" + msg("review.reason", f.reviewReason()));
     }
 
+    private void inspectObservation() {
+        var item = review;
+        var facts = item.findings().stream().filter(f -> f.questionId().equals(activeQuestion) && "OBSERVED".equals(f.status()))
+                .map(f -> f.evidenceIds().getFirst()).distinct().toArray(String[]::new);
+        if (facts.length == 0) return;
+        String selected = facts.length == 1 ? facts[0] : (String) JOptionPane.showInputDialog(this, msg("recordings.inspect"),
+                msg("recordings.inspect"), JOptionPane.PLAIN_MESSAGE, null, facts, facts[0]);
+        if (selected == null) return;
+        session.work(() -> {
+            var store = session.store();
+            var pair = store.comparison(item.analysisId(), selected);
+            var confirmed = store.verify(pair);
+            var stored = item.evidence().stream().filter(e -> e.id().equals(selected)).findFirst().orElseThrow();
+            if (!confirmed.equals(stored.comparison())) throw new IOException("OBSERVATION_MISMATCH");
+            return msg("recordings.pinScope") + "\n\nA · " + describe(pair.left()) + "\n\nB · " + describe(pair.right());
+        }, value -> {
+            var text = new JTextArea(value, 12, 60);
+            text.setEditable(false); text.setLineWrap(true);
+            JOptionPane.showMessageDialog(this, new JBScrollPane(text), msg("recordings.inspect"), JOptionPane.PLAIN_MESSAGE);
+        });
+    }
+
+    private static String describe(org.codeperch.analysis.core.ComparisonReference.Side side) {
+        return "runId " + side.runId() + "\ntraceId " + side.traceId() + "\nspanId "
+                + java.util.Objects.toString(side.spanId(), "—") + "\n" + side.importId();
+    }
+
     private void buttons() {
         commands.removeAll();
         if (review != null) {
@@ -168,6 +195,8 @@ final class AnalysisPanel extends JPanel {
             button("follow", this::follow);
             if (review.questions().size() > 1) button("questions", this::chooseQuestion);
             if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion))) button("assess", this::assess);
+            if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion) && "OBSERVED".equals(f.status())))
+                button("recordings.inspect", this::inspectObservation);
             if (review.revision() > 1) button("history", this::history);
             var request = activeRequest();
             boolean enqueue = request == null || request.state() == ReviewStore.RequestState.CANCELLED;

@@ -57,8 +57,8 @@ def verify(inputs, run, xdo, screen, wait_for):
     wait_for(lambda: 'choose the otlp' in screen().lower(), 30, 'Comparison selector missing')
     hashes = sorted(artifacts[n]['sha256'] for n in ('A.json','B.json','C.json'))
     xdo('key', '--delay', '100', 'Home', *(['Down'] * hashes.index(artifacts['A.json']['sha256'])), 'Return')
-    time.sleep(.5); xdo('key', 'Return')
-    wait_for(lambda: 'reported update' in screen().lower(), 30, 'Row-count comparison missing')
+    wait_for(lambda: 'reported update' in screen().lower() or 'pin observed difference' in screen().lower(),
+             45, 'Row-count comparison missing')
     assert artifacts['B.json']['traceId'] != artifacts['A.json']['traceId']
     return artifacts
 

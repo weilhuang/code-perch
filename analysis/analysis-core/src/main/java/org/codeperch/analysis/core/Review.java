@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** 第一版仅接收源码证据；用户撰写的解释保留作者和适用范围。 */
+/** 版本化的源码与已观察证据。共享时单独投影每类证据。 */
 public record Review(String kind, int schemaVersion, String analysisId, int revision, String rootQuestionId,
                      List<Question> questions, List<Anchor> anchors, List<Evidence> evidence, List<Finding> findings) {
     public record Question(String id, String text, String anchorId, String parentId) {}
@@ -15,7 +15,13 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
         public SourceAnchor source() { return new SourceAnchor(path, sha256, fromLine, toLine); }
     }
     public record Evidence(String id, String kind, String origin, String anchorId, String scope, String completeness,
-                           String observedAt, String summary) {}
+                           String observedAt, String summary,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) ObservedComparison comparison) {
+        public Evidence(String id, String kind, String origin, String anchorId, String scope, String completeness,
+                        String observedAt, String summary) {
+            this(id, kind, origin, anchorId, scope, completeness, observedAt, summary, null);
+        }
+    }
     public record Finding(String id, String questionId, String status, String text, List<String> evidenceIds,
                           String reviewState, String supersedes,
                           @JsonInclude(JsonInclude.Include.NON_NULL) String reviewReason) {}
@@ -64,7 +70,7 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
 
     public Evidence sourceFor(String questionId) {
         var anchor = anchorFor(questionId);
-        return evidence.stream().filter(e -> e.anchorId.equals(anchor.id)).findFirst().orElseThrow();
+        return evidence.stream().filter(e -> e.kind.equals("SOURCE") && e.anchorId.equals(anchor.id)).findFirst().orElseThrow();
     }
 
     public Review followLibrary(String parent, String question, SourceAnchor source, LibraryOrigin library) {
@@ -81,7 +87,7 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
         qs.add(added);
         sources.add(anchor);
         facts.add(fact);
-        return new Review(kind, 2, analysisId, Math.incrementExact(revision), rootQuestionId,
+        return new Review(kind, Math.max(schemaVersion, 2), analysisId, Math.incrementExact(revision), rootQuestionId,
                 List.copyOf(qs), List.copyOf(sources), List.copyOf(facts), findings);
     }
 
@@ -92,6 +98,17 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
         items.add(new Finding("f-" + UUID.randomUUID(), question, "INFERRED", text,
                 List.of(sourceFor(question).id()), null, null, null));
         return revised(questions, items);
+    }
+
+    Review observe(String question, String evidenceId, ObservedComparison observation, String text) {
+        var fact = new Evidence(evidenceId, "RUNTIME", "OTLP_JSON", anchorFor(question).id(),
+                "selected traces", "PARTIAL", Instant.now().toString(), "Reported trace comparison", observation);
+        var facts = new java.util.ArrayList<>(evidence);
+        facts.add(fact);
+        var pinned = new java.util.ArrayList<>(findings);
+        pinned.add(new Finding("f-" + UUID.randomUUID(), question, "OBSERVED", text, List.of(evidenceId), null, null, null));
+        return new Review(kind, 3, analysisId, Math.incrementExact(revision), rootQuestionId,
+                questions, anchors, List.copyOf(facts), List.copyOf(pinned));
     }
 
     public Review assess(String finding, String state, String reason) {
@@ -131,7 +148,10 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
             var q = questions.get(i);
             qs.add(new Question(q.id, publicQuestions.get(i), q.anchorId, q.parentId));
         }
-        var safe = evidence.stream().map(fact -> new Evidence(fact.id, "SOURCE", fact.origin, fact.anchorId,
+        var safe = evidence.stream().map(fact -> fact.comparison != null
+                ? new Evidence(fact.id, "RUNTIME", "OTLP_JSON", fact.anchorId, "selected traces", "PARTIAL",
+                    fact.observedAt, "Reported trace comparison", fact.comparison)
+                : new Evidence(fact.id, "SOURCE", fact.origin, fact.anchorId,
                 "selected lines", fact.completeness, fact.observedAt, "Versioned source selection")).toList();
         return new Review(kind, schemaVersion, analysisId, revision, rootQuestionId,
                 List.copyOf(qs), anchors, safe, List.copyOf(clean));

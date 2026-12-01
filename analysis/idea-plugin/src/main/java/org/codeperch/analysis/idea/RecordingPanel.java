@@ -134,11 +134,23 @@ final class RecordingPanel extends JPanel {
         var firstOrigins = origins;
         String left = (String) traces.getSelectedItem();
         if (first == null || left == null) return;
-        var choices = new ArrayList<String>();
-        for (int i = 0; i < files.getItemCount(); i++) if (files.getItemAt(i).startsWith("OTLP_JSON-")) choices.add(files.getItemAt(i));
-        Object picked = JOptionPane.showInputDialog(this, msg("recordings.other"), msg("recordings.compare"),
-                JOptionPane.PLAIN_MESSAGE, null, choices.toArray(), null);
-        if (!(picked instanceof String id)) return;
+        var choices = new ArrayList<TraceFile>();
+        for (int i = 0; i < files.getItemCount(); i++)
+            if (files.getItemAt(i).startsWith("OTLP_JSON-")) choices.add(new TraceFile(files.getItemAt(i)));
+        com.intellij.openapi.ui.popup.JBPopupFactory.getInstance().createPopupChooserBuilder(choices)
+                .setTitle(msg("recordings.other"))
+                .setItemChosenCallback(file -> compareWith(first, firstOrigins, left, file.id()))
+                .createPopup().showInCenterOf(this);
+    }
+
+    private record TraceFile(String id) {
+        @Override public String toString() {
+            String sha = id.substring("OTLP_JSON-".length());
+            return "OTLP · " + sha.substring(0, 16) + "…" + sha.substring(sha.length() - 8);
+        }
+    }
+
+    private void compareWith(RuntimeRecording first, List<RecordingSource> firstOrigins, String left, String id) {
         session.work(() -> loadRecording(id), loaded -> {
             var other = loaded.recording();
             var candidates = traces(other);
@@ -153,7 +165,22 @@ final class RecordingPanel extends JPanel {
                 var output = new JTextArea(detail + "\n\nA · " + left + "\n" + identity(firstOrigins)
                         + "\n\nB · " + selection + "\n" + identity(loaded.origins()), 15, 60);
                 output.setEditable(false); output.setLineWrap(true); output.setWrapStyleWord(true);
-                JOptionPane.showMessageDialog(this, new JBScrollPane(output), msg("recordings.compare"), JOptionPane.PLAIN_MESSAGE);
+                var target = session.target();
+                boolean observed = Set.of("OBSERVED_ROW_COUNT", "OBSERVED_PATH").contains(result.kind());
+                if (target == null || firstOrigins.size() != 1 || loaded.origins().size() != 1 || !observed) {
+                    JOptionPane.showMessageDialog(this, new JBScrollPane(output), msg("recordings.compare"), JOptionPane.PLAIN_MESSAGE);
+                    return;
+                }
+                var question = target.review().questions().stream().filter(q -> q.id().equals(target.question())).findFirst().orElseThrow();
+                var content = new Object[]{new JBScrollPane(output), msg("recordings.question", question.text()), msg("recordings.pinScope")};
+                int choice = JOptionPane.showOptionDialog(this, content, msg("recordings.compare"), JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.PLAIN_MESSAGE, null, new Object[]{msg("recordings.pin"), msg("cancel")}, msg("cancel"));
+                if (choice != 0) return;
+                var pair = new ComparisonReference(
+                        new ComparisonReference.Side(first.importId(), left, result.leftSpan(), firstOrigins.getFirst().runId()),
+                        new ComparisonReference.Side(other.importId(), selection, result.rightSpan(), loaded.origins().getFirst().runId()));
+                session.work(() -> session.store().pinComparison(target.review(), target.question(), pair, detail),
+                        saved -> session.changedInBackground(saved.analysisId()));
             });
         });
     }

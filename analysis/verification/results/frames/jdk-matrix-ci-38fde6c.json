@@ -1,0 +1,376 @@
+{
+  "platform": "Linux x86_64",
+  "source": "IDEA-managed local Debug launches; M2 probe not exercised",
+  "rows": {
+    "8": {
+      "targetRuntime": "1.8.0_514-b01",
+      "build": "IU-261.25134.95",
+      "zipSha256": "ab20be4146640a2a961dcb2734df45c81267845aab0bec13b11c74054453feea",
+      "targetJdkSha256": "16a4c55c3061ee41e94edb109f5aea1c55a2952d37e25e215d478b8347350860",
+      "top": {
+        "id": "69074555-db55-40cf-b8d8-d4f31116166a",
+        "runId": "196f56eb-1148-4e5a-af6d-738595df37b6",
+        "pauseId": "c52afede-04a6-42c9-8c7b-a008183ac8d2",
+        "capturedAt": 1796131844418,
+        "threadId": 1,
+        "frameIndex": 0,
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 556,
+        "loaderId": 559,
+        "codeIndex": 0,
+        "sourceName": "NoLocals.java",
+        "line": 4,
+        "localsStatus": "NO_VARIABLE_TABLE",
+        "numbers": {},
+        "exceptionType": null,
+        "definitions": {
+          "reported": 2,
+          "items": [
+            {
+              "classObjectId": 467,
+              "loaderId": 560,
+              "prepared": true
+            },
+            {
+              "classObjectId": 556,
+              "loaderId": 559,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "caller": {
+        "id": "dfdc9477-151d-4a24-861f-850dc5e66679",
+        "runId": "196f56eb-1148-4e5a-af6d-738595df37b6",
+        "pauseId": "c52afede-04a6-42c9-8c7b-a008183ac8d2",
+        "capturedAt": 1796131856286,
+        "threadId": 1,
+        "frameIndex": 1,
+        "owner": "demo.LocalRunFixture",
+        "method": "review",
+        "descriptor": "(I)I",
+        "classObjectId": 431,
+        "loaderId": 559,
+        "codeIndex": 7,
+        "sourceName": "LocalRunFixture.java",
+        "line": 11,
+        "localsStatus": "AVAILABLE",
+        "numbers": {
+          "affectedRows": 13
+        },
+        "exceptionType": null,
+        "definitions": {
+          "reported": 1,
+          "items": [
+            {
+              "classObjectId": 431,
+              "loaderId": 559,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "actualPid": 191491,
+      "afterResume": "unavailable",
+      "historicalAfterRestart": true
+    },
+    "11": {
+      "targetRuntime": "11.0.33.1+1-LTS",
+      "build": "IU-261.25134.95",
+      "zipSha256": "ab20be4146640a2a961dcb2734df45c81267845aab0bec13b11c74054453feea",
+      "targetJdkSha256": "9394707fa2ede9929cee172bc0ac5b7cfe9f6af35e5768bf974515a3faa39c67",
+      "top": {
+        "id": "cdb2d58c-3a27-4ca8-ad78-391a7a9fe6b9",
+        "runId": "573736f0-708f-4aff-bdd0-0d7699519a1e",
+        "pauseId": "75ee0a37-bcd1-4de4-96c1-7bfc3aaac332",
+        "capturedAt": 1796131966777,
+        "threadId": 1,
+        "frameIndex": 0,
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 957,
+        "loaderId": 960,
+        "codeIndex": 0,
+        "sourceName": "NoLocals.java",
+        "line": 4,
+        "localsStatus": "NO_VARIABLE_TABLE",
+        "numbers": {},
+        "exceptionType": null,
+        "definitions": {
+          "reported": 2,
+          "items": [
+            {
+              "classObjectId": 663,
+              "loaderId": 961,
+              "prepared": true
+            },
+            {
+              "classObjectId": 957,
+              "loaderId": 960,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "caller": {
+        "id": "6ccb9600-84e5-4e50-80c9-ae7be7d879e2",
+        "runId": "573736f0-708f-4aff-bdd0-0d7699519a1e",
+        "pauseId": "75ee0a37-bcd1-4de4-96c1-7bfc3aaac332",
+        "capturedAt": 1796131976362,
+        "threadId": 1,
+        "frameIndex": 1,
+        "owner": "demo.LocalRunFixture",
+        "method": "review",
+        "descriptor": "(I)I",
+        "classObjectId": 433,
+        "loaderId": 960,
+        "codeIndex": 7,
+        "sourceName": "LocalRunFixture.java",
+        "line": 11,
+        "localsStatus": "AVAILABLE",
+        "numbers": {
+          "affectedRows": 13
+        },
+        "exceptionType": null,
+        "definitions": {
+          "reported": 1,
+          "items": [
+            {
+              "classObjectId": 433,
+              "loaderId": 960,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "actualPid": 193191,
+      "afterResume": "unavailable",
+      "historicalAfterRestart": true
+    },
+    "17": {
+      "targetRuntime": "17.0.21.1+2-LTS",
+      "build": "IU-261.25134.95",
+      "zipSha256": "ab20be4146640a2a961dcb2734df45c81267845aab0bec13b11c74054453feea",
+      "targetJdkSha256": "2837aee74267e02106ee6006809bb0de23ccfa43bf5005621517194b79975695",
+      "top": {
+        "id": "4c54e0a0-9297-4a50-a142-39eaf2749221",
+        "runId": "d9a2b0a8-9fec-4a69-ac07-b4b51e6e0b51",
+        "pauseId": "98fc7ef9-989b-4955-8019-1055d1ffe601",
+        "capturedAt": 1796132085709,
+        "threadId": 1,
+        "frameIndex": 0,
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 903,
+        "loaderId": 906,
+        "codeIndex": 0,
+        "sourceName": "NoLocals.java",
+        "line": 4,
+        "localsStatus": "NO_VARIABLE_TABLE",
+        "numbers": {},
+        "exceptionType": null,
+        "definitions": {
+          "reported": 2,
+          "items": [
+            {
+              "classObjectId": 555,
+              "loaderId": 907,
+              "prepared": true
+            },
+            {
+              "classObjectId": 903,
+              "loaderId": 906,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "caller": {
+        "id": "2bd97e94-5602-41eb-98f3-827992b3cfe4",
+        "runId": "d9a2b0a8-9fec-4a69-ac07-b4b51e6e0b51",
+        "pauseId": "98fc7ef9-989b-4955-8019-1055d1ffe601",
+        "capturedAt": 1796132094846,
+        "threadId": 1,
+        "frameIndex": 1,
+        "owner": "demo.LocalRunFixture",
+        "method": "review",
+        "descriptor": "(I)I",
+        "classObjectId": 410,
+        "loaderId": 906,
+        "codeIndex": 7,
+        "sourceName": "LocalRunFixture.java",
+        "line": 11,
+        "localsStatus": "AVAILABLE",
+        "numbers": {
+          "affectedRows": 13
+        },
+        "exceptionType": null,
+        "definitions": {
+          "reported": 1,
+          "items": [
+            {
+              "classObjectId": 410,
+              "loaderId": 906,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "actualPid": 194899,
+      "afterResume": "unavailable",
+      "historicalAfterRestart": true
+    },
+    "21": {
+      "targetRuntime": "21.0.13.1+2-LTS",
+      "build": "IU-261.25134.95",
+      "zipSha256": "ab20be4146640a2a961dcb2734df45c81267845aab0bec13b11c74054453feea",
+      "targetJdkSha256": null,
+      "top": {
+        "id": "087d4d82-4784-4f17-a84c-397ba2771ad2",
+        "runId": "50bf92c7-4941-4078-8943-6a47cd9c0e51",
+        "pauseId": "9302215f-01e6-47de-b059-eeffbd119d70",
+        "capturedAt": 1796132662371,
+        "threadId": 1,
+        "frameIndex": 0,
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 994,
+        "loaderId": 997,
+        "codeIndex": 0,
+        "sourceName": "NoLocals.java",
+        "line": 4,
+        "localsStatus": "NO_VARIABLE_TABLE",
+        "numbers": {},
+        "exceptionType": null,
+        "definitions": {
+          "reported": 2,
+          "items": [
+            {
+              "classObjectId": 693,
+              "loaderId": 998,
+              "prepared": true
+            },
+            {
+              "classObjectId": 994,
+              "loaderId": 997,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "caller": {
+        "id": "f387ac30-556c-45f2-b1e5-fbb75680a6f0",
+        "runId": "50bf92c7-4941-4078-8943-6a47cd9c0e51",
+        "pauseId": "9302215f-01e6-47de-b059-eeffbd119d70",
+        "capturedAt": 1796132673177,
+        "threadId": 1,
+        "frameIndex": 1,
+        "owner": "demo.LocalRunFixture",
+        "method": "review",
+        "descriptor": "(I)I",
+        "classObjectId": 445,
+        "loaderId": 997,
+        "codeIndex": 7,
+        "sourceName": "LocalRunFixture.java",
+        "line": 11,
+        "localsStatus": "AVAILABLE",
+        "numbers": {
+          "affectedRows": 13
+        },
+        "exceptionType": null,
+        "definitions": {
+          "reported": 1,
+          "items": [
+            {
+              "classObjectId": 445,
+              "loaderId": 997,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "actualPid": 202954,
+      "afterResume": "unavailable",
+      "historicalAfterRestart": true
+    },
+    "25": {
+      "targetRuntime": "25.0.5.1+2-LTS",
+      "build": "IU-261.25134.95",
+      "zipSha256": "ab20be4146640a2a961dcb2734df45c81267845aab0bec13b11c74054453feea",
+      "targetJdkSha256": "fc7a3d9396b443134666b9cf7cd946b532dc1781f5350c725849ac50d16a7198",
+      "top": {
+        "id": "c0603ba4-8884-464b-b9c6-fc22f8e83af3",
+        "runId": "a5e3c473-5481-4734-8e97-c136830cefa6",
+        "pauseId": "d1fa6d6b-4155-4942-8fa9-440d40cdbff7",
+        "capturedAt": 1796132834733,
+        "threadId": 1,
+        "frameIndex": 0,
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 1065,
+        "loaderId": 1068,
+        "codeIndex": 0,
+        "sourceName": "NoLocals.java",
+        "line": 4,
+        "localsStatus": "NO_VARIABLE_TABLE",
+        "numbers": {},
+        "exceptionType": null,
+        "definitions": {
+          "reported": 2,
+          "items": [
+            {
+              "classObjectId": 566,
+              "loaderId": 1069,
+              "prepared": true
+            },
+            {
+              "classObjectId": 1065,
+              "loaderId": 1068,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "caller": {
+        "id": "562e06cb-6d8b-41c4-b4f6-0ebdf7cbe4ed",
+        "runId": "a5e3c473-5481-4734-8e97-c136830cefa6",
+        "pauseId": "d1fa6d6b-4155-4942-8fa9-440d40cdbff7",
+        "capturedAt": 1796132843689,
+        "threadId": 1,
+        "frameIndex": 1,
+        "owner": "demo.LocalRunFixture",
+        "method": "review",
+        "descriptor": "(I)I",
+        "classObjectId": 428,
+        "loaderId": 1068,
+        "codeIndex": 7,
+        "sourceName": "LocalRunFixture.java",
+        "line": 11,
+        "localsStatus": "AVAILABLE",
+        "numbers": {
+          "affectedRows": 13
+        },
+        "exceptionType": null,
+        "definitions": {
+          "reported": 1,
+          "items": [
+            {
+              "classObjectId": 428,
+              "loaderId": 1068,
+              "prepared": true
+            }
+          ]
+        }
+      },
+      "actualPid": 205235,
+      "afterResume": "unavailable",
+      "historicalAfterRestart": true
+    }
+  }
+}

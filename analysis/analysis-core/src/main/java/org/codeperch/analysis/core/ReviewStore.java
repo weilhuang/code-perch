@@ -18,7 +18,7 @@ public final class ReviewStore {
 
     private final PointerMove pointerMove;
     private final java.time.Clock clock;
-    private final Path analyses;
+    private final Path analyses, privateConfig, projectRoot;
     public ReviewStore(Path privateConfig, Path projectRoot) throws IOException {
         this(privateConfig, projectRoot, ReviewStore::atomicMove);
     }
@@ -30,7 +30,9 @@ public final class ReviewStore {
     ReviewStore(Path privateConfig, Path projectRoot, PointerMove pointerMove, java.time.Clock clock) throws IOException {
         this.clock = clock;
         this.pointerMove = pointerMove;
-        String key = SourceAnchor.digest(projectRoot.toRealPath().toString());
+        this.privateConfig = privateConfig;
+        this.projectRoot = projectRoot.toRealPath();
+        String key = SourceAnchor.digest(this.projectRoot.toString());
         analyses = privateConfig.resolve("codeperch-analysis/projects").resolve(key).resolve("analyses");
     }
 
@@ -157,6 +159,28 @@ public final class ReviewStore {
         }
     }
 
+    public Review pinComparison(Review base, String question, ComparisonReference pair, String text) throws IOException {
+        var fact = verify(pair);
+        String evidenceId = "e-" + java.util.UUID.randomUUID();
+        var next = base.observe(question, evidenceId, fact, text);
+        return save(next, base.revision(), "", null, false, pair);
+    }
+
+    public ObservedComparison verify(ComparisonReference pair) throws IOException {
+        return pair.verify(new RecordingImports(privateConfig, projectRoot), new RunLedger(privateConfig, projectRoot));
+    }
+
+    public ComparisonReference comparison(String analysisId, String evidenceId) throws IOException {
+        if (evidenceId == null || !evidenceId.matches("e-[a-f0-9-]{36}")) throw new IOException("INVALID_REFERENCE");
+        var file = directory(analysisId).resolve("comparisons").resolve(evidenceId + ".json");
+        if (!Files.isRegularFile(file)) throw new IOException("MISSING_RUNTIME_SOURCE");
+        try (var in = Files.newInputStream(file)) {
+            var bytes = in.readNBytes(2049);
+            if (bytes.length > 2048) throw new IOException("INVALID_REFERENCE");
+            return ReviewFile.JSON.readValue(bytes, ComparisonReference.class);
+        }
+    }
+
     public Review save(Review next, int baseRevision, String selectedText) throws IOException {
         return save(next, baseRevision, selectedText, null, false);
     }
@@ -166,6 +190,11 @@ public final class ReviewStore {
     }
 
     private Review save(Review next, int baseRevision, String selectedText, String createFingerprint, boolean enqueue) throws IOException {
+        return save(next, baseRevision, selectedText, createFingerprint, enqueue, null);
+    }
+
+    private Review save(Review next, int baseRevision, String selectedText, String createFingerprint, boolean enqueue,
+                        ComparisonReference privateBasis) throws IOException {
         byte[] data = ReviewFile.encode(next);
         Path dir = directory(next.analysisId());
         Files.createDirectories(dir);
@@ -186,6 +215,12 @@ public final class ReviewStore {
                 if (current.equals(next)) return current;
                 if (baseRevision != current.revision() || next.revision() != baseRevision + 1)
                     throw new IOException("REVISION_CONFLICT");
+            }
+            if (privateBasis != null) {
+                // 先核对修订，再保存不可变依据；最后一次 current 替换对读者发布二者。
+                var folder = dir.resolve("comparisons");
+                Files.createDirectories(folder);
+                writeAtomic(folder.resolve(next.evidence().getLast().id() + ".json"), ReviewFile.JSON.writeValueAsBytes(privateBasis));
             }
             String hash = SourceAnchor.digest(new String(data, StandardCharsets.UTF_8));
             writeAtomic(dir.resolve(hash + ".json"), data);
