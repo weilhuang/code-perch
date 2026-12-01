@@ -68,7 +68,9 @@ def capture(sdk, project, run, env, xdo, screen, wait_for, baseline):
     def read(): return committed_review(ptr)
     wait_for(lambda: read()["revision"] == 2, 30, "Cross-source follow-up missing")
     record = read()
-    assert record["schemaVersion"] == 2
+    diff = record["anchors"][0]["diff"]
+    expected_schema = 4 if diff[diff["side"].lower()].get("basis") else 2
+    assert record["schemaVersion"] == expected_schema
     q, lib = record["questions"][-1], record["anchors"][-1]
     assert lib["type"] == "LIBRARY" and q["anchorId"] == lib["id"] and q["parentId"] == "q1"
     assert record["anchors"][0]["type"] == "NATIVE_DIFF"

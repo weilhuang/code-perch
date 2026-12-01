@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "library-follow", "mcp", "host", "selection-performance", "document", "frame", "runtime-review",
-                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left"}:
+                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left", "binary", "binary-symbols"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
@@ -76,6 +76,9 @@ if scenario == "local-run":
 if scenario == "method":
     import method_test
     method_test.prepare(project)
+if scenario in ("binary", "binary-symbols"):
+    import binary_test
+    binary_test.prepare(project, config)
 if scenario == "java":
     import java_test
     java_test.prepare(project)
@@ -348,6 +351,8 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             library_follow_test.verify_changed_jar(run, xdo, screen, wait_for)
             record["linked"]["changedJar"] = "SOURCE_DRIFT"
+        if scenario in ("binary", "binary-symbols"):
+            record["binaries"] = binary_test.verify(sdk, project, run, env, xdo, screen, wait_for, scenario == "binary-symbols")
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario in ("diff", "diff-left", "diff-index"):

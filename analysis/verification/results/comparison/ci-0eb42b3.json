@@ -1,0 +1,164 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "0eb42b3da48345effd6890822a7d74c758dd1ef5",
+  "tree": "e1fcd027eb6eb81ec77e8eaa5728591015a7949a",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46663621388",
+  "conclusion": "success",
+  "artifactId": 15496416576,
+  "originalFilename": "CodePerch-Analysis-0.1.19.zip",
+  "filename": "CodePerch-Analysis-0.1.19-CI-0eb42b3.zip",
+  "bytes": 2415021,
+  "sha256": "ce14b8306ce5fcbad816b77eb64ee8e5d234fc285289b9e5b2e2ee1d7b416321",
+  "libraryId": "libfile_0a8a281b058081918a5affefb9c8bec4",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 40,
+    "orderFixture": 3,
+    "telemetryFixture": 1,
+    "llmClient": 4
+  },
+  "checks": {
+    "minimumDisk": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "ce14b8306ce5fcbad816b77eb64ee8e5d234fc285289b9e5b2e2ee1d7b416321",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.19-CI-0eb42b3.zip",
+        "bytes": 2415021,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "newerDisk": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "ce14b8306ce5fcbad816b77eb64ee8e5d234fc285289b9e5b2e2ee1d7b416321",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.19-CI-0eb42b3.zip",
+        "bytes": 2415021,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "nestedCommit": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "ce14b8306ce5fcbad816b77eb64ee8e5d234fc285289b9e5b2e2ee1d7b416321",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "nativeDiff": {
+        "id": "a1",
+        "type": "NATIVE_DIFF",
+        "root": "project",
+        "path": "src/main/java/demo/ReceiptPolicy.java",
+        "contentBasis": "DOCUMENT_UTF8",
+        "sha256": "5ffaa49e68f0dbc9d423f21db9a3515e92baa39ab704df2a73ddb1dfb10a5e9e",
+        "fromLine": 5,
+        "toLine": 5,
+        "diff": {
+          "left": {
+            "path": "src/main/java/demo/ReceiptPolicy.java",
+            "sha256": "5ffaa49e68f0dbc9d423f21db9a3515e92baa39ab704df2a73ddb1dfb10a5e9e",
+            "commit": "5fea6e7c583709f705995a83ad0a430cd13a77af",
+            "basis": "COMMIT",
+            "vcsRoot": "src"
+          },
+          "right": {
+            "path": "src/main/java/demo/ReceiptPolicy.java",
+            "sha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+            "commit": null,
+            "basis": "WORKTREE_DOCUMENT",
+            "vcsRoot": "src"
+          },
+          "side": "LEFT"
+        }
+      }
+    },
+    "index": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "ce14b8306ce5fcbad816b77eb64ee8e5d234fc285289b9e5b2e2ee1d7b416321",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "nativeDiff": {
+        "id": "a1",
+        "type": "NATIVE_DIFF",
+        "root": "project",
+        "path": "src/main/java/demo/ReceiptPolicy.java",
+        "contentBasis": "DOCUMENT_UTF8",
+        "sha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+        "fromLine": 5,
+        "toLine": 5,
+        "diff": {
+          "left": {
+            "path": "src/main/java/demo/ReceiptPolicy.java",
+            "sha256": "5ffaa49e68f0dbc9d423f21db9a3515e92baa39ab704df2a73ddb1dfb10a5e9e",
+            "commit": "79659158110d94ea6d11cf8173e74615f5848095",
+            "basis": "COMMIT",
+            "vcsRoot": "."
+          },
+          "right": {
+            "path": "src/main/java/demo/ReceiptPolicy.java",
+            "sha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+            "commit": null,
+            "basis": "INDEX",
+            "vcsRoot": "."
+          },
+          "side": "RIGHT"
+        }
+      }
+    },
+    "localModel": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "ce14b8306ce5fcbad816b77eb64ee8e5d234fc285289b9e5b2e2ee1d7b416321",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "host": {
+        "actualAIClient": true,
+        "host": {
+          "llm": "0.38",
+          "codeperch-llm-local": "0.1.0",
+          "mcp": "1.30.0"
+        },
+        "modelAlias": "fixture-qwen",
+        "transport": "loopback Streamable HTTP",
+        "nativeTools": [
+          "codeperch_analysis_apply",
+          "codeperch_analysis_capabilities",
+          "codeperch_analysis_claim",
+          "codeperch_analysis_read"
+        ],
+        "modelToolCalls": [
+          "CodePerch_read",
+          "CodePerch_claim",
+          "CodePerch_apply"
+        ],
+        "modelCallMatchedPersistedReply": true,
+        "logPrivacyCheck": "native and host files up to 16 MiB",
+        "revision": 2,
+        "receiptId": "473035c7-9790-481b-905f-04512dea0d68",
+        "findingId": "f-b17a708e-32f2-4e5e-917a-9ef5bb0992c6",
+        "citedEvidence": [
+          "e1"
+        ],
+        "interpretation": "The source range recorded is lines 4-5 of ReceiptPolicy.java. Runtime evidence would require confirming the behavior of the code during execution, which is not available in the static analysis.",
+        "offlineRestart": [
+          "MCP disabled",
+          "original lines copied",
+          "same finding and receipt"
+        ]
+      }
+    }
+  }
+}

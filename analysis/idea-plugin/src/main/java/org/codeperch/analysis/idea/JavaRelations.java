@@ -3,9 +3,15 @@ package org.codeperch.analysis.idea;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.application.ReadAction;
+import com.intellij.openapi.command.CommandProcessor;
+import com.intellij.openapi.fileEditor.FileEditorManager;
+import com.intellij.openapi.fileEditor.ex.IdeDocumentHistory;
 import com.intellij.openapi.module.ModuleUtilCore;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.roots.LibraryOrderEntry;
+import com.intellij.openapi.roots.JdkOrderEntry;
+import com.intellij.openapi.module.Module;
+import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.roots.OrderRootType;
 import com.intellij.openapi.roots.ProjectFileIndex;
 import com.intellij.openapi.ui.Messages;
@@ -49,6 +55,7 @@ public final class JavaRelations extends AnAction {
                 .withDocumentsCommitted(project).inSmartMode(project).expireWith(project)
                 .expireWhen(() -> editor.isDisposed() || stamp != editor.getDocument().getModificationStamp())
                 .finishOnUiThread(ModalityState.defaultModalityState(), result -> {
+                    if (FileEditorManager.getInstance(project).getSelectedTextEditor() != editor) return;
                     if (result.entries().isEmpty()) {
                         Messages.showInfoMessage(project, AnalysisWindow.msg("java.noMethod"), "CodePerch");
                         return;
@@ -57,7 +64,12 @@ public final class JavaRelations extends AnAction {
                             .setTitle(AnalysisWindow.msg(result.truncated() ? "java.limit" : "java.scope"))
                             .setItemChosenCallback(entry -> {
                                 var element = entry.location().getElement();
-                                if (element instanceof Navigatable nav && nav.canNavigate()) nav.navigate(true);
+                                if (element instanceof Navigatable nav && nav.canNavigate()) {
+                                    CommandProcessor.getInstance().executeCommand(project, () -> {
+                                        IdeDocumentHistory.getInstance(project).includeCurrentCommandAsNavigation();
+                                        nav.navigate(true);
+                                    }, AnalysisWindow.msg("java.declaration"), null);
+                                }
                                 else Messages.showInfoMessage(project, AnalysisWindow.msg("drift"), "CodePerch");
                             }).createPopup().showInBestPositionFor(editor);
                 }).submit(AppExecutorUtil.getAppExecutorService());
@@ -116,16 +128,29 @@ public final class JavaRelations extends AnAction {
         if (file != null && file.getVirtualFile() != null && module != null) {
             var vf = file.getVirtualFile();
             var index = ProjectFileIndex.getInstance(nav.getProject());
-            if (index.isInLibrarySource(vf)) {
-                // 来源必须确属当前模块的依赖项。
-                var origins = index.getOrderEntriesForFile(vf).stream()
-                        .filter(e -> e.getOwnerModule().equals(module) && e instanceof LibraryOrderEntry)
-                        .filter(e -> Arrays.stream(e.getFiles(OrderRootType.SOURCES)).anyMatch(root -> VfsUtilCore.isAncestor(root, vf, false)))
-                        .map(e -> e.getPresentableName()).distinct().toList();
-                source = " · " + (origins.size() == 1 ? origins.getFirst() : AnalysisWindow.msg("java.sourceCandidate"));
-            } else if (index.isInLibraryClasses(vf)) source = " · " + AnalysisWindow.msg("java.binary");
+            boolean attached = index.isInLibrarySource(vf);
+            if (attached || index.isInLibraryClasses(vf)) {
+                String precision = attached ? "java.attached" : "java.binary";
+                source = " · " + AnalysisWindow.msg(precision) + " · " + origin(index, module, vf, attached);
+            }
         }
         return new Entry(AnalysisWindow.msg(kind) + " · " + signature + source,
                 SmartPointerManager.getInstance(method.getProject()).createSmartPsiElementPointer(nav));
+    }
+
+    private static String origin(ProjectFileIndex index, Module module, VirtualFile file, boolean attached) {
+        var type = attached ? OrderRootType.SOURCES : OrderRootType.CLASSES;
+        var labels = new LinkedHashSet<String>();
+        for (var entry : index.getOrderEntriesForFile(file)) {
+            if (!entry.getOwnerModule().equals(module) ||
+                    Arrays.stream(entry.getFiles(type)).noneMatch(root -> VfsUtilCore.isAncestor(root, file, false))) continue;
+            if (entry instanceof LibraryOrderEntry library && library.getLibraryName() != null) labels.add(library.getLibraryName());
+            if (entry instanceof JdkOrderEntry jdk && jdk.getJdk() != null) {
+                var sdk = jdk.getJdk();
+                var version = Objects.requireNonNullElse(sdk.getVersionString(), sdk.getName());
+                labels.add(AnalysisWindow.msg("java.sdk", version));
+            }
+        }
+        return module.getName() + " · " + (labels.size() == 1 ? labels.getFirst() : AnalysisWindow.msg("java.sourceCandidate"));
     }
 }

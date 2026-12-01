@@ -2,6 +2,7 @@
 import hashlib
 import subprocess
 import time
+from pathlib import Path
 import zipfile
 
 from selection_test import click_text
@@ -58,10 +59,17 @@ def install(archive, plugins, run, xdo, screen, wait_for):
             xdo("key", "--delay", "120", "Home", "Down", "Down", "Down", "Down", "Return")
         return False
     wait_for(choose_disk, 30, "Archive chooser missing")
-    xdo("key", "ctrl+a")
-    xdo("type", str(archive))
-    time.sleep(1)
-    xdo("key", "Return")
+    def enter_archive():
+        xdo("key", "ctrl+a")
+        xdo("type", "--clearmodifiers", "--delay", "40", str(archive))
+        xdo("key", "ctrl+a", "ctrl+c")
+        copied = subprocess.run(["java", str(Path(__file__).with_name("ReadSelection.java"))],
+                                text=True, capture_output=True, timeout=20)
+        if copied.returncode or copied.stdout != str(archive):
+            return False
+        xdo("key", "End", "Return")
+        return True
+    wait_for(enter_archive, 40, "Exact archive path missing from chooser")
     def confirmed():
         current = screen().lower()
         if "plugins notice" in current and "codeperch" in current and "jetbrains" in current:
@@ -69,7 +77,7 @@ def install(archive, plugins, run, xdo, screen, wait_for):
             return False
         if "zip archives" in current and archive.stem[:16].lower() in current:
             # 新版先选中条目，再点选择器的确定。
-            xdo("mousemove", "946" if unified_page else "913", "679" if unified_page else "668", "click", "1")
+            xdo("mousemove", "946" if unified_page else "939", "679" if unified_page else "668", "click", "1")
             return False
         return "revert changes" in current or ("codeperch" in current and "installing" in current)
     wait_for(confirmed, 45, "Installation pending confirmation")
