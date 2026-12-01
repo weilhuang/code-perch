@@ -1,0 +1,37 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "41fcd01f8c6339bdae5c96eb09951e8d724dd02a",
+  "tree": "44f7dbf41c2cb2a8d14871e70f480853883daf0c",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46670736116",
+  "conclusion": "success",
+  "artifactId": 15499189537,
+  "originalFilename": "CodePerch-Analysis-0.1.21.zip",
+  "filename": "CodePerch-Analysis-0.1.21-CI-41fcd01.zip",
+  "bytes": 2416654,
+  "sha256": "8a82fe1c254b1c62ecc192a556c688c7eacf731b34070be905b933cfa0860ad2",
+  "libraryId": "libfile_f4618356639c8191a915654331cc1f05",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 41,
+    "orderFixture": 3,
+    "telemetryFixture": 1,
+    "llmClient": 4
+  },
+  "checks": {
+    "missingBatch": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "8a82fe1c254b1c62ecc192a556c688c7eacf731b34070be905b933cfa0860ad2",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "coverage": {
+        "fullFileSha256": "c28cf4a2004b4e12becd02bee0b5575f66c6d32c8404033071cd1f44c885eb3e",
+        "partialFileSha256": "d232e99acaf08dda078335dcf76d143f046b4ab075bf8180fe8043eac4ffa04c",
+        "removedBatch": "markPaid",
+        "reportedDescendants": 3,
+        "observedDescendants": 2,
+        "comparison": "INCOMPLETE_TRACE"
+      }
+    }
+  }
+}

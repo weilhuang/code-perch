@@ -1,0 +1,16 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "a6ac24957f3d586cd800fa4e6ba6864aac178bb8dad3f74efd07887c9d576963",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "routing": {
+    "sameNativeSession": true,
+    "visibleProjectFrames": 2,
+    "relativePath": "src/main/java/demo/ReceiptPolicy.java",
+    "firstSourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+    "secondSourceSha256": "763bdc1098ffc6b1fe2f8074b66d604dc8e653872e2b7603442fd6ba2708ee55",
+    "foreignSelectionInBothDirections": "STALE_SELECTION",
+    "crossProjectWrites": 0
+  }
+}

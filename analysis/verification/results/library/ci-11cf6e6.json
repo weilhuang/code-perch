@@ -1,0 +1,83 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "11cf6e6cd44dafa405a7b3eb7bfb481879ae029f",
+  "tree": "17ccb62225b481af0a7ad979e6a8316150a12eda",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46669471808",
+  "conclusion": "success",
+  "artifactId": 15500621646,
+  "originalFilename": "CodePerch-Analysis-0.1.20.zip",
+  "filename": "CodePerch-Analysis-0.1.20-CI-11cf6e6.zip",
+  "bytes": 2415781,
+  "sha256": "3e8fb1885d839c25292b5198619342421a45d386d7d12f559d046722a3d03d7c",
+  "libraryId": "libfile_9caa06a4be848191903fbd7d6dc5e449",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 40,
+    "orderFixture": 3,
+    "telemetryFixture": 1,
+    "llmClient": 4
+  },
+  "checks": {
+    "verifiedBinary": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "3e8fb1885d839c25292b5198619342421a45d386d7d12f559d046722a3d03d7c",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "binaries": [
+        {
+          "module": "client1",
+          "method": "shouldRecord",
+          "precision": "binary method",
+          "originalLine": "unknown",
+          "displayedSignature": "public static boolean shouldRecord(int rows) {",
+          "decompiledEditorSha256": "cd59ef92baa7def6b2c4ee95cd6e209c43797d3e236cb48afdcebe18c51c018d",
+          "nativeBackSteps": 1,
+          "returnedToCaller": true
+        },
+        {
+          "module": "client2",
+          "method": "compare",
+          "precision": "binary method",
+          "originalLine": "unknown",
+          "displayedSignature": "public static int compare(int x, int y) {",
+          "decompiledEditorSha256": "fbf953632bf5fe6ba6c0cfcfb688e44546e129950b9e69a56203a1830e8b1969",
+          "nativeBackSteps": 1,
+          "returnedToCaller": true
+        }
+      ]
+    },
+    "minimumDisk": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "3e8fb1885d839c25292b5198619342421a45d386d7d12f559d046722a3d03d7c",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.20-CI-11cf6e6.zip",
+        "bytes": 2415781,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "newerDisk": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "3e8fb1885d839c25292b5198619342421a45d386d7d12f559d046722a3d03d7c",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.20-CI-11cf6e6.zip",
+        "bytes": 2415781,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    }
+  }
+}

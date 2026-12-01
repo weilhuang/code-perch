@@ -26,6 +26,14 @@ public record ComparisonReference(Side left, Side right) {
         return ObservedComparison.of(result);
     }
 
+    public static SourceAnchor fixtureSite(Side side, RecordingImports imports, RunLedger ledger) throws java.io.IOException {
+        var recording = verified(side, imports, ledger);
+        if (side.spanId() == null) return null;
+        var span = recording.spans().stream().filter(s -> side.traceId().equals(s.traceId()) && side.spanId().equals(s.spanId()))
+                .findFirst().orElseThrow(() -> new java.io.IOException("OBSERVATION_MISMATCH"));
+        return span.fixtureSite() == null ? null : span.fixtureSite().anchor();
+    }
+
     private static RuntimeRecording verified(Side side, RecordingImports imports, RunLedger ledger) throws java.io.IOException {
         var origins = ledger.sources(side.importId());
         if (origins.size() != 1 || !origins.getFirst().runId().equals(side.runId())) throw new java.io.IOException("UNVERIFIED_RUNTIME_SOURCE");

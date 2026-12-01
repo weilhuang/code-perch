@@ -26,6 +26,7 @@ public final class OrderTelemetry {
     private final boolean includeCounts;
     private int receipts;
     private int startedSteps;
+    private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
     private OrderTelemetry(Tracer tracer, Connection app, Connection observer, boolean counts) {
         this.tracer = tracer; this.app = app; this.observer = observer; this.includeCounts = counts;
@@ -35,6 +36,12 @@ public final class OrderTelemetry {
         var span = tracer.spanBuilder(operation).startSpan();
         int sequence = ++startedSteps;
         span.setAttribute("app.order.operation", operation);
+        var site = WALKER.walk(frames -> frames.skip(1).findFirst()).orElse(null);
+        if (site != null && site.getDeclaringClass() == OrderTelemetry.class
+                && "OrderTelemetry.java".equals(site.getFileName()) && site.getLineNumber() > 0) {
+            span.setAttribute("app.fixture.source_sha256", FixtureBuild.SOURCE_SHA256);
+            span.setAttribute("app.fixture.call_line", (long) site.getLineNumber());
+        }
         span.setAttribute("fixture.private", "PRIVATE_OTLP_SENTINEL");
         var event = new StepEvent();
         event.operation = operation;

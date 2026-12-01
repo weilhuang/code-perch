@@ -2,9 +2,9 @@ tasks.register('isolatedIdeTest', Exec) {
     dependsOn ':idea-plugin:buildPlugin'
     def sdk = providers.gradleProperty('testIdeaHome').orElse(providers.gradleProperty('ideaHome')).orElse(providers.environmentVariable('CODEPERCH_IDEA_HOME'))
     def scenario = providers.gradleProperty('reviewScenario').orElse('window')
-    if (scenario.get() in ['recordings', 'provenance', 'runtime-review', 'missing-batch']) dependsOn ':fixtures:order-telemetry:classes', ':fixtures:order-review:jar'
+    if (scenario.get() in ['recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site']) dependsOn ':fixtures:order-telemetry:classes', ':fixtures:order-review:jar'
     doFirst {
-        if (scenario.get() in ['recordings', 'provenance', 'runtime-review', 'missing-batch']) environment 'CODEPERCH_TELEMETRY_CP', project(':fixtures:order-telemetry').sourceSets.main.runtimeClasspath.asPath
+        if (scenario.get() in ['recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site']) environment 'CODEPERCH_TELEMETRY_CP', project(':fixtures:order-telemetry').sourceSets.main.runtimeClasspath.asPath
         if (!sdk.isPresent()) throw new GradleException('Set CODEPERCH_IDEA_HOME to an extracted IDEA distribution.')
         def distribution = providers.gradleProperty('testArchive').isPresent() ? file(providers.gradleProperty('testArchive').get()) : project(':idea-plugin').tasks.named('buildPlugin').get().archiveFile.get().asFile
         commandLine 'xvfb-run', '-a', '-s', '-screen 0 1440x900x24 -nolisten tcp', 'python3',

@@ -122,6 +122,33 @@ def observe_wait_limits(port, args, client, wait_for):
             "otherSessionCancellationRejected": True}
 
 
+def share_selection(sdk, project, run, env, xdo, screen, wait_for, allow_question=False):
+    source = project / "src/main/java/demo/ReceiptPolicy.java"
+    subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env, capture_output=True, timeout=40, check=True)
+    wait_for(lambda: "ReceiptPolicy" in screen(), 35, "No fixture editor")
+    def select():
+        xdo("mousemove", "700", "165", "click", "1")
+        time.sleep(0.4)
+        xdo("key", "ctrl+shift+KP_Add")
+        xdo("key", "--delay", "180", "ctrl+Home", "Down", "Down", "Down", "shift+Down", "shift+End")
+        time.sleep(0.3)
+        xdo("key", "Menu")
+        time.sleep(0.7)
+        if click_text(run, xdo, "Share selection location"):
+            wait_for(lambda: "two minutes" in screen().lower(), 20, "No grant preview")
+            if re.search(r"lines\s+4\s*[-–—]\s*5\b", screen().lower()):
+                return True
+        xdo("key", "Escape")
+        return False
+    wait_for(select, 30, "Missing share action")
+    wait_for(lambda: "two minutes" in screen().lower(), 30, "No grant preview")
+    if allow_question:
+        wait_for(lambda: click_text(run, xdo, "Allow one question"), 25, "Write permission missing")
+    else:
+        xdo("key", "Return")
+    return source
+
+
 def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     client = Client(port)
     hello = client.initialize()
@@ -152,26 +179,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     assert capabilities["schemaVersion"] == 1 and set(capabilities["operations"]) == OPERATIONS
     context = lambda: payload(client.call("codeperch_analysis_context", args))
     assert context() == {"error": "STALE_SELECTION"}
-    source = project / "src/main/java/demo/ReceiptPolicy.java"
-    subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env, capture_output=True, timeout=40, check=True)
-    wait_for(lambda: "ReceiptPolicy" in screen(), 35, "No fixture editor")
-    def select():
-        xdo("mousemove", "700", "165", "click", "1")
-        time.sleep(0.4)
-        xdo("key", "ctrl+shift+KP_Add")
-        xdo("key", "--delay", "180", "ctrl+Home", "Down", "Down", "Down", "shift+Down", "shift+End")
-        time.sleep(0.3)
-        xdo("key", "Menu")
-        time.sleep(0.7)
-        if click_text(run, xdo, "Share selection location"):
-            wait_for(lambda: "two minutes" in screen().lower(), 20, "No grant preview")
-            if re.search(r"lines\s+4\s*[-–—]\s*5\b", screen().lower()):
-                return True
-        xdo("key", "Escape")
-        return False
-    wait_for(select, 30, "Missing share action")
-    wait_for(lambda: "two minutes" in screen().lower(), 30, "No grant preview")
-    xdo("key", "Return")
+    source = share_selection(sdk, project, run, env, xdo, screen, wait_for)
     wait_for(lambda: "selectionId" in context(), 15, "Grant unavailable")
     active = context()
     import hashlib
@@ -187,9 +195,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
         return payload(client.call("codeperch_analysis_create", {**args, "selectionId": selection,
                        "question": text, "clientRequestId": key}))
     assert create(active["selectionId"], "fixture-1") == {"error": "WRITE_NOT_GRANTED"}
-    wait_for(select, 30, "Missing second share action")
-    wait_for(lambda: "two minutes" in screen().lower(), 30, "No question grant preview")
-    wait_for(lambda: click_text(run, xdo, "Allow one question"), 25, "Write permission missing")
+    share_selection(sdk, project, run, env, xdo, screen, wait_for, allow_question=True)
     wait_for(lambda: context().get("selectionId") not in (active["selectionId"], None), 15, "Grant was not replaced")
     authorized = context()["selectionId"]
     receipt = create(authorized, "fixture-1")
@@ -288,7 +294,23 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     xdo("mousemove", "700", "165", "click", "1")
     time.sleep(0.4)
     xdo("key", "--delay", "160", "ctrl+Home", "Down", "Down", "Down", "Down", "Home", "shift+End")
-    lease = claim(new_id)
+    from threading import Barrier
+    peer = Client(port)
+    peer.initialize()
+    def concurrent(op, first, second):
+        gate = Barrier(2, timeout=6)
+        def issue(connection, args):
+            gate.wait()
+            return payload(connection.call(op, args))
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            a = workers.submit(issue, client, first)
+            b = workers.submit(issue, peer, second)
+            return a.result(), b.result()
+    scope = {**shared_args, "requestId":new_id}
+    claims = concurrent("codeperch_analysis_claim", {**scope, "clientId":"fixture-A"}, {**scope, "clientId":"fixture-B"})
+    assert sum("leaseToken" in value for value in claims) == 1
+    assert sum(value == {"error":"BUSY"} for value in claims) == 1
+    lease = next(value for value in claims if "leaseToken" in value)
     assert set(lease) == {"leaseToken", "expiresAt", "baseRevision"} and lease["baseRevision"] == 1
     assert claim(new_id) == {"error": "BUSY"}
     wait_for(lambda: panel_visible("Claimed until"), 20, "Lease not visible")
@@ -296,7 +318,11 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
              "proposalId": "proposal-one", "kind": "finding", "evidenceId": "e1", "text": "This version requires exactly one updated row."}
     apply = lambda **extra: payload(client.call("codeperch_analysis_apply", {**write, **extra}))
     assert apply(evidenceId="foreign") == {"error": "INVALID_REFERENCE"}
-    ack = apply()
+    responses = concurrent("codeperch_analysis_apply", write, write)
+    committed = [value for value in responses if "receiptId" in value]
+    assert committed and all(value == committed[0] or value == {"error":"BUSY"} for value in responses)
+    ack = committed[0]
+    assert payload(peer.call("codeperch_analysis_apply", write)) == ack
     assert set(ack) == {"receiptId", "resultId", "revision"} and ack["revision"] == 2, ack
     wait_for(lambda: panel_visible("Client interpretation"), 25, "Cited interpretation absent")
     xdo("key", "ctrl+c")
@@ -315,6 +341,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
             "changed payload", "consumed grant", "editor focus retained", "revoke", "receipt after revoke",
             "unshared review hidden", "reviewed projection", "stale cursor", "scoped question", "review access revoked"], "range": [4, 5],
             "await": waits, "created": receipt, "reply": {"receipt": ack, "citedEvidence": "e1", "readOnlyClaimRejected": True,
+            "concurrentClaimants":2, "concurrentApplyRequests":2, "uniqueReceiptAfterRetry":True,
             "foreignEvidenceRejected": True, "editorFocusRetained": True, "replayAfterRevoke": True},
             "queue": {"approvedRequest": pending["requestId"], "replacement": new_id,
             "cancelledRequestHidden": True, "replacementNeedsApproval": True}}

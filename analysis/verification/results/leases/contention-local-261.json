@@ -1,0 +1,88 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "747f299cddcaf358bac894c3e9f9943a3e82512a8a9fdbc1aaa88da260facf8b",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "mcp": {
+    "transport": "loopback Streamable HTTP",
+    "client": "deterministic fixture 1",
+    "actualAIClient": false,
+    "mcpVersion": "2025-06-18",
+    "protocolVersion": "1.0",
+    "tools": [
+      "codeperch_analysis_apply",
+      "codeperch_analysis_await",
+      "codeperch_analysis_capabilities",
+      "codeperch_analysis_claim",
+      "codeperch_analysis_context",
+      "codeperch_analysis_create",
+      "codeperch_analysis_list",
+      "codeperch_analysis_read",
+      "codeperch_analysis_requests"
+    ],
+    "scenarios": [
+      "no grant",
+      "native approval",
+      "versioned projection",
+      "missing project",
+      "wrong project",
+      "read-only rejection",
+      "native write approval",
+      "create",
+      "replay",
+      "changed payload",
+      "consumed grant",
+      "editor focus retained",
+      "revoke",
+      "receipt after revoke",
+      "unshared review hidden",
+      "reviewed projection",
+      "stale cursor",
+      "scoped question",
+      "review access revoked"
+    ],
+    "range": [
+      4,
+      5
+    ],
+    "await": {
+      "timeoutObservedMs": 362,
+      "maxWaiters": 4,
+      "explicitCancellationReleasedSlot": true,
+      "otherSessionCancellationRejected": true,
+      "wokeOnNativeApproval": true
+    },
+    "created": {
+      "analysisId": "mcp-ff6d2e029c6b75acc89e170d21127e32ccd3565fd05eed2fbf51ead8c0df8a9b",
+      "revision": 1
+    },
+    "reply": {
+      "receipt": {
+        "receiptId": "fb69c459-2676-4c23-a0b6-079b0fe3e760",
+        "resultId": "f-ddf791da-2789-457e-a700-952ee2745dd1",
+        "revision": 2
+      },
+      "citedEvidence": "e1",
+      "readOnlyClaimRejected": true,
+      "concurrentClaimants": 2,
+      "concurrentApplyRequests": 2,
+      "uniqueReceiptAfterRetry": true,
+      "foreignEvidenceRejected": true,
+      "editorFocusRetained": true,
+      "replayAfterRevoke": true,
+      "committedReplyRecovered": true
+    },
+    "queue": {
+      "approvedRequest": "1dc4e611-dbb5-4e3c-a151-cfc46d6d890a",
+      "replacement": "03213505-7a8e-40e9-86c6-01c91b41051c",
+      "cancelledRequestHidden": true,
+      "replacementNeedsApproval": true
+    },
+    "restart": [
+      "question restored",
+      "original lines copied",
+      "grant expired"
+    ]
+  }
+}

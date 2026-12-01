@@ -28,6 +28,12 @@ class ObservedComparisonTest {
                 r.source(), "b".repeat(64), r.fileSha256()));
         var otherProject = new ReviewStore(root, Files.createDirectory(root.resolve("another-project")));
         assertThrows(java.io.IOException.class, () -> otherProject.pinComparison(base, "q1", pair, "wrong project"));
+        var site = store.fixtureSite(pair.left());
+        assertEquals("src/main/java/demo/OrderTelemetry.java", site.path());
+        assertTrue(site.fromLine() > 0);
+        assertEquals(site.fromLine(), site.toLine());
+        var missing = new ComparisonReference.Side(a.importId(), pair.left().traceId(), "0".repeat(16), run.runId());
+        assertThrows(java.io.IOException.class, () -> store.fixtureSite(missing));
         var pinned = store.pinComparison(base, "q1", pair, "private");
         var f = pinned.findings().getFirst();
         assertEquals("OBSERVED", f.status()); assertEquals(2, pinned.revision());

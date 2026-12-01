@@ -160,6 +160,8 @@ final class AnalysisPanel extends JPanel {
                 + (f.reviewReason() == null ? "" : "\n" + msg("review.reason", f.reviewReason()));
     }
 
+    private record Inspection(String details, SourceAnchor left, SourceAnchor right) {}
+
     private void inspectObservation() {
         var item = review;
         var facts = item.findings().stream().filter(f -> f.questionId().equals(activeQuestion) && "OBSERVED".equals(f.status()))
@@ -174,12 +176,32 @@ final class AnalysisPanel extends JPanel {
             var confirmed = store.verify(pair);
             var stored = item.evidence().stream().filter(e -> e.id().equals(selected)).findFirst().orElseThrow();
             if (!confirmed.equals(stored.comparison())) throw new IOException("OBSERVATION_MISMATCH");
-            return msg("recordings.pinScope") + "\n\nA · " + describe(pair.left()) + "\n\nB · " + describe(pair.right());
-        }, value -> {
-            var text = new JTextArea(value, 12, 60);
-            text.setEditable(false); text.setLineWrap(true);
-            JOptionPane.showMessageDialog(this, new JBScrollPane(text), msg("recordings.inspect"), JOptionPane.PLAIN_MESSAGE);
+            var left = store.fixtureSite(pair.left());
+            var right = store.fixtureSite(pair.right());
+            String details = msg("recordings.pinScope") + "\n\nA · " + describe(pair.left()) + siteLabel(left)
+                    + "\n\nB · " + describe(pair.right()) + siteLabel(right);
+            return new Inspection(details, left, right);
+        }, view -> {
+            if (review != item) return;
+            var text = new JTextArea(view.details(), 14, 60);
+            text.setEditable(false); text.setLineWrap(true); text.setCaretPosition(0);
+            var buttons = new java.util.ArrayList<String>();
+            if (view.left() != null) buttons.add(msg("recordings.openSite", "A"));
+            if (view.right() != null) buttons.add(msg("recordings.openSite", "B"));
+            String close = msg("close");
+            buttons.add(close);
+            int choice = JOptionPane.showOptionDialog(this, new JBScrollPane(text), msg("recordings.inspect"),
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, buttons.toArray(), close);
+            if (choice < 0 || choice == buttons.size() - 1 || review != item) return;
+            var site = choice == 0 && view.left() != null ? view.left() : view.right();
+            var anchor = new Review.Anchor("site", "WORKTREE", "project", site.path(), "DISK_BYTES", site.sha256(),
+                    site.fromLine(), site.toLine(), null, null);
+            navigateLive(anchor, () -> review == item);
         });
+    }
+
+    private static String siteLabel(SourceAnchor site) {
+        return site == null ? "" : "\n" + msg("recordings.reportedSite", site.path(), Integer.toString(site.fromLine()), site.sha256());
     }
 
     private static String describe(org.codeperch.analysis.core.ComparisonReference.Side side) {

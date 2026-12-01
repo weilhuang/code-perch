@@ -1,0 +1,60 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "fd2ff73f397ac6f1e690c5de46af2571601f82dc",
+  "tree": "08a3a836e5392e63f1dc8a64374a1fd73d4f6ded",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46672004682",
+  "conclusion": "success",
+  "artifactId": 15500174688,
+  "originalFilename": "CodePerch-Analysis-0.1.22.zip",
+  "filename": "CodePerch-Analysis-0.1.22-CI-fd2ff73.zip",
+  "bytes": 2420166,
+  "sha256": "a6ac24957f3d586cd800fa4e6ba6864aac178bb8dad3f74efd07887c9d576963",
+  "libraryId": "libfile_122c131693cc81918e454941cbc3604a",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 42,
+    "orderFixture": 3,
+    "telemetryFixture": 1,
+    "llmClient": 4
+  },
+  "checks": {
+    "sourceRecovery": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "a6ac24957f3d586cd800fa4e6ba6864aac178bb8dad3f74efd07887c9d576963",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "linked": {
+        "root": "NATIVE_DIFF",
+        "baseline": "6c99c348f236f3775bd41cdc5aac020b1d4a9f25",
+        "library": {
+          "id": "a-fb552077-2171-49e5-8c69-21f56474244f",
+          "type": "LIBRARY",
+          "root": "project",
+          "path": "demo/DependencyPolicy.java",
+          "contentBasis": "DOCUMENT_UTF8",
+          "sha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d",
+          "fromLine": 4,
+          "toLine": 4,
+          "diff": null,
+          "library": {
+            "module": "client1",
+            "artifact": "demo:receipt-policy:1.0",
+            "entrySha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d"
+          }
+        },
+        "pendingFor": "q-fb552077-2171-49e5-8c69-21f56474244f",
+        "revision": 3
+      },
+      "sibling": {
+        "archiveSha256": "67d84ac117b5965c4fa08d689e45e9a88542deea2fcaa782239804a61d27fff5",
+        "copiedOriginalLine": true
+      },
+      "gradle": {
+        "archiveSha256": "67d84ac117b5965c4fa08d689e45e9a88542deea2fcaa782239804a61d27fff5",
+        "copiedOriginalLine": true
+      },
+      "changedFallback": "SOURCE_DRIFT"
+    }
+  }
+}

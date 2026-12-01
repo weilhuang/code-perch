@@ -83,7 +83,9 @@ final class OtlpTraceReader {
                 && !id.equals(parent) && new BigInteger(end).compareTo(new BigInteger(start)) >= 0);
         String label = fields.operation.equals("UNKNOWN") && fields.function != null ? fields.function : fields.operation;
         return new Span(trace, id, parent, label, start, end, status, fields.rows, flags, droppedAttributes, droppedEvents, droppedLinks,
-                "applyPayment".equals(label) && parent == null ? fields.descendants : null);
+                "applyPayment".equals(label) && parent == null ? fields.descendants : null,
+                fields.sourceSha == null || fields.callLine == null || !ORDER_STEPS.contains(label) ? null
+                        : new RuntimeRecording.CallSite(fields.sourceSha, fields.callLine));
     }
 
     private static long unsigned32(JsonParser p) throws IOException {
@@ -111,8 +113,9 @@ final class OtlpTraceReader {
         String operation = "UNKNOWN";
         String function;
         Long rows;
-        Integer descendants;
-        private boolean operationSeen, rowsSeen, descendantsSeen;
+        Integer descendants, callLine;
+        String sourceSha;
+        private boolean operationSeen, rowsSeen, descendantsSeen, shaSeen, lineSeen;
         void read(JsonParser p) throws IOException {
             need(p.currentToken() == START_ARRAY);
             int count = 0;
@@ -141,6 +144,12 @@ final class OtlpTraceReader {
                 } else if ("code.function.name".equals(name) && string != null && string.length() <= 256
                         && string.matches("[a-zA-Z_$][a-zA-Z0-9_$.#]*")) {
                     function = string;
+                } else if ("app.fixture.source_sha256".equals(name)) {
+                    need(!shaSeen); shaSeen = true;
+                    if (string != null && string.matches("[0-9a-f]{64}")) sourceSha = string;
+                } else if ("app.fixture.call_line".equals(name)) {
+                    need(!lineSeen); lineSeen = true;
+                    if (integer != null && integer.matches("[1-9][0-9]{0,4}")) callLine = Integer.valueOf(integer);
                 } else if ("app.order.descendant_spans".equals(name)) {
                     need(!descendantsSeen);
                     descendantsSeen = true;

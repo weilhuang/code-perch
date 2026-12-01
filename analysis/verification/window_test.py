@@ -22,9 +22,9 @@ plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
-                    "library-follow", "mcp", "host", "selection-performance", "document", "frame", "runtime-review",
+                    "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "runtime-review",
                     "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left",
-                    "binary", "binary-symbols", "missing-batch", "library-recovery"}:
+                    "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
@@ -46,7 +46,7 @@ if scenario == "presentation":
     presentation_test.keymap(config)
 if scenario in ("no-mcp", "method", "relations", "disk", "presentation", "library-follow"):
     (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
-if scenario in ("mcp", "host"):
+if scenario in ("mcp", "routing", "host"):
     import mcp_test
     if scenario == "host":
         import host_test
@@ -65,7 +65,7 @@ if scenario == "document":
 if scenario == "frame":
     import frame_test
     frame_test.prepare(project, config)
-if scenario in ("provenance", "runtime-review"):
+if scenario in ("provenance", "runtime-review", "runtime-site"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
 if scenario in ("recordings", "missing-batch"):
@@ -86,9 +86,10 @@ if scenario == "java":
 if scenario in ("library-follow", "library-recovery"):
     import library_follow_test
     baseline = library_follow_test.prepare(project, config)
-if scenario in ("diff", "diff-left", "diff-index"):
+if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot"):
     import diff_test
-    baseline = diff_test.prepare(project, nested=scenario == "diff-left", staged=scenario == "diff-index")
+    baseline = diff_test.prepare(project, nested=scenario in ("diff-left", "diff-multiroot"), staged=scenario == "diff-index",
+                                 second_root=scenario == "diff-multiroot")
     if scenario == "diff-index":
         options = config / "options"
         options.mkdir(exist_ok=True)
@@ -238,6 +239,9 @@ with (run / "startup.txt").open("w") as log:
                                  "disabledPlugin": "com.intellij.mcpServer"}
         if scenario == "no-mcp":
             record["disabledPlugin"] = "com.intellij.mcpServer"
+        if scenario == "routing":
+            import routing_test
+            record["routing"] = routing_test.verify(sdk, project, run, env, xdo, screen, wait_for, port)
         if scenario == "mcp":
             record["mcp"] = mcp_test.verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible)
             if "created" in record["mcp"]:
@@ -296,7 +300,7 @@ with (run / "startup.txt").open("w") as log:
             open_window("CodePerch")
             frame_test.reopen(run, xdo, screen, wait_for, record["frame"])
             record["frame"]["historicalAfterRestart"] = True
-        if scenario == "runtime-review":
+        if scenario in ("runtime-review", "runtime-site"):
             from selection_test import capture_question, click_text, click_command
             current = capture_question(sdk, project, run, env, xdo, screen, wait_for, "Why did the receipt path change?")
             record["provenance"] = provenance_test.verify(fixture_recordings, run, xdo, screen, wait_for, current)
@@ -315,6 +319,49 @@ with (run / "startup.txt").open("w") as log:
                 return all(evidence[key]["spanId"] in text and evidence[key]["runId"] in text for key in ("left", "right"))
             wait_for(inspected, 35, "The reopened evidence did not identify both original spans")
             record["pinnedAfterRestart"] = True
+            if scenario == "runtime-site":
+                from selection_test import click_command
+                from library_follow_test import selection
+                wait_for(lambda: click_text(run, xdo, "Open A fixture call site"), 30, "Fixture site not offered")
+                wait_for(lambda: "ordertelemetry" in screen().lower() and "open a fixture" not in screen().lower(),
+                         35, "Fixture source did not open")
+                # 固定深色沙箱：按实际选区的蓝色行带恢复编辑器焦点，再复制这行。
+                from PIL import Image
+                def highlighted_row():
+                    image = run / "fixture-site.png"
+                    subprocess.run(["import", "-window", "root", str(image)], check=True)
+                    with Image.open(image) as shot:
+                        rgb = shot.convert("RGB")
+                        rows = [y for y in range(120, 800)
+                                if sum(rgb.getpixel((x, y)) == (33, 66, 131) for x in range(600, 810, 15)) >= 6]
+                    if 15 <= len(rows) <= 28 and rows[-1] - rows[0] + 1 == len(rows):
+                        return rows[len(rows) // 2]
+                wait_for(highlighted_row, 35, "Observed call site was not selected")
+                y = highlighted_row()
+                xdo("mousemove", "740", str(y), "click", "1", "key", "Home", "shift+End")
+                original = selection(xdo).strip()
+                assert 'step("markPaid"' in original and len(original.splitlines()) == 1, original
+                file = project / "src/main/java/demo/OrderTelemetry.java"
+                body = file.read_bytes()
+                lines = body.decode().splitlines()
+                assert sum(line.strip() == original for line in lines) == 1
+                line_number = next(i for i, line in enumerate(lines, 1) if line.strip() == original)
+                record["observedCallSite"] = {"file": "src/main/java/demo/OrderTelemetry.java", "line":line_number,
+                        "operation":"markPaid", "sourceSha256":hashlib.sha256(body).hexdigest(), "copiedLine":original}
+                stop_ide(process)
+                file.write_bytes(b"// changed fixture after capture\n" + body)
+                process = launch(project, log)
+                open_window("CodePerch")
+                if not click_text(run, xdo, "Source review"):
+                    xdo("mousemove", "1310", "72", "click", "1")
+                    wait_for(lambda: click_text(run, xdo, "Source review"), 35, "Source review tab missing")
+                wait_for(lambda: click_command(run, xdo, "Inspect runtime evidence"), 35, "Observation missing")
+                wait_for(inspected, 35, "Changed-source check did not reopen the original evidence")
+                # 三个按钮从左至右为 A、B、关闭，先确认两侧运行身份再按 B。
+                if not click_text(run, xdo, "Open B fixture call site"):
+                    xdo("mousemove", "1158", "596", "click", "1")
+                wait_for(lambda: "SOURCE_DRIFT" in screen().upper(), 35, "Changed source was accepted")
+                record["changedSite"] = "SOURCE_DRIFT"
         if scenario == "provenance":
             record["provenance"] = provenance_test.verify(fixture_recordings, run, xdo, screen, wait_for)
             stop_ide(process)
@@ -373,11 +420,28 @@ with (run / "startup.txt").open("w") as log:
             record["binaries"] = binary_test.verify(sdk, project, run, env, xdo, screen, wait_for, scenario == "binary-symbols")
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
-        if scenario in ("diff", "diff-left", "diff-index"):
-            left = scenario == "diff-left"
+        if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot"):
+            left = scenario in ("diff-left", "diff-multiroot")
             record["nativeDiff"] = diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline,
                     expected_line="return affectedRows >= 0;" if left else "return affectedRows == 1;",
-                    side="LEFT" if left else "RIGHT", nested=left, staged=scenario == "diff-index")
+                    side="LEFT" if left else "RIGHT", nested=left, staged=scenario == "diff-index", exact_line=scenario == "diff-multiroot")
+            if scenario == "diff-multiroot":
+                from selection_test import click_command
+                anchor = record["nativeDiff"]
+                peer = project / "another-root"
+                peer_commit = subprocess.check_output(["git", "-C", peer, "rev-parse", "HEAD"], text=True).strip()
+                assert peer_commit != anchor["diff"]["left"]["commit"] == baseline
+                inner = "main/java/demo/ReceiptPolicy.java"
+                assert "== 777" in subprocess.check_output(["git", "-C", peer, "show", "HEAD:" + inner], text=True)
+                stop_ide(process)
+                version = next((run / "config/codeperch-analysis/projects").glob("*/versions/" + anchor["sha256"]))
+                version.unlink()
+                process = launch(project, log)
+                open_window("Return to original lines")
+                wait_for(lambda: click_command(run, xdo, "Return to original lines"), 35, "Saved source action missing")
+                wait_for(lambda: "MISSING_DIFF_VERSION" in screen().upper(), 35, "Missing version was not reported")
+                record["multiRoot"] = {"repositoryRelativePath":inner, "peerCommit":peer_commit,
+                                       "selectedCommit":baseline, "reopenedCaretLine":5, "missingPrivateCopy":"MISSING_DIFF_VERSION"}
         if scenario in ("review", "branch", "no-mcp"):
             from selection_test import verify_selection, verify_navigation, verify_import, verify_branch
             verify_selection(sdk, project, run, env, xdo, screen, wait_for)

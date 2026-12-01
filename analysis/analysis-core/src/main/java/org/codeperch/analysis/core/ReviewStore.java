@@ -170,6 +170,10 @@ public final class ReviewStore {
         return pair.verify(new RecordingImports(privateConfig, projectRoot), new RunLedger(privateConfig, projectRoot));
     }
 
+    public SourceAnchor fixtureSite(ComparisonReference.Side side) throws IOException {
+        return ComparisonReference.fixtureSite(side, new RecordingImports(privateConfig, projectRoot), new RunLedger(privateConfig, projectRoot));
+    }
+
     public ComparisonReference comparison(String analysisId, String evidenceId) throws IOException {
         if (evidenceId == null || !evidenceId.matches("e-[a-f0-9-]{36}")) throw new IOException("INVALID_REFERENCE");
         var file = directory(analysisId).resolve("comparisons").resolve(evidenceId + ".json");

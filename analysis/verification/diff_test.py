@@ -3,7 +3,7 @@ import json
 import subprocess
 import time
 
-def prepare(project, nested=False, staged=False):
+def prepare(project, nested=False, staged=False, second_root=False):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     current = source.read_text()
     source.write_text(current.replace("== 1", ">= 0"))
@@ -20,9 +20,23 @@ def prepare(project, nested=False, staged=False):
         source.write_text(current.replace("== 1", "> 42"))
     (project / ".idea").mkdir(exist_ok=True)
     (project / ".idea/vcs.xml").write_text('<project version="4"><component name="VcsDirectoryMappings"><mapping directory="$PROJECT_DIR$" vcs="Git"/></component></project>'.replace("$PROJECT_DIR$", "$PROJECT_DIR$/src" if nested else "$PROJECT_DIR$"))
+    if second_root:
+        import xml.etree.ElementTree as ET
+        peer = project / "another-root"
+        other_file = peer / source.relative_to(repository)
+        other_file.parent.mkdir(parents=True)
+        other_file.write_text(current.replace("== 1", "== 777"))
+        subprocess.run(["git", "-C", peer, "init", "-q", "-b", "main"], check=True)
+        subprocess.run(["git", "-C", peer, "add", other_file], check=True)
+        subprocess.run(["git", "-C", peer, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                        "commit", "-qm", "Independent root"], check=True)
+        mappings = project / ".idea/vcs.xml"
+        tree = ET.parse(mappings)
+        ET.SubElement(tree.find("component"), "mapping", directory="$PROJECT_DIR$/another-root", vcs="Git")
+        tree.write(mappings, encoding="utf-8")
     return baseline
 
-def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line="return affectedRows == 1;", side="RIGHT", nested=False, staged=False):
+def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line="return affectedRows == 1;", side="RIGHT", nested=False, staged=False, exact_line=False):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 30, "Java editor missing")
@@ -91,6 +105,11 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_lin
     wait_for(lambda: click_text(run, xdo, "Return to original lines"), 30, "Historical Diff control missing")
     wait_for(lambda: "Saved comparison" in screen(), 30, "Saved native Diff missing")
     time.sleep(1)
+    if exact_line:
+        from library_follow_test import selection
+        xdo("key", "Home", "shift+End")
+        exact = selection(xdo).strip()
+        assert exact == expected_line, ("Wrong historical caret", exact)
     xdo("key", "ctrl+a", "ctrl+c")
     from pathlib import Path
     copied = subprocess.check_output(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, timeout=20)
