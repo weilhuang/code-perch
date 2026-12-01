@@ -115,7 +115,10 @@ final class AnalysisPanel extends JPanel {
             if (review.questions().size() > 1) button("questions", this::chooseQuestion);
             if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion))) button("assess", this::assess);
             if (review.revision() > 1) button("history", this::history);
-            button("share", this::share);
+            button("share", () -> share(false));
+            if (GrantSelection.supportsSelectionSharing() && com.intellij.openapi.actionSystem.ActionManager.getInstance()
+                    .getAction("CodePerch.Analysis.Grant") != null) button("share.ai", () -> share(true));
+            if (session.shared.hasGrants()) button("share.stop", () -> { session.shared.revoke(); buttons(); });
         }
         button("import", this::importFile);
         commandScroll.setPreferredSize(new Dimension(160, Math.min(JBUI.scale(230), commands.getPreferredSize().height + 2)));
@@ -256,20 +259,40 @@ final class AnalysisPanel extends JPanel {
         });
     }
 
-    private void share() {
+    private void share(boolean toClient) {
         var item = review;
+        String title = msg(toClient ? "share.ai" : "share");
         var publicQuestions = new java.util.ArrayList<String>();
         for (int i = 0; i < item.questions().size(); i++) {
             String text = Messages.showInputDialog(project, msg("share.question") + " (" + (i + 1) + "/" + item.questions().size() + ")",
-                    msg("share"), null, msg("share.default"), null);
+                    title, null, msg("share.default"), null);
             if (text == null || text.isBlank()) return;
             publicQuestions.add(text);
         }
         var summaries = new java.util.ArrayList<String>();
         for (int i = 0; i < item.findings().size(); i++) {
-            String note = Messages.showInputDialog(project, msg("share.finding", i + 1), msg("share"), null, msg("share.default.finding"), null);
+            String note = Messages.showInputDialog(project, msg("share.finding", i + 1), title, null, msg("share.default.finding"), null);
             if (note == null || note.isBlank()) return;
             summaries.add(note);
+        }
+        if (toClient) {
+            session.work(() -> SharedReviews.Preview.prepare(item, publicQuestions, summaries), preview -> {
+                if (review != item) return;
+                var fields = new JTextArea(preview.json(), 16, 55);
+                fields.setEditable(false);
+                var prompt = new Object[]{msg("share.ai.scope"), new JBScrollPane(fields)};
+                var choices = new String[]{msg("share.ai.allow"), msg("cancel")};
+                if (JOptionPane.showOptionDialog(this, prompt, title, JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.PLAIN_MESSAGE, null, choices, choices[1]) == 0) {
+                    try {
+                        session.shared.allow(preview);
+                        buttons();
+                    } catch (IOException limit) {
+                        Messages.showErrorDialog(project, msg("error", "LIMIT_EXCEEDED"), title);
+                    }
+                }
+            });
+            return;
         }
         var safe = item.share(publicQuestions, summaries);
         session.work(() -> new String(ReviewFile.encode(safe), StandardCharsets.UTF_8), json -> {

@@ -1,13 +1,15 @@
 """从隔离回环客户端调用 IDEA 自带的 MCP，客户端仅调用显式允许的 CodePerch 工具。"""
 import http.client
 import json
+import re
 import socket
 import subprocess
 import time
 
 from selection_test import click_text
 
-OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context", "codeperch_analysis_create"}
+OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context", "codeperch_analysis_create",
+              "codeperch_analysis_list", "codeperch_analysis_read"}
 
 
 def prepare(config):
@@ -100,6 +102,8 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
         assert payload(client.call("codeperch_analysis_context", args)) == {"error": "UNSUPPORTED"}
         create_args = {**args, "selectionId": "00000000-0000-0000-0000-000000000000", "question": "fixture?", "clientRequestId": "new"}
         assert payload(client.call("codeperch_analysis_create", create_args)) == {"error": "UNSUPPORTED"}
+        assert payload(client.call("codeperch_analysis_list", args)) == {"error": "UNSUPPORTED"}
+        assert payload(client.call("codeperch_analysis_read", {**args, "analysisId": "fixture"})) == {"error": "UNSUPPORTED"}
         return {"selectionSharing": "UNSUPPORTED", "reason": advertised["missing"], "nativeCatalog": sorted(names),
                 "grantIssued": False, "actualAIClient": False}
     assert names == OPERATIONS, names
@@ -113,10 +117,15 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     wait_for(lambda: "ReceiptPolicy" in screen(), 35, "No fixture editor")
     def select():
         xdo("mousemove", "700", "165", "click", "1")
-        xdo("key", "--delay", "120", "ctrl+Home", "Down", "Down", "Down", "shift+Down", "shift+End", "Menu")
+        time.sleep(0.4)
+        xdo("key", "--delay", "180", "ctrl+Home", "Down", "Down", "Down", "shift+Down", "shift+End")
+        time.sleep(0.3)
+        xdo("key", "Menu")
         time.sleep(0.7)
         if click_text(run, xdo, "Share selection location"):
-            return True
+            wait_for(lambda: "two minutes" in screen().lower(), 20, "No grant preview")
+            if re.search(r"lines\s+4\s*[-–—]\s*5\b", screen().lower()):
+                return True
         xdo("key", "Escape")
         return False
     wait_for(select, 30, "Missing share action")
@@ -167,9 +176,36 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     wait_for(lambda: context() == {"error": "STALE_SELECTION"}, 15, "Grant survived revoke")
     assert create(authorized, "fixture-2") == {"error": "STALE_SELECTION"}
     assert create(authorized, "fixture-1") == receipt
+    shared_args = {**args, "analysisId": receipt["analysisId"]}
+    listing = lambda: payload(client.call("codeperch_analysis_list", args))
+    read = lambda **extra: payload(client.call("codeperch_analysis_read", {**shared_args, **extra}))
+    assert listing() == {"items": []}
+    assert read() == {"error": "REVIEW_NOT_SHARED"}
+    wait_for(lambda: click_text(run, xdo, "Share review with"), 30, "Review sharing action missing")
+    wait_for(lambda: "public question" in screen().lower(), 30, "Redacted question prompt missing")
+    xdo("key", "ctrl+a")
+    xdo("type", "What does this reviewed location establish?")
+    xdo("key", "Return")
+    wait_for(lambda: "two minutes" in screen().lower(), 25, "Explicit review permission missing")
+    assert listing() == {"items": []}
+    wait_for(lambda: click_text(run, xdo, "Allow review access"), 25, "Review permission missing")
+    wait_for(lambda: len(listing()["items"]) == 1, 10, "Review not listed")
+    assert listing()["items"][0]["analysisId"] == receipt["analysisId"]
+    assert payload(client.call("codeperch_analysis_list", {**args, "cursor": "bad"})) == {"error": "STALE_CURSOR"}
+    shared = read()
+    assert shared["review"]["questions"][0]["text"] == "What does this reviewed location establish?"
+    assert shared["review"]["anchors"][0]["sha256"] == active["sha256"]
+    assert not shared["truncated"] and question not in json.dumps(shared) and str(run) not in json.dumps(shared)
+    scoped = read(questionId="q1")
+    assert scoped["question"] == shared["review"]["questions"][0] and scoped["evidence"] == shared["review"]["evidence"]
+    assert read(questionId="absent") == {"error": "INVALID_REFERENCE"}
+    wait_for(lambda: click_text(run, xdo, "Stop sharing reviews"), 25, "Review revocation missing")
+    wait_for(lambda: not listing()["items"], 10, "Review remained listed")
+    assert read() == {"error": "REVIEW_NOT_SHARED"}
     return {"transport": "loopback Streamable HTTP", "client": "deterministic fixture 1", "actualAIClient": False,
             "mcpVersion": hello["protocolVersion"], "protocolVersion": capabilities["protocolVersion"],
             "tools": sorted(OPERATIONS), "scenarios": ["no grant", "native approval", "versioned projection",
             "missing project", "wrong project", "read-only rejection", "native write approval", "create", "replay",
-            "changed payload", "consumed grant", "editor focus retained", "revoke", "receipt after revoke"], "range": [4, 5],
+            "changed payload", "consumed grant", "editor focus retained", "revoke", "receipt after revoke",
+            "unshared review hidden", "reviewed projection", "stale cursor", "scoped question", "review access revoked"], "range": [4, 5],
             "created": receipt}

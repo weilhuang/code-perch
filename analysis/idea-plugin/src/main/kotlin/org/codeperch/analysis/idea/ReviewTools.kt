@@ -15,7 +15,7 @@ import kotlin.coroutines.coroutineContext
 
 /** IDEA 提供真正的调用路由。客户端传入的路径只作比对，不能用来打开项目或文件。 */
 class ReviewTools : McpToolset {
-    private suspend fun routed(vararg fields: String, call: suspend (Project) -> JsonObject): String {
+    private suspend fun routed(vararg fields: String, optional: Set<String> = emptySet(), call: suspend (Project) -> JsonObject): String {
         val info = coroutineContext.mcpCallInfoOrNull
         val project = info?.project
         val args = info?.rawArguments
@@ -27,8 +27,9 @@ class ReviewTools : McpToolset {
             requested.isAbsolute && requested.normalize() == Path.of(project.basePath!!).normalize()
         } catch (_: InvalidPathException) { false }
         if (!matches) return error("WRONG_PROJECT")
-        if (args.keys != setOf("projectPath", *fields)) return error("UNSUPPORTED")
-        if (fields.any { (args[it] as? JsonPrimitive)?.isString != true }) return error("INVALID_REQUEST")
+        val required = setOf("projectPath", *fields)
+        if (!args.keys.containsAll(required) || args.keys.any { it !in required && it !in optional }) return error("UNSUPPORTED")
+        if (args.values.any { (it as? JsonPrimitive)?.isString != true }) return error("INVALID_REQUEST")
         return call(project).toString()
     }
 
@@ -46,6 +47,8 @@ class ReviewTools : McpToolset {
                 if (supported) {
                     add("codeperch_analysis_context")
                     add("codeperch_analysis_create")
+                    add("codeperch_analysis_list")
+                    add("codeperch_analysis_read")
                 }
             }
             putJsonArray("sources") { if (supported) add("WORKTREE_LOCATION") }
@@ -94,6 +97,59 @@ class ReviewTools : McpToolset {
                 val exposed = setOf("INVALID_REQUEST", "WRITE_NOT_GRANTED", "STALE_SELECTION", "GRANT_CONSUMED",
                     "REQUEST_CONFLICT", "BUSY")
                 buildJsonObject { put("error", failure.message?.takeIf { it in exposed } ?: "READ_WRITE_ERROR") }
+            }
+        }
+
+    @McpTool
+    @McpDescription("List only the redacted reviews currently shared in this project. Pass the returned cursor for the next page.")
+    suspend fun codeperch_analysis_list(cursor: String = ""): String = routed(optional = setOf("cursor")) { project ->
+        if (!GrantSelection.supportsSelectionSharing()) return@routed buildJsonObject { put("error", "UNSUPPORTED") }
+        try {
+            val page = project.getService(AnalysisSession::class.java).shared.list(cursor)
+            buildJsonObject {
+                putJsonArray("items") {
+                    page.items().forEach { item -> addJsonObject {
+                        put("analysisId", item.analysisId())
+                        put("revision", item.revision())
+                        put("expiresAt", item.expiresAt().toString())
+                    } }
+                }
+                page.nextCursor()?.let { put("nextCursor", it) }
+            }
+        } catch (stale: IOException) {
+            buildJsonObject { put("error", "STALE_CURSOR") }
+        }
+    }
+
+    @McpTool
+    @McpDescription("Read the exact approved review snapshot, or its cited evidence and findings for one question.")
+    suspend fun codeperch_analysis_read(analysisId: String, questionId: String = ""): String =
+        routed("analysisId", optional = setOf("questionId")) { project ->
+            if (!GrantSelection.supportsSelectionSharing()) return@routed buildJsonObject { put("error", "UNSUPPORTED") }
+            if (analysisId.length !in 1..96 || questionId.length > 96)
+                return@routed buildJsonObject { put("error", "INVALID_REQUEST") }
+            val snapshot = try {
+                project.getService(AnalysisSession::class.java).shared.read(analysisId)
+            } catch (unshared: IOException) {
+                return@routed buildJsonObject { put("error", "REVIEW_NOT_SHARED") }
+            }
+            val doc = Json.parseToJsonElement(snapshot.json()).jsonObject
+            if (questionId.isEmpty()) return@routed buildJsonObject {
+                put("review", doc)
+                put("truncated", false)
+            }
+            val q = doc.getValue("questions").jsonArray.firstOrNull { it.jsonObject["id"]?.jsonPrimitive?.content == questionId }
+                ?: return@routed buildJsonObject { put("error", "INVALID_REFERENCE") }
+            buildJsonObject {
+                put("analysisId", snapshot.analysisId())
+                put("revision", snapshot.revision())
+                put("question", q)
+                put("anchors", doc.getValue("anchors"))
+                put("evidence", doc.getValue("evidence"))
+                put("findings", JsonArray(doc.getValue("findings").jsonArray.filter {
+                    it.jsonObject["questionId"]?.jsonPrimitive?.content == questionId
+                }))
+                put("truncated", false)
             }
         }
 }

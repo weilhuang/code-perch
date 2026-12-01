@@ -20,7 +20,7 @@
 | T14 | 未执行 | 事务、批次、连接借用及异步作用域 |
 | T15 | 未执行 | 1 万文件和 30 样本；四组 JVM 性能预算 |
 | T16 | 英文深色、菜单、鼠标、键盘和导出预览有真实窗口证据 | 两主题 × 两语言全矩阵、后台修订与焦点 |
-| T17 | 最低版 IDEA 原生 MCP 的确定性客户端测通 capabilities、context、create、选区授权、重放与撤销，详见 results/mcp、results/create | 分页读取、领取、长轮询、apply 与实际 AI 宿主 |
+| T17 | 最低版 IDEA 原生 MCP 的确定性客户端测通 capabilities、context、create、选区授权、重放与撤销，详见 results/mcp、results/create | 详见下文的 0.1.5 分页读取；队列、领取、长轮询、apply 与实际 AI 宿主仍待验收 |
 | T18 | 未执行 | 同行分支、跨线程调度与缺传播 |
 
 本阶段 realIDE 使用独立 IDEA/JBR 实例。realJVM 业务观测、realDatabase、nativeDatabaseTools、actualAIClient 尚未执行。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
@@ -42,3 +42,5 @@ IU-263.7307.353 的原生服务器在设置工具过滤和请求白名单后仍�
 0.1.4 的本地构建 ZIP SHA-256 为 9a1afe322b27192d3c22435f6927f12cc21d7de7a46ec4b49f4078f5ee130f4c。JDK 21、Gradle 9.5.0 下通过 14 个核心用例、3 个 ReceiptPolicy 夹具用例及插件结构校验。在 261.25134.95 的独立 IDE 中，确定性客户端创建问题后直接复制原编辑器选区验证焦点；关闭并重启 IDE 后，从已保存问题回到同两行。263.7307.353 实测能力诊断以及 context、create 的受限响应。该轮未接入真实 AI。报告见 results/create。
 
 同一份 0.1.4 ZIP 的附加回归见 results/create/diff-261.json、offline-263.json。最低版从右侧第 5 行保存 Git 原生 Diff，换分支改写当前条件后，历史窗口仍复制到原条件。较新版完成两次重启、不同路径导入及真实选区复核，离线分支审查达到第 5 版。
+
+0.1.5 的本地 ZIP SHA-256 为 f6e4be1b8140757a5d7b332ed7d4b2d1f48e6f19846c8f642264d33564b9ae38。17 个核心用例、3 个夹具用例及结构校验通过。261.25134.95 的窗口先确认新建的问题对 list/read 不可见，再填写用户批准的公开问题并检查完整预览。确定性客户端在同一原生 MCP 会话读到脱敏记录及 q1 的引用；错误游标、未知问题、收回授权后重读均按预期处理。263.7307.353 的两个读取工具均返回 UNSUPPORTED。五项分页、跨项目拒绝、120 秒到期、数量及字节预算另有核心测试；实际 AI、长轮询、领取和 apply 尚待验证。证据见 results/shared。

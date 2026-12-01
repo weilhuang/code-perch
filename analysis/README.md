@@ -64,9 +64,9 @@
 
 当前在 261 系列启用选区分享，实际验收 build 为 261.25134.95。在 Java 编辑器选区右键选择“向 AI 分享选区位置”。预览列出项目相对路径、行区间及文档 SHA-256。确认后，插件在该项目的内存中保留一份 120 秒授权。重新授权会替换上一份，右键“收回 AI 选区授权”可提前撤销。关闭项目即释放授权。
 
-当前 MCP 提供 codeperch_analysis_capabilities、codeperch_analysis_context 和 codeperch_analysis_create。每次请求都需 projectPath，并与 IDEA 实际路由核对。context 只返回用户确认的位置、版本、选区 ID 及有效期；正文、笔记、运行及数据库均未进入此接口。IDEA MCP 是可选依赖，业务模块与授权数据使用 Java 21。原生挂起函数由一个 Kotlin 适配类实现。
+0.1.4 的 MCP 提供 codeperch_analysis_capabilities、codeperch_analysis_context 和 codeperch_analysis_create。每次请求都需 projectPath，并与 IDEA 实际路由核对。context 只返回用户确认的位置、版本、选区 ID 及有效期；正文、笔记、运行及数据库均未进入此接口。IDEA MCP 是可选依赖，业务模块与授权数据使用 Java 21。原生挂起函数由一个 Kotlin 适配类实现。
 
-隔离验证使用原生服务器的回环端口，客户端校验原生工具目录，并仅调用这三个 CodePerch 工具。263.7307.353 在过滤后仍列出宿主的通用路由工具。该系列的插件会报告位置分享不可用，离线编辑器审查仍可使用。-PreviewScenario=mcp 运行协议用例，-PreviewScenario=no-mcp 在禁用该可选插件的干净配置中打开窗口。测过的版本及边界见 verification/STATUS.md。
+隔离验证使用原生服务器的回环端口，客户端校验原生工具目录，并仅调用当版允许的 CodePerch 工具。263.7307.353 在过滤后仍列出宿主的通用路由工具。该系列的插件会报告位置分享不可用，离线编辑器审查仍可使用。-PreviewScenario=mcp 运行协议用例，-PreviewScenario=no-mcp 在禁用该可选插件的干净配置中验证捕获、重启、导入和原行导航。测过的版本及边界见 verification/STATUS.md。
 
 授权默认只分享位置。选择“允许保存一个问题”后，客户端可用 selectionId、question 和 clientRequestId 在该版本的选区上建立一条分析。问题保存在当前项目，正在查看的记录保持选中。相同请求重试返回首次的 analysisId 和 revision；同键且载荷不同返回 REQUEST_CONFLICT，已经用于创建的授权不能用于第二个键。撤销或过期后可以凭原始请求重取此前的回执。新建、读取选区位置均需有效授权。完整源码、创建键和回执指纹不会进入分享文件。
 
@@ -82,3 +82,9 @@
 ```
 
 首次成功与精确重放均返回 analysisId 和创建时的 revision。并发保存期间可能返回 BUSY，客户端可原样重试。失败且确认尚未提交时，本次授权可以改用另一个请求键；若已成功，另建问题需重新授权。
+
+## 授权客户端读取审查记录（0.1.5）
+
+在受支持的 IDEA 中，从 CodePerch 窗口选择“向 AI 分享审查记录”。填写可公开的问题和发现，核对完整字段后选择“允许读取审查记录”。只有这份预览快照进入本项目的短期授权目录。后续本地编辑不会自动发给客户端。选择“收回审查记录授权”可清空目录；各条授权在两分钟时到期，项目关闭也会清除授权。
+
+codeperch_analysis_list 接收 projectPath 和可选 cursor，每页最多五条，提供分析 ID、修订和截止时刻。目录变化会使上一页的游标失效，客户端收到 STALE_CURSOR 后从第一页重读。codeperch_analysis_read 接收 projectPath、analysisId 和可选 questionId，可读取预览过的完整记录或指定问题及其引用。单份预览限 32 KiB，同时最多授权 20 份。超限或取消预览时仍可离线审查，原有授权按原定时间到期。
