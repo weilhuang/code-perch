@@ -24,6 +24,13 @@ with zipfile.ZipFile(archive) as package:
     package.extractall(plugins)
 project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
+scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
+if scenario == "java":
+    import java_test
+    java_test.prepare(project)
+if scenario == "diff":
+    import diff_test
+    baseline = diff_test.prepare(project)
 properties = run / "idea.properties"
 properties.write_text("\n".join([
     f"idea.config.path={config}", f"idea.system.path={run / 'system'}",
@@ -87,12 +94,22 @@ def menu_word(label, x_min, x_max):
             return True
     return False
 
+def panel_visible(expected):
+    if expected.lower() in screen().lower():
+        return True
+    panel = run / "panel.png"
+    subprocess.run(["convert", str(run / "window.png"), "-crop", "465x805+925+55", "-resize", "250%",
+                    "-colorspace", "Gray", "-negate", "-auto-level", str(panel)], check=True)
+    label = subprocess.check_output(["tesseract", str(panel), "stdout", "--psm", "11"], text=True,
+                                   stderr=subprocess.DEVNULL, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
+    return expected.lower() in label.lower()
+
 def open_window(expected):
     wait_for(project_window, 180, "Project window missing")
     time.sleep(5)
     if "Islands Theme" in screen() or "Quick Tour" in screen():
         xdo("mousemove", "720", "650", "click", "1")
-    if expected in screen():
+    if panel_visible(expected):
         return
     opened = False
     for attempt in range(4):
@@ -104,7 +121,7 @@ def open_window(expected):
         if menu_word("CodePerch", 250, 650):
             xdo("click", "1")
             time.sleep(1)
-            if expected in screen():
+            if panel_visible(expected):
                 opened = True
                 break
         time.sleep(2)
@@ -132,7 +149,11 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
-        if len(sys.argv) > 4 and sys.argv[4] == "review":
+        if scenario == "java":
+            record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
+        if scenario == "diff":
+            record["nativeDiff"] = diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline)
+        if scenario == "review":
             from selection_test import verify_selection, verify_navigation, verify_import
             verify_selection(sdk, project, run, env, xdo, screen, wait_for)
             stop_ide(process)

@@ -60,7 +60,11 @@ public final class ReviewFile {
         a.source();
         require(id(q.id()) && id(a.id()) && id(e.id()) && id(a.root()) && text(q.text()) && q.parentId() == null
                 && q.id().equals(r.rootQuestionId()) && a.id().equals(q.anchorId()) && a.id().equals(e.anchorId()));
-        require("WORKTREE".equals(a.type()) && Set.of("DOCUMENT_UTF8", "DISK_BYTES").contains(a.contentBasis())
+        if ("NATIVE_DIFF".equals(a.type())) {
+            require(a.diff() != null && a.path().equals(a.diff().selected().path()) && a.sha256().equals(a.diff().selected().sha256())
+                    && "DOCUMENT_UTF8".equals(a.contentBasis()));
+        } else require("WORKTREE".equals(a.type()) && a.diff() == null);
+        require(Set.of("DOCUMENT_UTF8", "DISK_BYTES").contains(a.contentBasis())
                 && "SOURCE".equals(e.kind()) && a.type().equals(e.origin()) && "COMPLETE".equals(e.completeness())
                 && text(e.summary()) && text(e.scope()));
         Instant.parse(e.observedAt());

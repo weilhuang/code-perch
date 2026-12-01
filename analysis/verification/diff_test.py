@@ -1,0 +1,65 @@
+"""在隔离夹具中用真实 Git 提交与工作区触发 IDEA 原生比较。"""
+import json
+import subprocess
+import time
+
+def prepare(project):
+    source = project / "src/main/java/demo/ReceiptPolicy.java"
+    current = source.read_text()
+    source.write_text(current.replace("== 1", ">= 0"))
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(project), *args], text=True).strip()
+    git("init", "-q", "-b", "main")
+    git("add", "src")
+    git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Before review")
+    baseline = git("rev-parse", "HEAD")
+    source.write_text(current)
+    (project / ".idea").mkdir(exist_ok=True)
+    (project / ".idea/vcs.xml").write_text('<project version="4"><component name="VcsDirectoryMappings"><mapping directory="$PROJECT_DIR$" vcs="Git"/></component></project>')
+    return baseline
+
+def verify(sdk, project, run, env, xdo, screen, wait_for, baseline):
+    source = project / "src/main/java/demo/ReceiptPolicy.java"
+    subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
+    wait_for(lambda: "ReceiptPolicy" in screen(), 30, "Java editor missing")
+    time.sleep(3)
+    from selection_test import click_text
+    xdo("key", "alt+0")
+    wait_for(lambda: click_text(run, xdo, "ReceiptPolicy.java", max_x=500), 40, "Changed file in Commit missing")
+    xdo("key", "ctrl+d")
+    wait_for(lambda: any(word in screen() for word in ("Side-by-side", "Side-by-Side", "Viewer", "Unified", "difference", "Changes")), 45, "Native Git Diff missing")
+    # 固定尺寸的 Xvfb 中，右侧源码的行文本由实际 Diff 呈现。
+    time.sleep(2)
+    subprocess.run(["import", "-window", "root", str(run / "diff.png")], check=True)
+    xdo("mousemove", "862", "234", "click", "1")
+    xdo("key", "Home", "shift+End")
+    xdo("mousemove", "862", "234", "click", "3")
+    wait_for(lambda: click_text(run, xdo, "Analyze Diff with CodePerch"), 30, "Diff context menu action missing")
+    wait_for(lambda: "understand" in screen().lower(), 25, "Diff question missing")
+    xdo("type", "Which condition is in the reviewed version?")
+    xdo("key", "Return")
+    def pointer(): return next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"), None)
+    wait_for(lambda: pointer() is not None, 25, "Diff record missing")
+    ptr = pointer()
+    review = json.loads((ptr.parent / (ptr.read_text() + ".json")).read_text())
+    a = review["anchors"][0]
+    assert a["type"] == "NATIVE_DIFF", a
+    assert a["diff"]["left"]["commit"] == baseline, a
+    assert a["diff"]["left"]["sha256"] != a["diff"]["right"]["sha256"], a
+    versions = ptr.parents[2] / "versions"
+    assert ">= 0" in (versions / a["diff"]["left"]["sha256"]).read_text()
+    assert "== 1" in (versions / a["diff"]["right"]["sha256"]).read_text()
+    assert a["diff"]["side"] == "RIGHT" and a["fromLine"] == 5
+    subprocess.run(["git", "-C", str(project), "switch", "-qc", "moved"], check=True)
+    source.write_text(source.read_text().replace("== 1", "> 99"))
+    subprocess.run(["git", "-C", str(project), "add", "src"], check=True)
+    subprocess.run(["git", "-C", str(project), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "Move the current branch"], check=True)
+    wait_for(lambda: click_text(run, xdo, "Return to original lines"), 30, "Historical Diff control missing")
+    wait_for(lambda: "Saved comparison" in screen(), 30, "Saved native Diff missing")
+    time.sleep(1)
+    xdo("key", "ctrl+a", "ctrl+c")
+    from pathlib import Path
+    copied = subprocess.check_output(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, timeout=20)
+    assert "return affectedRows == 1;" in copied and "> 99" not in copied, copied
+    return a

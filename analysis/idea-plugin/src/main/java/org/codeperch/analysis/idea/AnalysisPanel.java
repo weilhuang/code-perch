@@ -73,6 +73,7 @@ final class AnalysisPanel extends JPanel {
                     .append(anchor.path()).append(" · ").append(anchor.fromLine()).append("–").append(anchor.toLine())
                     .append("\n").append(anchor.contentBasis()).append(" · SHA-256 ").append(anchor.sha256())
                     .append("\n").append(msg("revision", review.revision()));
+            if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
             if (!selectedText.isEmpty()) body.append("\n\n").append(selectedText);
             for (var f : review.findings()) body.append("\n\n").append(msg("finding." + f.status())).append(" · ")
                     .append(f.evidenceIds().getFirst()).append("\n").append(f.text());
@@ -103,6 +104,10 @@ final class AnalysisPanel extends JPanel {
     private void navigate() {
         var item = review;
         var a = item.anchors().getFirst();
+        if (a.diff() != null) {
+            HistoricalDiff.open(project, session, a, () -> review == item);
+            return;
+        }
         session.work(() -> {
             Path path = a.source().resolve(session.root());
             if (Files.size(path) > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");

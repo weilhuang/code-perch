@@ -1,0 +1,7 @@
+<idea-plugin>
+    <actions>
+        <action id="CodePerch.Analysis.Diff" class="org.codeperch.analysis.idea.AnalyzeDiff">
+            <add-to-group group-id="Diff.EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

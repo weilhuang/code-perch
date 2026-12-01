@@ -9,7 +9,7 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
                      List<Question> questions, List<Anchor> anchors, List<Evidence> evidence, List<Finding> findings) {
     public record Question(String id, String text, String anchorId, String parentId) {}
     public record Anchor(String id, String type, String root, String path, String contentBasis, String sha256,
-                         int fromLine, int toLine) {
+                         int fromLine, int toLine, DiffOrigin diff) {
         public SourceAnchor source() { return new SourceAnchor(path, sha256, fromLine, toLine); }
     }
     public record Evidence(String id, String kind, String origin, String anchorId, String scope, String completeness,
@@ -18,8 +18,18 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
 
     public static Review create(SourceAnchor source, String question) {
         var anchor = new Anchor("a1", "WORKTREE", "project", source.path(), "DOCUMENT_UTF8",
-                source.sha256(), source.fromLine(), source.toLine());
-        var fact = new Evidence("e1", "SOURCE", "WORKTREE", "a1", "selected lines", "COMPLETE",
+                source.sha256(), source.fromLine(), source.toLine(), null);
+        return start(anchor, question);
+    }
+
+    public static Review fromDiff(DiffOrigin diff, int first, int last, String question) {
+        var selected = diff.selected();
+        return start(new Anchor("a1", "NATIVE_DIFF", "project", selected.path(), "DOCUMENT_UTF8",
+                selected.sha256(), first, last, diff), question);
+    }
+
+    private static Review start(Anchor anchor, String question) {
+        var fact = new Evidence("e1", "SOURCE", anchor.type(), "a1", "selected lines", "COMPLETE",
                 Instant.now().toString(), "Versioned source selection");
         return new Review("codeperch.analysis", 1, UUID.randomUUID().toString(), 1, "q1",
                 List.of(new Question("q1", question, "a1", null)), List.of(anchor), List.of(fact), List.of());

@@ -70,6 +70,25 @@ public final class ReviewStore {
         }
     }
 
+    public void keepVersion(String digest, String content) throws IOException {
+        if (!SourceAnchor.digest(content).equals(digest)) throw new IOException("SOURCE_DRIFT");
+        Path versions = analyses.getParent().resolve("versions");
+        Files.createDirectories(versions);
+        writeAtomic(versions.resolve(digest), content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public String version(String digest) throws IOException {
+        if (!digest.matches("[0-9a-f]{64}")) throw new IOException("INVALID_REFERENCE");
+        Path path = analyses.getParent().resolve("versions").resolve(digest);
+        if (!Files.isRegularFile(path)) throw new IOException("MISSING_DIFF_VERSION");
+        byte[] data;
+        try (var input = Files.newInputStream(path)) { data = input.readNBytes(SourceAnchor.MAX_BYTES + 1); }
+        if (data.length > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
+        String text = new String(data, StandardCharsets.UTF_8);
+        if (!SourceAnchor.digest(text).equals(digest)) throw new IOException("SOURCE_DRIFT");
+        return text;
+    }
+
     private static void writeAtomic(Path target, byte[] bytes) throws IOException {
         Path tmp = Files.createTempFile(target.getParent(), ".pending-", ".tmp");
         try {

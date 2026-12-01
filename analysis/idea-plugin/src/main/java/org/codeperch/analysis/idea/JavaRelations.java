@@ -1,0 +1,131 @@
+package org.codeperch.analysis.idea;
+
+import com.intellij.openapi.actionSystem.*;
+import com.intellij.openapi.application.ModalityState;
+import com.intellij.openapi.application.ReadAction;
+import com.intellij.openapi.module.ModuleUtilCore;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.roots.LibraryOrderEntry;
+import com.intellij.openapi.roots.OrderRootType;
+import com.intellij.openapi.roots.ProjectFileIndex;
+import com.intellij.openapi.ui.Messages;
+import com.intellij.openapi.ui.popup.JBPopupFactory;
+import com.intellij.openapi.vfs.VfsUtilCore;
+import com.intellij.pom.Navigatable;
+import com.intellij.psi.*;
+import com.intellij.psi.search.GlobalSearchScope;
+import com.intellij.psi.search.searches.MethodReferencesSearch;
+import com.intellij.psi.search.searches.OverridingMethodsSearch;
+import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.util.Processor;
+import com.intellij.util.concurrency.AppExecutorUtil;
+import java.util.*;
+import org.jetbrains.annotations.NotNull;
+
+/** 只查询当前索引的一层关系，所有实现都是静态候选。 */
+public final class JavaRelations extends AnAction {
+    private static final int LIMIT = 20;
+    private record Entry(String label, SmartPsiElementPointer<PsiElement> location) {
+        @Override public String toString() { return label; }
+    }
+    private record Result(List<Entry> entries, boolean truncated) {}
+
+    @Override public @NotNull ActionUpdateThread getActionUpdateThread() { return ActionUpdateThread.BGT; }
+
+    @Override public void update(@NotNull AnActionEvent event) {
+        var file = event.getData(CommonDataKeys.PSI_FILE);
+        event.getPresentation().setEnabledAndVisible(file instanceof PsiJavaFile && event.getData(CommonDataKeys.EDITOR) != null
+                && event.getData(com.intellij.diff.tools.util.DiffDataKeys.DIFF_REQUEST) == null);
+    }
+
+    @Override public void actionPerformed(@NotNull AnActionEvent event) {
+        var editor = event.getData(CommonDataKeys.EDITOR);
+        var file = event.getData(CommonDataKeys.PSI_FILE);
+        var project = event.getProject();
+        if (editor == null || project == null || !(file instanceof PsiJavaFile)) return;
+        int offset = editor.getCaretModel().getOffset();
+        long stamp = editor.getDocument().getModificationStamp();
+        ReadAction.nonBlocking(() -> collect(project, file, offset))
+                .withDocumentsCommitted(project).inSmartMode(project).expireWith(project)
+                .expireWhen(() -> editor.isDisposed() || stamp != editor.getDocument().getModificationStamp())
+                .finishOnUiThread(ModalityState.defaultModalityState(), result -> {
+                    if (result.entries().isEmpty()) {
+                        Messages.showInfoMessage(project, AnalysisWindow.msg("java.noMethod"), "CodePerch");
+                        return;
+                    }
+                    JBPopupFactory.getInstance().createPopupChooserBuilder(result.entries())
+                            .setTitle(AnalysisWindow.msg(result.truncated() ? "java.limit" : "java.scope"))
+                            .setItemChosenCallback(entry -> {
+                                var element = entry.location().getElement();
+                                if (element instanceof Navigatable nav && nav.canNavigate()) nav.navigate(true);
+                                else Messages.showInfoMessage(project, AnalysisWindow.msg("drift"), "CodePerch");
+                            }).createPopup().showInBestPositionFor(editor);
+                }).submit(AppExecutorUtil.getAppExecutorService());
+    }
+
+    private static Result collect(Project project, PsiFile file, int offset) {
+        PsiReference reference = file.findReferenceAt(offset);
+        var resolved = reference == null ? null : reference.resolve();
+        var method = resolved instanceof PsiMethod target ? target
+                : PsiTreeUtil.getParentOfType(file.findElementAt(offset), PsiMethod.class, false);
+        if (method == null) return new Result(List.of(), false);
+        var entries = new ArrayList<Entry>();
+        var module = ModuleUtilCore.findModuleForPsiElement(file);
+        var scope = GlobalSearchScope.projectScope(project);
+        entries.add(entry("java.declaration", method, method, module));
+        var callers = new ArrayList<Entry>();
+        boolean allCallers = MethodReferencesSearch.search(method, scope, true).forEach((Processor<PsiReference>) usage -> {
+            var element = usage.getElement();
+            if (!(element.getParent() instanceof PsiMethodCallExpression)) return true;
+            var caller = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
+            if (caller == null) return true;
+            if (callers.size() == LIMIT) return false;
+            callers.add(entry("java.caller", caller, element, module));
+            return true;
+        });
+        entries.addAll(callers);
+        var callees = new LinkedHashSet<PsiMethod>();
+        if (method.getBody() != null) method.getBody().accept(new JavaRecursiveElementWalkingVisitor() {
+            @Override public void visitClass(@NotNull PsiClass nested) {}
+            @Override public void visitLambdaExpression(@NotNull PsiLambdaExpression lambda) {}
+            @Override public void visitMethodCallExpression(@NotNull PsiMethodCallExpression call) {
+                var target = call.resolveMethod();
+                if (target != null) callees.add(target);
+                if (callees.size() > LIMIT) stopWalking();
+                else super.visitMethodCallExpression(call);
+            }
+        });
+        callees.stream().limit(LIMIT).forEach(target -> entries.add(entry("java.callee", target, target, module)));
+        var implementations = new ArrayList<Entry>();
+        boolean allImplementations = OverridingMethodsSearch.search(method, scope, true).forEach((Processor<PsiMethod>) candidate -> {
+            if (implementations.size() == LIMIT) return false;
+            implementations.add(entry("java.implementation", candidate, candidate, module));
+            return true;
+        });
+        entries.addAll(implementations);
+        return new Result(entries, !allCallers || !allImplementations || callees.size() > LIMIT);
+    }
+
+    private static Entry entry(String kind, PsiMethod method, PsiElement location, com.intellij.openapi.module.Module module) {
+        var owner = method.getContainingClass();
+        String signature = (owner == null ? "" : owner.getQualifiedName() + ".") + method.getName() + "(" +
+                String.join(", ", Arrays.stream(method.getParameterList().getParameters()).map(p -> p.getType().getCanonicalText()).toList()) + ")";
+        var nav = location.getNavigationElement();
+        String source = "";
+        var file = nav.getContainingFile();
+        if (file != null && file.getVirtualFile() != null && module != null) {
+            var vf = file.getVirtualFile();
+            var index = ProjectFileIndex.getInstance(nav.getProject());
+            if (index.isInLibrarySource(vf)) {
+                // 来源必须确属当前模块的依赖项。
+                var origins = index.getOrderEntriesForFile(vf).stream()
+                        .filter(e -> e.getOwnerModule().equals(module) && e instanceof LibraryOrderEntry)
+                        .filter(e -> Arrays.stream(e.getFiles(OrderRootType.SOURCES)).anyMatch(root -> VfsUtilCore.isAncestor(root, vf, false)))
+                        .map(e -> e.getPresentableName()).distinct().toList();
+                source = " · " + (origins.size() == 1 ? origins.getFirst() : AnalysisWindow.msg("java.sourceCandidate"));
+            } else if (index.isInLibraryClasses(vf)) source = " · " + AnalysisWindow.msg("java.binary");
+        }
+        return new Entry(AnalysisWindow.msg(kind) + " · " + signature + source,
+                SmartPointerManager.getInstance(method.getProject()).createSmartPsiElementPointer(nav));
+    }
+}

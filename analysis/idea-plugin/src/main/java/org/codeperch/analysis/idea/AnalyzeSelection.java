@@ -14,7 +14,8 @@ public final class AnalyzeSelection extends DumbAwareAction {
     @Override public void update(@NotNull AnActionEvent event) {
         var file = event.getData(CommonDataKeys.VIRTUAL_FILE);
         var editor = event.getData(CommonDataKeys.EDITOR);
-        event.getPresentation().setEnabledAndVisible(event.getProject() != null && file != null && file.isInLocalFileSystem()
+        event.getPresentation().setEnabledAndVisible(event.getData(com.intellij.diff.tools.util.DiffDataKeys.DIFF_REQUEST) == null
+                && event.getProject() != null && file != null && file.isInLocalFileSystem()
                 && "java".equalsIgnoreCase(file.getExtension()) && editor != null && editor.getSelectionModel().hasSelection());
     }
 
@@ -22,7 +23,8 @@ public final class AnalyzeSelection extends DumbAwareAction {
         var project = event.getProject();
         var editor = event.getData(CommonDataKeys.EDITOR);
         var file = event.getData(CommonDataKeys.VIRTUAL_FILE);
-        if (project == null || file == null || editor == null || !file.isInLocalFileSystem()
+        if (event.getData(com.intellij.diff.tools.util.DiffDataKeys.DIFF_REQUEST) != null
+                || project == null || file == null || editor == null || !file.isInLocalFileSystem()
                 || !"java".equalsIgnoreCase(file.getExtension())) return;
         var doc = editor.getDocument();
         var selection = editor.getSelectionModel();

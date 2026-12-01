@@ -4,6 +4,8 @@
     <vendor>CodePerch contributors</vendor>
     <description>Keep source questions and versioned evidence in your project.</description>
     <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="codeperch-vcs.xml">com.intellij.modules.vcs</depends>
+    <depends optional="true" config-file="codeperch-java.xml">com.intellij.java</depends>
     <resource-bundle>messages.CodePerch</resource-bundle>
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow id="CodePerch Analysis" anchor="right"

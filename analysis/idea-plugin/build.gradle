@@ -6,6 +6,8 @@ repositories { intellijPlatform { defaultRepositories() } }
 dependencies {
     implementation project(':analysis-core')
     intellijPlatform {
+        bundledModule("intellij.platform.vcs.impl")
+        bundledPlugin("com.intellij.java")
         if (providers.gradleProperty('ideaHome').isPresent()) {
             local(providers.gradleProperty('ideaHome').get())
         } else {
