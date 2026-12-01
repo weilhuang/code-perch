@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import os
+from pathlib import Path
 import subprocess
 import time
 
@@ -17,7 +18,6 @@ def capture_question(sdk, project, run, env, xdo, screen, wait_for, question):
                    capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 40, "Java editor missing")
     # 从真实编辑器复制并核对选区后才打开菜单，避免窗口初次获得焦点时丢键。
-    from pathlib import Path
     helper = Path(__file__).with_name("ReadSelection.java")
     def select_lines():
         xdo("mousemove", "700", "165", "click", "1")
@@ -127,7 +127,6 @@ def click_command(run, xdo, label):
 
 def verify_navigation(run, xdo, wait_for):
     wait_for(lambda: click_command(run, xdo, "Return to original lines"), 40, "Return control missing")
-    from pathlib import Path
     helper = Path(__file__).with_name("ReadSelection.java")
     def copied_lines_match():
         xdo("key", "ctrl+c")
@@ -179,10 +178,36 @@ def verify_branch(run, xdo, screen, wait_for):
     assert read()["findings"][-1]["questionId"] == branch["id"]
     click("Review a finding")
     wait_for(lambda: "Accepted" in screen(), 25, "Assessment choices missing")
-    # Cancel initially owns focus. Move back one button to Questioned.
-    xdo("key", "shift+Tab", "space")
+    wait_for(lambda: click_text(run, xdo, "Questioned"), 20, "Questioned missing")
+    wait_for(lambda: "assessment" in screen().lower(), 20, "Reason prompt missing")
+    xdo("type", "PRIVATE_REVIEW_REASON: actual row count was not observed.")
+    xdo("key", "Return")
     wait_for(lambda: read()["revision"] == 5, 25, "Assessment missing")
-    assert read()["findings"][-1]["reviewState"] == "QUESTIONED"
-    assert read()["findings"][-1]["supersedes"] == read()["findings"][-2]["id"]
+    first = read()["findings"][-1]
+    assert first["reviewState"] == "QUESTIONED" and first["reviewReason"].startswith("PRIVATE_REVIEW_REASON")
+    assert first["supersedes"] == read()["findings"][-2]["id"]
+    click("Review a finding")
+    wait_for(lambda: click_text(run, xdo, "Rechecked cited version"), 25, "Recheck missing")
+    wait_for(lambda: "assessment" in screen().lower(), 20, "Recheck reason prompt missing")
+    xdo("type", "The cited condition still describes exactly one row.")
+    xdo("key", "Return")
+    wait_for(lambda: read()["revision"] == 6, 25, "Recheck missing")
+    latest = read()["findings"][-1]
+    assert latest["reviewState"] == "RECHECKED" and latest["supersedes"] == first["id"]
+    assert latest["status"] == "INFERRED" and latest["evidenceIds"] == first["evidenceIds"]
+    click("Recent revisions")
+    wait_for(lambda: "Revision 6" in screen(), 25, "Revision picker missing")
+    # 点击对话框的下拉箭头，背后的侧栏也显示当前修订。
+    xdo("mousemove", "1260", "458", "click", "1")
+    xdo("key", "--delay", "160", "Home", "Down", "Return")
+    time.sleep(.4)
+    xdo("mousemove", "1114", "501", "click", "1")
+    wait_for(lambda: "When should the local receipt" in screen(), 25, "Historical review missing")
+    xdo("mousemove", "1100", "390", "click", "1")
+    xdo("key", "--delay", "100", "ctrl+a", "ctrl+c")
+    helper = Path(__file__).with_name("ReadSelection.java")
+    history = subprocess.run(["java", str(helper)], capture_output=True, text=True, timeout=20, check=True).stdout
+    assert first["reviewReason"] in history and latest["reviewReason"] not in history, history
+    xdo("key", "Escape")
     return {"root": read()["rootQuestionId"], "questions": len(read()["questions"]), "revision": read()["revision"],
-            "assessment": read()["findings"][-1]["reviewState"]}
+            "assessment": latest["reviewState"], "priorRevision": 5, "historicalReasonCopied": True}

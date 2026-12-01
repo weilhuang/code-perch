@@ -1,5 +1,6 @@
 package org.codeperch.analysis.core;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -15,7 +16,8 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
     public record Evidence(String id, String kind, String origin, String anchorId, String scope, String completeness,
                            String observedAt, String summary) {}
     public record Finding(String id, String questionId, String status, String text, List<String> evidenceIds,
-                          String reviewState, String supersedes) {}
+                          String reviewState, String supersedes,
+                          @JsonInclude(JsonInclude.Include.NON_NULL) String reviewReason) {}
 
     public static Review create(SourceAnchor source, String question) {
         return create(source, question, UUID.randomUUID().toString());
@@ -52,17 +54,22 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
     public Review pin(String question, String text) {
         var items = new java.util.ArrayList<>(findings);
         items.add(new Finding("f-" + UUID.randomUUID(), question, "INFERRED", text,
-                List.of(evidence.getFirst().id()), null, null));
+                List.of(evidence.getFirst().id()), null, null, null));
         return revised(questions, items);
     }
 
-    public Review assess(String finding, String state) {
-        if (!java.util.Set.of("ACCEPTED", "QUESTIONED").contains(state)) throw new IllegalArgumentException("INVALID_REVIEW");
+    public Review assess(String finding, String state, String reason) {
+        if (!validAssessment(state) || reason == null || reason.isBlank() || reason.length() > 4096)
+            throw new IllegalArgumentException("INVALID_REVIEW");
         var prior = findings.stream().filter(f -> f.id.equals(finding)).findFirst().orElseThrow();
         var items = new java.util.ArrayList<>(findings);
         items.add(new Finding("f-" + UUID.randomUUID(), prior.questionId, prior.status, prior.text,
-                prior.evidenceIds, state, prior.id));
+                prior.evidenceIds, state, prior.id, reason));
         return revised(questions, items);
+    }
+
+    static boolean validAssessment(String state) {
+        return "ACCEPTED".equals(state) || "QUESTIONED".equals(state) || "RECHECKED".equals(state);
     }
 
     private Review revised(List<Question> qs, List<Finding> fs) {
@@ -81,7 +88,7 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
         var clean = new java.util.ArrayList<Finding>();
         for (int i = 0; i < findings.size(); i++) {
             var f = findings.get(i);
-            clean.add(new Finding(f.id, f.questionId, f.status, publicFindings.get(i), f.evidenceIds, f.reviewState, f.supersedes));
+            clean.add(new Finding(f.id, f.questionId, f.status, publicFindings.get(i), f.evidenceIds, f.reviewState, f.supersedes, null));
         }
         var qs = new java.util.ArrayList<Question>();
         for (int i = 0; i < questions.size(); i++) {

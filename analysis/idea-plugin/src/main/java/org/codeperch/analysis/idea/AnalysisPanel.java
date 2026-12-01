@@ -137,8 +137,16 @@ final class AnalysisPanel extends JPanel {
 
     private String findingText(Review.Finding f) {
         String assessment = f.reviewState() == null ? "" : " · " + msg("review." + f.reviewState());
-        boolean client = requests.stream().anyMatch(r -> r.applied() != null && r.applied().resultId().equals(f.id()));
-        return (client ? msg("finding.client") : msg("finding." + f.status())) + assessment + " · " + f.evidenceIds().getFirst() + "\n" + f.text();
+        // 评价保留原发现作者，原因是用户自己的记录。
+        var origin = f;
+        while (origin.supersedes() != null) {
+            String previous = origin.supersedes();
+            origin = review.findings().stream().filter(candidate -> candidate.id().equals(previous)).findFirst().orElseThrow();
+        }
+        String originalId = origin.id();
+        boolean client = requests.stream().anyMatch(r -> r.applied() != null && r.applied().resultId().equals(originalId));
+        return (client ? msg("finding.client") : msg("finding." + f.status())) + assessment + " · " + f.evidenceIds().getFirst() + "\n" + f.text()
+                + (f.reviewReason() == null ? "" : "\n" + msg("review.reason", f.reviewReason()));
     }
 
     private void buttons() {
@@ -267,16 +275,24 @@ final class AnalysisPanel extends JPanel {
 
     private void assess() {
         var item = review;
-        var choices = item.findings().stream().filter(f -> f.questionId().equals(activeQuestion))
+        var replaced = item.findings().stream().map(Review.Finding::supersedes).collect(java.util.stream.Collectors.toSet());
+        var choices = item.findings().stream().filter(f -> f.questionId().equals(activeQuestion) && !replaced.contains(f.id()))
                 .map(f -> new Choice<>(findingText(f).replace('\n', ' '), f.id())).toArray();
         var selected = choices.length == 1 ? choices[0] : JOptionPane.showInputDialog(this, msg("assess"), "CodePerch", JOptionPane.PLAIN_MESSAGE, null, choices, null);
         if (!(selected instanceof Choice<?> choice)) return;
-        String[] states = {msg("review.ACCEPTED"), msg("review.QUESTIONED"), msg("cancel")};
+        String[] states = {msg("review.ACCEPTED"), msg("review.QUESTIONED"), msg("review.RECHECKED"), msg("cancel")};
         int result = JOptionPane.showOptionDialog(this, choice.title(), msg("assess"), JOptionPane.DEFAULT_OPTION,
-                JOptionPane.PLAIN_MESSAGE, null, states, states[2]);
-        if (result != 0 && result != 1) return;
-        String state = result == 0 ? "ACCEPTED" : "QUESTIONED";
-        session.work(() -> session.store().save(item.assess((String) choice.value(), state), item.revision(), ""),
+                JOptionPane.PLAIN_MESSAGE, null, states, states[3]);
+        String state = switch (result) {
+            case 0 -> "ACCEPTED";
+            case 1 -> "QUESTIONED";
+            case 2 -> "RECHECKED";
+            default -> null;
+        };
+        if (state == null) return;
+        String reason = Messages.showInputDialog(project, msg("review.prompt"), states[result], null);
+        if (reason == null || reason.isBlank()) return;
+        session.work(() -> session.store().save(item.assess((String) choice.value(), state, reason), item.revision(), ""),
                 saved -> session.select(saved.analysisId()));
     }
 

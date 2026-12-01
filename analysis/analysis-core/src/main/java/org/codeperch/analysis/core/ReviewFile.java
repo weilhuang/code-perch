@@ -83,10 +83,12 @@ public final class ReviewFile {
         for (var f : r.findings()) {
             require(id(f.id()) && !seen.containsKey(f.id()) && questions.containsKey(f.questionId()) && text(f.text())
                     && Set.of("SOURCE_VERIFIED", "INFERRED").contains(f.status()) && java.util.List.of(e.id()).equals(f.evidenceIds()));
-            require(f.reviewState() == null || Set.of("ACCEPTED", "QUESTIONED").contains(f.reviewState()));
+            require(f.reviewState() == null || (Review.validAssessment(f.reviewState()) && f.supersedes() != null));
+            require(f.reviewReason() == null || (f.reviewState() != null && text(f.reviewReason())));
             if (f.supersedes() != null) {
                 var prior = seen.get(f.supersedes());
-                require(prior != null && prior.questionId().equals(f.questionId()));
+                require(prior != null && prior.questionId().equals(f.questionId())
+                        && prior.status().equals(f.status()) && prior.evidenceIds().equals(f.evidenceIds()));
             }
             seen.put(f.id(), f);
         }
