@@ -34,3 +34,5 @@
 0.1.3 的开发环境为 JDK 21、Gradle 9.5.0，MCP 适配使用 Kotlin Gradle 插件 2.4.10 和 API 2.3。最低版的确定性客户端通过 IDEA 原生 Streamable HTTP 完成 initialize、tools/list、tools/call。配置及客户端均限制工具集合；用例还验证未授权、错误项目、遗漏项目、原生预览确认及撤销。8 个核心测试和 3 个订单夹具测试通过，包括 120 秒到期边界和不同项目的授权隔离。没有实际 AI 模型参与。证据见 results/mcp。
 
 IU-263.7307.353 的原生服务器在设置工具过滤和请求白名单后仍额外列出 execute_tool。该版本的 CodePerch 报告 RESTRICTED_TOOL_CATALOG_UNVERIFIED；选区分享入口禁用，context 返回 UNSUPPORTED。测试只调用两个具名 CodePerch 工具。其他宿主自带工具的配置由操作者掌握。0.1.3 的受测发行 ZIP SHA-256 为 88473013ff2876958b83b4cd6b3d862c42cbcec62a7ccde2f7864b4697128593。
+
+同一份 0.1.3 ZIP 的离线回归在 261.25134.95 和 263.7307.353 均通过。真实编辑器从第 4–5 行发起，分支存疑得到第 5 版。重启后返回原行；另一项目导入已脱敏的第 2 版后也返回原行。两次实际复制的选择内容都与夹具一致。263 的测试通过 IDE 原生关闭通知操作清除遮挡按钮的首次启动气泡。对应报告为 results/mcp/offline-261.json 与 offline-263.json。

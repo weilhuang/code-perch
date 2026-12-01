@@ -124,6 +124,8 @@ def open_window(expected):
     time.sleep(5)
     if "Islands Theme" in screen() or "Quick Tour" in screen():
         xdo("mousemove", "720", "650", "click", "1")
+    if scenario in ("review", "branch") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+        xdo("key", "ctrl+alt+shift+F9")
     if panel_visible(expected):
         return
     opened = False
