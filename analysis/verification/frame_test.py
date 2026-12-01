@@ -1,5 +1,6 @@
 """用 IDEA 启动的真实 JDI，分别捕获顶层无变量表的帧与用户选择的调用者。"""
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -9,19 +10,35 @@ from selection_test import click_text
 
 def prepare(project, config):
     local_run_test.prepare(project, config)
+    target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"])).resolve()
+    build_jdk = Path(os.environ["JAVA_HOME"]).resolve()
+    table = config / "options/jdk.table.xml"
+    contents = table.read_text().replace(str(build_jdk), str(target)).replace("Fixture21", "FixtureTarget")
+    if (target / "jre/lib/rt.jar").is_file():
+        contents = contents.replace(f"jrt://{target}!/java.base", f"jar://{target}/jre/lib/rt.jar!/")
+    table.write_text(contents)
+    misc = project / ".idea/misc.xml"
+    misc.write_text(misc.read_text().replace("Fixture21", "FixtureTarget").replace("JDK_21", "JDK_1_8"))
     java = project / "src/main/java/demo"
     caller = java / "LocalRunFixture.java"
     caller.write_text('''package demo;
 import java.nio.file.*;
 public class LocalRunFixture {
     public static void main(String[] args) throws Exception {
-        Files.writeString(Path.of("debug-pid"), Long.toString(ProcessHandle.current().pid()));
+        prepareCopies(); Files.write(Paths.get("debug-pid"), java.lang.management.ManagementFactory.getRuntimeMXBean().getName().split("@")[0].getBytes("UTF-8"));
         int result = review(13);
-        Files.writeString(Path.of("finished"), Integer.toString(result));
+        Files.write(Paths.get("finished"), Integer.toString(result).getBytes("UTF-8"));
     }
     public static int review(int affectedRows) {
         String privateNote = "FRAME_PRIVATE_SENTINEL";
         return NoLocals.pause(affectedRows - 11);
+    }
+    private static Class<?> otherDefinition;
+    private static void prepareCopies() throws Exception {
+        java.net.URL jar = Paths.get("libs/no-locals.jar").toUri().toURL();
+        java.net.URLClassLoader isolated = new java.net.URLClassLoader(new java.net.URL[]{jar}, null);
+        otherDefinition = Class.forName("demo.NoLocals", true, isolated);
+        Files.write(Paths.get("target-version"), System.getProperty("java.runtime.version").getBytes("UTF-8"));
     }
 }
 ''')
@@ -41,11 +58,11 @@ public class NoLocals {
     lib_classes.mkdir()
     jar = project / "libs/no-locals.jar"
     jar.parent.mkdir()
-    subprocess.run(["javac", "--release", "21", "-g:source,lines", "-d", lib_classes, top], check=True)
+    subprocess.run(["javac", "--release", "8", "-g:source,lines", "-d", lib_classes, top], check=True)
     subprocess.run(["jar", "cf", jar, "-C", lib_classes, "."], check=True)
     disassembly = subprocess.check_output(["javap", "-l", "-classpath", jar, "demo.NoLocals"], text=True)
     assert "LineNumberTable" in disassembly and "LocalVariableTable" not in disassembly
-    subprocess.run(["javac", "--release", "21", "-g", "-cp", jar, "-d", classes, caller], check=True)
+    subprocess.run(["javac", "--release", "8", "-g", "-cp", jar, "-d", classes, caller], check=True)
     module = project / "fixture.iml"
     library = ('<orderEntry type="module-library"><library name="no-locals"><CLASSES>'
         '<root url="jar://$MODULE_DIR$/libs/no-locals.jar!/"/></CLASSES><SOURCES>'
@@ -63,7 +80,7 @@ public class NoLocals {
 
 
 def verify(project, run, xdo, screen, wait_for):
-    wait_for(lambda: click_text(run, xdo, "Local Java runs"), 35, "Local runs tab missing")
+    local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Recording toggle missing")
     xdo("key", "shift+F9")
     wait_for(lambda: (project / "debug-pid").is_file(), 90, "Debug fixture did not start")
@@ -80,6 +97,11 @@ def verify(project, run, xdo, screen, wait_for):
     top = capture(1)
     assert top["method"] == "pause" and top["owner"] == "demo.NoLocals" and top["frameIndex"] == 0
     assert top["localsStatus"] == "NO_VARIABLE_TABLE" and top["numbers"] == {}
+    definitions = top["definitions"]
+    assert definitions["reported"] == 2
+    assert len({d["classObjectId"] for d in definitions["items"]}) == len({d["loaderId"] for d in definitions["items"]}) == 2
+    assert all(d["prepared"] for d in definitions["items"])
+    assert any(d["classObjectId"] == top["classObjectId"] and d["loaderId"] == top["loaderId"] for d in definitions["items"])
     wait_for(lambda: click_text(run, xdo, "review:", max_x=1000) or click_text(run, xdo, "review,", max_x=1000), 35, "Caller frame missing")
     def caller_locals_visible():
         variables = run / "caller-variables.png"
@@ -100,21 +122,26 @@ def verify(project, run, xdo, screen, wait_for):
     receipt = json.loads(next(base.glob("*/runs/*.json")).read_text())
     assert receipt["launch"]["runId"] == caller["runId"] and receipt["launch"]["pid"] == int((project / "debug-pid").read_text())
     xdo("key", "F9")
-    wait_for(lambda: (project / "finished").is_file(), 30, "Debug fixture did not resume")
+    wait_for(lambda: (project / "finished").is_file(), 75, "Debug fixture did not resume")
     assert (project / "finished").read_text() == "2"
     xdo("key", "ctrl+alt+shift+F6")
     wait_for(lambda: "pause a registered" in screen().lower(), 25, "Expired frame not rejected")
     xdo("key", "Return")
     assert len(frames()) == 2 and "FRAME_PRIVATE_SENTINEL" not in json.dumps(frames())
-    return {"top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
+    runtime = (project / "target-version").read_text()
+    target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"]))
+    properties = subprocess.check_output([target / "bin/java", "-XshowSettings:properties", "-version"],
+                                         stderr=subprocess.STDOUT, text=True)
+    assert f"java.runtime.version = {runtime}" in properties
+    return {"targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
 
 
 def reopen(run, xdo, screen, wait_for, saved):
-    wait_for(lambda: click_text(run, xdo, "Local Java runs"), 35, "Local launches tab missing")
+    local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Saved frame snapshots"), 30, "Frame history entry missing")
     wait_for(lambda: "Historical snapshot" in screen(), 30, "Frame history missing")
     def copied_history():
         xdo("mousemove", "1100", "350", "click", "1", "key", "ctrl+a", "ctrl+c")
         value = subprocess.run(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, capture_output=True, timeout=20)
-        return value.returncode == 0 and saved["top"]["pauseId"] in value.stdout and "affectedRows = 13" in value.stdout and "No local variable table" in value.stdout
+        return value.returncode == 0 and saved["top"]["pauseId"] in value.stdout and "affectedRows = 13" in value.stdout and "No local variable table" in value.stdout and "2 shown of 2" in value.stdout
     wait_for(copied_history, 30, "Reopened history did not contain both actual frames")

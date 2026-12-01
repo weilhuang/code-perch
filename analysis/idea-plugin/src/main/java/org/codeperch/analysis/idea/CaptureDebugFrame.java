@@ -12,6 +12,7 @@ import com.sun.jdi.event.ExceptionEvent;
 import org.codeperch.analysis.core.FrameSnapshot;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.UUID;
 
@@ -74,13 +75,29 @@ public final class CaptureDebugFrame extends AnAction {
                     var saved = new FrameSnapshot(UUID.randomUUID(), run, pause, System.currentTimeMillis(),
                             frame.thread().uniqueID(), proxy.getFrameIndex(), owner.name(), location.method().name(),
                             location.method().signature(), owner.classObject().uniqueID(), loader == null ? 0 : loader.uniqueID(),
-                            location.codeIndex(), source, location.lineNumber(), status, values, exception);
+                            location.codeIndex(), source, location.lineNumber(), status, values, exception, definitions(owner));
                     session.saveFrame(saved);
                 } catch (com.intellij.debugger.engine.evaluation.EvaluateException | InvalidStackFrameException |
                          ObjectCollectedException | VMDisconnectedException stale) { info(project, "frame.stale"); }
             }
             @Override protected void commandCancelled() { info(project, "frame.stale"); }
         });
+    }
+
+    private static FrameSnapshot.Definitions definitions(ReferenceType owner) {
+        try {
+            var types = owner.virtualMachine().classesByName(owner.name());
+            var items = new ArrayList<FrameSnapshot.Definition>();
+            for (var type : types) {
+                if (items.size() == 20) break;
+                var loader = type.classLoader();
+                items.add(new FrameSnapshot.Definition(type.classObject().uniqueID(),
+                        loader == null ? 0 : loader.uniqueID(), type.isPrepared()));
+            }
+            return new FrameSnapshot.Definitions(types.size(), items);
+        } catch (ObjectCollectedException | UnsupportedOperationException unavailable) {
+            return null;
+        }
     }
 
     private static void info(Project project, String key) {

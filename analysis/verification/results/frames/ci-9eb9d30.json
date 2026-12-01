@@ -1,0 +1,105 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "9eb9d300975c48ce7566738b83ecd884d0930943",
+  "tree": "91a5620ba1968ad0fbb3c025d0167443bac3a66f",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46651816775",
+  "conclusion": "success",
+  "artifactId": 15490440837,
+  "originalFilename": "CodePerch-Analysis-0.1.14.zip",
+  "filename": "CodePerch-Analysis-0.1.14-CI-9eb9d30.zip",
+  "bytes": 2356727,
+  "sha256": "cd398e58365dd8d9df2b4ee401d2adc8378b25415d33b18e4a02e97560701b64",
+  "libraryId": "libfile_ed420b64f6cc8191a8a17e62ee361de8",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 33,
+    "orderFixture": 3,
+    "llmClient": 4
+  },
+  "checks": {
+    "minimumDisk": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "cd398e58365dd8d9df2b4ee401d2adc8378b25415d33b18e4a02e97560701b64",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.14-CI-9eb9d30.zip",
+        "bytes": 2356727,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "newerDisk": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "cd398e58365dd8d9df2b4ee401d2adc8378b25415d33b18e4a02e97560701b64",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.14-CI-9eb9d30.zip",
+        "bytes": 2356727,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "selectedFrames": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "cd398e58365dd8d9df2b4ee401d2adc8378b25415d33b18e4a02e97560701b64",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "frame": {
+        "top": {
+          "id": "b3e07718-bf47-43cf-8cb6-0928ac9ce43f",
+          "runId": "5f91b6b1-b1da-46ff-a9a1-6f03241b6589",
+          "pauseId": "b840e037-e8ba-4c00-a5c2-88e45bdbd5c5",
+          "capturedAt": 1796130296160,
+          "threadId": 1,
+          "frameIndex": 0,
+          "owner": "demo.NoLocals",
+          "method": "pause",
+          "descriptor": "(I)I",
+          "classObjectId": 743,
+          "loaderId": 746,
+          "codeIndex": 0,
+          "sourceName": "NoLocals.java",
+          "line": 4,
+          "localsStatus": "NO_VARIABLE_TABLE",
+          "numbers": {},
+          "exceptionType": null
+        },
+        "selectedCaller": {
+          "id": "868249e9-d6d3-4bd1-a0a7-1de9d5fff040",
+          "runId": "5f91b6b1-b1da-46ff-a9a1-6f03241b6589",
+          "pauseId": "b840e037-e8ba-4c00-a5c2-88e45bdbd5c5",
+          "capturedAt": 1796130306509,
+          "threadId": 1,
+          "frameIndex": 1,
+          "owner": "demo.LocalRunFixture",
+          "method": "review",
+          "descriptor": "(I)I",
+          "classObjectId": 438,
+          "loaderId": 746,
+          "codeIndex": 7,
+          "sourceName": "LocalRunFixture.java",
+          "line": 11,
+          "localsStatus": "AVAILABLE",
+          "numbers": {
+            "affectedRows": 13
+          },
+          "exceptionType": null
+        },
+        "actualPid": 172892,
+        "afterResume": "unavailable",
+        "historicalAfterRestart": true
+      }
+    }
+  }
+}

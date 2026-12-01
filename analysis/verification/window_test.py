@@ -278,7 +278,7 @@ with (run / "startup.txt").open("w") as log:
             record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for)
             stop_ide(process)
             process = launch(project, log)
-            open_window("Local Java runs")
+            open_window("CodePerch")
             frame_test.reopen(run, xdo, screen, wait_for, record["frame"])
             record["frame"]["historicalAfterRestart"] = True
         if scenario == "recordings":
@@ -292,7 +292,7 @@ with (run / "startup.txt").open("w") as log:
             record["localRuns"] = local_run_test.verify(project, run, xdo, screen, wait_for)
             stop_ide(process)
             process = launch(project, log)
-            open_window("Local Java runs")
+            open_window("CodePerch")
             local_run_test.reopen(project, run, xdo, screen, wait_for, record["localRuns"])
             record["localRuns"]["historyAfterRestart"] = True
         if scenario == "library-follow":

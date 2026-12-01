@@ -55,8 +55,21 @@ public class LocalRunFixture {
     (idea / "workspace.xml").write_text('<project version="4"><component name="RunManager" selected="Application.Fixture"/></project>')
 
 
-def verify(project, run, xdo, screen, wait_for):
+def open_runs(run, xdo, wait_for):
+    # 窄工具窗口将第三个内容页放在标题栏的下拉菜单中。
+    if click_text(run, xdo, "Local Java runs"):
+        return
+    xdo("mousemove", "1310", "72", "click", "1")
+    time.sleep(.4)
+    if click_text(run, xdo, "Local Java runs"):
+        return
+    xdo("key", "Escape")
+    xdo("mousemove", "925", "455", "mousedown", "1", "mousemove", "745", "455", "mouseup", "1")
     wait_for(lambda: click_text(run, xdo, "Local Java runs"), 35, "Local runs tab missing")
+
+
+def verify(project, run, xdo, screen, wait_for):
+    open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Local run recording toggle missing")
     signals = project / "fixture-signals"
     def launches():
@@ -83,7 +96,7 @@ def verify(project, run, xdo, screen, wait_for):
 
 
 def reopen(project, run, xdo, screen, wait_for, expected):
-    wait_for(lambda: click_text(run, xdo, "Local Java runs"), 35, "Local runs tab missing after restart")
+    open_runs(run, xdo, wait_for)
     def rendered_history():
         xdo("mousemove", "1110", "311", "click", "1", "key", "ctrl+a", "ctrl+c")
         clip = subprocess.run(["java", str(Path(__file__).with_name("ReadSelection.java"))],

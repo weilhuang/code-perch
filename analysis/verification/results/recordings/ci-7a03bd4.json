@@ -1,0 +1,87 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "7a03bd4d1eae48c32f0bd1dbf96f70fbe375d452",
+  "tree": "1d3035f6c4422c1f2bc3a2f5e96e8b724aca6c19",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46653198635",
+  "conclusion": "success",
+  "artifactId": 15492345812,
+  "originalFilename": "CodePerch-Analysis-0.1.15.zip",
+  "filename": "CodePerch-Analysis-0.1.15-CI-7a03bd4.zip",
+  "bytes": 2387388,
+  "sha256": "b76d903bdec0a26a718bea325330e4b94ec5c7838e5237a1c5229aacd271db82",
+  "libraryId": "libfile_055d475499e88191bf1e398c32015b8d",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 36,
+    "orderFixture": 3,
+    "telemetryFixture": 1,
+    "llmClient": 4
+  },
+  "checks": {
+    "minimumDisk": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "b76d903bdec0a26a718bea325330e4b94ec5c7838e5237a1c5229aacd271db82",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.15-CI-7a03bd4.zip",
+        "bytes": 2387388,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "newerDisk": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "b76d903bdec0a26a718bea325330e4b94ec5c7838e5237a1c5229aacd271db82",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.15-CI-7a03bd4.zip",
+        "bytes": 2387388,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "recordings": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "b76d903bdec0a26a718bea325330e4b94ec5c7838e5237a1c5229aacd271db82",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "recordings": {
+        "A.json": {
+          "sha256": "3473b47d52f1416ba195839525117e30f0e030a37c143119c9c817112d348476",
+          "spans": 4,
+          "rows": 1,
+          "traceId": "d1f83cff1f73ed8ae79be48798a24902"
+        },
+        "B.json": {
+          "sha256": "6907c27be5a5fd9be9639f35981cae0b0253ae728f1ec47817f91b501631606f",
+          "spans": 3,
+          "rows": 0,
+          "traceId": "f4f7fa121979b5958753923038657c4a"
+        },
+        "C.json": {
+          "sha256": "63c228dd42616fa20b4e34799fd793b39f9a9fe8915be6bc5d5b42c1af4c18bb",
+          "spans": 3,
+          "rows": 1,
+          "traceId": "064ba020b81807e834f00fe71d324b07"
+        },
+        "orders.jfr": {
+          "sha256": "cbff8bd8a6965ccc3b980e6d5ab95fa1adf00c0817bbc40bb21fa51fb9062d5c",
+          "observedSteps": 10,
+          "requestAttribution": false
+        }
+      },
+      "independentImportsAfterRestart": true
+    }
+  }
+}

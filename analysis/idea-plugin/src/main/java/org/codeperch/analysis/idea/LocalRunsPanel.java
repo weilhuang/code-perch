@@ -62,6 +62,17 @@ final class LocalRunsPanel extends JPanel {
             if (f.exceptionType() != null) out.append(msg("frame.exception", f.exceptionType())).append("\n");
             out.append(msg("frame." + f.localsStatus())).append("\n");
             f.numbers().forEach((name, value) -> out.append(name).append(" = ").append(value).append("\n"));
+            if (f.definitions() == null) out.append(msg("frame.noQuery")).append("\n");
+            else {
+                out.append(msg("frame.definitions", Integer.toString(f.definitions().items().size()),
+                        Integer.toString(f.definitions().reported()))).append("\n");
+                for (var d : f.definitions().items()) {
+                    out.append(msg("frame.definition", Long.toString(d.classObjectId()), Long.toString(d.loaderId()),
+                            msg(d.prepared() ? "frame.prepared" : "frame.unprepared")));
+                    if (d.classObjectId() == f.classObjectId()) out.append(" · ").append(msg("frame.selectedClass"));
+                    out.append("\n");
+                }
+            }
             out.append("\n");
         }
         var text = new JTextArea(frames.isEmpty() ? msg("frame.none") : out.toString(), 16, 64);

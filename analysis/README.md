@@ -157,3 +157,5 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 打开 CodePerch 窗口的“运行记录 / Recordings”，选择本机的 OTLP JSON（resourceSpans）或 JFR 文件。每份文件以类型和 SHA-256 标识。OTLP 只保存 trace/span 父子、时钟、状态、丢失标记及允许的操作和行数；JFR 按文件内的事件类型统计数量和时间范围。界面标出来源 JVM 尚未验证。选择两份 OTLP 中的 trace，可对照首个已观察到的更新行数、操作或状态差异。单文件上限 64 MiB。
 
 自建 order-telemetry 夹具使用两条 H2 内存库连接、OpenTelemetry Java SDK 导出器和 JDK Flight Recorder。运行 `./gradlew :fixtures:order-telemetry:run --args="/tmp/order-example"` 生成 A/B/C 三次尝试及 JFR；使用新的输出目录。加入 `--omit-row-counts` 可复验缺少具体行数时的降级。
+
+在同意采集当前本机 Debug 帧后，插件也会用该帧声明类的完整名称查询同一 JVM 已加载的定义。历史窗口列出类对象标识与加载器标识，标出选中帧的定义。最多展示 20 项，历史记录保留采集时刻。
