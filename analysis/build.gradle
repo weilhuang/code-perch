@@ -1,4 +1,6 @@
 plugins {
+    id 'base'
+    id 'com.diffplug.spotless' version '8.12.0'
     id 'org.jetbrains.intellij.platform' version '2.16.0' apply false
 }
 
@@ -15,5 +17,18 @@ subprojects {
         }
         tasks.withType(Test).configureEach { useJUnitPlatform() }
         tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    }
+}
+
+repositories { mavenCentral() }
+
+spotless {
+    java {
+        target 'analysis-core/src/*/java/**/*.java', 'idea-plugin/src/*/java/**/*.java',
+            'fixtures/*/src/*/java/**/*.java', 'verification/*.java'
+        // 两个源文件的原始字节和行号用于源码回放及运行证据校验。
+        targetExclude 'fixtures/order-review/src/main/java/demo/ReceiptPolicy.java',
+            'fixtures/order-telemetry/src/main/java/demo/OrderTelemetry.java'
+        googleJavaFormat('1.28.0').aosp()
     }
 }

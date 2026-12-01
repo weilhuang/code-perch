@@ -9,23 +9,36 @@ import org.codeperch.analysis.core.SourceAnchor;
 import org.jetbrains.annotations.NotNull;
 
 public final class FollowLibrary extends AnAction {
-    @Override public @NotNull ActionUpdateThread getActionUpdateThread() { return ActionUpdateThread.BGT; }
+    @Override
+    public @NotNull ActionUpdateThread getActionUpdateThread() {
+        return ActionUpdateThread.BGT;
+    }
 
-    @Override public void update(@NotNull AnActionEvent event) {
+    @Override
+    public void update(@NotNull AnActionEvent event) {
         var file = event.getData(CommonDataKeys.VIRTUAL_FILE);
         var editor = event.getData(CommonDataKeys.EDITOR);
-        event.getPresentation().setEnabledAndVisible(event.getProject() != null && file != null
-                && file.getFileSystem() instanceof JarFileSystem && "java".equals(file.getExtension())
-                && editor != null && editor.getSelectionModel().hasSelection());
+        event.getPresentation()
+                .setEnabledAndVisible(
+                        event.getProject() != null
+                                && file != null
+                                && file.getFileSystem() instanceof JarFileSystem
+                                && "java".equals(file.getExtension())
+                                && editor != null
+                                && editor.getSelectionModel().hasSelection());
     }
 
     private record Capture(SourceAnchor anchor, LibraryOrigin library) {}
 
-    @Override public void actionPerformed(@NotNull AnActionEvent event) {
+    @Override
+    public void actionPerformed(@NotNull AnActionEvent event) {
         var project = event.getProject();
         var file = event.getData(CommonDataKeys.VIRTUAL_FILE);
         var editor = event.getData(CommonDataKeys.EDITOR);
-        if (project == null || editor == null || file == null || !"java".equals(file.getExtension())
+        if (project == null
+                || editor == null
+                || file == null
+                || !"java".equals(file.getExtension())
                 || !(file.getFileSystem() instanceof JarFileSystem)) return;
         var doc = editor.getDocument();
         if (!file.equals(FileDocumentManager.getInstance().getFile(doc))) return;
@@ -33,7 +46,8 @@ public final class FollowLibrary extends AnAction {
         if (!selection.hasSelection()) return;
         int start = selection.getSelectionStart(), end = selection.getSelectionEnd();
         if (end - start > 16384 || doc.getTextLength() > SourceAnchor.MAX_BYTES) {
-            Messages.showInfoMessage(project, AnalysisWindow.msg("error", "LIMIT_EXCEEDED"), "CodePerch");
+            Messages.showInfoMessage(
+                    project, AnalysisWindow.msg("error", "LIMIT_EXCEEDED"), "CodePerch");
             return;
         }
         var session = project.getService(AnalysisSession.class);
@@ -45,23 +59,67 @@ public final class FollowLibrary extends AnAction {
         var frozen = doc.getImmutableCharSequence();
         int from = doc.getLineNumber(start) + 1, to = doc.getLineNumber(end - 1) + 1;
         long stamp = doc.getModificationStamp(), fileStamp = file.getModificationStamp();
-        session.work(() -> {
-            var source = LibrarySource.binding(project, file);
-            var library = new LibraryOrigin(source.module(), source.artifact(), LibrarySource.rawDigest(file));
-            var anchor = new SourceAnchor(source.path(), SourceAnchor.digest(frozen.toString()), from, to);
-            return new Capture(anchor, library);
-        }, capture -> {
-            if (!target.equals(session.target()) || editor.isDisposed()
-                    || com.intellij.openapi.fileEditor.FileEditorManager.getInstance(project).getSelectedTextEditor() != editor
-                    || doc.getModificationStamp() != stamp
-                    || file.getModificationStamp() != fileStamp || selection.getSelectionStart() != start || selection.getSelectionEnd() != end) return;
-            var parent = target.review().questions().stream().filter(q -> q.id().equals(target.question())).findFirst().orElseThrow();
-            String prompt = AnalysisWindow.msg("library.follow", capture.library.artifact(), capture.library.module(),
-                    capture.anchor.path(), from, to, parent.text());
-            String question = Messages.showInputDialog(project, prompt, AnalysisWindow.msg("follow"), null);
-            if (question == null || question.isBlank()) return;
-            session.work(() -> session.store().saveQuestion(target.review().followLibrary(parent.id(), question,
-                    capture.anchor, capture.library), target.review().revision(), ""), saved -> session.followed(target, saved));
-        });
+        session.work(
+                () -> {
+                    var source = LibrarySource.binding(project, file);
+                    var library =
+                            new LibraryOrigin(
+                                    source.module(),
+                                    source.artifact(),
+                                    LibrarySource.rawDigest(file));
+                    var anchor =
+                            new SourceAnchor(
+                                    source.path(),
+                                    SourceAnchor.digest(frozen.toString()),
+                                    from,
+                                    to);
+                    return new Capture(anchor, library);
+                },
+                capture -> {
+                    if (!target.equals(session.target())
+                            || editor.isDisposed()
+                            || com.intellij
+                                            .openapi
+                                            .fileEditor
+                                            .FileEditorManager
+                                            .getInstance(project)
+                                            .getSelectedTextEditor()
+                                    != editor
+                            || doc.getModificationStamp() != stamp
+                            || file.getModificationStamp() != fileStamp
+                            || selection.getSelectionStart() != start
+                            || selection.getSelectionEnd() != end) return;
+                    var parent =
+                            target.review().questions().stream()
+                                    .filter(q -> q.id().equals(target.question()))
+                                    .findFirst()
+                                    .orElseThrow();
+                    String prompt =
+                            AnalysisWindow.msg(
+                                    "library.follow",
+                                    capture.library.artifact(),
+                                    capture.library.module(),
+                                    capture.anchor.path(),
+                                    from,
+                                    to,
+                                    parent.text());
+                    String question =
+                            Messages.showInputDialog(
+                                    project, prompt, AnalysisWindow.msg("follow"), null);
+                    if (question == null || question.isBlank()) return;
+                    session.work(
+                            () ->
+                                    session.store()
+                                            .saveQuestion(
+                                                    target.review()
+                                                            .followLibrary(
+                                                                    parent.id(),
+                                                                    question,
+                                                                    capture.anchor,
+                                                                    capture.library),
+                                                    target.review().revision(),
+                                                    ""),
+                            saved -> session.followed(target, saved));
+                });
     }
 }

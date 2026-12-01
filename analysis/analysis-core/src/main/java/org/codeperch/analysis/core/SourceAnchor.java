@@ -15,31 +15,41 @@ public record SourceAnchor(String path, String sha256, int fromLine, int toLine)
     private static final Pattern HASH = Pattern.compile("[0-9a-f]{64}");
 
     public SourceAnchor {
-        if (path.isBlank() || path.length() > 1024 || path.startsWith("/") || path.contains("\\")
-                || path.contains(":") || path.chars().anyMatch(Character::isISOControl)) {
+        if (path.isBlank()
+                || path.length() > 1024
+                || path.startsWith("/")
+                || path.contains("\\")
+                || path.contains(":")
+                || path.chars().anyMatch(Character::isISOControl)) {
             throw new IllegalArgumentException("INVALID_PATH");
         }
         for (String part : path.split("/", -1)) {
-            if (part.isEmpty() || part.equals(".") || part.equals("..")) throw new IllegalArgumentException("INVALID_PATH");
+            if (part.isEmpty() || part.equals(".") || part.equals(".."))
+                throw new IllegalArgumentException("INVALID_PATH");
         }
         if (!HASH.matcher(sha256).matches() || fromLine < 1 || toLine < fromLine) {
             throw new IllegalArgumentException("INVALID_RANGE");
         }
     }
 
-    public static SourceAnchor capture(Path root, Path file, String document, int from, int to) throws IOException {
+    public static SourceAnchor capture(Path root, Path file, String document, int from, int to)
+            throws IOException {
         Path realRoot = root.toRealPath();
         Path realFile = file.toRealPath();
-        if (!realFile.startsWith(realRoot) || !Files.isRegularFile(realFile)) throw new IOException("OUTSIDE_PROJECT");
-        if (to > 1 + document.chars().filter(c -> c == '\n').count()) throw new IllegalArgumentException("INVALID_RANGE");
-        String relative = realRoot.relativize(realFile).toString().replace(java.io.File.separatorChar, '/');
+        if (!realFile.startsWith(realRoot) || !Files.isRegularFile(realFile))
+            throw new IOException("OUTSIDE_PROJECT");
+        if (to > 1 + document.chars().filter(c -> c == '\n').count())
+            throw new IllegalArgumentException("INVALID_RANGE");
+        String relative =
+                realRoot.relativize(realFile).toString().replace(java.io.File.separatorChar, '/');
         return new SourceAnchor(relative, digest(document), from, to);
     }
 
     public Path resolve(Path root) throws IOException {
         Path realRoot = root.toRealPath();
         Path result = realRoot.resolve(path).toRealPath();
-        if (!result.startsWith(realRoot) || !Files.isRegularFile(result)) throw new IOException("OUTSIDE_PROJECT");
+        if (!result.startsWith(realRoot) || !Files.isRegularFile(result))
+            throw new IOException("OUTSIDE_PROJECT");
         return result;
     }
 

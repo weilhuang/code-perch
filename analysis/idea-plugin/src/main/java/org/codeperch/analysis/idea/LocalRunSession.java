@@ -6,25 +6,27 @@ import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.util.concurrency.AppExecutorUtil;
-import org.codeperch.analysis.core.RunLedger;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
+import org.codeperch.analysis.core.RunLedger;
 
 @Service(Service.Level.PROJECT)
 public final class LocalRunSession implements Disposable {
     private final Project project;
-    private final ExecutorService worker = AppExecutorUtil.createBoundedApplicationPoolExecutor("CodePerch local launches", 1);
+    private final ExecutorService worker =
+            AppExecutorUtil.createBoundedApplicationPoolExecutor("CodePerch local launches", 1);
     private final java.util.WeakHashMap<Object, UUID> pauses = new java.util.WeakHashMap<>();
     private volatile boolean observing, fixtureSources;
     private volatile Consumer<List<RunLedger.Receipt>> view;
     private volatile Consumer<String> problem;
 
-    public LocalRunSession(Project project) { this.project = project; }
+    public LocalRunSession(Project project) {
+        this.project = project;
+    }
 
     void attach(Consumer<List<RunLedger.Receipt>> view, Consumer<String> problem) {
         this.view = view;
@@ -32,65 +34,123 @@ public final class LocalRunSession implements Disposable {
         refresh();
     }
 
-    boolean observing() { return observing; }
-    void setObserving(boolean selected) { observing = selected; }
-    boolean observingFixtures() { return observing && fixtureSources; }
-    void setFixtureSources(boolean selected) { fixtureSources = selected; }
-    void fixtureSource(RunLedger.Launch launch, long start, long observed, Path file, Path root, String line) {
-        change(store -> {
-            if (!observingFixtures()) return;
-            var witness = org.codeperch.analysis.core.RecordingSource.match(line, launch, start,
-                    FixtureSourceListener.classDigest(file, root), observed);
-            if (witness != null) store.saveSource(witness);
-        });
+    boolean observing() {
+        return observing;
     }
-    void start(RunLedger.Launch launch) { change(store -> store.start(launch)); }
-    void end(UUID id, long when, int code) { change(store -> store.end(id, when, code)); }
-    void refresh() { change(store -> {}); }
+
+    void setObserving(boolean selected) {
+        observing = selected;
+    }
+
+    boolean observingFixtures() {
+        return observing && fixtureSources;
+    }
+
+    void setFixtureSources(boolean selected) {
+        fixtureSources = selected;
+    }
+
+    void fixtureSource(
+            RunLedger.Launch launch, long start, long observed, Path file, Path root, String line) {
+        change(
+                store -> {
+                    if (!observingFixtures()) return;
+                    var witness =
+                            org.codeperch.analysis.core.RecordingSource.match(
+                                    line,
+                                    launch,
+                                    start,
+                                    FixtureSourceListener.classDigest(file, root),
+                                    observed);
+                    if (witness != null) store.saveSource(witness);
+                });
+    }
+
+    void start(RunLedger.Launch launch) {
+        change(store -> store.start(launch));
+    }
+
+    void end(UUID id, long when, int code) {
+        change(store -> store.end(id, when, code));
+    }
+
+    void refresh() {
+        change(store -> {});
+    }
 
     synchronized UUID pauseId(Object context) {
         return pauses.computeIfAbsent(context, ignored -> UUID.randomUUID());
     }
 
-    void saveFrame(org.codeperch.analysis.core.FrameSnapshot frame) { change(store -> store.saveFrame(frame)); }
-
-    synchronized void frames(UUID runId, Consumer<List<org.codeperch.analysis.core.FrameSnapshot>> callback) {
-        String base = project.getBasePath();
-        if (base == null || worker.isShutdown()) return;
-        worker.execute(() -> {
-            try {
-                var store = new RunLedger(Path.of(PathManager.getConfigPath()), Path.of(base));
-                var frames = store.frames(runId);
-                ApplicationManager.getApplication().invokeLater(() -> { if (!project.isDisposed()) callback.accept(frames); });
-            } catch (IOException failed) {
-                ApplicationManager.getApplication().invokeLater(() -> { if (!project.isDisposed() && problem != null)
-                    problem.accept(AnalysisWindow.msg("error", "LOCAL_FRAME_UNAVAILABLE")); });
-            }
-        });
+    void saveFrame(org.codeperch.analysis.core.FrameSnapshot frame) {
+        change(store -> store.saveFrame(frame));
     }
 
-    private interface Update { void run(RunLedger store) throws IOException; }
+    synchronized void frames(
+            UUID runId, Consumer<List<org.codeperch.analysis.core.FrameSnapshot>> callback) {
+        String base = project.getBasePath();
+        if (base == null || worker.isShutdown()) return;
+        worker.execute(
+                () -> {
+                    try {
+                        var store =
+                                new RunLedger(Path.of(PathManager.getConfigPath()), Path.of(base));
+                        var frames = store.frames(runId);
+                        ApplicationManager.getApplication()
+                                .invokeLater(
+                                        () -> {
+                                            if (!project.isDisposed()) callback.accept(frames);
+                                        });
+                    } catch (IOException failed) {
+                        ApplicationManager.getApplication()
+                                .invokeLater(
+                                        () -> {
+                                            if (!project.isDisposed() && problem != null)
+                                                problem.accept(
+                                                        AnalysisWindow.msg(
+                                                                "error",
+                                                                "LOCAL_FRAME_UNAVAILABLE"));
+                                        });
+                    }
+                });
+    }
+
+    private interface Update {
+        void run(RunLedger store) throws IOException;
+    }
 
     private synchronized void change(Update update) {
         String base = project.getBasePath();
         if (base == null || worker.isShutdown()) return;
-        worker.execute(() -> {
-            try {
-                var store = new RunLedger(Path.of(PathManager.getConfigPath()), Path.of(base));
-                update.run(store);
-                var latest = store.history();
-                ApplicationManager.getApplication().invokeLater(() -> {
-                    if (!project.isDisposed() && view != null) view.accept(latest);
+        worker.execute(
+                () -> {
+                    try {
+                        var store =
+                                new RunLedger(Path.of(PathManager.getConfigPath()), Path.of(base));
+                        update.run(store);
+                        var latest = store.history();
+                        ApplicationManager.getApplication()
+                                .invokeLater(
+                                        () -> {
+                                            if (!project.isDisposed() && view != null)
+                                                view.accept(latest);
+                                        });
+                    } catch (IOException | IllegalArgumentException failed) {
+                        ApplicationManager.getApplication()
+                                .invokeLater(
+                                        () -> {
+                                            if (!project.isDisposed() && problem != null)
+                                                problem.accept(
+                                                        AnalysisWindow.msg(
+                                                                "error",
+                                                                "LOCAL_RUN_HISTORY_UNAVAILABLE"));
+                                        });
+                    }
                 });
-            } catch (IOException | IllegalArgumentException failed) {
-                ApplicationManager.getApplication().invokeLater(() -> {
-                    if (!project.isDisposed() && problem != null) problem.accept(AnalysisWindow.msg("error", "LOCAL_RUN_HISTORY_UNAVAILABLE"));
-                });
-            }
-        });
     }
 
-    @Override public synchronized void dispose() {
+    @Override
+    public synchronized void dispose() {
         observing = false;
         view = null;
         problem = null;

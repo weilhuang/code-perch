@@ -1,5 +1,7 @@
 package org.codeperch.analysis.idea;
 
+import static org.codeperch.analysis.idea.AnalysisWindow.msg;
+
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.fileEditor.OpenFileDescriptor;
@@ -8,14 +10,13 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
-import org.codeperch.analysis.core.*;
-import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.List;
-import static org.codeperch.analysis.idea.AnalysisWindow.msg;
+import javax.swing.*;
+import org.codeperch.analysis.core.*;
 
 final class AnalysisPanel extends JPanel {
     private final Project project;
@@ -25,7 +26,12 @@ final class AnalysisPanel extends JPanel {
     private final JPanel commands = new JPanel();
     private final JBScrollPane commandScroll = new JBScrollPane(commands);
     private Review review;
-    private final Timer leaseExpiry = new Timer(1, e -> { if (review != null && isShowing()) render(); });
+    private final Timer leaseExpiry =
+            new Timer(
+                    1,
+                    e -> {
+                        if (review != null && isShowing()) render();
+                    });
     private String selectedText = "";
     private long generation;
     private String activeQuestion;
@@ -61,15 +67,18 @@ final class AnalysisPanel extends JPanel {
 
     void reload(String id) {
         long ticket = ++generation;
-        session.work(() -> session.store().ids(), ids -> {
-            if (ticket != generation) return;
-            entries.setModel(new DefaultComboBoxModel<>(ids.toArray(String[]::new)));
-            if (id != null && ids.contains(id)) entries.setSelectedItem(id);
-            loadSelection();
-        });
+        session.work(
+                () -> session.store().ids(),
+                ids -> {
+                    if (ticket != generation) return;
+                    entries.setModel(new DefaultComboBoxModel<>(ids.toArray(String[]::new)));
+                    if (id != null && ids.contains(id)) entries.setSelectedItem(id);
+                    loadSelection();
+                });
     }
 
     private record Loaded(ReviewStore.Snapshot snapshot, String excerpt) {}
+
     private void loadSelection() {
         long ticket = ++generation;
         String id = (String) entries.getSelectedItem();
@@ -78,14 +87,17 @@ final class AnalysisPanel extends JPanel {
         detail.setText(msg("window.empty"));
         buttons();
         if (id == null) return;
-        session.work(() -> new Loaded(session.store().snapshot(id), session.store().excerpt(id)), loaded -> {
-            if (ticket != generation) return;
-            review = loaded.snapshot.review();
-            requests = loaded.snapshot.requests();
-            selectedText = loaded.excerpt;
-            if (review.questions().stream().noneMatch(q -> q.id().equals(activeQuestion))) activeQuestion = review.rootQuestionId();
-            render();
-        });
+        session.work(
+                () -> new Loaded(session.store().snapshot(id), session.store().excerpt(id)),
+                loaded -> {
+                    if (ticket != generation) return;
+                    review = loaded.snapshot.review();
+                    requests = loaded.snapshot.requests();
+                    selectedText = loaded.excerpt;
+                    if (review.questions().stream().noneMatch(q -> q.id().equals(activeQuestion)))
+                        activeQuestion = review.rootQuestionId();
+                    render();
+                });
     }
 
     AnalysisSession.QuestionTarget target() {
@@ -101,12 +113,14 @@ final class AnalysisPanel extends JPanel {
         if (id.equals(entries.getSelectedItem())) loadSelection();
     }
 
-    @Override public void removeNotify() {
+    @Override
+    public void removeNotify() {
         leaseExpiry.stop();
         super.removeNotify();
     }
 
-    @Override public void addNotify() {
+    @Override
+    public void addNotify() {
         super.addNotify();
         if (review != null) render();
     }
@@ -114,11 +128,25 @@ final class AnalysisPanel extends JPanel {
     private void render() {
         leaseExpiry.stop();
         var anchor = review.anchorFor(activeQuestion);
-        var q = review.questions().stream().filter(item -> item.id().equals(activeQuestion)).findFirst().orElseThrow();
-        var body = new StringBuilder(q.text()).append("\n\n")
-                .append(anchor.path()).append(" · ").append(anchor.fromLine()).append("–").append(anchor.toLine())
-                .append("\n").append(anchor.contentBasis()).append(" · SHA-256 ").append(anchor.sha256())
-                .append("\n").append(msg("revision", review.revision()));
+        var q =
+                review.questions().stream()
+                        .filter(item -> item.id().equals(activeQuestion))
+                        .findFirst()
+                        .orElseThrow();
+        var body =
+                new StringBuilder(q.text())
+                        .append("\n\n")
+                        .append(anchor.path())
+                        .append(" · ")
+                        .append(anchor.fromLine())
+                        .append("–")
+                        .append(anchor.toLine())
+                        .append("\n")
+                        .append(anchor.contentBasis())
+                        .append(" · SHA-256 ")
+                        .append(anchor.sha256())
+                        .append("\n")
+                        .append(msg("revision", review.revision()));
         var request = activeRequest();
         if (request != null) {
             String state;
@@ -126,18 +154,31 @@ final class AnalysisPanel extends JPanel {
                 long remaining = request.lease().expiresAt() - System.currentTimeMillis();
                 if (remaining <= 0) state = msg("request.expired");
                 else {
-                    state = request.lease().baseRevision() != review.revision() ? msg("request.stale")
-                            : msg("request.CLAIMED", java.time.Instant.ofEpochMilli(request.lease().expiresAt()).toString());
+                    state =
+                            request.lease().baseRevision() != review.revision()
+                                    ? msg("request.stale")
+                                    : msg(
+                                            "request.CLAIMED",
+                                            java.time.Instant.ofEpochMilli(
+                                                            request.lease().expiresAt())
+                                                    .toString());
                     leaseExpiry.setInitialDelay((int) Math.min(120001, remaining + 1));
                     leaseExpiry.restart();
                 }
             } else state = msg("request." + request.state());
             body.append("\n").append(state);
         }
-        if ("DOCUMENT_SNAPSHOT".equals(anchor.type())) body.append("\n").append(msg("snapshot.origin"));
-        if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
-        if (anchor.library() != null) body.append("\n").append(anchor.library().module()).append(" · ").append(anchor.library().artifact());
-        if (anchor.id().equals(review.anchorFor(review.rootQuestionId()).id()) && !selectedText.isEmpty()) body.append("\n\n").append(selectedText);
+        if ("DOCUMENT_SNAPSHOT".equals(anchor.type()))
+            body.append("\n").append(msg("snapshot.origin"));
+        if (anchor.diff() != null)
+            body.append("\n").append(msg("diff.range", anchor.diff().side()));
+        if (anchor.library() != null)
+            body.append("\n")
+                    .append(anchor.library().module())
+                    .append(" · ")
+                    .append(anchor.library().artifact());
+        if (anchor.id().equals(review.anchorFor(review.rootQuestionId()).id())
+                && !selectedText.isEmpty()) body.append("\n\n").append(selectedText);
         for (var f : review.findings()) {
             if (f.questionId().equals(activeQuestion)) body.append("\n\n").append(findingText(f));
         }
@@ -152,11 +193,25 @@ final class AnalysisPanel extends JPanel {
         var origin = f;
         while (origin.supersedes() != null) {
             String previous = origin.supersedes();
-            origin = review.findings().stream().filter(candidate -> candidate.id().equals(previous)).findFirst().orElseThrow();
+            origin =
+                    review.findings().stream()
+                            .filter(candidate -> candidate.id().equals(previous))
+                            .findFirst()
+                            .orElseThrow();
         }
         String originalId = origin.id();
-        boolean client = requests.stream().anyMatch(r -> r.applied() != null && r.applied().resultId().equals(originalId));
-        return (client ? msg("finding.client") : msg("finding." + f.status())) + assessment + " · " + f.evidenceIds().getFirst() + "\n" + f.text()
+        boolean client =
+                requests.stream()
+                        .anyMatch(
+                                r ->
+                                        r.applied() != null
+                                                && r.applied().resultId().equals(originalId));
+        return (client ? msg("finding.client") : msg("finding." + f.status()))
+                + assessment
+                + " · "
+                + f.evidenceIds().getFirst()
+                + "\n"
+                + f.text()
                 + (f.reviewReason() == null ? "" : "\n" + msg("review.reason", f.reviewReason()));
     }
 
@@ -164,49 +219,112 @@ final class AnalysisPanel extends JPanel {
 
     private void inspectObservation() {
         var item = review;
-        var facts = item.findings().stream().filter(f -> f.questionId().equals(activeQuestion) && "OBSERVED".equals(f.status()))
-                .map(f -> f.evidenceIds().getFirst()).distinct().toArray(String[]::new);
+        var facts =
+                item.findings().stream()
+                        .filter(
+                                f ->
+                                        f.questionId().equals(activeQuestion)
+                                                && "OBSERVED".equals(f.status()))
+                        .map(f -> f.evidenceIds().getFirst())
+                        .distinct()
+                        .toArray(String[]::new);
         if (facts.length == 0) return;
-        String selected = facts.length == 1 ? facts[0] : (String) JOptionPane.showInputDialog(this, msg("recordings.inspect"),
-                msg("recordings.inspect"), JOptionPane.PLAIN_MESSAGE, null, facts, facts[0]);
+        String selected =
+                facts.length == 1
+                        ? facts[0]
+                        : (String)
+                                JOptionPane.showInputDialog(
+                                        this,
+                                        msg("recordings.inspect"),
+                                        msg("recordings.inspect"),
+                                        JOptionPane.PLAIN_MESSAGE,
+                                        null,
+                                        facts,
+                                        facts[0]);
         if (selected == null) return;
-        session.work(() -> {
-            var store = session.store();
-            var pair = store.comparison(item.analysisId(), selected);
-            var confirmed = store.verify(pair);
-            var stored = item.evidence().stream().filter(e -> e.id().equals(selected)).findFirst().orElseThrow();
-            if (!confirmed.equals(stored.comparison())) throw new IOException("OBSERVATION_MISMATCH");
-            var left = store.fixtureSite(pair.left());
-            var right = store.fixtureSite(pair.right());
-            String details = msg("recordings.pinScope") + "\n\nA · " + describe(pair.left()) + siteLabel(left)
-                    + "\n\nB · " + describe(pair.right()) + siteLabel(right);
-            return new Inspection(details, left, right);
-        }, view -> {
-            if (review != item) return;
-            var text = new JTextArea(view.details(), 14, 60);
-            text.setEditable(false); text.setLineWrap(true); text.setCaretPosition(0);
-            var buttons = new java.util.ArrayList<String>();
-            if (view.left() != null) buttons.add(msg("recordings.openSite", "A"));
-            if (view.right() != null) buttons.add(msg("recordings.openSite", "B"));
-            String close = msg("close");
-            buttons.add(close);
-            int choice = JOptionPane.showOptionDialog(this, new JBScrollPane(text), msg("recordings.inspect"),
-                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, buttons.toArray(), close);
-            if (choice < 0 || choice == buttons.size() - 1 || review != item) return;
-            var site = choice == 0 && view.left() != null ? view.left() : view.right();
-            var anchor = new Review.Anchor("site", "WORKTREE", "project", site.path(), "DISK_BYTES", site.sha256(),
-                    site.fromLine(), site.toLine(), null, null);
-            navigateLive(anchor, () -> review == item);
-        });
+        session.work(
+                () -> {
+                    var store = session.store();
+                    var pair = store.comparison(item.analysisId(), selected);
+                    var confirmed = store.verify(pair);
+                    var stored =
+                            item.evidence().stream()
+                                    .filter(e -> e.id().equals(selected))
+                                    .findFirst()
+                                    .orElseThrow();
+                    if (!confirmed.equals(stored.comparison()))
+                        throw new IOException("OBSERVATION_MISMATCH");
+                    var left = store.fixtureSite(pair.left());
+                    var right = store.fixtureSite(pair.right());
+                    String details =
+                            msg("recordings.pinScope")
+                                    + "\n\nA · "
+                                    + describe(pair.left())
+                                    + siteLabel(left)
+                                    + "\n\nB · "
+                                    + describe(pair.right())
+                                    + siteLabel(right);
+                    return new Inspection(details, left, right);
+                },
+                view -> {
+                    if (review != item) return;
+                    var text = new JTextArea(view.details(), 14, 60);
+                    text.setEditable(false);
+                    text.setLineWrap(true);
+                    text.setCaretPosition(0);
+                    var buttons = new java.util.ArrayList<String>();
+                    if (view.left() != null) buttons.add(msg("recordings.openSite", "A"));
+                    if (view.right() != null) buttons.add(msg("recordings.openSite", "B"));
+                    String close = msg("close");
+                    buttons.add(close);
+                    int choice =
+                            JOptionPane.showOptionDialog(
+                                    this,
+                                    new JBScrollPane(text),
+                                    msg("recordings.inspect"),
+                                    JOptionPane.DEFAULT_OPTION,
+                                    JOptionPane.PLAIN_MESSAGE,
+                                    null,
+                                    buttons.toArray(),
+                                    close);
+                    if (choice < 0 || choice == buttons.size() - 1 || review != item) return;
+                    var site = choice == 0 && view.left() != null ? view.left() : view.right();
+                    var anchor =
+                            new Review.Anchor(
+                                    "site",
+                                    "WORKTREE",
+                                    "project",
+                                    site.path(),
+                                    "DISK_BYTES",
+                                    site.sha256(),
+                                    site.fromLine(),
+                                    site.toLine(),
+                                    null,
+                                    null);
+                    navigateLive(anchor, () -> review == item);
+                });
     }
 
     private static String siteLabel(SourceAnchor site) {
-        return site == null ? "" : "\n" + msg("recordings.reportedSite", site.path(), Integer.toString(site.fromLine()), site.sha256());
+        return site == null
+                ? ""
+                : "\n"
+                        + msg(
+                                "recordings.reportedSite",
+                                site.path(),
+                                Integer.toString(site.fromLine()),
+                                site.sha256());
     }
 
     private static String describe(org.codeperch.analysis.core.ComparisonReference.Side side) {
-        return "runId " + side.runId() + "\ntraceId " + side.traceId() + "\nspanId "
-                + java.util.Objects.toString(side.spanId(), "—") + "\n" + side.importId();
+        return "runId "
+                + side.runId()
+                + "\ntraceId "
+                + side.traceId()
+                + "\nspanId "
+                + java.util.Objects.toString(side.spanId(), "—")
+                + "\n"
+                + side.importId();
     }
 
     private void buttons() {
@@ -216,21 +334,44 @@ final class AnalysisPanel extends JPanel {
             button("pin", this::pin);
             button("follow", this::follow);
             if (review.questions().size() > 1) button("questions", this::chooseQuestion);
-            if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion))) button("assess", this::assess);
-            if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion) && "OBSERVED".equals(f.status())))
+            if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion)))
+                button("assess", this::assess);
+            if (review.findings().stream()
+                    .anyMatch(
+                            f ->
+                                    f.questionId().equals(activeQuestion)
+                                            && "OBSERVED".equals(f.status())))
                 button("recordings.inspect", this::inspectObservation);
             if (review.revision() > 1) button("history", this::history);
             var request = activeRequest();
-            boolean enqueue = request == null || request.state() == ReviewStore.RequestState.CANCELLED;
+            boolean enqueue =
+                    request == null || request.state() == ReviewStore.RequestState.CANCELLED;
             if (request == null || request.state() != ReviewStore.RequestState.APPLIED)
-                button(enqueue ? "request.queue" : "request.cancel", () -> changeRequest(request, enqueue));
+                button(
+                        enqueue ? "request.queue" : "request.cancel",
+                        () -> changeRequest(request, enqueue));
             button("share", () -> share(false));
-            if (GrantSelection.supportsSelectionSharing() && com.intellij.openapi.actionSystem.ActionManager.getInstance()
-                    .getAction("CodePerch.Analysis.Grant") != null) button("share.ai", () -> share(true));
-            if (session.shared.hasGrants()) button("share.stop", () -> { session.shared.revoke(); session.requestWaits.changed(); buttons(); });
+            if (GrantSelection.supportsSelectionSharing()
+                    && com.intellij
+                                    .openapi
+                                    .actionSystem
+                                    .ActionManager
+                                    .getInstance()
+                                    .getAction("CodePerch.Analysis.Grant")
+                            != null) button("share.ai", () -> share(true));
+            if (session.shared.hasGrants())
+                button(
+                        "share.stop",
+                        () -> {
+                            session.shared.revoke();
+                            session.requestWaits.changed();
+                            buttons();
+                        });
         }
         button("import", this::importFile);
-        commandScroll.setPreferredSize(new Dimension(160, Math.min(JBUI.scale(230), commands.getPreferredSize().height + 2)));
+        commandScroll.setPreferredSize(
+                new Dimension(
+                        160, Math.min(JBUI.scale(230), commands.getPreferredSize().height + 2)));
         commands.revalidate();
         revalidate();
         commands.repaint();
@@ -243,93 +384,139 @@ final class AnalysisPanel extends JPanel {
     }
 
     private ReviewStore.Request activeRequest() {
-        return requests.stream().filter(r -> r.questionId().equals(activeQuestion)).findFirst().orElse(null);
+        return requests.stream()
+                .filter(r -> r.questionId().equals(activeQuestion))
+                .findFirst()
+                .orElse(null);
     }
 
     private void changeRequest(ReviewStore.Request request, boolean enqueue) {
         var item = review;
         String question = activeQuestion;
         String expected = request == null ? null : request.requestId();
-        session.work(() -> session.store().changeRequest(item.analysisId(), item.revision(), question, expected, enqueue), saved -> {
-            session.requestWaits.changed();
-            if (review == item && !project.isDisposed()) loadSelection();
-        });
+        session.work(
+                () ->
+                        session.store()
+                                .changeRequest(
+                                        item.analysisId(),
+                                        item.revision(),
+                                        question,
+                                        expected,
+                                        enqueue),
+                saved -> {
+                    session.requestWaits.changed();
+                    if (review == item && !project.isDisposed()) loadSelection();
+                });
     }
 
     private void navigate() {
         var item = review;
         String question = activeQuestion;
         var a = item.anchorFor(question);
-        java.util.function.BooleanSupplier current = () -> review == item && question.equals(activeQuestion);
+        java.util.function.BooleanSupplier current =
+                () -> review == item && question.equals(activeQuestion);
         if (a.diff() != null) {
             HistoricalDiff.open(project, session, a, current);
             return;
         }
         if ("DOCUMENT_SNAPSHOT".equals(a.type())) {
-            session.work(() -> {
-                try {
-                    return session.store().version(a.sha256());
-                } catch (IOException missing) {
-                    if ("MISSING_DIFF_VERSION".equals(missing.getMessage())) return null;
-                    throw missing;
-                }
-            }, body -> {
-                if (!current.getAsBoolean()) return;
-                if (body == null) navigateLive(a, current);
-                else {
-                    var type = com.intellij.openapi.fileTypes.FileTypeManager.getInstance().getFileTypeByFileName(a.path());
-                    String name = Path.of(a.path()).getFileName().toString();
-                    var frozen = new com.intellij.testFramework.LightVirtualFile(msg("snapshot.name", name, a.sha256().substring(0, 12)), type, body);
-                    frozen.setWritable(false);
-                    openRange(frozen, a);
-                }
-            });
+            session.work(
+                    () -> {
+                        try {
+                            return session.store().version(a.sha256());
+                        } catch (IOException missing) {
+                            if ("MISSING_DIFF_VERSION".equals(missing.getMessage())) return null;
+                            throw missing;
+                        }
+                    },
+                    body -> {
+                        if (!current.getAsBoolean()) return;
+                        if (body == null) navigateLive(a, current);
+                        else {
+                            var type =
+                                    com.intellij
+                                            .openapi
+                                            .fileTypes
+                                            .FileTypeManager
+                                            .getInstance()
+                                            .getFileTypeByFileName(a.path());
+                            String name = Path.of(a.path()).getFileName().toString();
+                            var frozen =
+                                    new com.intellij.testFramework.LightVirtualFile(
+                                            msg("snapshot.name", name, a.sha256().substring(0, 12)),
+                                            type,
+                                            body);
+                            frozen.setWritable(false);
+                            openRange(frozen, a);
+                        }
+                    });
             return;
         }
         navigateLive(a, current);
     }
 
     private void navigateLive(Review.Anchor a, java.util.function.BooleanSupplier current) {
-        session.work(() -> {
-            if (a.library() != null) return LibrarySource.resolve(project, a);
-            Path path;
-            try {
-                path = a.source().resolve(session.root());
-            } catch (NoSuchFileException absent) {
-                throw new IOException("DOCUMENT_SNAPSHOT".equals(a.type()) ? "MISSING_DOCUMENT_SNAPSHOT" : "MISSING_SOURCE");
-            }
-            if (Files.size(path) > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
-            var file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
-            if (file == null) throw new IOException("MISSING_SOURCE");
-            if ("DISK_BYTES".equals(a.contentBasis())) {
-                try (var in = Files.newInputStream(path)) {
-                    byte[] data = in.readNBytes(SourceAnchor.MAX_BYTES + 1);
-                    if (data.length > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
-                    var sha = java.security.MessageDigest.getInstance("SHA-256").digest(data);
-                    if (!a.sha256().equals(java.util.HexFormat.of().formatHex(sha))) throw new IOException("SOURCE_DRIFT");
-                }
-            }
-            return file;
-        }, file -> {
-            if (!current.getAsBoolean()) return;
-            var manager = FileDocumentManager.getInstance();
-            var doc = manager.getDocument(file);
-            if (doc == null || doc.getTextLength() > SourceAnchor.MAX_BYTES || a.toLine() > doc.getLineCount()
-                    || ("DISK_BYTES".equals(a.contentBasis()) && manager.isDocumentUnsaved(doc))) {
-                Messages.showInfoMessage(project, msg("drift"), "CodePerch");
-                return;
-            }
-            var frozen = doc.getImmutableCharSequence();
-            long stamp = doc.getModificationStamp(), fileStamp = file.getModificationStamp();
-            session.work(() -> !"DOCUMENT_UTF8".equals(a.contentBasis()) || a.sha256().equals(SourceAnchor.digest(frozen.toString())), matches -> {
-                if (!current.getAsBoolean()) return;
-                if (!matches || !file.isValid() || doc.getModificationStamp() != stamp || file.getModificationStamp() != fileStamp) {
-                    Messages.showInfoMessage(project, msg("drift"), "CodePerch");
-                    return;
-                }
-                openRange(file, a);
-            });
-        });
+        session.work(
+                () -> {
+                    if (a.library() != null) return LibrarySource.resolve(project, a);
+                    Path path;
+                    try {
+                        path = a.source().resolve(session.root());
+                    } catch (NoSuchFileException absent) {
+                        throw new IOException(
+                                "DOCUMENT_SNAPSHOT".equals(a.type())
+                                        ? "MISSING_DOCUMENT_SNAPSHOT"
+                                        : "MISSING_SOURCE");
+                    }
+                    if (Files.size(path) > SourceAnchor.MAX_BYTES)
+                        throw new IOException("LIMIT_EXCEEDED");
+                    var file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
+                    if (file == null) throw new IOException("MISSING_SOURCE");
+                    if ("DISK_BYTES".equals(a.contentBasis())) {
+                        try (var in = Files.newInputStream(path)) {
+                            byte[] data = in.readNBytes(SourceAnchor.MAX_BYTES + 1);
+                            if (data.length > SourceAnchor.MAX_BYTES)
+                                throw new IOException("LIMIT_EXCEEDED");
+                            var sha =
+                                    java.security.MessageDigest.getInstance("SHA-256").digest(data);
+                            if (!a.sha256().equals(java.util.HexFormat.of().formatHex(sha)))
+                                throw new IOException("SOURCE_DRIFT");
+                        }
+                    }
+                    return file;
+                },
+                file -> {
+                    if (!current.getAsBoolean()) return;
+                    var manager = FileDocumentManager.getInstance();
+                    var doc = manager.getDocument(file);
+                    if (doc == null
+                            || doc.getTextLength() > SourceAnchor.MAX_BYTES
+                            || a.toLine() > doc.getLineCount()
+                            || ("DISK_BYTES".equals(a.contentBasis())
+                                    && manager.isDocumentUnsaved(doc))) {
+                        Messages.showInfoMessage(project, msg("drift"), "CodePerch");
+                        return;
+                    }
+                    var frozen = doc.getImmutableCharSequence();
+                    long stamp = doc.getModificationStamp(),
+                            fileStamp = file.getModificationStamp();
+                    session.work(
+                            () ->
+                                    !"DOCUMENT_UTF8".equals(a.contentBasis())
+                                            || a.sha256()
+                                                    .equals(SourceAnchor.digest(frozen.toString())),
+                            matches -> {
+                                if (!current.getAsBoolean()) return;
+                                if (!matches
+                                        || !file.isValid()
+                                        || doc.getModificationStamp() != stamp
+                                        || file.getModificationStamp() != fileStamp) {
+                                    Messages.showInfoMessage(project, msg("drift"), "CodePerch");
+                                    return;
+                                }
+                                openRange(file, a);
+                            });
+                });
     }
 
     private void openRange(com.intellij.openapi.vfs.VirtualFile file, Review.Anchor anchor) {
@@ -340,8 +527,11 @@ final class AnalysisPanel extends JPanel {
         }
         var target = new OpenFileDescriptor(project, file, anchor.fromLine() - 1, 0);
         var editor = FileEditorManager.getInstance(project).openTextEditor(target, true);
-        if (editor != null) editor.getSelectionModel().setSelection(doc.getLineStartOffset(anchor.fromLine() - 1),
-                doc.getLineEndOffset(anchor.toLine() - 1));
+        if (editor != null)
+            editor.getSelectionModel()
+                    .setSelection(
+                            doc.getLineStartOffset(anchor.fromLine() - 1),
+                            doc.getLineEndOffset(anchor.toLine() - 1));
     }
 
     private void pin() {
@@ -349,11 +539,16 @@ final class AnalysisPanel extends JPanel {
         var note = Messages.showInputDialog(project, msg("pin.prompt"), msg("pin"), null);
         if (note == null || note.isBlank()) return;
         String question = activeQuestion;
-        session.work(() -> session.store().save(item.pin(question, note), item.revision(), ""), saved -> session.select(saved.analysisId()));
+        session.work(
+                () -> session.store().save(item.pin(question, note), item.revision(), ""),
+                saved -> session.select(saved.analysisId()));
     }
 
     private record Choice<T>(String title, T value) {
-        @Override public String toString() { return title; }
+        @Override
+        public String toString() {
+            return title;
+        }
     }
 
     private void follow() {
@@ -361,16 +556,36 @@ final class AnalysisPanel extends JPanel {
         String parent = activeQuestion;
         String text = Messages.showInputDialog(project, msg("follow.prompt"), msg("follow"), null);
         if (text == null || text.isBlank()) return;
-        session.work(() -> session.store().saveQuestion(item.follow(parent, text), item.revision(), ""), saved -> {
-            activeQuestion = saved.questions().getLast().id();
-            session.select(saved.analysisId());
-        });
+        session.work(
+                () -> session.store().saveQuestion(item.follow(parent, text), item.revision(), ""),
+                saved -> {
+                    activeQuestion = saved.questions().getLast().id();
+                    session.select(saved.analysisId());
+                });
     }
 
     private void chooseQuestion() {
-        var choices = review.questions().stream().map(q -> new Choice<>(
-                (q.parentId() == null ? msg("root.question") : msg("follow")) + " · " + q.text(), q.id())).toArray();
-        var selected = JOptionPane.showInputDialog(this, msg("questions"), "CodePerch", JOptionPane.PLAIN_MESSAGE, null, choices, null);
+        var choices =
+                review.questions().stream()
+                        .map(
+                                q ->
+                                        new Choice<>(
+                                                (q.parentId() == null
+                                                                ? msg("root.question")
+                                                                : msg("follow"))
+                                                        + " · "
+                                                        + q.text(),
+                                                q.id()))
+                        .toArray();
+        var selected =
+                JOptionPane.showInputDialog(
+                        this,
+                        msg("questions"),
+                        "CodePerch",
+                        JOptionPane.PLAIN_MESSAGE,
+                        null,
+                        choices,
+                        null);
         if (selected instanceof Choice<?> c) {
             activeQuestion = (String) c.value();
             render();
@@ -379,57 +594,128 @@ final class AnalysisPanel extends JPanel {
 
     private void assess() {
         var item = review;
-        var replaced = item.findings().stream().map(Review.Finding::supersedes).collect(java.util.stream.Collectors.toSet());
-        var choices = item.findings().stream().filter(f -> f.questionId().equals(activeQuestion) && !replaced.contains(f.id()))
-                .map(f -> new Choice<>(findingText(f).replace('\n', ' '), f.id())).toArray();
-        var selected = choices.length == 1 ? choices[0] : JOptionPane.showInputDialog(this, msg("assess"), "CodePerch", JOptionPane.PLAIN_MESSAGE, null, choices, null);
+        var replaced =
+                item.findings().stream()
+                        .map(Review.Finding::supersedes)
+                        .collect(java.util.stream.Collectors.toSet());
+        var choices =
+                item.findings().stream()
+                        .filter(
+                                f ->
+                                        f.questionId().equals(activeQuestion)
+                                                && !replaced.contains(f.id()))
+                        .map(f -> new Choice<>(findingText(f).replace('\n', ' '), f.id()))
+                        .toArray();
+        var selected =
+                choices.length == 1
+                        ? choices[0]
+                        : JOptionPane.showInputDialog(
+                                this,
+                                msg("assess"),
+                                "CodePerch",
+                                JOptionPane.PLAIN_MESSAGE,
+                                null,
+                                choices,
+                                null);
         if (!(selected instanceof Choice<?> choice)) return;
-        String[] states = {msg("review.ACCEPTED"), msg("review.QUESTIONED"), msg("review.RECHECKED"), msg("cancel")};
-        int result = JOptionPane.showOptionDialog(this, choice.title(), msg("assess"), JOptionPane.DEFAULT_OPTION,
-                JOptionPane.PLAIN_MESSAGE, null, states, states[3]);
-        String state = switch (result) {
-            case 0 -> "ACCEPTED";
-            case 1 -> "QUESTIONED";
-            case 2 -> "RECHECKED";
-            default -> null;
+        String[] states = {
+            msg("review.ACCEPTED"), msg("review.QUESTIONED"), msg("review.RECHECKED"), msg("cancel")
         };
+        int result =
+                JOptionPane.showOptionDialog(
+                        this,
+                        choice.title(),
+                        msg("assess"),
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.PLAIN_MESSAGE,
+                        null,
+                        states,
+                        states[3]);
+        String state =
+                switch (result) {
+                    case 0 -> "ACCEPTED";
+                    case 1 -> "QUESTIONED";
+                    case 2 -> "RECHECKED";
+                    default -> null;
+                };
         if (state == null) return;
-        String reason = Messages.showInputDialog(project, msg("review.prompt"), states[result], null);
+        String reason =
+                Messages.showInputDialog(project, msg("review.prompt"), states[result], null);
         if (reason == null || reason.isBlank()) return;
-        session.work(() -> session.store().save(item.assess((String) choice.value(), state, reason), item.revision(), ""),
+        session.work(
+                () ->
+                        session.store()
+                                .save(
+                                        item.assess((String) choice.value(), state, reason),
+                                        item.revision(),
+                                        ""),
                 saved -> session.select(saved.analysisId()));
     }
 
     private void history() {
         var item = review;
-        session.work(() -> session.store().history(item.analysisId()), versions -> {
-            if (review != item) return;
-            var choices = versions.stream().map(v -> new Choice<>(msg("revision", v.revision()), v)).toArray();
-            var selected = JOptionPane.showInputDialog(this, msg("history"), "CodePerch", JOptionPane.PLAIN_MESSAGE, null, choices, null);
-            if (!(selected instanceof Choice<?> c)) return;
-            var version = (Review) c.value();
-            var text = new StringBuilder();
-            for (var q : version.questions()) {
-                text.append(q.text()).append("\n");
-                for (var f : version.findings()) if (q.id().equals(f.questionId())) text.append(findingText(f)).append("\n");
-                text.append("\n");
-            }
-            var output = new JTextArea(text.toString(), 15, 55);
-            output.setEditable(false);
-            JOptionPane.showMessageDialog(this, new JBScrollPane(output), c.title(), JOptionPane.PLAIN_MESSAGE);
-        });
+        session.work(
+                () -> session.store().history(item.analysisId()),
+                versions -> {
+                    if (review != item) return;
+                    var choices =
+                            versions.stream()
+                                    .map(v -> new Choice<>(msg("revision", v.revision()), v))
+                                    .toArray();
+                    var selected =
+                            JOptionPane.showInputDialog(
+                                    this,
+                                    msg("history"),
+                                    "CodePerch",
+                                    JOptionPane.PLAIN_MESSAGE,
+                                    null,
+                                    choices,
+                                    null);
+                    if (!(selected instanceof Choice<?> c)) return;
+                    var version = (Review) c.value();
+                    var text = new StringBuilder();
+                    for (var q : version.questions()) {
+                        text.append(q.text()).append("\n");
+                        for (var f : version.findings())
+                            if (q.id().equals(f.questionId()))
+                                text.append(findingText(f)).append("\n");
+                        text.append("\n");
+                    }
+                    var output = new JTextArea(text.toString(), 15, 55);
+                    output.setEditable(false);
+                    JOptionPane.showMessageDialog(
+                            this, new JBScrollPane(output), c.title(), JOptionPane.PLAIN_MESSAGE);
+                });
     }
 
     private void importFile() {
         var chooser = new JFileChooser();
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
         Path path = chooser.getSelectedFile().toPath();
-        session.work(() -> ReviewFile.read(path), incoming -> {
-            var a = incoming.anchors().getFirst();
-            String prompt = msg("bind", a.root(), a.path(), a.fromLine(), a.toLine(), incoming.revision());
-            if (Messages.showOkCancelDialog(project, prompt, msg("import"), msg("import"), msg("cancel"), null) != Messages.OK) return;
-            session.work(() -> session.store().save(incoming, 0, ""), saved -> session.select(saved.analysisId()));
-        });
+        session.work(
+                () -> ReviewFile.read(path),
+                incoming -> {
+                    var a = incoming.anchors().getFirst();
+                    String prompt =
+                            msg(
+                                    "bind",
+                                    a.root(),
+                                    a.path(),
+                                    a.fromLine(),
+                                    a.toLine(),
+                                    incoming.revision());
+                    if (Messages.showOkCancelDialog(
+                                    project,
+                                    prompt,
+                                    msg("import"),
+                                    msg("import"),
+                                    msg("cancel"),
+                                    null)
+                            != Messages.OK) return;
+                    session.work(
+                            () -> session.store().save(incoming, 0, ""),
+                            saved -> session.select(saved.analysisId()));
+                });
     }
 
     private void share(boolean toClient) {
@@ -439,63 +725,134 @@ final class AnalysisPanel extends JPanel {
         String title = msg(toClient ? "share.ai" : "share");
         var publicQuestions = new java.util.ArrayList<String>();
         for (int i = 0; i < item.questions().size(); i++) {
-            String text = Messages.showInputDialog(project, msg("share.question") + " (" + (i + 1) + "/" + item.questions().size() + ")",
-                    title, null, msg("share.default"), null);
+            String text =
+                    Messages.showInputDialog(
+                            project,
+                            msg("share.question")
+                                    + " ("
+                                    + (i + 1)
+                                    + "/"
+                                    + item.questions().size()
+                                    + ")",
+                            title,
+                            null,
+                            msg("share.default"),
+                            null);
             if (text == null || text.isBlank()) return;
             publicQuestions.add(text);
         }
         var summaries = new java.util.ArrayList<String>();
         for (int i = 0; i < item.findings().size(); i++) {
-            String note = Messages.showInputDialog(project, msg("share.finding", i + 1), title, null, msg("share.default.finding"), null);
+            String note =
+                    Messages.showInputDialog(
+                            project,
+                            msg("share.finding", i + 1),
+                            title,
+                            null,
+                            msg("share.default.finding"),
+                            null);
             if (note == null || note.isBlank()) return;
             summaries.add(note);
         }
         if (toClient) {
-            session.work(() -> SharedReviews.Preview.prepare(snapshot, publicQuestions, summaries), preview -> {
-                if (review != item) return;
-                var content = new StringBuilder(preview.json());
-                if (!preview.pending().isEmpty()) {
-                    content.append("\n\n").append(msg("request.preview"));
-                    for (var pending : preview.pending()) content.append("\n").append(pending.requestId())
-                            .append(" · ").append(pending.questionId());
-                }
-                var fields = new JTextArea(content.toString(), 16, 55);
-                fields.setEditable(false);
-                boolean offerReply = selectedRequest != null && preview.pending().stream()
-                        .anyMatch(r -> r.requestId().equals(selectedRequest.requestId()));
-                var prompt = new Object[]{msg("share.ai.scope"), new JBScrollPane(fields),
-                        offerReply ? new String[]{msg("reply.scope"), selectedRequest.requestId()} : ""};
-                String[] choices = offerReply
-                        ? new String[]{msg("share.ai.allow"), msg("reply.allow"), msg("cancel")}
-                        : new String[]{msg("share.ai.allow"), msg("cancel")};
-                int choice = JOptionPane.showOptionDialog(this, prompt, title, JOptionPane.DEFAULT_OPTION,
-                        JOptionPane.PLAIN_MESSAGE, null, choices, choices[choices.length - 1]);
-                if (choice == 0 || (offerReply && choice == 1)) {
-                    try {
-                        session.shared.allow(preview, choice == 1 ? selectedRequest.requestId() : null);
-                        session.requestWaits.changed();
-                        buttons();
-                    } catch (IOException limit) {
-                        Messages.showErrorDialog(project, msg("error", "LIMIT_EXCEEDED"), title);
-                    }
-                }
-            });
+            session.work(
+                    () -> SharedReviews.Preview.prepare(snapshot, publicQuestions, summaries),
+                    preview -> {
+                        if (review != item) return;
+                        var content = new StringBuilder(preview.json());
+                        if (!preview.pending().isEmpty()) {
+                            content.append("\n\n").append(msg("request.preview"));
+                            for (var pending : preview.pending())
+                                content.append("\n")
+                                        .append(pending.requestId())
+                                        .append(" · ")
+                                        .append(pending.questionId());
+                        }
+                        var fields = new JTextArea(content.toString(), 16, 55);
+                        fields.setEditable(false);
+                        boolean offerReply =
+                                selectedRequest != null
+                                        && preview.pending().stream()
+                                                .anyMatch(
+                                                        r ->
+                                                                r.requestId()
+                                                                        .equals(
+                                                                                selectedRequest
+                                                                                        .requestId()));
+                        var prompt =
+                                new Object[] {
+                                    msg("share.ai.scope"),
+                                    new JBScrollPane(fields),
+                                    offerReply
+                                            ? new String[] {
+                                                msg("reply.scope"), selectedRequest.requestId()
+                                            }
+                                            : ""
+                                };
+                        String[] choices =
+                                offerReply
+                                        ? new String[] {
+                                            msg("share.ai.allow"), msg("reply.allow"), msg("cancel")
+                                        }
+                                        : new String[] {msg("share.ai.allow"), msg("cancel")};
+                        int choice =
+                                JOptionPane.showOptionDialog(
+                                        this,
+                                        prompt,
+                                        title,
+                                        JOptionPane.DEFAULT_OPTION,
+                                        JOptionPane.PLAIN_MESSAGE,
+                                        null,
+                                        choices,
+                                        choices[choices.length - 1]);
+                        if (choice == 0 || (offerReply && choice == 1)) {
+                            try {
+                                session.shared.allow(
+                                        preview, choice == 1 ? selectedRequest.requestId() : null);
+                                session.requestWaits.changed();
+                                buttons();
+                            } catch (IOException limit) {
+                                Messages.showErrorDialog(
+                                        project, msg("error", "LIMIT_EXCEEDED"), title);
+                            }
+                        }
+                    });
             return;
         }
         var safe = item.share(publicQuestions, summaries);
-        session.work(() -> new String(ReviewFile.encode(safe), StandardCharsets.UTF_8), json -> {
-            var preview = new JTextArea(json, 20, 60);
-            preview.setEditable(false);
-            String[] formats = {"JSON", "Markdown", msg("cancel")};
-            int format = JOptionPane.showOptionDialog(this, new JBScrollPane(preview), msg("preview"), JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.PLAIN_MESSAGE, null, formats, formats[2]);
-            if (format < 0 || format == 2) return;
-            var chooser = new JFileChooser();
-            chooser.setSelectedFile(new java.io.File(item.analysisId() + (format == 0 ? ".codeperch-analysis.json" : ".md")));
-            if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
-            var path = chooser.getSelectedFile().toPath();
-            session.work(() -> Files.writeString(path, format == 0 ? json : ReviewMarkdown.render(safe), StandardOpenOption.CREATE_NEW), saved ->
-                    Messages.showInfoMessage(project, msg("exported"), "CodePerch"));
-        });
+        session.work(
+                () -> new String(ReviewFile.encode(safe), StandardCharsets.UTF_8),
+                json -> {
+                    var preview = new JTextArea(json, 20, 60);
+                    preview.setEditable(false);
+                    String[] formats = {"JSON", "Markdown", msg("cancel")};
+                    int format =
+                            JOptionPane.showOptionDialog(
+                                    this,
+                                    new JBScrollPane(preview),
+                                    msg("preview"),
+                                    JOptionPane.DEFAULT_OPTION,
+                                    JOptionPane.PLAIN_MESSAGE,
+                                    null,
+                                    formats,
+                                    formats[2]);
+                    if (format < 0 || format == 2) return;
+                    var chooser = new JFileChooser();
+                    chooser.setSelectedFile(
+                            new java.io.File(
+                                    item.analysisId()
+                                            + (format == 0 ? ".codeperch-analysis.json" : ".md")));
+                    if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+                    var path = chooser.getSelectedFile().toPath();
+                    session.work(
+                            () ->
+                                    Files.writeString(
+                                            path,
+                                            format == 0 ? json : ReviewMarkdown.render(safe),
+                                            StandardOpenOption.CREATE_NEW),
+                            saved ->
+                                    Messages.showInfoMessage(
+                                            project, msg("exported"), "CodePerch"));
+                });
     }
 }

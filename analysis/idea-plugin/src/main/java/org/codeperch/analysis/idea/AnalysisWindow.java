@@ -9,9 +9,12 @@ import org.jetbrains.annotations.NotNull;
 
 public final class AnalysisWindow implements ToolWindowFactory, DumbAware {
     static final String ID = "CodePerch Analysis";
-    static final DynamicBundle BUNDLE = new DynamicBundle(AnalysisWindow.class, "messages.CodePerch");
+    static final DynamicBundle BUNDLE =
+            new DynamicBundle(AnalysisWindow.class, "messages.CodePerch");
 
-    static String msg(String key, Object... args) { return BUNDLE.getMessage(key, args); }
+    static String msg(String key, Object... args) {
+        return BUNDLE.getMessage(key, args);
+    }
 
     @Override
     public void createToolWindowContent(@NotNull Project project, @NotNull ToolWindow window) {
@@ -19,9 +22,18 @@ public final class AnalysisWindow implements ToolWindowFactory, DumbAware {
         var panel = new AnalysisPanel(project, session);
         session.attach(panel);
         var manager = window.getContentManager();
-        manager.addContent(manager.getFactory().createContent(panel, BUNDLE.getMessage("window.tab"), false));
-        manager.addContent(manager.getFactory().createContent(new RecordingPanel(project), msg("recordings.tab"), false));
-        if (com.intellij.openapi.actionSystem.ActionManager.getInstance().getAction("CodePerch.Analysis.Method") != null) {
+        manager.addContent(
+                manager.getFactory().createContent(panel, BUNDLE.getMessage("window.tab"), false));
+        manager.addContent(
+                manager.getFactory()
+                        .createContent(new RecordingPanel(project), msg("recordings.tab"), false));
+        if (com.intellij
+                        .openapi
+                        .actionSystem
+                        .ActionManager
+                        .getInstance()
+                        .getAction("CodePerch.Analysis.Method")
+                != null) {
             var runs = new LocalRunsPanel(project, project.getService(LocalRunSession.class));
             manager.addContent(manager.getFactory().createContent(runs, msg("runs.tab"), false));
         }

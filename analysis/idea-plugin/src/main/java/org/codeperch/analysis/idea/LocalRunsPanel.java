@@ -1,13 +1,14 @@
 package org.codeperch.analysis.idea;
 
+import static org.codeperch.analysis.idea.AnalysisWindow.msg;
+
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
-import org.codeperch.analysis.core.RunLedger;
-import javax.swing.*;
 import java.awt.*;
 import java.time.Instant;
 import java.util.List;
-import static org.codeperch.analysis.idea.AnalysisWindow.msg;
+import javax.swing.*;
+import org.codeperch.analysis.core.RunLedger;
 
 final class LocalRunsPanel extends JPanel {
     private final LocalRunSession session;
@@ -27,10 +28,14 @@ final class LocalRunsPanel extends JPanel {
         var sources = new JCheckBox(msg("runs.fixtureSources"), session.observingFixtures());
         sources.setEnabled(observe.isSelected());
         sources.addActionListener(e -> session.setFixtureSources(sources.isSelected()));
-        observe.addActionListener(e -> {
-            sources.setEnabled(observe.isSelected());
-            if (!observe.isSelected()) { sources.setSelected(false); session.setFixtureSources(false); }
-        });
+        observe.addActionListener(
+                e -> {
+                    sources.setEnabled(observe.isSelected());
+                    if (!observe.isSelected()) {
+                        sources.setSelected(false);
+                        session.setFixtureSources(false);
+                    }
+                });
         top.add(sources);
         runs.getAccessibleContext().setAccessibleName(msg("runs.tab"));
         runs.addActionListener(e -> showSelection());
@@ -45,15 +50,19 @@ final class LocalRunsPanel extends JPanel {
         capture.addActionListener(e -> CaptureDebugFrame.capture(project));
         commands.add(capture);
         var previous = new JButton(msg("frame.history"));
-        previous.addActionListener(e -> {
-            int i = runs.getSelectedIndex();
-            if (i >= 0 && i < history.size()) {
-                var id = history.get(i).launch().runId();
-                session.frames(id, frames -> {
-                    if (id.toString().equals(runs.getSelectedItem())) showFrames(frames);
+        previous.addActionListener(
+                e -> {
+                    int i = runs.getSelectedIndex();
+                    if (i >= 0 && i < history.size()) {
+                        var id = history.get(i).launch().runId();
+                        session.frames(
+                                id,
+                                frames -> {
+                                    if (id.toString().equals(runs.getSelectedItem()))
+                                        showFrames(frames);
+                                });
+                    }
                 });
-            }
-        });
         commands.add(previous);
         add(commands, BorderLayout.SOUTH);
         session.attach(this::updated, detail::setText);
@@ -62,29 +71,67 @@ final class LocalRunsPanel extends JPanel {
     private void showFrames(List<org.codeperch.analysis.core.FrameSnapshot> frames) {
         var out = new StringBuilder();
         for (var f : frames) {
-            out.append(msg("frame.time", Instant.ofEpochMilli(f.capturedAt()).toString(), f.pauseId().toString())).append("\n")
-                    .append(f.owner()).append('.').append(f.method()).append(f.descriptor()).append("\n")
-                    .append(msg("frame.position", Long.toString(f.threadId()), Integer.toString(f.frameIndex()),
-                            Long.toString(f.loaderId()), Long.toString(f.codeIndex()))).append("\n");
-            if (f.sourceName() != null) out.append(f.sourceName()).append(' ').append(f.line()).append("\n");
-            if (f.exceptionType() != null) out.append(msg("frame.exception", f.exceptionType())).append("\n");
-            if (f.eventSuspendPolicy() != null) out.append(msg("frame.suspend." + f.eventSuspendPolicy())).append("\n");
-            if (f.contextSuspendPolicy() != null) out.append(msg("frame.context." + f.contextSuspendPolicy())).append("\n");
+            out.append(
+                            msg(
+                                    "frame.time",
+                                    Instant.ofEpochMilli(f.capturedAt()).toString(),
+                                    f.pauseId().toString()))
+                    .append("\n")
+                    .append(f.owner())
+                    .append('.')
+                    .append(f.method())
+                    .append(f.descriptor())
+                    .append("\n")
+                    .append(
+                            msg(
+                                    "frame.position",
+                                    Long.toString(f.threadId()),
+                                    Integer.toString(f.frameIndex()),
+                                    Long.toString(f.loaderId()),
+                                    Long.toString(f.codeIndex())))
+                    .append("\n");
+            if (f.sourceName() != null)
+                out.append(f.sourceName()).append(' ').append(f.line()).append("\n");
+            if (f.exceptionType() != null)
+                out.append(msg("frame.exception", f.exceptionType())).append("\n");
+            if (f.eventSuspendPolicy() != null)
+                out.append(msg("frame.suspend." + f.eventSuspendPolicy())).append("\n");
+            if (f.contextSuspendPolicy() != null)
+                out.append(msg("frame.context." + f.contextSuspendPolicy())).append("\n");
             if (f.exceptionSite() != null) {
                 var site = f.exceptionSite();
-                out.append(msg("frame.eventSite", site.owner(), site.method(), site.descriptor(),
-                        Integer.toString(site.line()), Long.toString(site.codeIndex()))).append("\n");
+                out.append(
+                                msg(
+                                        "frame.eventSite",
+                                        site.owner(),
+                                        site.method(),
+                                        site.descriptor(),
+                                        Integer.toString(site.line()),
+                                        Long.toString(site.codeIndex())))
+                        .append("\n");
             }
             out.append(msg("frame." + f.localsStatus())).append("\n");
-            f.numbers().forEach((name, value) -> out.append(name).append(" = ").append(value).append("\n"));
+            f.numbers()
+                    .forEach(
+                            (name, value) ->
+                                    out.append(name).append(" = ").append(value).append("\n"));
             if (f.definitions() == null) out.append(msg("frame.noQuery")).append("\n");
             else {
-                out.append(msg("frame.definitions", Integer.toString(f.definitions().items().size()),
-                        Integer.toString(f.definitions().reported()))).append("\n");
+                out.append(
+                                msg(
+                                        "frame.definitions",
+                                        Integer.toString(f.definitions().items().size()),
+                                        Integer.toString(f.definitions().reported())))
+                        .append("\n");
                 for (var d : f.definitions().items()) {
-                    out.append(msg("frame.definition", Long.toString(d.classObjectId()), Long.toString(d.loaderId()),
-                            msg(d.prepared() ? "frame.prepared" : "frame.unprepared")));
-                    if (d.classObjectId() == f.classObjectId()) out.append(" · ").append(msg("frame.selectedClass"));
+                    out.append(
+                            msg(
+                                    "frame.definition",
+                                    Long.toString(d.classObjectId()),
+                                    Long.toString(d.loaderId()),
+                                    msg(d.prepared() ? "frame.prepared" : "frame.unprepared")));
+                    if (d.classObjectId() == f.classObjectId())
+                        out.append(" · ").append(msg("frame.selectedClass"));
                     out.append("\n");
                 }
             }
@@ -93,32 +140,66 @@ final class LocalRunsPanel extends JPanel {
         var text = new JTextArea(frames.isEmpty() ? msg("frame.none") : out.toString(), 16, 64);
         text.setEditable(false);
         text.setCaretPosition(0);
-        JOptionPane.showMessageDialog(this, new JBScrollPane(text), msg("frame.history"), JOptionPane.PLAIN_MESSAGE);
+        JOptionPane.showMessageDialog(
+                this, new JBScrollPane(text), msg("frame.history"), JOptionPane.PLAIN_MESSAGE);
     }
 
     private void updated(List<RunLedger.Receipt> receipts) {
         var selected = runs.getSelectedItem();
         history = receipts;
-        runs.setModel(new DefaultComboBoxModel<>(receipts.stream().map(r -> r.launch().runId().toString()).toArray(String[]::new)));
-        if (selected != null && receipts.stream().anyMatch(r -> r.launch().runId().toString().equals(selected))) runs.setSelectedItem(selected);
+        runs.setModel(
+                new DefaultComboBoxModel<>(
+                        receipts.stream()
+                                .map(r -> r.launch().runId().toString())
+                                .toArray(String[]::new)));
+        if (selected != null
+                && receipts.stream().anyMatch(r -> r.launch().runId().toString().equals(selected)))
+            runs.setSelectedItem(selected);
         showSelection();
     }
 
     private void showSelection() {
         long ticket = ++displayTicket;
         int i = runs.getSelectedIndex();
-        if (i < 0 || i >= history.size()) { detail.setText(msg("runs.empty")); return; }
+        if (i < 0 || i >= history.size()) {
+            detail.setText(msg("runs.empty"));
+            return;
+        }
         var receipt = history.get(i);
         var run = receipt.launch();
-        String ended = receipt.endedAt() == null ? msg("runs.noEnd") : msg("runs.ended", Instant.ofEpochMilli(receipt.endedAt()).toString(), receipt.exitCode().toString());
-        String receiptText = msg("runs.detail", run.module(), run.executor(), Integer.toString(receipt.generation()), Long.toString(run.executionId()),
-                Long.toString(run.pid()), Instant.ofEpochMilli(run.startedAt()).toString(), run.configKey()) + "\n" + ended;
+        String ended =
+                receipt.endedAt() == null
+                        ? msg("runs.noEnd")
+                        : msg(
+                                "runs.ended",
+                                Instant.ofEpochMilli(receipt.endedAt()).toString(),
+                                receipt.exitCode().toString());
+        String receiptText =
+                msg(
+                                "runs.detail",
+                                run.module(),
+                                run.executor(),
+                                Integer.toString(receipt.generation()),
+                                Long.toString(run.executionId()),
+                                Long.toString(run.pid()),
+                                Instant.ofEpochMilli(run.startedAt()).toString(),
+                                run.configKey())
+                        + "\n"
+                        + ended;
         detail.setText(receiptText);
-        session.frames(run.runId(), frames -> {
-            if (ticket != displayTicket) return;
-            detail.setText(receiptText + "\n\n" + (frames.isEmpty() ? msg("runs.noSource")
-                    : msg("frame.observed", Integer.toString(frames.size()))));
-            detail.setCaretPosition(0);
-        });
+        session.frames(
+                run.runId(),
+                frames -> {
+                    if (ticket != displayTicket) return;
+                    detail.setText(
+                            receiptText
+                                    + "\n\n"
+                                    + (frames.isEmpty()
+                                            ? msg("runs.noSource")
+                                            : msg(
+                                                    "frame.observed",
+                                                    Integer.toString(frames.size()))));
+                    detail.setCaretPosition(0);
+                });
     }
 }
