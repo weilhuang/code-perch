@@ -21,6 +21,8 @@ import java.util.UUID;
 public final class LocalJavaLaunches implements ExecutionListener {
     private static final Key<UUID> RUN = Key.create("codeperch.analysis.localRun");
 
+    static UUID runId(ProcessHandler handler) { return handler.getUserData(RUN); }
+
     @Override public void processStarted(@NotNull String executor, @NotNull ExecutionEnvironment env,
                                          @NotNull ProcessHandler handler) {
         var session = env.getProject().getServiceIfCreated(LocalRunSession.class);

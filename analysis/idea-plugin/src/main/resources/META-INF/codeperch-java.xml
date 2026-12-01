@@ -3,6 +3,9 @@
         <listener class="org.codeperch.analysis.idea.LocalJavaLaunches" topic="com.intellij.execution.ExecutionListener"/>
     </projectListeners>
     <actions>
+        <action id="CodePerch.Analysis.DebugFrame" class="org.codeperch.analysis.idea.CaptureDebugFrame">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
         <action id="CodePerch.Analysis.Method" class="org.codeperch.analysis.idea.AnalyzeMethod">
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
         </action>

@@ -10,12 +10,15 @@ import java.util.List;
 import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
 final class LocalRunsPanel extends JPanel {
+    private final LocalRunSession session;
+    private long displayTicket;
     private final JComboBox<String> runs = new JComboBox<>();
     private final JTextArea detail = new JTextArea();
     private List<RunLedger.Receipt> history = List.of();
 
-    LocalRunsPanel(LocalRunSession session) {
+    LocalRunsPanel(com.intellij.openapi.project.Project project, LocalRunSession session) {
         super(new BorderLayout(4, 4));
+        this.session = session;
         setBorder(JBUI.Borders.empty(8));
         var top = new JPanel(new GridLayout(0, 1, 2, 2));
         var observe = new JCheckBox(msg("runs.observe"), session.observing());
@@ -29,7 +32,42 @@ final class LocalRunsPanel extends JPanel {
         detail.setLineWrap(true);
         detail.setWrapStyleWord(true);
         add(new JBScrollPane(detail), BorderLayout.CENTER);
+        var commands = new JPanel(new GridLayout(0, 1, 2, 2));
+        var capture = new JButton(msg("frame.capture"));
+        capture.addActionListener(e -> CaptureDebugFrame.capture(project));
+        commands.add(capture);
+        var previous = new JButton(msg("frame.history"));
+        previous.addActionListener(e -> {
+            int i = runs.getSelectedIndex();
+            if (i >= 0 && i < history.size()) {
+                var id = history.get(i).launch().runId();
+                session.frames(id, frames -> {
+                    if (id.toString().equals(runs.getSelectedItem())) showFrames(frames);
+                });
+            }
+        });
+        commands.add(previous);
+        add(commands, BorderLayout.SOUTH);
         session.attach(this::updated, detail::setText);
+    }
+
+    private void showFrames(List<org.codeperch.analysis.core.FrameSnapshot> frames) {
+        var out = new StringBuilder();
+        for (var f : frames) {
+            out.append(msg("frame.time", Instant.ofEpochMilli(f.capturedAt()).toString(), f.pauseId().toString())).append("\n")
+                    .append(f.owner()).append('.').append(f.method()).append(f.descriptor()).append("\n")
+                    .append(msg("frame.position", Long.toString(f.threadId()), Integer.toString(f.frameIndex()),
+                            Long.toString(f.loaderId()), Long.toString(f.codeIndex()))).append("\n");
+            if (f.sourceName() != null) out.append(f.sourceName()).append(' ').append(f.line()).append("\n");
+            if (f.exceptionType() != null) out.append(msg("frame.exception", f.exceptionType())).append("\n");
+            out.append(msg("frame." + f.localsStatus())).append("\n");
+            f.numbers().forEach((name, value) -> out.append(name).append(" = ").append(value).append("\n"));
+            out.append("\n");
+        }
+        var text = new JTextArea(frames.isEmpty() ? msg("frame.none") : out.toString(), 16, 64);
+        text.setEditable(false);
+        text.setCaretPosition(0);
+        JOptionPane.showMessageDialog(this, new JBScrollPane(text), msg("frame.history"), JOptionPane.PLAIN_MESSAGE);
     }
 
     private void updated(List<RunLedger.Receipt> receipts) {
@@ -41,13 +79,20 @@ final class LocalRunsPanel extends JPanel {
     }
 
     private void showSelection() {
+        long ticket = ++displayTicket;
         int i = runs.getSelectedIndex();
         if (i < 0 || i >= history.size()) { detail.setText(msg("runs.empty")); return; }
         var receipt = history.get(i);
         var run = receipt.launch();
         String ended = receipt.endedAt() == null ? msg("runs.noEnd") : msg("runs.ended", Instant.ofEpochMilli(receipt.endedAt()).toString(), receipt.exitCode().toString());
-        detail.setText(msg("runs.detail", run.module(), run.executor(), Integer.toString(receipt.generation()), Long.toString(run.executionId()),
-                Long.toString(run.pid()), Instant.ofEpochMilli(run.startedAt()).toString(), run.configKey()) + "\n" + ended + "\n\n" + msg("runs.noSource"));
-        detail.setCaretPosition(0);
+        String receiptText = msg("runs.detail", run.module(), run.executor(), Integer.toString(receipt.generation()), Long.toString(run.executionId()),
+                Long.toString(run.pid()), Instant.ofEpochMilli(run.startedAt()).toString(), run.configKey()) + "\n" + ended;
+        detail.setText(receiptText);
+        session.frames(run.runId(), frames -> {
+            if (ticket != displayTicket) return;
+            detail.setText(receiptText + "\n\n" + (frames.isEmpty() ? msg("runs.noSource")
+                    : msg("frame.observed", Integer.toString(frames.size()))));
+            detail.setCaretPosition(0);
+        });
     }
 }

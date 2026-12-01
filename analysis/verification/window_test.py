@@ -57,6 +57,9 @@ if scenario == "selection-performance":
 if scenario == "document":
     import document_test
     document_test.prepare(config)
+if scenario == "frame":
+    import frame_test
+    frame_test.prepare(project, config)
 if scenario == "local-run":
     import local_run_test
     local_run_test.prepare(project, config)
@@ -268,6 +271,13 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             document_test.reopen(project, run, xdo, screen, wait_for)
             record["document"]["reopenedReadOnly"] = True
+        if scenario == "frame":
+            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("Local Java runs")
+            frame_test.reopen(run, xdo, screen, wait_for, record["frame"])
+            record["frame"]["historicalAfterRestart"] = True
         if scenario == "local-run":
             record["localRuns"] = local_run_test.verify(project, run, xdo, screen, wait_for)
             stop_ide(process)

@@ -8,7 +8,9 @@ from selection_test import click_text
 
 def install(archive, plugins, run, xdo, screen, wait_for):
     assert list(plugins.iterdir()) == []
+    last_open = 0.
     def open_settings():
+        nonlocal last_open
         current = screen()
         if "Islands Theme" in current or "Quick Tour" in current:
             xdo("mousemove", "720", "650", "click", "1")
@@ -18,13 +20,15 @@ def install(archive, plugins, run, xdo, screen, wait_for):
             return False
         if "Appearance" in current or "Keymap" in current:
             return click_text(run, xdo, "Plugins", max_x=450, whole_line=True)
-        if "Settings" in current and click_text(run, xdo, "Settings", max_x=270):
-            time.sleep(2)
+        if "Recent Projects" in current or "File Properties" in current:
+            if click_text(run, xdo, "Settings", max_x=270):
+                last_open = time.monotonic()
             return False
-        xdo("key", "ctrl+alt+s")
-        time.sleep(1)
+        if time.monotonic() - last_open > 8:
+            xdo("mousemove", "42", "37", "click", "1")
+            last_open = time.monotonic()
         return False
-    wait_for(open_settings, 65, "Plugins settings missing")
+    wait_for(open_settings, 90, "Plugins settings missing")
     def plugin_page():
         current = screen().lower()
         return "type / to see options" in current or "marketplace" in current or "bundled" in current

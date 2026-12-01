@@ -19,6 +19,7 @@ import java.util.function.Consumer;
 public final class LocalRunSession implements Disposable {
     private final Project project;
     private final ExecutorService worker = AppExecutorUtil.createBoundedApplicationPoolExecutor("CodePerch local launches", 1);
+    private final java.util.WeakHashMap<Object, UUID> pauses = new java.util.WeakHashMap<>();
     private volatile boolean observing;
     private volatile Consumer<List<RunLedger.Receipt>> view;
     private volatile Consumer<String> problem;
@@ -36,6 +37,27 @@ public final class LocalRunSession implements Disposable {
     void start(RunLedger.Launch launch) { change(store -> store.start(launch)); }
     void end(UUID id, long when, int code) { change(store -> store.end(id, when, code)); }
     void refresh() { change(store -> {}); }
+
+    synchronized UUID pauseId(Object context) {
+        return pauses.computeIfAbsent(context, ignored -> UUID.randomUUID());
+    }
+
+    void saveFrame(org.codeperch.analysis.core.FrameSnapshot frame) { change(store -> store.saveFrame(frame)); }
+
+    synchronized void frames(UUID runId, Consumer<List<org.codeperch.analysis.core.FrameSnapshot>> callback) {
+        String base = project.getBasePath();
+        if (base == null || worker.isShutdown()) return;
+        worker.execute(() -> {
+            try {
+                var store = new RunLedger(Path.of(PathManager.getConfigPath()), Path.of(base));
+                var frames = store.frames(runId);
+                ApplicationManager.getApplication().invokeLater(() -> { if (!project.isDisposed()) callback.accept(frames); });
+            } catch (IOException failed) {
+                ApplicationManager.getApplication().invokeLater(() -> { if (!project.isDisposed() && problem != null)
+                    problem.accept(AnalysisWindow.msg("error", "LOCAL_FRAME_UNAVAILABLE")); });
+            }
+        });
+    }
 
     private interface Update { void run(RunLedger store) throws IOException; }
 

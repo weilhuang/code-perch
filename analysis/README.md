@@ -145,3 +145,9 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 在 CodePerch 窗口切到“本机 Java 运行”，勾选“在本次项目会话中记录本机 Java 启动”，然后用 IDEA 的 Run 或 Debug 启动本机 Java Application 配置。每次启动都有独立的 runId、IDE 执行 ID 和按配置递增的代次。PID、启动和实际观察到的退出时刻仅用于辨认。切换下拉项可以查看先前的启动；关闭项目后记录保留，下一次是否继续记录由用户选择。
 
 当前适配范围是 IDEA 默认本机目标直接启动的 Java 可执行文件。Gradle、容器、远程目标及启动器生成的子 JVM 均未纳入。每份回执只反映该进程的生命周期。配置以摘要标识，参数、环境变量和命令行均未读取或保存。运行列表留在本项目的本机存储中。实现入口依据 JetBrains 的[运行与执行 API](https://plugins.jetbrains.com/docs/intellij/execution.html)。
+
+## 捕获手动选定的 Java 帧（0.1.14）
+
+先在“本机 Java 运行”启用记录，用 IDEA Debug 启动本机 Java Application。在断点处从原生 Debug 窗口选择帧，再使用 **Tools → 用 CodePerch 捕获所选 Java 帧** 或运行面板里的同名按钮。确认后将该帧与 runId、暂停代次、线程、帧序号、类加载器、类对象 ID、方法签名、字节码偏移和可取得的源位置一并保存。
+
+当前字段范围限定为整型的 `affected`、`affectedRows` 和 `rowsAffected`。缺少局部变量表时仍保留方法及位置。插件没有求值表达式、调用 getter 或读取对象正文的入口。用户恢复执行后可在对应运行的“已保存的帧快照”中复核捕获时的内容。该视图只在本机显示；记录的行号来自运行字节码的调试信息，尚未核对源码构建映射。[JDI StackFrame](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/StackFrame.html)

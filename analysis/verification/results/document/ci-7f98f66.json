@@ -1,0 +1,197 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "7f98f663a3b3c6b34f6a3b8fcb101e379efdfad8",
+  "tree": "b38d8b2adc649945fe8b5dd6e088ec8e64c75d1d",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46646740782",
+  "conclusion": "success",
+  "artifactId": 15488206186,
+  "originalFilename": "CodePerch-Analysis-0.1.12.zip",
+  "filename": "CodePerch-Analysis-0.1.12-CI-7f98f66.zip",
+  "bytes": 2325434,
+  "sha256": "c0c57b268bd7b59d8b6f8cc09c27a21ea6b240b5e907a4129f608a31ee9c6200",
+  "libraryId": "libfile_f8817b5462d88191bf52d6d2143ee754",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 31,
+    "orderFixture": 3,
+    "llmClient": 4
+  },
+  "checks": {
+    "newerDisk": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "c0c57b268bd7b59d8b6f8cc09c27a21ea6b240b5e907a4129f608a31ee9c6200",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.12-CI-7f98f66.zip",
+        "bytes": 2325434,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "minimumRealIDE": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "c0c57b268bd7b59d8b6f8cc09c27a21ea6b240b5e907a4129f608a31ee9c6200",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "document": {
+        "documentSha256": "23444f95b14c7a75acbcdf1b17eeec736cdca5542923931bdec0023da3a74c72",
+        "previousDiskSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+        "lines": [
+          5,
+          5
+        ],
+        "unsavedAtCapture": true,
+        "reopenedReadOnly": true
+      }
+    },
+    "staticPerformance": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "c0c57b268bd7b59d8b6f8cc09c27a21ea6b240b5e907a4129f608a31ee9c6200",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "performance": {
+        "index": {
+          "javaFiles": 10001,
+          "indexStart": "2026-12-01T12:35:58.671118024Z",
+          "indexEnd": "2026-12-01T12:36:03.924832319Z"
+        },
+        "warmups": 6,
+        "samples": [
+          {
+            "feedbackMs": 122.46,
+            "contextMs": 103.1
+          },
+          {
+            "feedbackMs": 54.95,
+            "contextMs": 111.37
+          },
+          {
+            "feedbackMs": 57.86,
+            "contextMs": 105.03
+          },
+          {
+            "feedbackMs": 74.83,
+            "contextMs": 75.86
+          },
+          {
+            "feedbackMs": 43.26,
+            "contextMs": 71.38
+          },
+          {
+            "feedbackMs": 68.89,
+            "contextMs": 80.89
+          },
+          {
+            "feedbackMs": 55.75,
+            "contextMs": 73.8
+          },
+          {
+            "feedbackMs": 118.93,
+            "contextMs": 92.56
+          },
+          {
+            "feedbackMs": 52.13,
+            "contextMs": 67.98
+          },
+          {
+            "feedbackMs": 54.76,
+            "contextMs": 110.09
+          },
+          {
+            "feedbackMs": 63.09,
+            "contextMs": 74.68
+          },
+          {
+            "feedbackMs": 89.81,
+            "contextMs": 102.4
+          },
+          {
+            "feedbackMs": 152.69,
+            "contextMs": 80.97
+          },
+          {
+            "feedbackMs": 77.79,
+            "contextMs": 94.73
+          },
+          {
+            "feedbackMs": 39.24,
+            "contextMs": 79.05
+          },
+          {
+            "feedbackMs": 63.97,
+            "contextMs": 65.03
+          },
+          {
+            "feedbackMs": 94.62,
+            "contextMs": 76.33
+          },
+          {
+            "feedbackMs": 54.22,
+            "contextMs": 87.89
+          },
+          {
+            "feedbackMs": 43.18,
+            "contextMs": 118.24
+          },
+          {
+            "feedbackMs": 42.02,
+            "contextMs": 65.09
+          },
+          {
+            "feedbackMs": 57.56,
+            "contextMs": 84.06
+          },
+          {
+            "feedbackMs": 42.68,
+            "contextMs": 473.04
+          },
+          {
+            "feedbackMs": 29.17,
+            "contextMs": 73.06
+          },
+          {
+            "feedbackMs": 30.57,
+            "contextMs": 90.06
+          },
+          {
+            "feedbackMs": 49.67,
+            "contextMs": 74.15
+          },
+          {
+            "feedbackMs": 357.63,
+            "contextMs": 82.61
+          },
+          {
+            "feedbackMs": 53.76,
+            "contextMs": 61.76
+          },
+          {
+            "feedbackMs": 48.72,
+            "contextMs": 89.7
+          },
+          {
+            "feedbackMs": 112.37,
+            "contextMs": 91.26
+          },
+          {
+            "feedbackMs": 34.32,
+            "contextMs": 69.1
+          }
+        ],
+        "discarded": 0,
+        "feedbackP95Ms": 152.69,
+        "contextP95Ms": 118.24,
+        "metStaticBudget": true,
+        "cpuQuota": "400000 100000",
+        "memoryLimitBytes": 17179869184
+      }
+    }
+  }
+}

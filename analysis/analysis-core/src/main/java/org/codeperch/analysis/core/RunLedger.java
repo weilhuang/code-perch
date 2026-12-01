@@ -74,8 +74,8 @@ public final class RunLedger {
         });
     }
 
-    private interface Change { Receipt run() throws IOException; }
-    private Receipt locked(Change change) throws IOException {
+    private interface Change<T> { T run() throws IOException; }
+    private <T> T locked(Change<T> change) throws IOException {
         Files.createDirectories(directory);
         try (var channel = FileChannel.open(directory.resolve("ledger.lock"), CREATE, WRITE);
              var lock = channel.lock()) {
@@ -85,17 +85,60 @@ public final class RunLedger {
         }
     }
 
+    public void saveFrame(FrameSnapshot snapshot) throws IOException {
+        locked(() -> {
+            var run = read(directory.resolve(snapshot.runId() + ".json"));
+            if (!"Debug".equals(run.launch.executor)) throw new IOException("UNBOUND_DEBUG_RUN");
+            Path frames = directory.resolve("frames").resolve(snapshot.runId().toString());
+            Files.createDirectories(frames);
+            Path file = frames.resolve(snapshot.id() + ".json");
+            if (Files.exists(file)) {
+                if (!snapshot.equals(readFrame(file, snapshot.runId()))) throw new IOException("FRAME_ID_CONFLICT");
+                return null;
+            }
+            byte[] json = ReviewFile.JSON.writeValueAsBytes(snapshot);
+            if (json.length > 16384) throw new IOException("LIMIT_EXCEEDED");
+            atomicWrite(frames, file, json);
+            return null;
+        });
+    }
+
+    public List<FrameSnapshot> frames(UUID runId) throws IOException {
+        Path dir = directory.resolve("frames").resolve(runId.toString());
+        if (!Files.isDirectory(dir)) return List.of();
+        var snapshots = new ArrayList<FrameSnapshot>();
+        try (var files = Files.newDirectoryStream(dir, "*.json")) {
+            for (var file : files) snapshots.add(readFrame(file, runId));
+        }
+        snapshots.sort(Comparator.comparingLong(FrameSnapshot::capturedAt).reversed());
+        return List.copyOf(snapshots);
+    }
+
+    private FrameSnapshot readFrame(Path file, UUID runId) throws IOException {
+        try (var input = Files.newInputStream(file)) {
+            var bytes = input.readNBytes(16385);
+            if (bytes.length > 16384) throw new IOException("LIMIT_EXCEEDED");
+            var frame = ReviewFile.JSON.readValue(bytes, FrameSnapshot.class);
+            if (!runId.equals(frame.runId()) || !file.getFileName().toString().equals(frame.id() + ".json"))
+                throw new IOException("INVALID_FRAME");
+            return frame;
+        }
+    }
+
     private Receipt write(Path file, Receipt value) throws IOException {
+        atomicWrite(directory, file, ReviewFile.JSON.writeValueAsBytes(value));
+        return value;
+    }
+
+    private static void atomicWrite(Path directory, Path file, byte[] json) throws IOException {
         Path tmp = Files.createTempFile(directory, "launch-", ".tmp");
         try {
-            byte[] json = ReviewFile.JSON.writeValueAsBytes(value);
             try (var channel = FileChannel.open(tmp, WRITE)) {
                 var data = java.nio.ByteBuffer.wrap(json);
                 while (data.hasRemaining()) channel.write(data);
                 channel.force(true);
             }
             Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            return value;
         } finally {
             Files.deleteIfExists(tmp);
         }

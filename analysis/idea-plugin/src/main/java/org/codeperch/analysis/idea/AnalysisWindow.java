@@ -21,7 +21,7 @@ public final class AnalysisWindow implements ToolWindowFactory, DumbAware {
         var manager = window.getContentManager();
         manager.addContent(manager.getFactory().createContent(panel, BUNDLE.getMessage("window.tab"), false));
         if (com.intellij.openapi.actionSystem.ActionManager.getInstance().getAction("CodePerch.Analysis.Method") != null) {
-            var runs = new LocalRunsPanel(project.getService(LocalRunSession.class));
+            var runs = new LocalRunsPanel(project, project.getService(LocalRunSession.class));
             manager.addContent(manager.getFactory().createContent(runs, msg("runs.tab"), false));
         }
     }

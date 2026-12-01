@@ -1,0 +1,52 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "089cdcebc7fb972f4fd89ab2c96b49848fd5510c2a953c95f521ae5041d96140",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "frame": {
+    "top": {
+      "id": "a5ef54ed-276f-42ca-bc79-9801a7721df5",
+      "runId": "b793553e-096f-4da5-a083-18ed5b21f70f",
+      "pauseId": "25071d82-aad9-4b1b-ba1d-ac34ff5ed24d",
+      "capturedAt": 1796129692673,
+      "threadId": 1,
+      "frameIndex": 0,
+      "owner": "demo.NoLocals",
+      "method": "pause",
+      "descriptor": "(I)I",
+      "classObjectId": 743,
+      "loaderId": 746,
+      "codeIndex": 0,
+      "sourceName": "NoLocals.java",
+      "line": 4,
+      "localsStatus": "NO_VARIABLE_TABLE",
+      "numbers": {},
+      "exceptionType": null
+    },
+    "selectedCaller": {
+      "id": "a030495f-4b66-42e8-abeb-8a79f4c88a71",
+      "runId": "b793553e-096f-4da5-a083-18ed5b21f70f",
+      "pauseId": "25071d82-aad9-4b1b-ba1d-ac34ff5ed24d",
+      "capturedAt": 1796129705972,
+      "threadId": 1,
+      "frameIndex": 1,
+      "owner": "demo.LocalRunFixture",
+      "method": "review",
+      "descriptor": "(I)I",
+      "classObjectId": 445,
+      "loaderId": 746,
+      "codeIndex": 7,
+      "sourceName": "LocalRunFixture.java",
+      "line": 11,
+      "localsStatus": "AVAILABLE",
+      "numbers": {
+        "affectedRows": 13
+      },
+      "exceptionType": null
+    },
+    "actualPid": 168759,
+    "afterResume": "unavailable",
+    "historicalAfterRestart": true
+  }
+}
