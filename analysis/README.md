@@ -191,3 +191,11 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 选中带固定发现的问题后，可以展开其引用依据，查看观测范围、完整性、时间和来源版本。用 Tab 与空格可打开依据对应的源码或运行对照。窄窗口中的动作会随键盘焦点滚动。
 
 在 IDEA Debug 的 Frames 列表选定一帧后，打开右键菜单，选择“用 CodePerch 捕获所选 Java 帧”。此入口要求当前项目已登记的本机 Debug 进程，并核对原生会话和帧。明确确认后才保存快照。
+
+## 在测试数据库中核对订单
+
+在 IDEA 打开本目录作为项目根，使用新的夹具输出目录。运行 `./gradlew :fixtures:order-telemetry:run --args="$PWD/build/codeperch-fixture"` 可生成带标记的 SQLite 文件。为保留已有数据，夹具要求 orders.sqlite 尚未存在。
+
+在 Database Tools 新建名为 `CodePerch training` 的 SQLite 数据源，驱动为 Xerial（org.sqlite.JDBC）。URL 使用 `jdbc:sqlite:`、本项目 `build/codeperch-fixture/orders.sqlite` 的完整 file URI 和 `?mode=ro`。回到 CodePerch 的“测试数据库”，点“绑定订单夹具”并核对会话范围。每次查询按 main.orders、training 租户和一个正整数订单号打开独立只读连接。可选列为 state、id。状态是查询时刻的独立观察；应用事务的结果由各自的运行证据表示。[JetBrains SQLite 数据源设置](https://www.jetbrains.com/help/idea/sqlite.html)
+
+夹具订单 1001 应为 PAID，1002 为 PENDING，1003 无行。点“在 Database 中打开已绑定数据源”可回到原生 Database 窗口中的对应数据源。查询结果仅在当前面板显示。运行 `-PreviewScenario=fixture-database` 与 `-PreviewScenario=database-unavailable` 可分别验收启用和禁用 Database Tools 的沙箱。

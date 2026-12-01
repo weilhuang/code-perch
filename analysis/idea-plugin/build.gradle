@@ -6,9 +6,11 @@ plugins {
 repositories { intellijPlatform { defaultRepositories() } }
 dependencies {
     implementation project(':analysis-core')
+    implementation 'org.xerial:sqlite-jdbc:3.54.1.0'
     intellijPlatform {
         bundledModule("intellij.platform.vcs.impl")
         bundledPlugin("com.intellij.java")
+        bundledPlugin("com.intellij.database")
         bundledPlugin("com.intellij.mcpServer")
         if (providers.gradleProperty('ideaHome').isPresent()) {
             local(providers.gradleProperty('ideaHome').get())

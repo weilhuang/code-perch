@@ -27,6 +27,12 @@ public final class AnalysisWindow implements ToolWindowFactory, DumbAware {
         manager.addContent(
                 manager.getFactory()
                         .createContent(new RecordingPanel(project), msg("recordings.tab"), false));
+        manager.addContent(
+                manager.getFactory()
+                        .createContent(
+                                new FixtureDatabasePanel(project, session),
+                                msg("database.tab"),
+                                false));
         if (com.intellij
                         .openapi
                         .actionSystem

@@ -1,0 +1,6 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceInterface="org.codeperch.analysis.idea.FixtureDatabaseAccess"
+                        serviceImplementation="org.codeperch.analysis.idea.NativeFixtureDatabase"/>
+    </extensions>
+</idea-plugin>

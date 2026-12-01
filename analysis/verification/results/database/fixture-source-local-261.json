@@ -1,0 +1,33 @@
+{
+  "withDatabaseTools": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "b2942a80fcbe056ab486bb5ada4fe3b6f293b8ae43879ca27e5b1dbfaece0043",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "database": {
+      "databaseToolsEnabled": true,
+      "nativeView": "Database > CodePerch training",
+      "fixture": "SQLite",
+      "first": "CodePerch training · main.orders\nTenant training · order 1001\nState PAID\nIndependent read at 2026-12-01T18:06:57.502007200Z · maximum 1 row",
+      "rollback": "CodePerch training · main.orders\nTenant training · order 1002\nState PENDING\nIndependent read at 2026-12-01T18:07:06.518186832Z · maximum 1 row",
+      "missing": "CodePerch training · main.orders\nTenant training · order 1003\nState No matching row\nIndependent read at 2026-12-01T18:07:15.042723511Z · maximum 1 row",
+      "timeout": "The independent read timed out. The last lookup returned no result.",
+      "permission": "The independent read-only connection was denied.",
+      "restored": "CodePerch training · main.orders\nTenant training · order 1001\nState PAID\nIndependent read at 2026-12-01T18:07:34.067766610Z · maximum 1 row",
+      "idProjection": "CodePerch training · main.orders\nTenant training · order 1001\nColumn id · 1001\nIndependent read at 2026-12-01T18:07:44.805891285Z · maximum 1 row",
+      "sensitiveColumnOutsideLogsAndPanel": true
+    }
+  },
+  "withoutDatabaseTools": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "b2942a80fcbe056ab486bb5ada4fe3b6f293b8ae43879ca27e5b1dbfaece0043",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "database": {
+      "databaseToolsEnabled": false,
+      "display": "Database Tools is unavailable"
+    }
+  }
+}

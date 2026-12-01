@@ -137,6 +137,7 @@ public final class OrderTelemetry {
                 recording.enable(StepEvent.class).withoutStackTrace();
                 recording.start();
                 try (var setup = app.createStatement()) {
+                    setup.execute("PRAGMA application_id=1129333576");
                     setup.execute("CREATE TABLE orders(tenant TEXT NOT NULL,id INTEGER NOT NULL,state TEXT NOT NULL,PRIMARY KEY(tenant,id))");
                     setup.execute("INSERT INTO orders VALUES('training',1001,'PENDING'),('training',1002,'PENDING'),('other',1001,'PENDING')");
                 }

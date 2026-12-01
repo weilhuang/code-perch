@@ -21,7 +21,7 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"frame-menu", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"fixture-database", "database-unavailable", "frame-menu", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -44,6 +44,9 @@ if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").
 if scenario in {"citation-details", "cited-presentation"}:
     import citation_test
     citation_test.prepare(config)
+if scenario in {"fixture-database", "database-unavailable"}:
+    import database_test
+    order_database = database_test.prepare(project, config, scenario == "database-unavailable")
 if scenario == "presentation":
     import presentation_test
     presentation_test.keymap(config)
@@ -250,6 +253,8 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario in {"fixture-database", "database-unavailable"}:
+            record["database"] = database_test.verify(order_database, run, xdo, screen, wait_for, scenario == "database-unavailable")
         if scenario == "selection-performance":
             record["performance"] = selection_performance_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario in {"citation-details", "cited-presentation"}:

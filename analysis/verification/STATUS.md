@@ -2,28 +2,28 @@
 
 下表按用例登记。一次通过只适用于明确列出的入口与反例。构建平台与安装记录见 results/M0；实际导出的 JSON 位于 examples。最低版和较新版的窗口安装分别使用干净的 Linux 配置。
 
-| 用例 | 已执行结果 | 仍需验收 |
+| 用例与需求 | 已核对的结果 | 后续范围 |
 |---|---|---|
-| T01 | Java 编辑器第 4–5 行右键发起；两版 IDEA 在 MCP 禁用时还从 long 重载发起并重启回到第 8–10 行。两版从接口 long 重载进入正确调用点及实现，原生 Back 两次回到同一光标 | 0.1.25 在 261 实测索引中离线保存第 5 行，恢复后补全声明并保留编辑焦点；外部改动的反例拒绝补全 |
-| T02 | 原生窗口从根问题固定发现，分叉追问，在分支固定并标记存疑（修订 1–5）。核对 parentId、questionId、supersedes。核心测试读回历史，拒绝循环、悬空引用和错误证据类型 | 0.1.10 实测存疑、复查理由及旧版窗口。0.1.11 已从原生 Diff 分叉到模块依赖源码；0.1.26 已在同一 Diff 问题中核对存疑、复查、旧修订及回到原行 |
-| T03 | IDEA 原生 Commit → Show Diff 右侧第 5 行发起问题，核对左侧 Git OID、两侧摘要和文本。切换分支并将条件改为 > 99 后，在原生历史 Diff 实际复制到 == 1 | 0.1.19 已核对嵌套仓库左侧与暂存区右侧；0.1.22 原包已核对两仓同路径及私有副本缺失。0.1.24 原包已从 Git 日志分别验收根提交、删除及重命名，见下方记录。已核对同一合并提交的两个父，以及暂存区对未保存编辑器。现已在 261 核对分叉分支和跳过中间提交的区间 |
-| T04 | 两个模块分别解析同名重载到 1.0 和 2.0 的 sources JAR；复制编辑器全文与独立源文件逐字比对，核对只存在于源码的标记和 SHA-256 | 0.1.11 已实测附源码 JAR 被替换时拒绝导航。0.1.20 已核对仅二进制库及不附源码的 JDK；0.1.22 实测已保存库行在同目录与 Gradle 缓存布局的恢复。0.1.23 原包在同一 multi-release JAR 上验证了 JDK 8 与 21 的实际运行及源码分派。0.1.27 已在同一云端主机的不同检出目录核对共享库重绑定 |
-| T05 | 核心测试重开记录、过时写入冲突、重复导入幂等，沿提交链读取最近修订。0.1.4 两个独立 JVM 分别在创建的指针替换前后退出，核对可见性、重领授权和回执重放。两个并发核心调用只生成一条记录 | 0.1.7 已核对申请租约、提交点前后退出和回执重放；0.1.23 完成两个原生 MCP 客户端的同时领取及提交。崩溃时点由独立测试 JVM 核对 |
-| T06 | 两个干净配置通过原生“从磁盘安装”加载同一 CI 包并打开窗口；真实 IDE 导出脱敏 JSON，核心验证换项目导入、未知版本、路径边界、重复键、超限与 ID 冲突 | 0.1.27 已核对共享库锚点、Markdown 和公开 JSON；其他来源类型按各自用例验收 |
-| T07 | 在 261 / JDK 21 上由 IDEA 同时 Run、Debug 两个真实夹具 JVM，独立核对 PID、执行 ID、代次与实际退出；重开后第三次启动取得新身份 | 0.1.16 已实测五个目标 JDK 的暂停帧与同名类查询；旧事件批次、并行加载器的事件归属及 M2 探针仍待验收 |
-| T08 | JDK 21 真实 Debug：顶层缺变量表、选中调用者取得行数、恢复后拒绝再捕获，重开显示历史 | 0.1.16 已复测五个目标 JDK；0.1.24 已实测异常抛出位置与两种暂停上下文；0.1.29 已从 Debug 的 Frames 右键验证选中调用者；其他事件来源待验证 |
-| T09 | 两版安装了 0.1.15 原始 CI 包；261 从窗口导入 OTLP 和 JFR、重复导入及重开，核对真实父子 ID 和录制内 10 个事件 | 0.1.17 的订单夹具已核对本机运行身份与改字节反例；0.1.21 实测夹具丢失一个 span 批次。0.1.26 原包已区分不同构建、聚合型 JFR 和实际订单运行。没有完整性计数的缺失叶节点仍不可判定 |
-| T10 | 早期 H2 与当前 SQLite 独立连接均验证 A/B/C 影响行数 1/0/1，C 回滚；原生窗口比较了 A/B，核心测试移除行数字段后仅展示回执路径分歧 | 0.1.18 已将分歧固定到版本化问题并在重启后核对原 span；0.1.23 实测夹具 span 到对应编译输入的行；其他数据源和 M3 事务关联仍待验收 |
-| T11 | 未执行 | 可停止、受预算约束的目标观测 |
-| T12 | 未执行 | 明确发起的实验与不重跑 |
-| T13 | 未执行 | 测试库独立只读连接、原生工具入口、跨租户隔离 |
-| T14 | 未执行 | 事务、批次、连接借用及异步作用域 |
-| T15 | 261 上万文件项目完成索引，6 次预热及 30 次像素级实测，详见文末 | 在参考 8 GiB 限额下复测；四组目标 JVM 性能预算 |
-| T16 | 261 的四种空状态及已有发现的中英 × 明暗四个组合已实测。键盘展开、收起、原行导航及 1040×680 面板内 Tab 到导出预览均有真实窗口记录 | 后台修订时的编辑器选区见 T17 双客户端及 T01 索引测试；实际 AI 宿主证据见 T17 |
-| T17 | 261 的确定性客户端测通九项协议工具、授权、分页、取消、租约与回执。真实 LLM CLI + 本地 Qwen3-4B 完成提问、领取、引用、写回及离线重开（results/host） | 0.1.22 原包已验证双项目路由；完整宿主隐私与能力矩阵仍待扩充 |
-| T18 | 未执行 | 同行分支、跨线程调度与缺传播 |
+| T01 · CP-01/02/16 | MCP 关闭时从 Java 选区与重载发起，导航声明、调用、实现并返回。索引中保留选区和焦点，源码变化时拒绝补全。[索引原包](results/navigation/ci-b8a0f37.json) | 已覆盖 M1a 的这些入口 |
+| T02 · CP-02/05 | 从历史 Diff 找到正确的 int 调用，进入依赖源码追问、固定、存疑、复查，查看旧修订并返回主问题。[保存版本调用](results/navigation/ci-1be6673.json) | 服务端拒绝错误证据引用及类型另见核心测试 |
+| T03 · CP-01/03 | 原生提交区间、分支、两父、根、删除、重命名、双仓同路径、暂存及未保存内容均核对 OID 或快照摘要。缺私有副本时报告缺失。[提交与分支](results/comparison/branch-and-interval-ci-dcbf1e6.json) · [两父与未保存侧](results/comparison/parents-and-document-ci-c23d1d2.json) | 已覆盖 M1a 的比较来源 |
+| T04 · CP-02/04 | 不同模块版本、共享 sources JAR 的显式所有者、同目录及 Gradle 缓存恢复、漂移、仅二进制、JDK 源缺失、多版本 JAR 均完成对应实测。[共享库导回](results/library/ci-b46c06f.json) · [多版本 JAR](results/library/mr-ci-3c75a45.json) | 精确行受所选模块与源码摘要约束 |
+| T05 · CP-01/06 | 两个原生客户端同时领取或提交，只有一个写入修订。同键异载荷、修订冲突和授权到期有拒绝结果。独立 JVM 验证原子替换前后恢复。[并发实测](results/leases/contention-local-261.json) | 崩溃注入使用独立测试 JVM |
+| T06 · CP-07/17 | 两个干净 IDEA 从发行 ZIP 打开窗口。脱敏 JSON、Markdown、换目录绑定源码和库、拒绝无效导入及冲突均有用例。[不同检出与安装](results/library/ci-b46c06f.json) | 私有历史 Diff 字节不随导出转移 |
+| T07 · CP-08/11 | IDEA 同时运行和调试本机夹具，按启动代次、进程和 JVM 区分。五种目标 JDK 均核对 JDI 与两份同名类定义。[本机记录](results/runs) | 旧批次重送、按加载器归属及 M2 探针能力 |
+| T08 · CP-09 | 从原生 Frames 选择调用者；变量过滤、无变量表、恢复后失效、历史重开、异常位置及两种暂停上下文有实测。[原生帧入口](results/frames/native-entry-local-261.json) · [异常现场](results/frames/exception-local-261.json) | 其他事件和探针传输需独立证据 |
+| T09 · CP-08/10 | 导入真 OTLP/JFR，核对父子、重复导入、身份未知、不同构建、丢失批次和仅有聚合的录制。[不同构建与聚合 JFR](results/recordings/sqlite-and-foreign-ci-1be6673.json) | 缺少完整性计数时，消失的末端 span 可能无从辨认 |
+| T10 · CP-05/10/14 | SQLite 的 A/B/C 行数为 1/0/1，C 回滚。界面比较 A/B 的行数与 A/C 的路径，能从已核验的夹具 span 返回编译输入中的调用行。[SQLite 与回滚](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [源码回查](results/recordings/fixture-site-local-261.json) | M3 事务及写入者关联 |
+| T11 · CP-11 | 尚无发行版受限方法探针 | 启停、过期、指定加载器、重转换与性能预算 |
+| T12 · CP-12 | 尚无发行版方法实验适配器 | 明确发起的受限实验、结果未知及禁止重跑 |
+| T13 · CP-13/15/17 | 在 261 从绑定的 SQLite 读取指定租户、主键和允许列。核对无行、权限、锁超时、恢复、禁用 Database Tools；原生窗口选中同一自建数据源。[双沙箱记录](results/database/fixture-source-local-261.json) | 从应用更新进入独立观察；M3 原生数据行反查 |
+| T14 · CP-13/14/15/18 | SQLite 单事务提交、回滚、独立连接前后读已作为夹具真值核对 | Spring/Mapper 整合，并发、批次、连接复用、写入者及缺证据降级 |
+| T15 · CP-11/16 | 4 vCPU、16 GiB 云机，10,001 个 Java 文件索引完成，6 次预热及 30 次真实像素测量。[原始样本](results/document/static-performance.json) | 在 8 GiB 参考限额复测；四组目标 JVM 性能预算 |
+| T16 · CP-16/17 | 四种中英与明暗组合分别核对已保存的引用。键盘打开原行，1040×680 下到达完整的导出按钮和预览。[CI 原包](results/assessment/ci-2866437.json) | 后台修订期间的编辑器选区另见 T01、T17 |
+| T17 · CP-06/07/17 | 261 的九项协议工具、双项目、取消、重试均有确定性客户端记录。本地 Qwen3-4B 真实宿主完成提问、领取、引用、写回和离线重开。[宿主与路由](results/host) | 263 上无法确认调用会话身份的 MCP 操作返回 UNSUPPORTED |
+| T18 · CP-18 | 尚无发行版精确条件分支或跨线程事务关联 | 同行条件、缺行号、重编译、异步调度及缺传播反例 |
 
-realIDE 使用独立 IDEA/JBR 实例。actualAIClient 已在最低版本完成本地模型闭环；realJVM 已在最低版获选中帧，realDatabase 的 H2 独立真值已由夹具断言。nativeDatabaseTools 尚待验收。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
+realIDE 使用独立 IDEA/JBR 实例。actualAIClient 已在最低版本完成本地模型闭环；realJVM 已在最低版获选中帧，realDatabase 的 H2 独立真值已由夹具断言。0.1.30 已实测 nativeDatabaseTools 的绑定数据源节点，见 T13。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
 
 首个纵切面已在 261.25134.95 实际通过。一次测试先在 Java 编辑器选取第 4–5 行，输入问题、固定作者解读、审阅 JSON 并导出；随后结束整个 IDE 进程并重启，点击“返回原始行”。最后再启动一份不同路径的项目，确认绑定项目根后导入，再次导航。两次均从实际编辑器复制选区，对比夹具中的方法声明与返回语句，逐行相同。导出前注入的私有哨兵及沙箱绝对路径均未出现在 JSON 中。重跑命令为 ./gradlew :verification:isolatedIdeTest -PreviewScenario=review。对应版本、ZIP 摘要、选区和源摘要见 results/selection。
 
@@ -136,3 +136,5 @@ T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解�
 0.1.28 的 [CI 原包记录](results/assessment/ci-2866437.json)包含两个 IDEA 的安装方式及 261 四套语言主题、窄窗和键盘引用的复测。
 
 0.1.29 的[原生帧菜单验收](results/frames/native-entry-local-261.json)分别核对栈顶和选中的调用者。调用者从 Debug → Frames 的右键菜单采集，描述符为 (I)I，唯一允许的整数为 affectedRows=13。恢复后拒绝再次采集，重开仍可核对旧帧。拆分视图与后端会话须具有同一 ID。IDE 平台来源见[帧列表](https://github.com/JetBrains/intellij-community/blob/master/platform/xdebugger-impl/ui/src/com/intellij/xdebugger/impl/frame/XDebuggerFramesList.java)及[调试会话代理](https://github.com/JetBrains/intellij-community/blob/master/platform/xdebugger-impl/shared/src/com/intellij/platform/debugger/impl/shared/proxy/XDebugSessionProxy.kt)。
+
+0.1.30 的[有、无 Database Tools 沙箱记录](results/database/fixture-source-local-261.json)分别覆盖低权限 SQLite 单行观察与缺插件提示。1001 为 PAID，1002 为 PENDING，1003 无行；选择 id 列只返回 1001。持有排他锁时限时返回；撤去文件读取权限后报告只读连接被拒，恢复后可重新读取。原生按钮选中自建数据源，额外的私有哨兵列未进入面板或日志。驱动为 Xerial SQLite JDBC 3.54.1.0，夹具以 SQLite URI 的 mode=ro 打开。[SQLite URI 语义](https://www.sqlite.org/uri.html)
