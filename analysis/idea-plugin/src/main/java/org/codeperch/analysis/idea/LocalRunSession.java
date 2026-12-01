@@ -20,7 +20,7 @@ public final class LocalRunSession implements Disposable {
     private final Project project;
     private final ExecutorService worker = AppExecutorUtil.createBoundedApplicationPoolExecutor("CodePerch local launches", 1);
     private final java.util.WeakHashMap<Object, UUID> pauses = new java.util.WeakHashMap<>();
-    private volatile boolean observing;
+    private volatile boolean observing, fixtureSources;
     private volatile Consumer<List<RunLedger.Receipt>> view;
     private volatile Consumer<String> problem;
 
@@ -34,6 +34,16 @@ public final class LocalRunSession implements Disposable {
 
     boolean observing() { return observing; }
     void setObserving(boolean selected) { observing = selected; }
+    boolean observingFixtures() { return observing && fixtureSources; }
+    void setFixtureSources(boolean selected) { fixtureSources = selected; }
+    void fixtureSource(RunLedger.Launch launch, long start, long observed, Path file, Path root, String line) {
+        change(store -> {
+            if (!observingFixtures()) return;
+            var witness = org.codeperch.analysis.core.RecordingSource.match(line, launch, start,
+                    FixtureSourceListener.classDigest(file, root), observed);
+            if (witness != null) store.saveSource(witness);
+        });
+    }
     void start(RunLedger.Launch launch) { change(store -> store.start(launch)); }
     void end(UUID id, long when, int code) { change(store -> store.end(id, when, code)); }
     void refresh() { change(store -> {}); }

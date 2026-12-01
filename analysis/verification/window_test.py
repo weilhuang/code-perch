@@ -60,6 +60,9 @@ if scenario == "document":
 if scenario == "frame":
     import frame_test
     frame_test.prepare(project, config)
+if scenario == "provenance":
+    import provenance_test
+    fixture_recordings = provenance_test.prepare(project, config)
 if scenario == "recordings":
     import recording_test
     recording_inputs = recording_test.prepare(run, config)
@@ -281,6 +284,13 @@ with (run / "startup.txt").open("w") as log:
             open_window("CodePerch")
             frame_test.reopen(run, xdo, screen, wait_for, record["frame"])
             record["frame"]["historicalAfterRestart"] = True
+        if scenario == "provenance":
+            record["provenance"] = provenance_test.verify(fixture_recordings, run, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("Recordings")
+            provenance_test.reopen(run, xdo, wait_for, record["provenance"])
+            record["verifiedAfterRestart"] = True
         if scenario == "recordings":
             record["recordings"] = recording_test.verify(recording_inputs, run, xdo, screen, wait_for)
             stop_ide(process)

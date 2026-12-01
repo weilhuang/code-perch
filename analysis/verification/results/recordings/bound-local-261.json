@@ -1,0 +1,87 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "e227924bb034cc1da5151091dc2bf229691b1314cab5e73dc614da1099ed49d2",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "provenance": {
+    "launch": {
+      "runId": "d228eeab-f592-4a5b-8656-6855981fb730",
+      "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+      "module": "fixture",
+      "executor": "Run",
+      "executionId": 2,
+      "pid": 189604,
+      "startedAt": 1796131677677
+    },
+    "sources": [
+      {
+        "runId": "d228eeab-f592-4a5b-8656-6855981fb730",
+        "pid": 189604,
+        "processStartedAt": 1796131676710,
+        "windowStart": 1796131677632,
+        "windowEnd": 1796131678513,
+        "source": "OTLP_JSON",
+        "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+        "fileSha256": "2d552594214cfb11e83c7eb1f170b380c7561522bbee1988999a2a4511c8094f"
+      },
+      {
+        "runId": "d228eeab-f592-4a5b-8656-6855981fb730",
+        "pid": 189604,
+        "processStartedAt": 1796131676710,
+        "windowStart": 1796131677632,
+        "windowEnd": 1796131678513,
+        "source": "OTLP_JSON",
+        "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+        "fileSha256": "6663c59844d0e2561c575562933c4dc1017138cef37c033a4ad3357ada2d6804"
+      },
+      {
+        "runId": "d228eeab-f592-4a5b-8656-6855981fb730",
+        "pid": 189604,
+        "processStartedAt": 1796131676710,
+        "windowStart": 1796131677632,
+        "windowEnd": 1796131678513,
+        "source": "JFR",
+        "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+        "fileSha256": "49c2d6c05cd3cef17089db9e967609e1f440a9ffd11f21d17aab5c640c71f786"
+      },
+      {
+        "runId": "d228eeab-f592-4a5b-8656-6855981fb730",
+        "pid": 189604,
+        "processStartedAt": 1796131676710,
+        "windowStart": 1796131677632,
+        "windowEnd": 1796131678513,
+        "source": "OTLP_JSON",
+        "mainClassSha256": "2a411fb7f90dc26c27dde347e8788f298249428fa51442b9e61b59cb235e044c",
+        "fileSha256": "5360e0ef547e0a1f9d000c120b7797926a544c82f6da278ddb6984d66cee0a8f"
+      }
+    ],
+    "imports": {
+      "A.json": {
+        "sha256": "2d552594214cfb11e83c7eb1f170b380c7561522bbee1988999a2a4511c8094f",
+        "spans": 4,
+        "rows": 1,
+        "traceId": "dee958e98fd7b00ab122c648b183e62e"
+      },
+      "B.json": {
+        "sha256": "5360e0ef547e0a1f9d000c120b7797926a544c82f6da278ddb6984d66cee0a8f",
+        "spans": 3,
+        "rows": 0,
+        "traceId": "9b468e26f3141f1e6adf6de6dc1fe73d"
+      },
+      "C.json": {
+        "sha256": "6663c59844d0e2561c575562933c4dc1017138cef37c033a4ad3357ada2d6804",
+        "spans": 3,
+        "rows": 1,
+        "traceId": "f38bc8105edf39964cb0db4bb5bec7c6"
+      },
+      "orders.jfr": {
+        "sha256": "49c2d6c05cd3cef17089db9e967609e1f440a9ffd11f21d17aab5c640c71f786",
+        "observedSteps": 10,
+        "requestAttribution": false
+      }
+    },
+    "unboundEditedFile": "daf910add461012fcf330c89c5d70304d87acfb666fc1fca27ce9c7f8fef2729"
+  },
+  "verifiedAfterRestart": true
+}

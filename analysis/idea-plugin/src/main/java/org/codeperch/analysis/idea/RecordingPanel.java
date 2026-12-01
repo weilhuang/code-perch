@@ -20,6 +20,9 @@ final class RecordingPanel extends JPanel {
     private final JButton compare = new JButton(msg("recordings.compare"));
     private RuntimeRecording current;
     private long generation;
+    private List<RecordingSource> origins = List.of();
+    private record Loaded(RuntimeRecording recording, List<RecordingSource> origins) {}
+
 
     RecordingPanel(Project project) {
         super(new BorderLayout(4, 4));
@@ -52,6 +55,19 @@ final class RecordingPanel extends JPanel {
         return new RecordingImports(Path.of(PathManager.getConfigPath()), session.root());
     }
 
+    private Loaded loadRecording(String id) throws java.io.IOException {
+        return new Loaded(store().load(id), new RunLedger(Path.of(PathManager.getConfigPath()), session.root()).sources(id));
+    }
+
+    private static String identity(List<RecordingSource> origins) {
+        if (origins.isEmpty()) return msg("recordings.unbound");
+        if (origins.size() != 1) return msg("recordings.ambiguous", Integer.toString(origins.size()));
+        var origin = origins.getFirst();
+        return msg("recordings.bound", origin.runId().toString(), Long.toString(origin.pid()),
+                origin.mainClassSha256(), java.time.Instant.ofEpochMilli(origin.windowStart()).toString(),
+                java.time.Instant.ofEpochMilli(origin.windowEnd()).toString());
+    }
+
     private void reload(String pick) {
         long token = ++generation;
         session.work(() -> store().ids(), ids -> {
@@ -68,14 +84,15 @@ final class RecordingPanel extends JPanel {
 
     private void load() {
         long token = ++generation;
-        current = null;
+        current = null; origins = List.of();
         traces.setModel(new DefaultComboBoxModel<>());
         showSelected();
         String id = (String) files.getSelectedItem();
         if (id == null) return;
-        session.work(() -> store().load(id), recording -> {
+        session.work(() -> loadRecording(id), loaded -> {
             if (token != generation) return;
-            current = recording;
+            var recording = loaded.recording();
+            current = recording; origins = loaded.origins();
             traces.setModel(new DefaultComboBoxModel<>(traces(recording)));
             showSelected();
         });
@@ -87,7 +104,7 @@ final class RecordingPanel extends JPanel {
         traces.setVisible(r != null && !r.spans().isEmpty());
         compare.setEnabled(trace != null);
         if (r == null) { body.setText(msg("recordings.empty")); return; }
-        var text = new StringBuilder(msg("recordings.unbound")).append("\nSHA-256 ").append(r.fileSha256()).append("\n\n");
+        var text = new StringBuilder(identity(origins)).append("\nSHA-256 ").append(r.fileSha256()).append("\n\n");
         if (r.source().equals("JFR")) {
             text.append(msg("recordings.jfr", Integer.toString(r.eventTypes().size()))).append("\n");
             r.eventTypes().stream().filter(t -> t.observedCount() > 0).limit(200).forEach(t ->
@@ -114,6 +131,7 @@ final class RecordingPanel extends JPanel {
 
     private void compare() {
         var first = current;
+        var firstOrigins = origins;
         String left = (String) traces.getSelectedItem();
         if (first == null || left == null) return;
         var choices = new ArrayList<String>();
@@ -121,7 +139,8 @@ final class RecordingPanel extends JPanel {
         Object picked = JOptionPane.showInputDialog(this, msg("recordings.other"), msg("recordings.compare"),
                 JOptionPane.PLAIN_MESSAGE, null, choices.toArray(), null);
         if (!(picked instanceof String id)) return;
-        session.work(() -> store().load(id), other -> {
+        session.work(() -> loadRecording(id), loaded -> {
+            var other = loaded.recording();
             var candidates = traces(other);
             if (candidates.length == 0) return;
             String selection = candidates.length == 1 ? candidates[0] : (String) JOptionPane.showInputDialog(this, "Trace ID",
@@ -131,7 +150,8 @@ final class RecordingPanel extends JPanel {
                 String detail = msg("recordings." + result.kind()) + "\nA · " + Objects.toString(result.left(), "—")
                         + " · " + Objects.toString(result.leftRows(), "—") + "\nB · " + Objects.toString(result.right(), "—")
                         + " · " + Objects.toString(result.rightRows(), "—") + (result.missingRows() ? "\n" + msg("recordings.missingRows") : "");
-                var output = new JTextArea(detail + "\n\nA · " + left + "\nB · " + selection, 9, 50);
+                var output = new JTextArea(detail + "\n\nA · " + left + "\n" + identity(firstOrigins)
+                        + "\n\nB · " + selection + "\n" + identity(loaded.origins()), 15, 60);
                 output.setEditable(false); output.setLineWrap(true); output.setWrapStyleWord(true);
                 JOptionPane.showMessageDialog(this, new JBScrollPane(output), msg("recordings.compare"), JOptionPane.PLAIN_MESSAGE);
             });

@@ -125,6 +125,48 @@ public final class RunLedger {
         }
     }
 
+    public void saveSource(RecordingSource witness) throws IOException {
+        locked(() -> {
+            var run = read(directory.resolve(witness.runId() + ".json"));
+            if (run.launch().pid() != witness.pid() || witness.processStartedAt() > run.launch().startedAt()
+                    || (run.endedAt() != null && witness.windowEnd() > run.endedAt())) throw new IOException("SOURCE_RUN_MISMATCH");
+            var folder = directory.resolve("sources").resolve(witness.importId());
+            Files.createDirectories(folder);
+            var file = folder.resolve(witness.runId() + ".json");
+            if (Files.exists(file)) {
+                if (!witness.equals(readSource(file))) throw new IOException("SOURCE_RECEIPT_CONFLICT");
+            } else atomicWrite(folder, file, ReviewFile.JSON.writeValueAsBytes(witness));
+            return null;
+        });
+    }
+
+    public List<RecordingSource> sources(String importId) throws IOException {
+        if (!importId.matches("(JFR|OTLP_JSON)-[0-9a-f]{64}")) throw new IOException("INVALID_IMPORT_ID");
+        var folder = directory.resolve("sources").resolve(importId);
+        if (!Files.isDirectory(folder)) return List.of();
+        var matches = new ArrayList<RecordingSource>();
+        try (var paths = Files.newDirectoryStream(folder, "*.json")) {
+            for (var file : paths) {
+                if (matches.size() >= 20) throw new IOException("SOURCE_CANDIDATE_LIMIT");
+                var source = readSource(file);
+                if (!source.importId().equals(importId) || !file.getFileName().toString().equals(source.runId() + ".json"))
+                    throw new IOException("INVALID_SOURCE_RECEIPT");
+                var receipt = read(directory.resolve(source.runId() + ".json"));
+                if (source.pid() != receipt.launch().pid()) throw new IOException("SOURCE_RUN_MISMATCH");
+                matches.add(source);
+            }
+        }
+        return List.copyOf(matches);
+    }
+
+    private RecordingSource readSource(Path file) throws IOException {
+        try (var input = Files.newInputStream(file)) {
+            var bytes = input.readNBytes(2049);
+            if (bytes.length > 2048) throw new IOException("INVALID_SOURCE_RECEIPT");
+            return ReviewFile.JSON.readValue(bytes, RecordingSource.class);
+        }
+    }
+
     private Receipt write(Path file, Receipt value) throws IOException {
         atomicWrite(directory, file, ReviewFile.JSON.writeValueAsBytes(value));
         return value;

@@ -44,6 +44,8 @@ public final class LocalJavaLaunches implements ExecutionListener {
                     executor, env.getExecutionId(), process.pid(), System.currentTimeMillis());
             session.start(launch);
             handler.putUserData(RUN, id);
+            if (session.observingFixtures() && "demo.OrderTelemetry".equals(config.getMainClassName()))
+                FixtureSourceListener.register(local, module, launch, session);
             Integer code = handler.getExitCode();
             if (code != null) session.end(id, System.currentTimeMillis(), code);
         }

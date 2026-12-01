@@ -24,6 +24,14 @@ final class LocalRunsPanel extends JPanel {
         var observe = new JCheckBox(msg("runs.observe"), session.observing());
         observe.addActionListener(e -> session.setObserving(observe.isSelected()));
         top.add(observe);
+        var sources = new JCheckBox(msg("runs.fixtureSources"), session.observingFixtures());
+        sources.setEnabled(observe.isSelected());
+        sources.addActionListener(e -> session.setFixtureSources(sources.isSelected()));
+        observe.addActionListener(e -> {
+            sources.setEnabled(observe.isSelected());
+            if (!observe.isSelected()) { sources.setSelected(false); session.setFixtureSources(false); }
+        });
+        top.add(sources);
         runs.getAccessibleContext().setAccessibleName(msg("runs.tab"));
         runs.addActionListener(e -> showSelection());
         top.add(runs);

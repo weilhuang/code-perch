@@ -126,6 +126,28 @@ public final class OrderTelemetry {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1 && !(args.length == 2 && args[1].equals("--omit-row-counts"))) throw new IllegalArgumentException("Output directory required");
-        for (var result : generate(Path.of(args[0]), args.length == 1)) System.out.println(result);
+        Path output = Path.of(args[0]);
+        long began = System.currentTimeMillis();
+        for (var result : generate(output, args.length == 1)) System.out.println(result);
+        long ended = System.currentTimeMillis();
+        var process = ProcessHandle.current();
+        var start = process.info().startInstant();
+        if (start.isEmpty()) return;
+        String build;
+        try (var input = OrderTelemetry.class.getResourceAsStream("OrderTelemetry.class")) { build = digest(input); }
+        for (String name : List.of("A.json", "B.json", "C.json", "orders.jfr")) {
+            try (var input = Files.newInputStream(output.resolve(name))) {
+                String format = name.endsWith(".jfr") ? "JFR" : "OTLP_JSON";
+                System.out.printf(Locale.ROOT, "CODEPERCH_FILE_V1 %d %d %d %d %s %s %s%n",
+                        process.pid(), start.get().toEpochMilli(), began, ended, format, build, digest(input));
+            }
+        }
+    }
+    private static String digest(java.io.InputStream input) throws Exception {
+        var hash = java.security.MessageDigest.getInstance("SHA-256");
+        try (var stream = new java.security.DigestInputStream(input, hash)) {
+            stream.transferTo(java.io.OutputStream.nullOutputStream());
+        }
+        return HexFormat.of().formatHex(hash.digest());
     }
 }
