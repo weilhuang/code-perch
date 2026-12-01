@@ -21,8 +21,10 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "frame-menu", "frame-overload", "frame-loaders", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
-                    "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
+partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
+frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
+if scenario not in frame_scenarios and scenario not in {"receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+                    "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
@@ -82,10 +84,13 @@ if scenario in ("selection-index", "selection-index-drift"):
 if scenario == "document":
     import document_test
     document_test.prepare(config)
-if scenario in ("frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread"):
+if scenario in frame_scenarios:
     import frame_test
-    frame_policy = {"exception-all":"ALL", "exception-thread":"THREAD"}.get(scenario)
-    frame_test.prepare(project, config, frame_policy, scenario == "frame-overload", scenario == "frame-loaders")
+    frame_policies = {"exception-all":"ALL", "exception-thread":"THREAD", "exception-file-only":"THREAD",
+                      "exception-line-only":"THREAD", "exception-no-location":"ALL"}
+    frame_policy = frame_policies.get(scenario)
+    debug_info = partial_frame_info.get(scenario, "source,lines")
+    frame_test.prepare(project, config, frame_policy, scenario == "frame-overload", scenario == "frame-loaders", debug_info)
 if scenario == "receipt-replay":
     import receipt_replay_test
     replay_root = receipt_replay_test.prepare(project, config)
@@ -363,8 +368,8 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             document_test.reopen(project, run, xdo, screen, wait_for)
             record["document"]["reopenedReadOnly"] = True
-        if scenario in ("frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread"):
-            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario in ("frame-menu", "frame-overload"), long_overload=scenario == "frame-overload", switch_loader=scenario == "frame-loaders")
+        if scenario in frame_scenarios:
+            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario in ("frame-menu", "frame-overload"), long_overload=scenario == "frame-overload", switch_loader=scenario == "frame-loaders", debug_info=debug_info)
             stop_ide(process)
             process = launch(project, log)
             open_window("CodePerch")

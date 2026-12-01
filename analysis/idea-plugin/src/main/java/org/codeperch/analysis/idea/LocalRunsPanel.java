@@ -88,10 +88,14 @@ final class LocalRunsPanel extends JPanel {
                                     Long.toString(f.threadId()),
                                     Integer.toString(f.frameIndex()),
                                     Long.toString(f.loaderId()),
-                                    Long.toString(f.codeIndex())))
+                                    locationNumber(f.codeIndex(), 0)))
+                    .append("\n")
+                    .append(
+                            msg(
+                                    "frame.sourceLocation",
+                                    f.sourceName() == null ? msg("frame.unknown") : f.sourceName(),
+                                    locationNumber(f.line(), 1)))
                     .append("\n");
-            if (f.sourceName() != null)
-                out.append(f.sourceName()).append(' ').append(f.line()).append("\n");
             if (f.exceptionType() != null)
                 out.append(msg("frame.exception", f.exceptionType())).append("\n");
             if (f.eventSuspendPolicy() != null)
@@ -106,8 +110,8 @@ final class LocalRunsPanel extends JPanel {
                                         site.owner(),
                                         site.method(),
                                         site.descriptor(),
-                                        Integer.toString(site.line()),
-                                        Long.toString(site.codeIndex())))
+                                        locationNumber(site.line(), 1),
+                                        locationNumber(site.codeIndex(), 0)))
                         .append("\n");
             }
             out.append(msg("frame." + f.localsStatus())).append("\n");
@@ -142,6 +146,10 @@ final class LocalRunsPanel extends JPanel {
         text.setCaretPosition(0);
         JOptionPane.showMessageDialog(
                 this, new JBScrollPane(text), msg("frame.history"), JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private static String locationNumber(long value, int first) {
+        return value >= first ? Long.toString(value) : msg("frame.unknown");
     }
 
     private void updated(List<RunLedger.Receipt> receipts) {

@@ -1,0 +1,156 @@
+{
+  "build": "IU-261.25134.95",
+  "realIDE": true,
+  "zipSha256": "fcc68a671d72c1e8e586e0e0748d08ee4c303fa520eb5d175bc96de6f1e45af9",
+  "archive": "CodePerch-Analysis-0.1.33.zip",
+  "cases": [
+    {
+      "sourceMetadata": {
+        "javacFlag": "-g:source",
+        "sourceFileAttribute": true,
+        "lineNumberTable": false,
+        "localVariableTable": false,
+        "copiedHistoryLocation": "Source file NoLocals.java \u00b7 line unavailable",
+        "exceptionLineShown": "unavailable"
+      },
+      "targetRuntime": "21.0.13.1+2-LTS",
+      "classSha256": "683300c1d8abc9a337c90a6cc0c20de1f43c07436c52fd36d7b9465b9b402327",
+      "runId": "6f342f6d-3336-4cc8-b1b3-59db09829b78",
+      "pauseId": "1359788b-9d6b-4c7a-9e10-6183dec649ad",
+      "threadId": 1,
+      "capturedAt": 1796153920295,
+      "binaryMethod": "demo.NoLocals.pause(I)I",
+      "sourceName": "NoLocals.java",
+      "line": -1,
+      "bytecodeIndex": 14,
+      "classObjectId": 1000,
+      "loaderId": 1004,
+      "exceptionSite": {
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 1000,
+        "loaderId": 1004,
+        "codeIndex": 14,
+        "line": -1
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "EVENT_THREAD",
+      "callerNumbers": {
+        "affectedRows": 13
+      },
+      "fixtureTransport": {
+        "medium": "project fixture files",
+        "requests": 1,
+        "deadlineMs": 3000,
+        "elapsedMs": 28,
+        "duringPause": "ACKNOWLEDGED",
+        "originalRequestAcknowledgedByExit": true
+      },
+      "businessReturn": 2,
+      "afterResume": "unavailable",
+      "historyReopened": true
+    },
+    {
+      "sourceMetadata": {
+        "javacFlag": "-g:lines",
+        "sourceFileAttribute": false,
+        "lineNumberTable": true,
+        "localVariableTable": false,
+        "copiedHistoryLocation": "Source file unavailable \u00b7 line 4",
+        "exceptionLineShown": "4"
+      },
+      "targetRuntime": "21.0.13.1+2-LTS",
+      "classSha256": "e151a137ed8e0ab06167a448f093aa0c8bcf516d3effb9bc8dc3a718afa9c2c1",
+      "runId": "02e2ddc6-e5c7-448c-a552-7d292ef9a4e8",
+      "pauseId": "37680f20-65e3-43a5-ba13-751a6fab9b93",
+      "threadId": 1,
+      "capturedAt": 1796154080851,
+      "binaryMethod": "demo.NoLocals.pause(I)I",
+      "sourceName": null,
+      "line": 4,
+      "bytecodeIndex": 14,
+      "classObjectId": 1000,
+      "loaderId": 1004,
+      "exceptionSite": {
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 1000,
+        "loaderId": 1004,
+        "codeIndex": 14,
+        "line": 4
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "EVENT_THREAD",
+      "callerNumbers": {
+        "affectedRows": 13
+      },
+      "fixtureTransport": {
+        "medium": "project fixture files",
+        "requests": 1,
+        "deadlineMs": 3000,
+        "elapsedMs": 50,
+        "duringPause": "ACKNOWLEDGED",
+        "originalRequestAcknowledgedByExit": true
+      },
+      "businessReturn": 2,
+      "afterResume": "unavailable",
+      "historyReopened": true
+    },
+    {
+      "sourceMetadata": {
+        "javacFlag": "-g:none",
+        "sourceFileAttribute": false,
+        "lineNumberTable": false,
+        "localVariableTable": false,
+        "copiedHistoryLocation": "Source file unavailable \u00b7 line unavailable",
+        "exceptionLineShown": "unavailable"
+      },
+      "targetRuntime": "21.0.13.1+2-LTS",
+      "classSha256": "620b62b2d2a14bfc4d66808eb880c383cff73cdfcaca1149308efced2e85764c",
+      "runId": "289054cc-8ab7-4f76-9aab-8567a0d9866a",
+      "pauseId": "58740ebd-df3f-4578-ab87-fb54344f83a6",
+      "threadId": 1,
+      "capturedAt": 1796153978055,
+      "binaryMethod": "demo.NoLocals.pause(I)I",
+      "sourceName": null,
+      "line": -1,
+      "bytecodeIndex": 14,
+      "classObjectId": 1000,
+      "loaderId": 1004,
+      "exceptionSite": {
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 1000,
+        "loaderId": 1004,
+        "codeIndex": 14,
+        "line": -1
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "callerNumbers": {
+        "affectedRows": 13
+      },
+      "fixtureTransport": {
+        "medium": "project fixture files",
+        "requests": 1,
+        "deadlineMs": 3000,
+        "elapsedMs": 3009,
+        "duringPause": "TIMED_OUT",
+        "originalRequestAcknowledgedByExit": true
+      },
+      "businessReturn": 2,
+      "afterResume": "unavailable",
+      "historyReopened": true
+    }
+  ],
+  "reference": "https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/Location.html",
+  "control": {
+    "archive": "CodePerch-Analysis-0.1.32.zip",
+    "sha256": "dea2f3c05c1f5ebb21d04bdd3a903e40d244e735ac8207774188db8087f590c0",
+    "scenario": "exception-file-only",
+    "result": "Raw snapshots saved and business returned 2. Reopened window did not render the expected missing-line description."
+  }
+}

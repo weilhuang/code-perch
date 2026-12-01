@@ -9,7 +9,7 @@ import local_run_test
 from selection_test import click_text
 
 
-def prepare(project, config, policy=None, long_overload=False, switch_loader=False):
+def prepare(project, config, policy=None, long_overload=False, switch_loader=False, debug_info="source,lines"):
     local_run_test.prepare(project, config)
     target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"])).resolve()
     build_jdk = Path(os.environ["JAVA_HOME"]).resolve()
@@ -87,7 +87,8 @@ final class FrameProbe {
                 Files.write(Paths.get("probe-ready"), new byte[]{1});
                 long deadline = System.nanoTime() + 180_000_000_000L;
                 while (System.nanoTime() < deadline && !Files.exists(Paths.get("probe-request"))) Thread.sleep(25);
-                if (Files.exists(Paths.get("probe-request"))) Files.write(Paths.get("probe-ack"), new byte[]{1});
+                if (Files.exists(Paths.get("probe-request"))) Files.write(Paths.get("probe-ack"),
+                    Files.readAllBytes(Paths.get("probe-request")), StandardOpenOption.CREATE_NEW);
             } catch (Exception error) { throw new AssertionError(error); }
         });
         worker.start();
@@ -100,10 +101,13 @@ final class FrameProbe {
     lib_classes.mkdir()
     jar = project / "libs/no-locals.jar"
     jar.parent.mkdir()
-    subprocess.run(["javac", "--release", "8", "-g:source,lines", "-d", lib_classes, top, *extra_sources], check=True)
+    assert debug_info in {"source,lines", "source", "lines", "none"}
+    subprocess.run(["javac", "--release", "8", "-g:" + debug_info, "-d", lib_classes, top, *extra_sources], check=True)
     subprocess.run(["jar", "cf", jar, "-C", lib_classes, "."], check=True)
-    disassembly = subprocess.check_output(["javap", "-l", "-classpath", jar, "demo.NoLocals"], text=True)
-    assert "LineNumberTable" in disassembly and "LocalVariableTable" not in disassembly
+    disassembly = subprocess.check_output(["javap", "-v", "-classpath", jar, "demo.NoLocals"], text=True)
+    assert ("LineNumberTable:" in disassembly) == ("lines" in debug_info)
+    assert ('SourceFile: "NoLocals.java"' in disassembly) == ("source" in debug_info)
+    assert "LocalVariableTable:" not in disassembly
     subprocess.run(["javac", "--release", "8", "-g", "-cp", jar, "-d", classes, caller, *([java / "FrameProbe.java"] if policy else [])], check=True)
     module = project / "fixture.iml"
     library = ('<orderEntry type="module-library"><library name="no-locals"><CLASSES>'
@@ -130,13 +134,23 @@ final class FrameProbe {
     (config / "options/keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="Frame"/></component></application>')
 
 
-def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, long_overload=False, switch_loader=False):
+def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, long_overload=False, switch_loader=False, debug_info="source,lines"):
     expected_rows = 41 if long_overload else 13
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Recording toggle missing")
     xdo("key", "shift+F9")
     wait_for(lambda: (project / "debug-pid").is_file(), 90, "Debug fixture did not start")
-    wait_for(lambda: "NoLocals" in screen(), 60, "IDE did not pause in the fixture")
+    def fixture_stack_visible():
+        if "NoLocals" in screen():
+            return True
+        # 缺源码名时，原生帧列表仍能显示夹具调用方。
+        frames_image = run / "fixture-frames.png"
+        subprocess.run(["convert", str(run / "window.png"), "-crop", "390x170+58+642", "-resize", "230%",
+                        "-colorspace", "Gray", "-negate", "-auto-level", str(frames_image)], check=True)
+        labels = subprocess.check_output(["tesseract", str(frames_image), "stdout", "--psm", "6"],
+                                         text=True, stderr=subprocess.DEVNULL).lower()
+        return "localrunfixture" in labels and "review:" in labels
+    wait_for(fixture_stack_visible, 60, "IDE did not pause in the fixture")
     base = run / "config/codeperch-analysis/projects"
     def frames():
         return sorted((json.loads(p.read_text()) for p in base.glob("*/runs/frames/*/*.json")), key=lambda f: f["capturedAt"])
@@ -153,19 +167,30 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, l
     top = capture(1)
     assert top["method"] == "pause" and top["owner"] == "demo.NoLocals" and top["frameIndex"] == 0
     assert top["localsStatus"] == "NO_VARIABLE_TABLE" and top["numbers"] == {}
+    expected_line = 4 if "lines" in debug_info else -1
+    assert top["line"] == expected_line
+    assert top["sourceName"] == ("NoLocals.java" if "source" in debug_info else None)
     if policy:
         assert (project / "probe-ready").is_file()
         assert top["exceptionType"] == "java.lang.IllegalStateException"
         site = top["exceptionSite"]
-        assert (site["owner"], site["method"], site["descriptor"], site["line"]) == ("demo.NoLocals", "pause", "(I)I", 4)
+        assert (site["owner"], site["method"], site["descriptor"], site["line"]) == ("demo.NoLocals", "pause", "(I)I", expected_line)
         assert (site["classObjectId"], site["loaderId"], site["codeIndex"]) == (top["classObjectId"], top["loaderId"], top["codeIndex"])
         assert top["eventSuspendPolicy"] in ("EVENT_THREAD", "ALL")
-        (project / "probe-request").write_bytes(b"1")
-        if policy == "THREAD":
-            wait_for(lambda: (project / "probe-ack").is_file(), 15, "Second fixture thread did not answer")
-        else:
-            time.sleep(2)
-            assert not (project / "probe-ack").exists()
+        # 独立测试进程发出一次请求，并按自己的时钟判断是否超时。
+        request = os.urandom(16)
+        acknowledgment = project / "probe-ack"
+        def acknowledged():
+            return acknowledgment.is_file() and acknowledgment.read_bytes() == request
+        pending = project / "probe-request.tmp"
+        pending.write_bytes(request)
+        start = time.monotonic()
+        pending.rename(project / "probe-request")
+        while time.monotonic() - start < 3 and not acknowledged():
+            time.sleep(.025)
+        answered_during_pause = acknowledged()
+        elapsed_ms = round((time.monotonic() - start) * 1000)
+        assert answered_during_pause == (policy == "THREAD")
         assert top["contextSuspendPolicy"] == ("EVENT_THREAD" if policy == "THREAD" else "ALL"), top
     definitions = top["definitions"]
     assert definitions["reported"] == 2
@@ -241,7 +266,7 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, l
         return False
     wait_for(resumed, 75, "Debug fixture did not resume")
     assert (project / "finished").read_text() == ("5" if switch_loader else "2")
-    if policy: wait_for(lambda: (project / "probe-ack").is_file(), 12, "Fixture worker did not finish")
+    if policy: wait_for(acknowledged, 12, "Worker did not acknowledge the original request after resume")
     xdo("key", "ctrl+alt+shift+F6")
     wait_for(lambda: "pause a registered" in screen().lower(), 25, "Expired frame not rejected")
     xdo("key", "Return")
@@ -251,8 +276,13 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, l
     properties = subprocess.check_output([target / "bin/java", "-XshowSettings:properties", "-version"],
                                          stderr=subprocess.STDOUT, text=True)
     assert f"java.runtime.version = {runtime}" in properties
-    reported = {} if not policy else {"workerAnsweredDuringPause": policy == "THREAD", "workerAnsweredByExit":True,
-                                          "fixtureReturnAfterResume":2}
+    reported = {} if not policy else {"workerAnsweredDuringPause": answered_during_pause, "workerAnsweredByExit":True,
+        "fixtureReturnAfterResume":2, "fixtureTransport":{"medium":"project fixture files", "requests":1,
+        "deadlineMs":3000, "elapsedMs":elapsed_ms, "duringPause":"ACKNOWLEDGED" if answered_during_pause else "TIMED_OUT",
+        "originalRequestAcknowledgedByExit":True}}
+    if debug_info != "source,lines":
+        reported["sourceMetadata"] = {"javacFlag":"-g:" + debug_info, "sourceFileAttribute":"source" in debug_info,
+                                      "lineNumberTable":"lines" in debug_info, "localVariableTable":False}
     return {**changed, **reported, **({"callerEntry": "Debug > Frames > Capture selected Java frame with CodePerch"} if frame_menu else {}), "targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
 
 
@@ -265,5 +295,14 @@ def reopen(run, xdo, screen, wait_for, saved):
     def copied_history():
         xdo("mousemove", "1100", "350", "click", "1", "key", "ctrl+a", "ctrl+c")
         value = subprocess.run(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, capture_output=True, timeout=20)
+        if "sourceMetadata" in saved:
+            top = saved["top"]
+            line = str(top["line"]) if top["line"] > 0 else "unavailable"
+            expected = f'Source file {top["sourceName"] or "unavailable"} · line {line}'
+            event = f'Exception event at {top["owner"]}.{top["method"]}{top["descriptor"]}, line {line},'
+            if expected not in value.stdout or event not in value.stdout or "line -1" in value.stdout:
+                return False
+            saved["sourceMetadata"]["copiedHistoryLocation"] = expected
+            saved["sourceMetadata"]["exceptionLineShown"] = line
         return value.returncode == 0 and saved["top"]["pauseId"] in value.stdout and f'affectedRows = {saved["selectedCaller"]["numbers"]["affectedRows"]}' in value.stdout and "No local variable table" in value.stdout and "2 shown of 2" in value.stdout
     wait_for(copied_history, 30, "Reopened history did not contain both actual frames")
