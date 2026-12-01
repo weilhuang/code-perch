@@ -2,6 +2,7 @@ package org.codeperch.analysis.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import demo.tx.BoundaryOrders;
 import demo.tx.OrderTransactions;
 import demo.tx.PooledOrders;
 import java.nio.file.*;
@@ -76,7 +77,7 @@ class FixtureTransactionsTest {
             Files.write(file, ReviewFile.JSON.writeValueAsBytes(json));
             assertNull(transactions(imports.load(recording.importId())));
             assertEquals(recording, imports.importFile(source));
-            assertEquals(4, recording.schema());
+            assertEquals(5, recording.schema());
         }
         assertEquals(2, imports.ids().size());
     }
@@ -91,6 +92,101 @@ class FixtureTransactionsTest {
         String phase;
         int rows = -1;
         String state = "";
+        String boundary;
+        int batchSlot;
+    }
+
+    @Test
+    void driverBatchCountsAndAutoCommitRequireTheirOwnBoundaryEvidence() throws Exception {
+        var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("project")));
+        for (boolean mode : List.of(true, false)) {
+            var root = dir.resolve(mode ? "mode" : "omitted");
+            var actual = BoundaryOrders.run(root, mode);
+            assertEquals(
+                    new BoundaryOrders.Result(List.of(1, 0), 1, "PAID", "PAID", "PENDING"), actual);
+            var recording = imports.importFile(root.resolve("transactions.jfr"));
+            var groups = transactions(recording);
+            assertEquals(0, groups.ignoredEvents());
+            assertEquals(2, groups.items().size());
+            var batch =
+                    groups.items().stream()
+                            .filter(t -> t.boundary() == FixtureTransactions.Boundary.SPRING_BATCH)
+                            .findFirst()
+                            .orElseThrow();
+            var auto =
+                    groups.items().stream()
+                            .filter(
+                                    t ->
+                                            t.boundary()
+                                                    == FixtureTransactions.Boundary.JDBC_AUTOCOMMIT)
+                            .findFirst()
+                            .orElseThrow();
+            assertNotEquals(batch.scopeId(), auto.scopeId());
+            assertEquals("COMMITTED", batch.completion());
+            assertEquals(
+                    List.of(-1, -1, 1, 0),
+                    batch.steps().stream()
+                            .filter(s -> s.slot() != null)
+                            .map(FixtureTransactions.Step::rows)
+                            .toList());
+            assertEquals(
+                    List.of(1, 2, 1, 2),
+                    batch.steps().stream()
+                            .filter(s -> s.slot() != null)
+                            .map(FixtureTransactions.Step::slot)
+                            .toList());
+            assertEquals(
+                    List.of("PENDING", "PAID", "PENDING", "PAID"),
+                    batch.steps().stream()
+                            .map(FixtureTransactions.Step::state)
+                            .filter(s -> !s.isEmpty())
+                            .toList());
+            assertEquals(
+                    mode ? "JDBC_AUTOCOMMIT_OBSERVED" : "UNCONFIRMED_AUTOCOMMIT",
+                    auto.completion());
+            assertEquals(recording, imports.load(recording.importId()));
+        }
+    }
+
+    @Test
+    void jdbcSentinelsAndConflictingBoundariesCannotBecomeAffectedRowCountsOrCommits()
+            throws Exception {
+        var at = java.time.Instant.EPOCH.toString();
+        for (int value :
+                List.of(java.sql.Statement.SUCCESS_NO_INFO, java.sql.Statement.EXECUTE_FAILED)) {
+            assertEquals(
+                    value, new FixtureTransactions.Step("BATCH_RESULT", value, "", at, 1).rows());
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new FixtureTransactions.Step("BATCH_QUEUED", value, "", at, 1));
+        }
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new FixtureTransactions.Step("BATCH_RESULT", -1, "", at, 1));
+        var id = UUID.randomUUID().toString();
+        var scope = UUID.randomUUID().toString();
+        var path = dir.resolve("boundaries.jfr");
+        try (var recording = new Recording()) {
+            recording.enable(TestFact.class).withoutStackTrace();
+            recording.start();
+            for (var boundary : List.of("SPRING_BATCH", "JDBC_AUTOCOMMIT", "OTHER")) {
+                var event = new TestFact();
+                event.transactionId = id;
+                event.scopeId = scope;
+                event.protocol = 3;
+                event.boundary = boundary;
+                event.phase = "INDEPENDENT_AFTER";
+                event.state = "PAID";
+                event.commit();
+            }
+            recording.stop();
+            recording.dump(path);
+        }
+        var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("project")));
+        var groups = transactions(imports.importFile(path));
+        assertEquals(1, groups.ignoredEvents());
+        assertEquals("CONFLICTING_BOUNDARY", groups.items().getFirst().completion());
+        assertTrue(groups.items().getFirst().steps().isEmpty());
     }
 
     private static void emit(String tx, String scope, String phase) {

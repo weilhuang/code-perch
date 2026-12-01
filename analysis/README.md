@@ -229,3 +229,9 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 在“录制文件”选择一份 OTLP JSON，再选择 trace。每个 span 可以列出至多 16 个不同的标准 Link 目标。点击“打开链接的 span”会定位并选中同一文件中的目标，跨 trace 时也保留两端的标识。目标批次缺失时显示缺项；父 span 字段和显式 Link 分别展示。Link 的自由文本属性、tracestate 和原始队列载荷不进入投影。
 
 `./gradlew :verification:isolatedIdeTest -PreviewScenario=async-links` 使用正式 OpenTelemetry Java SDK 和单线程执行器，核对实际返回的 Future、排队、工作执行及完成记录。旧文件摘要可继续离线阅读，重选同一份原件后才补读 Link。[OpenTelemetry Link 定义](https://opentelemetry.io/docs/specs/otel/trace/api/#link)
+
+## 批处理与自动提交（0.1.38）
+
+在“录制文件”导入订单夹具的 JFR，批内序号连接同一次 MyBatis flush 的入队顺序和 JDBC 驱动结果。入队时影响行数未知；驱动返回的成功但行数未知、执行失败分别显示。应用连接在 flush 前后的值、独立只读连接在提交前后的值各自带观察时刻。[MyBatis 批执行器](https://mybatis.org/mybatis-3/xref/org/apache/ibatis/executor/BatchExecutor.html) · [JDBC 批结果](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html#executeBatch())
+
+`./gradlew :verification:isolatedIdeTest -PreviewScenario=boundary-recording` 同时验证独立的自动提交语句。只有同一文件、同一夹具事务内唯一且先后可分辨的开启自动提交及更新返回记录，才能显示该方式的完成证据。移除模式记录后，仍可查看 JDBC 实际返回的行数和另一个连接的读值。[JDBC 自动提交语义](https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html#setAutoCommit(boolean))

@@ -8,12 +8,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import javax.sql.DataSource;
 import jdk.jfr.Event;
 import jdk.jfr.Name;
 import jdk.jfr.Recording;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.session.ExecutorType;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.transaction.SpringManagedTransactionFactory;
@@ -45,6 +47,8 @@ public final class OrderTransactions {
         String phase;
         int rows;
         String state;
+        String boundary;
+        int batchSlot;
     }
 
     public record Fact(
@@ -76,12 +80,17 @@ public final class OrderTransactions {
         target = connection;
         writer = new SingleConnectionDataSource(target, true);
         template = new TransactionTemplate(new DataSourceTransactionManager(writer));
+        mapper = sessions(writer, ExecutorType.SIMPLE).getMapper(Orders.class);
+    }
+
+    static SqlSessionTemplate sessions(DataSource writer, ExecutorType executorType)
+            throws Exception {
         var factoryBean = new SqlSessionFactoryBean();
         factoryBean.setDataSource(writer);
         factoryBean.setTransactionFactory(new SpringManagedTransactionFactory());
         var factory = factoryBean.getObject();
         factory.getConfiguration().addMapper(Orders.class);
-        mapper = new SqlSessionTemplate(factory).getMapper(Orders.class);
+        return new SqlSessionTemplate(factory, executorType);
     }
 
     private void fact(String tx, String scope, String phase, int rows, String state) {
@@ -101,6 +110,10 @@ public final class OrderTransactions {
     }
 
     private String independent(String tenant, int id) {
+        return independent(database, tenant, id);
+    }
+
+    static String independent(Path database, String tenant, int id) {
         try (var observer =
                 DriverManager.getConnection(
                         "jdbc:sqlite:" + database.toUri().toASCIIString() + "?mode=ro")) {

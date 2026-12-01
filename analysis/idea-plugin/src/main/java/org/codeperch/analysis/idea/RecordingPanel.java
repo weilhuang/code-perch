@@ -343,6 +343,8 @@ final class RecordingPanel extends JPanel {
                     .append("\n")
                     .append(msg("recordings.tx.outcome", msg("recordings.tx." + tx.completion())))
                     .append("\n");
+            if (tx.boundary() != null)
+                text.append(msg("recordings.tx." + tx.boundary().name())).append("\n");
             if (tx.borrow() != null)
                 text.append(
                                 msg(
@@ -352,9 +354,18 @@ final class RecordingPanel extends JPanel {
                         .append("\n");
             for (var step : tx.steps()) {
                 text.append(step.at()).append(" · ").append(msg("recordings.tx." + step.phase()));
+                if (step.slot() != null)
+                    text.append(" · ").append(msg("recordings.tx.slot", step.slot().toString()));
                 if (step.rows() >= 0)
                     text.append(" · ")
                             .append(msg("recordings.tx.rows", Integer.toString(step.rows())));
+                else if (step.phase().equals("BATCH_RESULT"))
+                    text.append(" · ")
+                            .append(
+                                    msg(
+                                            step.rows() == java.sql.Statement.SUCCESS_NO_INFO
+                                                    ? "recordings.tx.unknownRows"
+                                                    : "recordings.tx.executeFailed"));
                 if (!step.state().isEmpty()) text.append(" · ").append(step.state());
                 text.append("\n");
             }

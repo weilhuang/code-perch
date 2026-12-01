@@ -4,10 +4,10 @@ tasks.register('isolatedIdeTest', Exec) {
     def scenario = providers.gradleProperty('reviewScenario').orElse('window')
     def needsTelemetry = scenario.get() in ['async-links', 'receipt-replay', 'update-to-database', 'fixture-database', 'comparison-sites', 'recording-coverage', 'recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site', 'missing-counts']
     if (needsTelemetry) dependsOn ':fixtures:order-telemetry:classes', ':fixtures:order-review:jar'
-    if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported']) dependsOn ':fixtures:order-transactions:classes'
+    if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported', 'boundary-recording']) dependsOn ':fixtures:order-transactions:classes'
     doFirst {
         if (needsTelemetry) environment 'CODEPERCH_TELEMETRY_CP', project(':fixtures:order-telemetry').sourceSets.main.runtimeClasspath.asPath
-        if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported']) environment 'CODEPERCH_TX_CP', project(':fixtures:order-transactions').sourceSets.main.runtimeClasspath.asPath
+        if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported', 'boundary-recording']) environment 'CODEPERCH_TX_CP', project(':fixtures:order-transactions').sourceSets.main.runtimeClasspath.asPath
         if (!sdk.isPresent()) throw new GradleException('Set CODEPERCH_IDEA_HOME to an extracted IDEA distribution.')
         def distribution = providers.gradleProperty('testArchive').isPresent() ? file(providers.gradleProperty('testArchive').get()) : project(':idea-plugin').tasks.named('buildPlugin').get().archiveFile.get().asFile
         commandLine 'xvfb-run', '-a', '-s', '-screen 0 1440x900x24 -nolisten tcp', 'python3',

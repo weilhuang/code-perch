@@ -1,0 +1,87 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "f01cab4c1ea822e7cfa4210839d659ba32c112e9",
+  "tree": "5a1b56bafc0b0af858e286bcd29ca1ef989baa3f",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46743479177",
+  "conclusion": "success",
+  "artifactId": 15540025114,
+  "zipSha256": "1047c83992b1c5980f3171a09f4ac29e42da334b78d05bc19728a6b6549d6254",
+  "bytes": 14600227,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "1047c83992b1c5980f3171a09f4ac29e42da334b78d05bc19728a6b6549d6254",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.37.zip",
+        "bytes": 14600227,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "1047c83992b1c5980f3171a09f4ac29e42da334b78d05bc19728a6b6549d6254",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.37.zip",
+        "bytes": 14600227,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "1047c83992b1c5980f3171a09f4ac29e42da334b78d05bc19728a6b6549d6254",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "asyncLinks": {
+      "linked": "5361b4c6bdd9f8fe",
+      "workerTrace": "7e6f8c82a158e146fdea9650227e1cbf",
+      "unlinked": "a20c68f5e732d7ff",
+      "unlinkedTrace": "b5ae9453a512e86f77559310e6fec5db",
+      "queueTrace": "f9d99dec7a3b5472b22242160a09ff14",
+      "queueSpan": "2b5fdb700f636564",
+      "traces": [
+        "7e6f8c82a158e146fdea9650227e1cbf",
+        "b5ae9453a512e86f77559310e6fec5db",
+        "e650e4dffe8b0f754a4169a7729f3131",
+        "f9d99dec7a3b5472b22242160a09ff14"
+      ],
+      "submitThread": 1,
+      "workerThread": 20,
+      "futureValues": [
+        1,
+        0
+      ],
+      "files": {
+        "async.json": "807145159543aaebee9ffc21fde97be14cec2fc01c715e532348f40edf065872",
+        "missing-queue.json": "2e76f02b091e56df3b1ea3d5d07f63de3e98755112ac0485ac6db91b94951893"
+      },
+      "distinctImports": 2,
+      "inspected": [
+        "exact queue span selected",
+        "absent target",
+        "worker with no linkage"
+      ]
+    }
+  },
+  "scope": "仅核对该文件实际保留的标准 span links。缺少目标或传播时未归因。精确到源码的分支、异步等待的可比时钟、4 核 8 GiB 性能和 Ultimate 原生行操作待验。"
+}
