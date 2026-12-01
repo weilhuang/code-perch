@@ -43,8 +43,7 @@ def prepare(project, config):
             "junit": sorted(p.name for p in jars if p.name.startswith("junit-jupiter-engine"))}
 
 
-def verify(sdk, project, run, env, xdo, screen, wait_for, fixture):
-    source = fixture["source"]
+def open_relations(sdk, source, run, env, xdo, screen, wait_for):
     subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env,
                    capture_output=True, timeout=40, check=True)
     wait_for(lambda: "receiptpolicy" in screen().lower(), 45, "The Java source editor did not open")
@@ -64,6 +63,11 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, fixture):
     xdo("mousemove", "810", "165", "click", "3")
     wait_for(lambda: click_text(run, xdo, "Explore Java method with CodePerch"), 40,
              "The Java relation action was unavailable in the editor menu")
+    return copied
+
+
+def verify(sdk, project, run, env, xdo, screen, wait_for, fixture):
+    copied = open_relations(sdk, fixture["source"], run, env, xdo, screen, wait_for)
     def both_callers():
         visible = screen().lower()
         return "test caller" in visible and "call site" in visible

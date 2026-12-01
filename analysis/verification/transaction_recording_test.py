@@ -75,7 +75,7 @@ def verify(run, xdo, screen, wait_for, fixtures):
         wait_for(lambda: shows(copied(xdo, 1130, 322), fact, mode), 40, "Transaction evidence missing from recording pane")
         projection, = stored.glob("*/imports/JFR-" + fact["sha256"] + ".json")
         data = json.loads(projection.read_bytes())
-        assert data["schema"] in (3, 4, 5, 6, 7) and not data["spans"]
+        assert data["schema"] in (3, 4, 5, 6, 7, 8) and not data["spans"]
         event, = (e for e in data["eventTypes"] if e.get("transactions"))
         assert event["observedCount"] == (15 if mode == "complete" else 12)
         tx = event["transactions"]

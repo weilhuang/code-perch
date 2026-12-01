@@ -28,6 +28,7 @@ final class FixtureSourceListener extends ProcessAdapter {
     private final StringBuilder line = new StringBuilder(256);
     private boolean skipping;
     private final String processPrefix;
+    private final boolean jfrOnly;
     private final Set<String> submitted = new HashSet<>(4);
 
     private FixtureSourceListener(
@@ -37,6 +38,7 @@ final class FixtureSourceListener extends ProcessAdapter {
         processStart = start;
         processPrefix = RecordingSource.PREFIX + launch.pid() + " " + start + " ";
         outputClass = file;
+        jfrOnly = "ReceiptExperiment.class".equals(file.getFileName().toString());
         projectRoot = root;
     }
 
@@ -44,7 +46,13 @@ final class FixtureSourceListener extends ProcessAdapter {
             BaseOSProcessHandler handler,
             Module module,
             RunLedger.Launch launch,
-            LocalRunSession session) {
+            LocalRunSession session,
+            String mainClass) {
+        String relative;
+        if ("demo.OrderTelemetry".equals(mainClass)) relative = "demo/OrderTelemetry.class";
+        else if ("demo.ReceiptExperiment".equals(mainClass))
+            relative = "demo/ReceiptExperiment.class";
+        else return;
         var instant = handler.getProcess().info().startInstant();
         String base = module.getProject().getBasePath();
         if (base == null || instant.isEmpty()) return;
@@ -63,7 +71,7 @@ final class FixtureSourceListener extends ProcessAdapter {
                             launch,
                             session,
                             instant.get().toEpochMilli(),
-                            output.resolve("demo/OrderTelemetry.class"),
+                            output.resolve(relative),
                             Path.of(base)));
     }
 
@@ -82,6 +90,7 @@ final class FixtureSourceListener extends ProcessAdapter {
                     // 失效进程的输出和精确重送不占用本次运行的四个文件名额。
                     if (candidate.startsWith(processPrefix)
                             && RECEIPT.matcher(candidate).matches()
+                            && (!jfrOnly || candidate.contains(" JFR "))
                             && submitted.add(candidate)) {
                         session.fixtureSource(
                                 launch,

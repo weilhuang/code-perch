@@ -61,7 +61,7 @@ def verify(run, xdo, screen, wait_for, facts):
         projection, = projects.glob("*/imports/JFR-" + f["sha256"] + ".json")
         raw = projection.read_text()
         r = json.loads(raw)
-        assert r["schema"] in (2, 3, 4, 5, 6, 7) and not r["spans"] and "unselectedFixtureMethod" not in raw
+        assert r["schema"] in (2, 3, 4, 5, 6, 7, 8) and not r["spans"] and "unselectedFixtureMethod" not in raw
         counts = {t["name"]:t["receiptMethod"] for t in r["eventTypes"] if t.get("receiptMethod")}
         timing, = counts["jdk.MethodTiming"]
         assert timing["records"] == f["timingSamples"] and timing["latestInvocations"] == f["latestCounter"]

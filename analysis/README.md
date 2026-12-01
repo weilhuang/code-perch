@@ -4,7 +4,7 @@
 
 ## 工程与数据流
 
-从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.43 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。当前运行面板会标明短时方法探针和手动方法实验尚未提供。各项实测范围见[验收记录](verification/STATUS.md)。
+从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.44 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。各项实测范围见[验收记录](verification/STATUS.md)。
 
 | 边界 | 输入与处理 | 生命周期与失败行为 |
 |---|---|---|
@@ -256,10 +256,18 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 
 ### 从 Java 方法打开项目测试
 
-在 Java 编辑器使用“用 CodePerch 查看 Java 方法关系”。直接调用来自项目测试源目录，且 IDEA 的测试框架识别了外层方法时，列表显示“测试调用点”。选中后到达实际调用行，可用 IDEA 的“运行上下文配置”手动运行这个测试。普通辅助方法仍显示“调用点”。运行结果由 IDEA 的 Run 窗口展示，运行中 JVM 的结构化方法实验仍显示未支持。[JetBrains 测试运行说明](https://www.jetbrains.com/help/idea/performing-tests.html) · [最低版测试方法识别接口](https://github.com/JetBrains/intellij-community/blob/idea/261.25134.95/java/java-psi-api/src/com/intellij/codeInsight/TestFrameworks.java)
+在 Java 编辑器使用“用 CodePerch 查看 Java 方法关系”。直接调用来自项目测试源目录，且 IDEA 的测试框架识别了外层方法时，列表显示“测试调用点”。选中后到达实际调用行，可用 IDEA 的“运行上下文配置”手动运行这个测试。普通辅助方法仍显示“调用点”。运行结果由 IDEA 的 Run 窗口展示，固定夹具的结构化实验见下文。[JetBrains 测试运行说明](https://www.jetbrains.com/help/idea/performing-tests.html) · [最低版测试方法识别接口](https://github.com/JetBrains/intellij-community/blob/idea/261.25134.95/java/java-psi-api/src/com/intellij/codeInsight/TestFrameworks.java)
 
 ### 查看本机 JUnit 运行结果
 
 在“本机 Java 运行”勾选记录后，从 IDEA 原生 JUnit 配置启动 Run。CodePerch 按 IDEA 执行编号和实际 Java 进程核对测试树，显示完成、失败、忽略三个计数、观察时刻和进程退出码。同一配置的每次启动单独保存，重新打开项目后仍可阅读。测试名称、异常内容和控制台输出留在原生测试窗口。[最低版测试运行事件](https://github.com/JetBrains/intellij-community/blob/idea/261.25134.95/platform/smRunner/src/com/intellij/execution/testframework/sm/runner/SMTRunnerEventsListener.java)
 
 可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=test-run-results` 复核同一参数化测试连续运行两次及项目重开。
+
+### 在本机夹具预览并确认方法实验
+
+在 IDEA 打开 `analysis` Gradle 工程，为 `fixtures:method-experiment` 模块创建本机 Java Application 运行配置，主类选 `demo.ReceiptExperiment`，JDK 选 21。运行配置的工作目录选项目根目录。在“本机 Java 运行”勾选记录启动和核对文件回执。
+
+从 `ReceiptPolicy.shouldRecord(int)` 打开 Java 方法关系，选择“夹具实验调用点”。用 IDEA Run 启动夹具并在控制台输入 0、1 或 2。预览列出当前 PID、静态方法签名、夹具行数和本次编号。输入 `run 1` 确认第 1 次调用并分享布尔返回值。`private 1` 只分享开始事件，`cancel 1` 取消预览。每次确认只消费自己的编号，确认期限为 60 秒。
+
+输入 `finish` 后，在“录制文件”中手选项目 `build/codeperch-fixture/manual-*.jfr`。面板逐次显示已观察的返回、取消、过期及缺少结果的状态。文件回执与 IDEA 启动的 JVM 匹配时会标明进程来源。一次控制台会话最多预览 8 次。可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=manual-experiment` 在独立 IDEA 中复测。

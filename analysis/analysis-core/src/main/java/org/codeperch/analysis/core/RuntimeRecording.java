@@ -145,7 +145,8 @@ public record RuntimeRecording(
                             com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
                     FixtureTransactions transactions,
             @JsonInclude(JsonInclude.Include.NON_NULL) ReplicaReads replicaReads,
-            @JsonInclude(JsonInclude.Include.NON_NULL) FixtureBranches branches) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) FixtureBranches branches,
+            @JsonInclude(JsonInclude.Include.NON_NULL) FixtureExperiments experiments) {
         public EventType {
             receiptMethod = receiptMethod == null ? List.of() : List.copyOf(receiptMethod);
             moreDefinitions = Boolean.TRUE.equals(moreDefinitions);
@@ -153,6 +154,8 @@ public record RuntimeRecording(
                 throw new IllegalArgumentException("INVALID_FIXTURE_TX_EVENT");
             if (replicaReads != null && !ReplicaReads.EVENT.equals(name))
                 throw new IllegalArgumentException("INVALID_REPLICA_EVENT");
+            if (experiments != null && !FixtureExperiments.EVENT.equals(name))
+                throw new IllegalArgumentException("INVALID_EXPERIMENT_EVENT");
             if (branches != null && !FixtureBranches.EVENT.equals(name))
                 throw new IllegalArgumentException("INVALID_BRANCH_EVENT");
             if (receiptMethod.size() > 20
@@ -160,6 +163,29 @@ public record RuntimeRecording(
                     || !receiptMethod.isEmpty()
                             && !(name.equals("jdk.MethodTrace") || name.equals("jdk.MethodTiming")))
                 throw new IllegalArgumentException("INVALID_JFR_METHOD");
+        }
+
+        public EventType(
+                String name,
+                long observedCount,
+                String firstObserved,
+                String lastObserved,
+                List<MethodCount> receiptMethod,
+                Boolean moreDefinitions,
+                FixtureTransactions transactions,
+                ReplicaReads replicaReads,
+                FixtureBranches branches) {
+            this(
+                    name,
+                    observedCount,
+                    firstObserved,
+                    lastObserved,
+                    receiptMethod,
+                    moreDefinitions,
+                    transactions,
+                    replicaReads,
+                    branches,
+                    null);
         }
     }
 }

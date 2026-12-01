@@ -45,16 +45,20 @@ public class LocalRunFixture {
     out = project / "classes"
     out.mkdir()
     subprocess.run(["javac", "-g", "--release", "21", "-d", str(out), str(source)], check=True)
+    configure_application(project, config, "demo.LocalRunFixture")
+
+
+def configure_application(project, config, main_class):
     idea = prepare_jdk_project(project, config)
     (project / "fixture.iml").write_text('<module type="JAVA_MODULE" version="4"><component name="NewModuleRootManager" inherit-compiler-output="false">'
         '<output url="file://$MODULE_DIR$/classes"/><exclude-output/><content url="file://$MODULE_DIR$">'
         '<sourceFolder url="file://$MODULE_DIR$/src/main/java" isTestSource="false"/></content><orderEntry type="inheritedJdk"/>'
         '<orderEntry type="sourceFolder" forTests="false"/></component></module>')
     configs = idea / "runConfigurations"
-    configs.mkdir()
-    (configs / "Fixture.xml").write_text('''<component name="ProjectRunConfigurationManager">
+    configs.mkdir(exist_ok=True)
+    (configs / "Fixture.xml").write_text(f'''<component name="ProjectRunConfigurationManager">
 <configuration default="false" name="Fixture" type="Application" factoryName="Application" singleton="false">
-<option name="MAIN_CLASS_NAME" value="demo.LocalRunFixture"/><module name="fixture"/>
+<option name="MAIN_CLASS_NAME" value="{escape(main_class)}"/><module name="fixture"/>
 <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$"/><method v="2"><option name="Make" enabled="false"/></method>
 </configuration></component>''')
     (idea / "workspace.xml").write_text('<project version="4"><component name="RunManager" selected="Application.Fixture"/></project>')

@@ -196,6 +196,8 @@ final class RecordingPanel extends JPanel {
             for (var event : r.eventTypes()) {
                 if (event.transactions() != null) appendTransactions(text, event.transactions());
                 if (event.replicaReads() != null) appendReplicaReads(text, event.replicaReads());
+                if (event.experiments() != null)
+                    appendExperiments(text, event.experiments(), origins);
                 if (event.branches() != null) {
                     appendBranches(text, event.branches());
                     branchChoices =
@@ -517,6 +519,35 @@ final class RecordingPanel extends JPanel {
             text.append(msg("recordings.tx.ignored", Integer.toString(reads.ignored())))
                     .append("\n");
         if (reads.more()) text.append(msg("recordings.replica.limit")).append("\n");
+    }
+
+    private static void appendExperiments(
+            StringBuilder text, FixtureExperiments evidence, List<RecordingSource> origins) {
+        text.append("\n").append(msg("experiment.signature")).append("\n");
+        for (var attempt : evidence.attempts()) {
+            long observed = java.time.Instant.parse(attempt.observedAt()).toEpochMilli();
+            boolean matched =
+                    origins.size() == 1
+                            && origins.getFirst().pid() == attempt.pid()
+                            && origins.getFirst().processStartedAt() == attempt.processStart()
+                            && origins.getFirst().windowStart() <= observed
+                            && origins.getFirst().windowEnd() >= observed;
+            String status =
+                    attempt.state() == FixtureExperiments.State.RETURNED
+                            ? msg("experiment.RETURNED", attempt.returned().toString())
+                            : msg("experiment." + attempt.state().name());
+            text.append(
+                            msg(
+                                    "experiment.attempt",
+                                    Integer.toString(attempt.number()),
+                                    Integer.toString(attempt.inputCase()),
+                                    status,
+                                    Long.toString(attempt.pid()),
+                                    msg(matched ? "experiment.matched" : "experiment.unbound"),
+                                    attempt.observedAt()))
+                    .append("\n");
+        }
+        if (evidence.incomplete()) text.append(msg("experiment.incomplete")).append("\n");
     }
 
     private static void appendBranches(StringBuilder text, FixtureBranches branches) {

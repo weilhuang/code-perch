@@ -69,7 +69,7 @@ def verify(run, xdo, screen, wait_for, truth, older):
     if older:
         assert saved["schema"] == 3 and tx["ignoredEvents"] == 18 and not tx["items"]
     else:
-        assert saved["schema"] in (4, 5, 6, 7) and tx["ignoredEvents"] == 0 and len(tx["items"]) == 3
+        assert saved["schema"] in (4, 5, 6, 7, 8) and tx["ignoredEvents"] == 0 and len(tx["items"]) == 3
         for item in tx["items"]:
             expected = truth["groups"][item["id"]]
             assert (item["scopeId"], item["borrow"]["connectionId"], item["borrow"]["leaseId"]) == expected["ids"]

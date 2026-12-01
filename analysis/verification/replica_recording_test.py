@@ -53,7 +53,7 @@ def verify(run, xdo, screen, wait_for, truth):
         path, = (run / "config/codeperch-analysis/projects").glob("*/imports/JFR-" + digest + ".json")
         source = json.loads(path.read_bytes())
         event, = [e for e in source["eventTypes"] if e.get("replicaReads")]
-        assert source["schema"] in (6, 7) and event["observedCount"] == 2
+        assert source["schema"] in (6, 7, 8) and event["observedCount"] == 2
         details = event["replicaReads"]
         assert not details["more"] and details["ignored"] == 0
         for saved, recorded, sql in zip(details["samples"], originals, truth["points"], strict=True):

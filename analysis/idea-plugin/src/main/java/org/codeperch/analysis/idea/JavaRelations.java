@@ -118,6 +118,24 @@ public final class JavaRelations extends AnAction {
         }
     }
 
+    private static String callerLabel(boolean test, PsiMethod method, PsiMethod caller) {
+        if (test) return "java.testCaller";
+        var owner = method.getContainingClass();
+        var source = caller.getContainingClass();
+        var params = method.getParameterList().getParameters();
+        if (owner != null
+                && "demo.ReceiptPolicy".equals(owner.getQualifiedName())
+                && method.hasModifierProperty(PsiModifier.STATIC)
+                && "shouldRecord".equals(method.getName())
+                && PsiTypes.booleanType().equals(method.getReturnType())
+                && params.length == 1
+                && PsiTypes.intType().equals(params[0].getType())
+                && source != null
+                && "demo.ReceiptExperiment".equals(source.getQualifiedName())
+                && "preview".equals(caller.getName())) return "java.experimentCaller";
+        return "java.caller";
+    }
+
     private static Result collect(Project project, PsiFile file, int offset) {
         PsiReference reference = file.findReferenceAt(offset);
         var resolved = reference == null ? null : reference.resolve();
@@ -156,9 +174,7 @@ public final class JavaRelations extends AnAction {
                                                                     .isTestMethod(caller);
                                             callers.add(
                                                     entry(
-                                                            test
-                                                                    ? "java.testCaller"
-                                                                    : "java.caller",
+                                                            callerLabel(test, method, caller),
                                                             caller,
                                                             element,
                                                             module));
