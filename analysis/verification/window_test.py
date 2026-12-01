@@ -20,11 +20,12 @@ config = run / "config"
 plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-with zipfile.ZipFile(archive) as package:
-    package.extractall(plugins)
+scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
+if scenario != "disk":
+    with zipfile.ZipFile(archive) as package:
+        package.extractall(plugins)
 project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
-scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
     # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
     options = config / "options"
@@ -35,7 +36,7 @@ if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").
         <action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>
     </keymap>''')
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
-if scenario in ("no-mcp", "method"):
+if scenario in ("no-mcp", "method", "relations", "disk"):
     (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
 if scenario in ("mcp", "host"):
     import mcp_test
@@ -44,6 +45,9 @@ if scenario in ("mcp", "host"):
         port = mcp_test.prepare(config, host_test.HOST_TOOLS)
     else:
         port = mcp_test.prepare(config)
+if scenario == "relations":
+    import relations_test
+    relations_test.prepare(project)
 if scenario == "method":
     import method_test
     method_test.prepare(project)
@@ -167,12 +171,24 @@ def stop_ide(instance):
 with (run / "startup.txt").open("w") as log:
     process = launch(project, log)
     try:
+        if scenario == "disk":
+            import install_test
+            wait_for(project_window, 180, "Project window missing")
+            time.sleep(5)
+            install_test.install(archive, plugins, run, xdo, screen, wait_for)
         open_window("No saved questions")
         record = {
             "realIDE": True, "build": (sdk / "build.txt").read_text().strip(),
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "disk":
+            import platform
+            record["install"] = {"entry": "Settings > Plugins > Install Plugin from Disk",
+                                 "filename": archive.name, "bytes": archive.stat().st_size,
+                                 "system": platform.freedesktop_os_release()["PRETTY_NAME"],
+                                 "architecture": platform.machine(), "initialUserPlugins": [],
+                                 "disabledPlugin": "com.intellij.mcpServer"}
         if scenario == "no-mcp":
             record["disabledPlugin"] = "com.intellij.mcpServer"
         if scenario == "mcp":
@@ -206,6 +222,9 @@ with (run / "startup.txt").open("w") as log:
             assert committed_review(current)["findings"][-1]["id"] == record["host"]["findingId"]
             assert json.loads(current.read_text())["requests"][0]["applied"]["receiptId"] == record["host"]["receiptId"]
             record["host"]["offlineRestart"] = ["MCP disabled", "original lines copied", "same finding and receipt"]
+        if scenario == "relations":
+            record["disabledPlugin"] = "com.intellij.mcpServer"
+            record["relations"] = relations_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "method":
             record["disabledPlugin"] = "com.intellij.mcpServer"
             record["method"] = method_test.verify(sdk, project, run, env, xdo, screen, wait_for)

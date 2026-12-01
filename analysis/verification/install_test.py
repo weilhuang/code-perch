@@ -1,0 +1,69 @@
+"""用空的用户插件目录，从设置中实际安装所给发行 ZIP。"""
+import hashlib
+import time
+import zipfile
+
+from selection_test import click_text
+
+
+def install(archive, plugins, run, xdo, screen, wait_for):
+    assert list(plugins.iterdir()) == []
+    def open_settings():
+        current = screen()
+        if "Islands Theme" in current or "Quick Tour" in current:
+            xdo("mousemove", "720", "650", "click", "1")
+            return False
+        if "Appearance" in current or "Keymap" in current:
+            return click_text(run, xdo, "Plugins", max_x=450, whole_line=True)
+        if "Settings" in current and click_text(run, xdo, "Settings", max_x=270):
+            time.sleep(2)
+            return False
+        xdo("mousemove", "42", "37", "click", "1")
+        time.sleep(1)
+        return False
+    wait_for(open_settings, 65, "Plugins settings missing")
+    def plugin_page():
+        current = screen().lower()
+        return "type / to see options" in current or "marketplace" in current or "bundled" in current
+    wait_for(plugin_page, 40, "Plugin settings page missing")
+    # 两个受测版本的设置布局不同，都是固定 1440×900 的干净沙箱。
+    unified_page = "bundled" in screen().lower()
+    if unified_page:
+        xdo("mousemove", "957", "120", "click", "1")
+    else:
+        click_text(run, xdo, "Got It")
+        xdo("mousemove", "902", "121", "click", "1")
+    wait_for(lambda: "install plugin from disk" in screen().lower(), 20, "Install from disk action missing")
+    xdo("key", "--delay", "100", "Home", "Down", "Down", "Down", "Down", "Return")
+    wait_for(lambda: "ZIP archives" in screen(), 25, "Archive chooser missing")
+    xdo("key", "ctrl+a")
+    xdo("type", str(archive))
+    time.sleep(1)
+    xdo("key", "Return")
+    def confirmed():
+        current = screen().lower()
+        if "plugins notice" in current and "codeperch" in current and "jetbrains" in current:
+            xdo("key", "Return")
+            return False
+        if "zip archives" in current and archive.stem[:16].lower() in current:
+            # 新版先选中条目，再点选择器的确定。
+            xdo("mousemove", "946" if unified_page else "913", "679" if unified_page else "668", "click", "1")
+            return False
+        return "revert changes" in current or ("codeperch" in current and "installing" in current)
+    wait_for(confirmed, 45, "Installation pending confirmation")
+    with zipfile.ZipFile(archive) as pkg:
+        jars = [p for p in pkg.namelist() if p.endswith(".jar")]
+        assert jars
+        def apply():
+            if all((plugins / p).is_file() for p in jars):
+                return True
+            current = screen().lower()
+            if "revert changes" in current or ("installing" in current and "codeperch" in current):
+                if not unified_page:
+                    # 本版本切换 Installed 时可能再次显示插件自动更新介绍。
+                    click_text(run, xdo, "Got It")
+                xdo("mousemove", "951" if unified_page else "992", "775", "click", "1")
+            return False
+        wait_for(apply, 45, "Installed JARs missing")
+        for p in jars:
+            assert hashlib.sha256((plugins / p).read_bytes()).digest() == hashlib.sha256(pkg.read(p)).digest(), p

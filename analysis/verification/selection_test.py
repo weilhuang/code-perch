@@ -92,7 +92,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     (run / "selection-result.json").write_text(json.dumps({"analysisId": data["analysisId"],
         "fromLine": 4, "toLine": 5, "sha256": anchor["sha256"], "realIDE": True}, indent=2))
 
-def click_text(run, xdo, label, max_x=1440, offset_x=0):
+def click_text(run, xdo, label, max_x=1440, offset_x=0, whole_line=False):
     image = run / "interaction.png"
     subprocess.run(["import", "-window", "root", str(image)], check=True)
     ocr = run / "interaction-ocr.png"
@@ -109,6 +109,8 @@ def click_text(run, xdo, label, max_x=1440, offset_x=0):
         for words in rows.values():
             for start, first in enumerate(words):
                 phrase = " ".join(w["text"] for w in words[start:]).lower()
+                if whole_line and (start != 0 or phrase.strip() != label.lower()):
+                    continue
                 if not phrase.startswith(label.lower()) or int(first["left"]) // scale > max_x:
                     continue
                 xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // scale + offset_x),

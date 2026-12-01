@@ -1,0 +1,85 @@
+{
+  "pluginCommit": "455916e37ff6fade12729230d9f576a1bd45b512",
+  "pluginCI": "https://github.com/weilhuang/code-perch/actions/runs/46631977194",
+  "hostCommit": "d979f25eaad86519a3ad1126f24eb3c5d41cd549",
+  "hostCI": "https://github.com/weilhuang/code-perch/actions/runs/46633518486",
+  "file": "CodePerch-Analysis-0.1.9-CI-455916e.zip",
+  "originalFilename": "CodePerch-Analysis-0.1.9.zip",
+  "bytes": 2306291,
+  "sha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "arch": "x86_64",
+  "installs": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.9-CI-455916e.zip",
+        "bytes": 2306291,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 5
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.9-CI-455916e.zip",
+        "bytes": 2306291,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 5
+    }
+  ],
+  "javaNavigation": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "relations": {
+        "declaration": "boolean record(long rows);",
+        "caller": "GateUse.fromLong",
+        "implementation": "LocalReceiptRule.record(long)",
+        "nativeBackRestoredCaret": true
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "relations": {
+        "declaration": "boolean record(long rows);",
+        "caller": "GateUse.fromLong",
+        "implementation": "LocalReceiptRule.record(long)",
+        "nativeBackRestoredCaret": true
+      }
+    }
+  ],
+  "scope": "Disk installation in two fresh Linux configurations, live tool window and native Back to the original caret after caller and candidate implementation navigation. MCP disabled.",
+  "optionalModelEvidence": "../host/llm-261.json",
+  "pending": [
+    "macOS not tested",
+    "T01 indexing and focus",
+    "remaining M1a, M1b, M2 and M3 requirements"
+  ]
+}
