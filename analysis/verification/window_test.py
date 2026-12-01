@@ -22,7 +22,7 @@ plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
-                    "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
+                    "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
@@ -96,9 +96,12 @@ if scenario == "multi-release":
 if scenario == "java":
     import java_test
     java_test.prepare(project)
-if scenario in ("library-follow", "library-recovery", "reviewed-calls"):
+if scenario in ("library-follow", "library-recovery", "reviewed-calls", "shared-library", "shared-rebind"):
     import library_follow_test
     baseline = library_follow_test.prepare(project, config)
+    if scenario in ("shared-library", "shared-rebind"):
+        import shared_library_test
+        shared_library_test.attach_same_jar(project)
 if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot", "diff-unsaved"):
     import diff_test
     baseline = diff_test.prepare(project, nested=scenario in ("diff-left", "diff-multiroot"), staged=scenario in {"diff-index", "diff-unsaved"},
@@ -435,6 +438,21 @@ with (run / "startup.txt").open("w") as log:
         if scenario == "reviewed-calls":
             record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline, True)
             record["assessment"] = library_follow_test.assess_saved_call(run, xdo, screen, wait_for)
+        if scenario in ("shared-library", "shared-rebind"):
+            record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline, shared_module="client2")
+            stop_ide(process)
+            shared_library_test.move_jar(project)
+            process = launch(project, log)
+            open_window("Return to original lines")
+            shared_library_test.check_reopened(run, xdo, screen, wait_for)
+            record["reopenedAfterRelocation"] = True
+            if scenario == "shared-rebind":
+                record["publicExport"] = shared_library_test.export_review(run, xdo, screen, wait_for)
+                stop_ide(process)
+                rebound = shared_library_test.copy_checkout(project, run)
+                process = launch(rebound, log)
+                open_window("No saved questions")
+                record["rebound"] = shared_library_test.import_review(run, xdo, screen, wait_for)
         if scenario == "library-follow":
             record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline)
             stop_ide(process)

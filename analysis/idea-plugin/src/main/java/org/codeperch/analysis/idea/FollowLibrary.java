@@ -28,7 +28,10 @@ public final class FollowLibrary extends AnAction {
                                 && editor.getSelectionModel().hasSelection());
     }
 
-    private record Capture(SourceAnchor anchor, LibraryOrigin library) {}
+    private record Capture(
+            java.util.List<LibrarySource.Binding> choices,
+            String entryDigest,
+            String documentDigest) {}
 
     @Override
     public void actionPerformed(@NotNull AnActionEvent event) {
@@ -60,21 +63,11 @@ public final class FollowLibrary extends AnAction {
         int from = doc.getLineNumber(start) + 1, to = doc.getLineNumber(end - 1) + 1;
         long stamp = doc.getModificationStamp(), fileStamp = file.getModificationStamp();
         session.work(
-                () -> {
-                    var source = LibrarySource.binding(project, file);
-                    var library =
-                            new LibraryOrigin(
-                                    source.module(),
-                                    source.artifact(),
-                                    LibrarySource.rawDigest(file));
-                    var anchor =
-                            new SourceAnchor(
-                                    source.path(),
-                                    SourceAnchor.digest(frozen.toString()),
-                                    from,
-                                    to);
-                    return new Capture(anchor, library);
-                },
+                () ->
+                        new Capture(
+                                LibrarySource.bindings(project, file),
+                                LibrarySource.rawDigest(file),
+                                SourceAnchor.digest(frozen.toString())),
                 capture -> {
                     if (!target.equals(session.target())
                             || editor.isDisposed()
@@ -89,6 +82,20 @@ public final class FollowLibrary extends AnAction {
                             || file.getModificationStamp() != fileStamp
                             || selection.getSelectionStart() != start
                             || selection.getSelectionEnd() != end) return;
+                    var choices = capture.choices();
+                    var source =
+                            choices.size() == 1
+                                    ? choices.getFirst()
+                                    : (LibrarySource.Binding)
+                                            javax.swing.JOptionPane.showInputDialog(
+                                                    editor.getComponent(),
+                                                    AnalysisWindow.msg("library.chooseModule"),
+                                                    AnalysisWindow.msg("follow"),
+                                                    javax.swing.JOptionPane.QUESTION_MESSAGE,
+                                                    null,
+                                                    choices.toArray(),
+                                                    null);
+                    if (source == null) return;
                     var parent =
                             target.review().questions().stream()
                                     .filter(q -> q.id().equals(target.question()))
@@ -97,9 +104,9 @@ public final class FollowLibrary extends AnAction {
                     String prompt =
                             AnalysisWindow.msg(
                                     "library.follow",
-                                    capture.library.artifact(),
-                                    capture.library.module(),
-                                    capture.anchor.path(),
+                                    source.artifact(),
+                                    source.module(),
+                                    source.path(),
                                     from,
                                     to,
                                     parent.text());
@@ -108,17 +115,30 @@ public final class FollowLibrary extends AnAction {
                                     project, prompt, AnalysisWindow.msg("follow"), null);
                     if (question == null || question.isBlank()) return;
                     session.work(
-                            () ->
-                                    session.store()
-                                            .saveQuestion(
-                                                    target.review()
-                                                            .followLibrary(
-                                                                    parent.id(),
-                                                                    question,
-                                                                    capture.anchor,
-                                                                    capture.library),
-                                                    target.review().revision(),
-                                                    ""),
+                            () -> {
+                                if (!LibrarySource.bindings(project, file).contains(source)
+                                        || !capture.entryDigest()
+                                                .equals(LibrarySource.rawDigest(file)))
+                                    throw new java.io.IOException("SOURCE_DRIFT");
+                                var library =
+                                        new LibraryOrigin(
+                                                source.module(),
+                                                source.artifact(),
+                                                capture.entryDigest());
+                                var anchor =
+                                        new SourceAnchor(
+                                                source.path(), capture.documentDigest(), from, to);
+                                return session.store()
+                                        .saveQuestion(
+                                                target.review()
+                                                        .followLibrary(
+                                                                parent.id(),
+                                                                question,
+                                                                anchor,
+                                                                library),
+                                                target.review().revision(),
+                                                "");
+                            },
                             saved -> session.followed(target, saved));
                 });
     }

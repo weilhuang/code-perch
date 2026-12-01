@@ -106,7 +106,15 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_lin
     subprocess.run(["git", "-C", str(repository), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                     "commit", "-qm", "Move the current branch"], check=True)
     wait_for(lambda: click_text(run, xdo, "Return to original lines"), 30, "Historical Diff control missing")
-    wait_for(lambda: "Saved comparison" in screen(), 30, "Saved native Diff missing")
+    def historical_view():
+        visible = screen().lower()
+        if "saved comparison" in visible:
+            return True
+        # Xvfb 没有窗口管理器时，独立 Diff 对话框的标题栏可能不绘制。
+        dialog = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "Saved comparison"],
+                                capture_output=True)
+        return dialog.returncode == 0 or ("repository root" in visible and "working tree document" in visible)
+    wait_for(historical_view, 40, "Saved native Diff missing")
     time.sleep(1)
     if exact_line:
         from library_follow_test import selection

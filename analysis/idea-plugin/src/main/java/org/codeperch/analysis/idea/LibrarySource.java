@@ -14,11 +14,16 @@ import org.codeperch.analysis.core.SourceAnchor;
 
 /** 仅使用当前项目模块已附加的 sources，并分别校验原始字节与编辑器文本。 */
 final class LibrarySource {
-    record Binding(String module, String artifact, String path) {}
+    record Binding(String module, String artifact, String path) {
+        @Override
+        public String toString() {
+            return AnalysisWindow.msg("library.binding", module, artifact, path);
+        }
+    }
 
     private LibrarySource() {}
 
-    static Binding binding(Project project, VirtualFile file) throws IOException {
+    static java.util.List<Binding> bindings(Project project, VirtualFile file) throws IOException {
         var choices =
                 ReadAction.compute(
                         () -> {
@@ -41,10 +46,13 @@ final class LibrarySource {
                             }
                             return result;
                         });
-        if (choices.size() != 1)
-            throw new IOException(
-                    choices.isEmpty() ? "MISSING_LIBRARY_SOURCE" : "AMBIGUOUS_LIBRARY_SOURCE");
-        return choices.getFirst();
+        if (choices.isEmpty()) throw new IOException("MISSING_LIBRARY_SOURCE");
+        return choices.stream()
+                .sorted(
+                        java.util.Comparator.comparing(Binding::module)
+                                .thenComparing(Binding::artifact)
+                                .thenComparing(Binding::path))
+                .toList();
     }
 
     static String rawDigest(VirtualFile file) throws Exception {

@@ -1,0 +1,40 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "d517a13a09a5570169110f8b140fc7dbd4bbc03ad5bcf3fdb331af6faf416c96",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "linked": {
+    "root": "NATIVE_DIFF",
+    "baseline": "d2e51a0bf46671517876520df35cf6a7f170be0c",
+    "library": {
+      "id": "a-40bb4a94-8e15-4475-acfb-d473699e66ad",
+      "type": "LIBRARY",
+      "root": "project",
+      "path": "demo/DependencyPolicy.java",
+      "contentBasis": "DOCUMENT_UTF8",
+      "sha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d",
+      "fromLine": 4,
+      "toLine": 4,
+      "diff": null,
+      "library": {
+        "module": "client2",
+        "artifact": "demo:receipt-policy:1.0",
+        "entrySha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d"
+      }
+    },
+    "pendingFor": "q-40bb4a94-8e15-4475-acfb-d473699e66ad",
+    "revision": 3
+  },
+  "reopenedAfterRelocation": true,
+  "publicExport": {
+    "markdownSha256": "4d9d9c370f1b81e5b11c36de61ab91e35dd60dad4fb083e872f30d2a777fba31",
+    "jsonSha256": "d120f0c95e50eb641752ae6543646973f4e18d81408cb13212b621189b6985e2"
+  },
+  "rebound": {
+    "root": "MISSING_DIFF_VERSION",
+    "selectedModule": "client2",
+    "attachedSourceSha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d",
+    "copiedLine": "public static boolean shouldRecord(int rows) { return rows == 1; }"
+  }
+}

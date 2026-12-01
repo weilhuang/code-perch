@@ -40,7 +40,7 @@ def selection(xdo):
     return clipboard.stdout if clipboard.returncode == 0 else ""
 
 
-def capture(sdk, project, run, env, xdo, screen, wait_for, baseline, from_saved_diff=False):
+def capture(sdk, project, run, env, xdo, screen, wait_for, baseline, from_saved_diff=False, shared_module=None):
     diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line=REVIEWED_LINE,
                      change_overload=from_saved_diff)
     if from_saved_diff:
@@ -72,7 +72,23 @@ def capture(sdk, project, run, env, xdo, screen, wait_for, baseline, from_saved_
     wait_for(choose_method, 25, "Wrong module or overload selected")
     xdo("key", "Menu")
     wait_for(lambda: click_text(run, xdo, "Follow up on these library lines"), 30, "Library follow-up action missing")
-    wait_for(lambda: "client1" in screen() and "Parent question" in screen(), 35, "Library follow-up prompt missing")
+    if shared_module:
+        wait_for(lambda: "multiple contexts" in screen().lower(), 25, "Shared source chooser missing")
+        xdo("key", "Escape")
+        ptr = next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
+        assert committed_review(ptr)["revision"] == 1
+        wait_for(lambda: "multiple contexts" not in screen().lower(), 25, "Module choice did not cancel")
+        xdo("mousemove", "748", "211", "click", "1")
+        wait_for(choose_method, 25, "Source selection missing after cancellation")
+        xdo("key", "Menu")
+        wait_for(lambda: click_text(run, xdo, "Follow up on these library lines"), 35, "Follow-up action missing after cancellation")
+        wait_for(lambda: "multiple contexts" in screen().lower(), 25, "Shared source chooser missing")
+        xdo("mousemove", "1038", "459", "click", "1")
+        wait_for(lambda: click_text(run, xdo, "Module " + shared_module), 25, "Module candidate missing")
+        wait_for(lambda: shared_module in screen(), 20, "Chosen module not visible")
+        xdo("mousemove", "678", "502", "click", "1")
+    module = shared_module or "client1"
+    wait_for(lambda: module in screen() and "Parent question" in screen(), 35, "Library follow-up prompt missing")
     xdo("type", "Does this library return true for exactly one updated row?")
     xdo("key", "Return")
     ptr = next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
@@ -85,7 +101,7 @@ def capture(sdk, project, run, env, xdo, screen, wait_for, baseline, from_saved_
     q, lib = record["questions"][-1], record["anchors"][-1]
     assert lib["type"] == "LIBRARY" and q["anchorId"] == lib["id"] and q["parentId"] == "q1"
     assert record["anchors"][0]["type"] == "NATIVE_DIFF"
-    assert lib["library"]["module"] == "client1" and lib["library"]["artifact"] == "demo:receipt-policy:1.0"
+    assert lib["library"]["module"] == module and lib["library"]["artifact"] == "demo:receipt-policy:1.0"
     assert lib["fromLine"] == lib["toLine"] == 4
     digest = hashlib.sha256((project.parent / "build-lib-1/src/demo/DependencyPolicy.java").read_bytes()).hexdigest()
     assert lib["sha256"] == digest == lib["library"]["entrySha256"]
@@ -116,7 +132,7 @@ def reopened(run, xdo, screen, wait_for):
              25, "Wrong attached source after restart")
 
 
-def export_markdown(run, xdo, screen, wait_for):
+def export_public_file(run, xdo, screen, wait_for, format_name, filename):
     wait_for(lambda: click_command(run, xdo, "Export review"), 35, "Export action missing")
     for marker, public_text in (("public question", "What changed in the caller?"),
                                 ("public question", "Which library edition was reviewed?"),
@@ -126,18 +142,25 @@ def export_markdown(run, xdo, screen, wait_for):
         xdo("type", public_text)
         xdo("key", "Return")
         time.sleep(.5)
-    def choose_markdown():
-        if click_text(run, xdo, "Markdown"):
+    def choose_format():
+        if click_text(run, xdo, format_name):
             return True
-        # 由发行版预览的 JSON 按钮定位同一行的 Markdown 按钮。
-        return click_text(run, xdo, "JSON", offset_x=104)
-    wait_for(choose_markdown, 30, "Markdown format missing")
+        return format_name == "Markdown" and click_text(run, xdo, "JSON", offset_x=104)
+    wait_for(choose_format, 30, "Export format missing")
     wait_for(lambda: click_text(run, xdo, "File name", offset_x=130), 30, "Save path missing")
-    output = run / "reviewed-library.md"
+    output = run / filename
     xdo("key", "ctrl+a")
     xdo("type", str(output))
     xdo("key", "Return")
-    wait_for(output.is_file, 25, "Markdown export missing")
+    wait_for(output.is_file, 25, "Export missing")
+    wait_for(lambda: "review exported" in screen().lower(), 25, "Export confirmation missing")
+    xdo("key", "Return")
+    wait_for(lambda: "review exported" not in screen().lower(), 25, "Export confirmation stayed open")
+    return output
+
+
+def export_markdown(run, xdo, screen, wait_for):
+    output = export_public_file(run, xdo, screen, wait_for, "Markdown", "reviewed-library.md")
     markdown = output.read_text()
     for expected in ("What changed in the caller?", "Which library edition was reviewed?", "The cited library range",
                      "NATIVE_DIFF", "LIBRARY", "demo/DependencyPolicy.java", "demo:receipt-policy:1.0", " ← q1"):
