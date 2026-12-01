@@ -1,0 +1,180 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "eb4645bc50cff084fbc90ba0cbcb430964c98e9d",
+  "tree": "0278b813e432a096e9855e862b537507a5dfb81e",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46638330002",
+  "conclusion": "success",
+  "artifactId": 15484460546,
+  "filename": "CodePerch-Analysis-0.1.10-CI-eb4645b.zip",
+  "originalFilename": "CodePerch-Analysis-0.1.10.zip",
+  "bytes": 2307394,
+  "sha256": "353be67751a45df06cd88152d6eace1a58f30d0b924aa9cffcf020aaf5d1032d",
+  "environment": "Debian GNU/Linux 13 (trixie), x86_64; JDK 21, Gradle 9.5.0",
+  "ciZipInstall": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "353be67751a45df06cd88152d6eace1a58f30d0b924aa9cffcf020aaf5d1032d",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.10-CI-eb4645b.zip",
+        "bytes": 2307394,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 5
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "353be67751a45df06cd88152d6eace1a58f30d0b924aa9cffcf020aaf5d1032d",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.10-CI-eb4645b.zip",
+        "bytes": 2307394,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 5
+    }
+  ],
+  "ciZipPresentation": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "353be67751a45df06cd88152d6eace1a58f30d0b924aa9cffcf020aaf5d1032d",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "presentation": [
+      {
+        "locale": "en",
+        "theme": "dark",
+        "editorText": "No saved questions",
+        "panelLuminance": 0.102
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "editorText": "No saved questions",
+        "panelLuminance": 1.0
+      },
+      {
+        "locale": "zh-CN",
+        "theme": "light",
+        "editorText": "暂无已保存的问题",
+        "panelLuminance": 1.0
+      },
+      {
+        "locale": "zh-CN",
+        "theme": "dark",
+        "editorText": "暂无已保存的问题",
+        "panelLuminance": 0.102
+      }
+    ]
+  },
+  "ciZipHost": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "353be67751a45df06cd88152d6eace1a58f30d0b924aa9cffcf020aaf5d1032d",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "host": {
+      "actualAIClient": true,
+      "host": {
+        "llm": "0.38",
+        "codeperch-llm-local": "0.1.0",
+        "mcp": "1.30.0"
+      },
+      "modelAlias": "fixture-qwen",
+      "transport": "loopback Streamable HTTP",
+      "nativeTools": [
+        "codeperch_analysis_apply",
+        "codeperch_analysis_capabilities",
+        "codeperch_analysis_claim",
+        "codeperch_analysis_read"
+      ],
+      "modelToolCalls": [
+        "CodePerch_read",
+        "CodePerch_claim",
+        "CodePerch_apply"
+      ],
+      "modelCallMatchedPersistedReply": true,
+      "logPrivacyCheck": "native and host files up to 16 MiB",
+      "revision": 2,
+      "receiptId": "7b551fe8-8a45-4dfe-84eb-5e492156f11e",
+      "findingId": "f-85ae1052-c25e-4e16-a4a1-67c7e6b27f0f",
+      "citedEvidence": [
+        "e1"
+      ],
+      "interpretation": "The source range recorded is lines 4-5 of ReceiptPolicy.java. Runtime evidence would require confirming the actual execution of these lines during the test case.",
+      "offlineRestart": [
+        "MCP disabled",
+        "original lines copied",
+        "same finding and receipt"
+      ],
+      "model": {
+        "name": "Qwen3-4B Q4_K_M",
+        "repository": "Qwen/Qwen3-4B-GGUF",
+        "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+        "fileSha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+        "engine": "llama.cpp v1.1.0 / b12774 (171527522), Linux CPU, loopback only"
+      }
+    }
+  },
+  "localZipRegression": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "37def35dd28385b66b0b38abbd816ce387f777b6fe9a2d3ef77d4d8546c3c4fb",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "branchReview": {
+        "root": "q1",
+        "questions": 2,
+        "revision": 6,
+        "assessment": "RECHECKED",
+        "priorRevision": 5,
+        "historicalReasonCopied": true
+      },
+      "review": [
+        "capture",
+        "pin",
+        "redacted-export",
+        "restart",
+        "original-range",
+        "rebound-import",
+        "imported-range"
+      ]
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "37def35dd28385b66b0b38abbd816ce387f777b6fe9a2d3ef77d4d8546c3c4fb",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "review": [
+        "capture",
+        "pin",
+        "redacted-export",
+        "restart",
+        "original-range",
+        "rebound-import",
+        "imported-range"
+      ]
+    }
+  ],
+  "buildComparison": "Local and CI archives had matching expanded contents except for Build-OS in the plugin JAR manifest.",
+  "pending": [
+    "macOS not tested",
+    "M1a exit still pending",
+    "M1b JVM/runtime/import/comparison, M2 and M3 pending"
+  ]
+}

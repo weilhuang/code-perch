@@ -36,7 +36,10 @@ if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").
         <action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>
     </keymap>''')
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
-if scenario in ("no-mcp", "method", "relations", "disk"):
+if scenario == "presentation":
+    import presentation_test
+    presentation_test.keymap(config)
+if scenario in ("no-mcp", "method", "relations", "disk", "presentation"):
     (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
 if scenario in ("mcp", "host"):
     import mcp_test
@@ -182,6 +185,15 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "presentation":
+            record["presentation"] = []
+            for lang, theme in (("en", "dark"), ("en", "light"), ("zh-CN", "light"), ("zh-CN", "dark")):
+                if record["presentation"]:
+                    stop_ide(process)
+                    presentation_test.configure(config, lang, theme)
+                    process = launch(project, log)
+                    wait_for(project_window, 150, "Project window missing after appearance change")
+                record["presentation"].append(presentation_test.verify(run, xdo, wait_for, lang, theme))
         if scenario == "disk":
             import platform
             record["install"] = {"entry": "Settings > Plugins > Install Plugin from Disk",
