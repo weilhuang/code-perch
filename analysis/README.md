@@ -207,3 +207,9 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 ## 暂停帧的源码位置（0.1.33）
 
 在本机运行的历史快照中，源码文件名和行号分别显示。调试信息缺失时可查看仍有记录的方法、加载器和字节码偏移。异常事件保留自己的位置。[JDI Location](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/Location.html)
+
+## JDK 25 方法录制（0.1.34）
+
+在“录制文件”中选择 JFR 原件。对于文件中完整符号为 `demo.ReceiptPolicy.shouldRecord(I)Z` 的 JDK 方法事件，可分别查看 `jdk.MethodTrace` 记录条数和 `jdk.MethodTiming` 最近一次调用计数、时刻及快照份数。类标识和加载器标识限于当前文件。计时快照可能反复上报相同计数。记录其余方法的参数、返回值和栈均不进入这份方法摘要。
+
+`CODEPERCH_JFR25_HOME` 指向 JDK 25 时，可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=method-recording` 复测。命令沿用前述 `ideaHome` 配置。夹具在自己的 JVM 内开启和结束录制，IDE 读取用户选中的文件。[OpenJDK 计时事件实现](https://github.com/openjdk/jdk25u/blob/master/src/jdk.jfr/share/classes/jdk/jfr/internal/tracing/TimedClass.java)

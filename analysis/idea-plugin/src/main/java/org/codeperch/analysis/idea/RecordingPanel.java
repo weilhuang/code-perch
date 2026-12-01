@@ -142,6 +142,7 @@ final class RecordingPanel extends JPanel {
         if (r.source().equals("JFR")) {
             text.append(msg("recordings.jfr", Integer.toString(r.eventTypes().size())))
                     .append("\n");
+            appendReceiptMethods(text, r.eventTypes());
             r.eventTypes().stream()
                     .filter(t -> t.observedCount() > 0)
                     .limit(200)
@@ -201,6 +202,40 @@ final class RecordingPanel extends JPanel {
         } else text.append(msg("recordings.noSpans"));
         body.setText(text.toString());
         body.setCaretPosition(0);
+    }
+
+    private static void appendReceiptMethods(
+            StringBuilder text, List<RuntimeRecording.EventType> events) {
+        for (var event : events) {
+            if (event.receiptMethod().isEmpty()) continue;
+            text.append("\ndemo.ReceiptPolicy.shouldRecord(I)Z · ")
+                    .append(event.name())
+                    .append("\n");
+            for (var method : event.receiptMethod()) {
+                text.append(
+                                msg(
+                                        "recordings.methodDefinition",
+                                        Long.toString(method.classId()),
+                                        method.loaderId() == null
+                                                ? msg("recordings.unknown")
+                                                : method.loaderId().toString()))
+                        .append("\n");
+                text.append(
+                                method.latestInvocations() == null
+                                        ? msg(
+                                                "recordings.methodTraces",
+                                                Long.toString(method.records()),
+                                                method.latestAt())
+                                        : msg(
+                                                "recordings.methodTiming",
+                                                method.latestInvocations().toString(),
+                                                method.latestAt(),
+                                                Long.toString(method.records())))
+                        .append("\n");
+            }
+            if (event.moreDefinitions()) text.append(msg("recordings.methodOverflow")).append("\n");
+            text.append("\n");
+        }
     }
 
     private void compare() {

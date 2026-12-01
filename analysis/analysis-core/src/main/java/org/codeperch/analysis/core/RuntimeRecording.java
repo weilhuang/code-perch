@@ -41,6 +41,39 @@ public record RuntimeRecording(
         }
     }
 
+    /** 这些类和加载器的数字标识只在导入文件内解释。 */
+    public record MethodCount(
+            long classId, Long loaderId, long records, Long latestInvocations, String latestAt) {
+        public MethodCount {
+            if (classId < 0
+                    || loaderId != null && loaderId < 0
+                    || records <= 0
+                    || records > 250000
+                    || latestInvocations != null && latestInvocations < 0)
+                throw new IllegalArgumentException("INVALID_JFR_METHOD");
+            java.time.Instant.parse(latestAt);
+        }
+    }
+
     public record EventType(
-            String name, long observedCount, String firstObserved, String lastObserved) {}
+            String name,
+            long observedCount,
+            String firstObserved,
+            String lastObserved,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)
+                    List<MethodCount> receiptMethod,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_DEFAULT)
+                    Boolean moreDefinitions) {
+        public EventType {
+            receiptMethod = receiptMethod == null ? List.of() : List.copyOf(receiptMethod);
+            moreDefinitions = Boolean.TRUE.equals(moreDefinitions);
+            if (receiptMethod.size() > 20
+                    || moreDefinitions && receiptMethod.size() != 20
+                    || !receiptMethod.isEmpty()
+                            && !(name.equals("jdk.MethodTrace") || name.equals("jdk.MethodTiming")))
+                throw new IllegalArgumentException("INVALID_JFR_METHOD");
+        }
+    }
 }

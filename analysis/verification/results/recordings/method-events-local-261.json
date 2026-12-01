@@ -1,0 +1,43 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "f609d9c871a26fc928b5df93dc99c22d61c4475f360cfd20089ab4c3013dc842",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "methodRecordings": {
+    "both": {
+      "sha256": "ac095246676f6c2e21e4263953876fd8ff8d3baf4fa821903a218418a1263b2f",
+      "targetRuntime": "25.0.5.1+2-LTS",
+      "traceEvents": 3,
+      "timingSamples": 6,
+      "latestCounter": 3,
+      "callsInsideWindow": 3,
+      "acceptedByPolicy": 1,
+      "otherSymbolPresentInFile": true,
+      "classId": 1845,
+      "loaderId": 3,
+      "lastTimingAt": "2026-12-01T19:59:47.682363218Z"
+    },
+    "timing": {
+      "sha256": "c9513ac449a8f3a5479d5a861601de250c5d867383b62a9d639372793b05eafd",
+      "targetRuntime": "25.0.5.1+2-LTS",
+      "traceEvents": 0,
+      "timingSamples": 6,
+      "latestCounter": 3,
+      "callsInsideWindow": 3,
+      "acceptedByPolicy": 1,
+      "otherSymbolPresentInFile": true,
+      "classId": 1847,
+      "loaderId": 3,
+      "lastTimingAt": "2026-12-01T19:59:48.810764619Z"
+    }
+  },
+  "legacyProjection": {
+    "reopenedSchema": 1,
+    "reimportedSchema": 2,
+    "sameFileSha256": "ac095246676f6c2e21e4263953876fd8ff8d3baf4fa821903a218418a1263b2f",
+    "distinctImports": 2
+  },
+  "scenario": "method-recording",
+  "jfrCliIndependentlyChecked": true
+}

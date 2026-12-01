@@ -1,0 +1,171 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "95cbc816e66a3475be92160b17ea6260e14839e1",
+  "tree": "8f493318bd334c03588714ebb28638b10507227e",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46730012795",
+  "attempts": [
+    "ClosedFileSystemException in Gradle classpath dependency resolution before testing",
+    "success"
+  ],
+  "artifactId": 15534005065,
+  "sha256": "19ce9d1b2546e4874747db0168f871779d3357aae3047e65e6518449ae1fb022",
+  "bytes": 14575453,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "19ce9d1b2546e4874747db0168f871779d3357aae3047e65e6518449ae1fb022",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.33.zip",
+        "bytes": 14575453,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "19ce9d1b2546e4874747db0168f871779d3357aae3047e65e6518449ae1fb022",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.33.zip",
+        "bytes": 14575453,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "nativeFrame": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "19ce9d1b2546e4874747db0168f871779d3357aae3047e65e6518449ae1fb022",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "frame": {
+      "workerAnsweredDuringPause": false,
+      "workerAnsweredByExit": true,
+      "fixtureReturnAfterResume": 2,
+      "fixtureTransport": {
+        "medium": "project fixture files",
+        "requests": 1,
+        "deadlineMs": 3000,
+        "elapsedMs": 3024,
+        "duringPause": "TIMED_OUT",
+        "originalRequestAcknowledgedByExit": true
+      },
+      "sourceMetadata": {
+        "javacFlag": "-g:none",
+        "sourceFileAttribute": false,
+        "lineNumberTable": false,
+        "localVariableTable": false,
+        "copiedHistoryLocation": "Source file unavailable · line unavailable",
+        "exceptionLineShown": "unavailable"
+      },
+      "targetRuntime": "21.0.13.1+2-LTS",
+      "top": {
+        "id": "d7dbaf00-3c06-4c69-9e94-6ff09ec15630",
+        "runId": "aaaec168-07bf-46ce-9eb4-fb30dee0f17b",
+        "pauseId": "fb55e3e2-9d8e-48e1-b8a8-9de5692864cf",
+        "capturedAt": 1796155166955,
+        "threadId": 1,
+        "frameIndex": 0,
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 1000,
+        "loaderId": 1004,
+        "codeIndex": 14,
+        "sourceName": null,
+        "line": -1,
+        "localsStatus": "NO_VARIABLE_TABLE",
+        "numbers": {},
+        "exceptionType": "java.lang.IllegalStateException",
+        "definitions": {
+          "reported": 2,
+          "items": [
+            {
+              "classObjectId": 731,
+              "loaderId": 1005,
+              "prepared": true
+            },
+            {
+              "classObjectId": 1000,
+              "loaderId": 1004,
+              "prepared": true
+            }
+          ]
+        },
+        "eventSuspendPolicy": "EVENT_THREAD",
+        "contextSuspendPolicy": "ALL",
+        "exceptionSite": {
+          "owner": "demo.NoLocals",
+          "method": "pause",
+          "descriptor": "(I)I",
+          "classObjectId": 1000,
+          "loaderId": 1004,
+          "codeIndex": 14,
+          "line": -1
+        }
+      },
+      "selectedCaller": {
+        "id": "91356a9a-ef25-4e2d-8716-d8b352082828",
+        "runId": "aaaec168-07bf-46ce-9eb4-fb30dee0f17b",
+        "pauseId": "fb55e3e2-9d8e-48e1-b8a8-9de5692864cf",
+        "capturedAt": 1796155179924,
+        "threadId": 1,
+        "frameIndex": 1,
+        "owner": "demo.LocalRunFixture",
+        "method": "review",
+        "descriptor": "(I)I",
+        "classObjectId": 445,
+        "loaderId": 1004,
+        "codeIndex": 7,
+        "sourceName": "LocalRunFixture.java",
+        "line": 11,
+        "localsStatus": "AVAILABLE",
+        "numbers": {
+          "affectedRows": 13
+        },
+        "exceptionType": "java.lang.IllegalStateException",
+        "definitions": {
+          "reported": 1,
+          "items": [
+            {
+              "classObjectId": 445,
+              "loaderId": 1004,
+              "prepared": true
+            }
+          ]
+        },
+        "eventSuspendPolicy": "EVENT_THREAD",
+        "contextSuspendPolicy": "ALL",
+        "exceptionSite": {
+          "owner": "demo.NoLocals",
+          "method": "pause",
+          "descriptor": "(I)I",
+          "classObjectId": 1000,
+          "loaderId": 1004,
+          "codeIndex": 14,
+          "line": -1
+        }
+      },
+      "actualPid": 419589,
+      "afterResume": "unavailable",
+      "historicalAfterRestart": true
+    }
+  }
+}

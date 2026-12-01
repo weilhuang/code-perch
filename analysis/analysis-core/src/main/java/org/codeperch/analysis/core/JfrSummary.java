@@ -4,12 +4,65 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
+import jdk.jfr.consumer.RecordedEvent;
+import jdk.jfr.consumer.RecordedMethod;
 import jdk.jfr.consumer.RecordingFile;
 
 final class JfrSummary {
     private static final class Count {
         long events;
         Instant first, last;
+        final Map<Definition, MethodCounter> methods = new LinkedHashMap<>();
+        boolean moreDefinitions;
+    }
+
+    private record Definition(long classId, Long loaderId) {}
+
+    private static final class MethodCounter {
+        long records;
+        Instant latestAt;
+        Long invocations;
+
+        RuntimeRecording.MethodCount snapshot(Definition definition) {
+            return new RuntimeRecording.MethodCount(
+                    definition.classId(),
+                    definition.loaderId(),
+                    records,
+                    invocations,
+                    latestAt.toString());
+        }
+    }
+
+    private static void receiptMethod(RecordedEvent event, Count count) {
+        var type = event.getEventType().getName();
+        boolean timing = type.equals("jdk.MethodTiming");
+        if ((!timing && !type.equals("jdk.MethodTrace")) || !event.hasField("method")) return;
+        if (!(event.getValue("method") instanceof RecordedMethod method)
+                || method.getType() == null
+                || !"demo.ReceiptPolicy".equals(method.getType().getName())
+                || !"shouldRecord".equals(method.getName())
+                || !"(I)Z".equals(method.getDescriptor())) return;
+        Long invocations = null;
+        if (timing) {
+            if (!event.hasField("invocations")
+                    || !(event.getValue("invocations") instanceof Long n)
+                    || n < 0) return;
+            invocations = n;
+        }
+        var loader = method.getType().getClassLoader();
+        var key = new Definition(method.getType().getId(), loader == null ? null : loader.getId());
+        if (!count.methods.containsKey(key) && count.methods.size() >= 20) {
+            count.moreDefinitions = true;
+            return;
+        }
+        var c = count.methods.computeIfAbsent(key, unused -> new MethodCounter());
+        var at = event.getStartTime();
+        c.records++;
+        // MethodTiming 周期性重复发送累计数，保留最新一次读数及其时刻。
+        if (c.latestAt == null || !at.isBefore(c.latestAt)) {
+            c.latestAt = at;
+            c.invocations = invocations;
+        }
     }
 
     static List<RuntimeRecording.EventType> read(Path path) throws IOException {
@@ -25,6 +78,7 @@ final class JfrSummary {
                 var count = types.get(event.getEventType().getName());
                 if (count == null) throw new IOException("INVALID_JFR_METADATA");
                 count.events++;
+                receiptMethod(event, count);
                 if (count.first == null || event.getStartTime().isBefore(count.first))
                     count.first = event.getStartTime();
                 if (count.last == null || event.getEndTime().isAfter(count.last))
@@ -38,7 +92,11 @@ final class JfrSummary {
                                         e.getKey(),
                                         e.getValue().events,
                                         Objects.toString(e.getValue().first, null),
-                                        Objects.toString(e.getValue().last, null)))
+                                        Objects.toString(e.getValue().last, null),
+                                        e.getValue().methods.entrySet().stream()
+                                                .map(m -> m.getValue().snapshot(m.getKey()))
+                                                .toList(),
+                                        e.getValue().moreDefinitions))
                 .toList();
     }
 }

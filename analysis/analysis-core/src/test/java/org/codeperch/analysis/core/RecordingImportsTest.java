@@ -12,6 +12,36 @@ import org.junit.jupiter.api.io.TempDir;
 class RecordingImportsTest {
     @TempDir Path dir;
 
+    @jdk.jfr.Name("jdk.MethodTrace")
+    static class OtherMethodEvent extends jdk.jfr.Event {
+        String method;
+    }
+
+    @Test
+    void methodEventNameAloneDoesNotIdentifyARecordedMethod() throws Exception {
+        var path = dir.resolve("other.jfr");
+        try (var recorder = new jdk.jfr.Recording()) {
+            recorder.enable(OtherMethodEvent.class);
+            recorder.start();
+            var item = new OtherMethodEvent();
+            item.method = "PRIVATE_FIXTURE_VALUE";
+            item.commit();
+            recorder.stop();
+            recorder.dump(path);
+        }
+        var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("project")));
+        var saved = imports.importFile(path);
+        var type =
+                saved.eventTypes().stream()
+                        .filter(e -> e.name().equals("jdk.MethodTrace"))
+                        .findFirst()
+                        .orElseThrow();
+        assertEquals(1, type.observedCount());
+        assertTrue(type.receiptMethod().isEmpty());
+        assertFalse(ReviewFile.JSON.writeValueAsString(saved).contains("PRIVATE_FIXTURE_VALUE"));
+        assertEquals(saved, imports.load(saved.importId()));
+    }
+
     @Test
     void realOtlpAndJfrKeepTraceScopeAndDropRawAttributes() throws Exception {
         var root = Files.createDirectory(dir.resolve("project"));
