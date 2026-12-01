@@ -1,0 +1,38 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "316ca252fb2d64b9f3945d78bf1563d845ce261184470ca8b94b493a176fea2d",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "linked": {
+    "root": "NATIVE_DIFF",
+    "baseline": "2b0401ce249d2fc153c8613517644e7499632ad7",
+    "library": {
+      "id": "a-fb80c72f-7d8b-4459-8270-be57f9fddb56",
+      "type": "LIBRARY",
+      "root": "project",
+      "path": "demo/DependencyPolicy.java",
+      "contentBasis": "DOCUMENT_UTF8",
+      "sha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d",
+      "fromLine": 4,
+      "toLine": 4,
+      "diff": null,
+      "library": {
+        "module": "client1",
+        "artifact": "demo:receipt-policy:1.0",
+        "entrySha256": "419416e3b67a3ecc2be53f314501c8604b1178717646be4c5faa2a83cefb231d"
+      }
+    },
+    "pendingFor": "q-fb80c72f-7d8b-4459-8270-be57f9fddb56",
+    "revision": 3
+  },
+  "sibling": {
+    "archiveSha256": "03187b5a431380a554779c2292cf4ca2eca9eed0dd08520f565b340df11d467e",
+    "copiedOriginalLine": true
+  },
+  "gradle": {
+    "archiveSha256": "03187b5a431380a554779c2292cf4ca2eca9eed0dd08520f565b340df11d467e",
+    "copiedOriginalLine": true
+  },
+  "changedFallback": "SOURCE_DRIFT"
+}

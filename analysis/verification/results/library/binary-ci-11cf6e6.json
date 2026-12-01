@@ -1,0 +1,29 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "3e8fb1885d839c25292b5198619342421a45d386d7d12f559d046722a3d03d7c",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "binaries": [
+    {
+      "module": "client1",
+      "method": "shouldRecord",
+      "precision": "binary method",
+      "originalLine": "unknown",
+      "displayedSignature": "public static boolean shouldRecord(int rows) {",
+      "decompiledEditorSha256": "cd59ef92baa7def6b2c4ee95cd6e209c43797d3e236cb48afdcebe18c51c018d",
+      "nativeBackSteps": 1,
+      "returnedToCaller": true
+    },
+    {
+      "module": "client2",
+      "method": "compare",
+      "precision": "binary method",
+      "originalLine": "unknown",
+      "displayedSignature": "public static int compare(int x, int y) {",
+      "decompiledEditorSha256": "fbf953632bf5fe6ba6c0cfcfb688e44546e129950b9e69a56203a1830e8b1969",
+      "nativeBackSteps": 1,
+      "returnedToCaller": true
+    }
+  ]
+}

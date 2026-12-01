@@ -38,21 +38,42 @@ final class LibrarySource {
 
     static String rawDigest(VirtualFile file) throws Exception {
         if (!file.isValid() || file.isDirectory() || file.getLength() > SourceAnchor.MAX_BYTES) throw new IOException("UNAVAILABLE_LIBRARY_SOURCE");
-        try (var input = file.getInputStream()) {
-            byte[] bytes = input.readNBytes(SourceAnchor.MAX_BYTES + 1);
-            if (bytes.length > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        var jars = JarFileSystem.getInstance();
+        var archive = jars.getVirtualFileForJar(file);
+        var root = archive == null ? null : jars.getJarRootForLocalFile(archive);
+        String entry = root == null ? null : VfsUtilCore.getRelativePath(file, root, '/');
+        if (entry == null || archive == null || !archive.isInLocalFileSystem()) throw new IOException("MISSING_LIBRARY_SOURCE");
+        // 本机归档被同名替换后，IDE 仍可能显示旧的 VFS 缓存；两份内容须各自吻合。
+        try (var zip = new java.util.zip.ZipFile(archive.toNioPath().toFile())) {
+            var item = zip.getEntry(entry);
+            if (item == null || item.isDirectory()) throw new IOException("SOURCE_DRIFT");
+            try (var disk = zip.getInputStream(item); var displayed = file.getInputStream()) {
+                String actual = digest(disk);
+                if (!actual.equals(digest(displayed))) throw new IOException("SOURCE_DRIFT");
+                return actual;
+            }
         }
+    }
+
+    private static String digest(java.io.InputStream input) throws Exception {
+        byte[] bytes = input.readNBytes(SourceAnchor.MAX_BYTES + 1);
+        if (bytes.length > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
     }
 
     static VirtualFile resolve(Project project, Review.Anchor anchor) throws Exception {
         var origin = anchor.library();
+        var binaries = new LinkedHashSet<java.nio.file.Path>();
         var files = ReadAction.compute(() -> {
             var candidates = new LinkedHashSet<VirtualFile>();
             var module = ModuleManager.getInstance(project).findModuleByName(origin.module());
             if (module == null) return candidates;
             for (var entry : ModuleRootManager.getInstance(module).getOrderEntries()) {
                 if (!(entry instanceof LibraryOrderEntry library) || !origin.artifact().equals(library.getLibraryName())) continue;
+                for (var classes : library.getFiles(OrderRootType.CLASSES)) {
+                    var archive = JarFileSystem.getInstance().getVirtualFileForJar(classes);
+                    if (archive != null && archive.isInLocalFileSystem()) binaries.add(archive.toNioPath());
+                }
                 for (var root : library.getFiles(OrderRootType.SOURCES)) {
                     var match = root.findFileByRelativePath(anchor.path());
                     if (match != null && match.getFileSystem() instanceof JarFileSystem && VfsUtilCore.isAncestor(root, match, true))
@@ -61,6 +82,23 @@ final class LibrarySource {
             }
             return candidates;
         });
+        if (files.isEmpty()) {
+            boolean drift = false;
+            for (var path : org.codeperch.analysis.core.SourceArchives.candidates(origin.artifact(), java.util.List.copyOf(binaries))) {
+                var archive = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
+                var root = archive == null ? null : JarFileSystem.getInstance().getJarRootForLocalFile(archive);
+                var entry = root == null ? null : root.findFileByRelativePath(anchor.path());
+                if (entry == null || !VfsUtilCore.isAncestor(root, entry, true)) continue;
+                try {
+                    if (origin.entrySha256().equals(rawDigest(entry))) files.add(entry);
+                    else drift = true;
+                } catch (IOException changed) {
+                    if (!"SOURCE_DRIFT".equals(changed.getMessage())) throw changed;
+                    drift = true;
+                }
+            }
+            if (files.isEmpty() && drift) throw new IOException("SOURCE_DRIFT");
+        }
         if (files.size() != 1) throw new IOException(files.isEmpty() ? "MISSING_LIBRARY_SOURCE" : "AMBIGUOUS_LIBRARY_SOURCE");
         var file = files.getFirst();
         if (!origin.entrySha256().equals(rawDigest(file))) throw new IOException("SOURCE_DRIFT");

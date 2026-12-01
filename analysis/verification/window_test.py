@@ -23,7 +23,8 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "library-follow", "mcp", "host", "selection-performance", "document", "frame", "runtime-review",
-                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left", "binary", "binary-symbols", "missing-batch"}:
+                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left",
+                    "binary", "binary-symbols", "missing-batch", "library-recovery"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
@@ -82,7 +83,7 @@ if scenario in ("binary", "binary-symbols"):
 if scenario == "java":
     import java_test
     java_test.prepare(project)
-if scenario == "library-follow":
+if scenario in ("library-follow", "library-recovery"):
     import library_follow_test
     baseline = library_follow_test.prepare(project, config)
 if scenario in ("diff", "diff-left", "diff-index"):
@@ -337,6 +338,21 @@ with (run / "startup.txt").open("w") as log:
             open_window("CodePerch")
             local_run_test.reopen(project, run, xdo, screen, wait_for, record["localRuns"])
             record["localRuns"]["historyAfterRestart"] = True
+        if scenario == "library-recovery":
+            record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline)
+            for layout, change in (("sibling", library_follow_test.detach_sources), ("gradle", library_follow_test.move_to_gradle_layout)):
+                stop_ide(process)
+                source_archive = change(project)
+                process = launch(project, log)
+                open_window("Return to original lines")
+                library_follow_test.reopened(run, xdo, screen, wait_for)
+                record[layout] = {"archiveSha256": hashlib.sha256(source_archive.read_bytes()).hexdigest(), "copiedOriginalLine": True}
+            stop_ide(process)
+            shutil.copyfile(project / "client2/libs/receipt-policy-2.0-sources.jar", source_archive)
+            process = launch(project, log)
+            open_window("Return to original lines")
+            library_follow_test.verify_changed_jar(run, xdo, screen, wait_for)
+            record["changedFallback"] = "SOURCE_DRIFT"
         if scenario == "library-follow":
             record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline)
             stop_ide(process)

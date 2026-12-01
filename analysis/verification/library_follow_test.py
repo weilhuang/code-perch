@@ -143,3 +143,31 @@ def verify_changed_jar(run, xdo, screen, wait_for):
     wait_for(lambda: "SOURCE_DRIFT" in screen().upper(), 35, "Changed library opened without a digest match")
     ptr = next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
     assert committed_review(ptr)["revision"] == 3
+
+
+def detach_sources(project):
+    module = project / "client1/client1.iml"
+    import xml.etree.ElementTree as ET
+    tree = ET.parse(module)
+    sources = tree.find(".//library/SOURCES")
+    assert sources is not None
+    sources.clear()
+    tree.write(module, encoding="utf-8")
+    return project / "client1/libs/receipt-policy-1.0-sources.jar"
+
+
+def move_to_gradle_layout(project):
+    import shutil
+    client = project / "client1"
+    base = client / "fixture-cache/modules-2/files-2.1/demo/receipt-policy/1.0"
+    module = client / "client1.iml"
+    for classifier in ("", "-sources"):
+        old = client / ("libs/receipt-policy-1.0" + classifier + ".jar")
+        target = base / hashlib.sha1(old.read_bytes()).hexdigest() / old.name
+        target.parent.mkdir(parents=True)
+        shutil.move(old, target)
+        if not classifier:
+            text = module.read_text()
+            assert "libs/" + old.name in text
+            module.write_text(text.replace("libs/" + old.name, target.relative_to(client).as_posix()))
+    return target
