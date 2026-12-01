@@ -86,6 +86,11 @@ public final class LocalRunSession implements Disposable {
         change(store -> store.saveFrame(frame));
     }
 
+    void observeTests(RunLedger.Launch launch, RunLedger.NativeTests result) {
+        if (observing())
+            change(store -> store.observeTests(launch.runId(), launch.executionId(), result));
+    }
+
     synchronized void frames(
             UUID runId, Consumer<List<org.codeperch.analysis.core.FrameSnapshot>> callback) {
         String base = project.getBasePath();

@@ -2,12 +2,15 @@ package org.codeperch.analysis.idea;
 
 import com.intellij.execution.DefaultExecutionTarget;
 import com.intellij.execution.ExecutionListener;
+import com.intellij.execution.JavaRunConfigurationBase;
+import com.intellij.execution.JavaTestConfigurationBase;
 import com.intellij.execution.application.ApplicationConfiguration;
 import com.intellij.execution.executors.DefaultDebugExecutor;
 import com.intellij.execution.executors.DefaultRunExecutor;
 import com.intellij.execution.process.BaseOSProcessHandler;
 import com.intellij.execution.process.ProcessHandler;
 import com.intellij.execution.runners.ExecutionEnvironment;
+import com.intellij.execution.target.TargetEnvironmentAwareRunProfile;
 import com.intellij.openapi.util.Key;
 import java.nio.file.Path;
 import java.util.Set;
@@ -16,11 +19,16 @@ import org.codeperch.analysis.core.RunLedger;
 import org.codeperch.analysis.core.SourceAnchor;
 import org.jetbrains.annotations.NotNull;
 
-/** 只读 IDEA 已启动的本机 Java Application 回执，不创建进程、套接字或附加连接。 */
+/** 记录 IDEA 已启动的本机应用或原生 JUnit 运行器进程。 */
 public final class LocalJavaLaunches implements ExecutionListener {
-    private static final Key<UUID> RUN = Key.create("codeperch.analysis.localRun");
+    private static final Key<RunLedger.Launch> RUN = Key.create("codeperch.analysis.localRun");
 
     static UUID runId(ProcessHandler handler) {
+        var launch = handler.getUserData(RUN);
+        return launch == null ? null : launch.runId();
+    }
+
+    static RunLedger.Launch launch(ProcessHandler handler) {
         return handler.getUserData(RUN);
     }
 
@@ -35,10 +43,16 @@ public final class LocalJavaLaunches implements ExecutionListener {
                 || env.getExecutionTarget() != DefaultExecutionTarget.INSTANCE
                 || !Set.of(DefaultRunExecutor.EXECUTOR_ID, DefaultDebugExecutor.EXECUTOR_ID)
                         .contains(executor)
-                || !(env.getRunProfile() instanceof ApplicationConfiguration config)
-                || config.getDefaultTargetName() != null
+                || !(env.getRunProfile() instanceof JavaRunConfigurationBase config)
+                || !(config instanceof TargetEnvironmentAwareRunProfile target)
+                || target.getDefaultTargetName() != null
                 || !(handler instanceof BaseOSProcessHandler local)
                 || env.getExecutionId() <= 0) return;
+        boolean junit =
+                config instanceof JavaTestConfigurationBase
+                        && "JUnit".equals(config.getType().getId())
+                        && DefaultRunExecutor.EXECUTOR_ID.equals(executor);
+        if (!(config instanceof ApplicationConfiguration) && !junit) return;
         var settings = env.getRunnerAndConfigurationSettings();
         var module = config.getConfigurationModule().getModule();
         var process = local.getProcess();
@@ -58,11 +72,13 @@ public final class LocalJavaLaunches implements ExecutionListener {
                             executor,
                             env.getExecutionId(),
                             process.pid(),
-                            System.currentTimeMillis());
+                            System.currentTimeMillis(),
+                            junit ? RunLedger.Entry.NATIVE_JUNIT : RunLedger.Entry.APPLICATION);
             session.start(launch);
-            handler.putUserData(RUN, id);
+            handler.putUserData(RUN, launch);
             if (session.observingFixtures()
-                    && "demo.OrderTelemetry".equals(config.getMainClassName()))
+                    && config instanceof ApplicationConfiguration app
+                    && "demo.OrderTelemetry".equals(app.getMainClassName()))
                 FixtureSourceListener.register(local, module, launch, session);
             Integer code = handler.getExitCode();
             if (code != null) session.end(id, System.currentTimeMillis(), code);
@@ -76,7 +92,7 @@ public final class LocalJavaLaunches implements ExecutionListener {
             @NotNull ProcessHandler handler,
             int exitCode) {
         synchronized (handler) {
-            var id = handler.getUserData(RUN);
+            var id = runId(handler);
             var session = env.getProject().getServiceIfCreated(LocalRunSession.class);
             if (id != null && session != null)
                 session.end(id, System.currentTimeMillis(), exitCode);

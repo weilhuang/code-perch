@@ -193,7 +193,8 @@ final class LocalRunsPanel extends JPanel {
                                 Instant.ofEpochMilli(run.startedAt()).toString(),
                                 run.configKey())
                         + "\n"
-                        + ended;
+                        + ended
+                        + testResult(receipt);
         detail.setText(receiptText);
         session.frames(
                 run.runId(),
@@ -211,5 +212,22 @@ final class LocalRunsPanel extends JPanel {
                                     + msg("runs.probeAvailability"));
                     detail.setCaretPosition(0);
                 });
+    }
+
+    private static String testResult(RunLedger.Receipt receipt) {
+        if (receipt.launch().entry() != RunLedger.Entry.NATIVE_JUNIT) return "";
+        String entry = "\n\n" + msg("runs.junitEntry") + "\n";
+        var tests = receipt.tests();
+        if (tests == null) return entry + msg("runs.junitMissing");
+        String status = msg("runs.junit." + tests.state().name());
+        if (tests.state() == RunLedger.NativeTests.State.CONFLICT) return entry + status;
+        return entry
+                + msg(
+                        "runs.junitResult",
+                        status,
+                        Integer.toString(tests.finished()),
+                        Integer.toString(tests.failed()),
+                        Integer.toString(tests.ignored()),
+                        Instant.ofEpochMilli(tests.observedAt()).toString());
     }
 }

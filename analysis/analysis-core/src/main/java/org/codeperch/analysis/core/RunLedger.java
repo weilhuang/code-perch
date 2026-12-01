@@ -10,6 +10,32 @@ import java.util.*;
 
 /** 本机项目的启动回执。每次真正启动有新 runId，PID 只供显示。 */
 public final class RunLedger {
+    public enum Entry {
+        APPLICATION,
+        NATIVE_JUNIT
+    }
+
+    /** 计数来自原生测试窗口。运行器可在用例结束前中止。 */
+    public record NativeTests(long observedAt, State state, int finished, int failed, int ignored) {
+        public enum State {
+            COMPLETED,
+            FAILED,
+            INTERRUPTED,
+            UNKNOWN,
+            CONFLICT
+        }
+
+        public NativeTests {
+            if (observedAt < 1
+                    || state == null
+                    || finished < 0
+                    || failed < 0
+                    || ignored < 0
+                    || state == State.CONFLICT && (finished != 0 || failed != 0 || ignored != 0))
+                throw new IllegalArgumentException("INVALID_TEST_RESULT");
+        }
+    }
+
     public record Launch(
             UUID runId,
             String configKey,
@@ -17,8 +43,10 @@ public final class RunLedger {
             String executor,
             long executionId,
             long pid,
-            long startedAt) {
+            long startedAt,
+            Entry entry) {
         public Launch {
+            if (entry == null) entry = Entry.APPLICATION; // 旧回执均来自 Java Application。
             if (runId == null
                     || configKey == null
                     || !configKey.matches("[0-9a-f]{64}")
@@ -27,19 +55,45 @@ public final class RunLedger {
                     || module.length() > 256
                     || module.chars().anyMatch(Character::isISOControl)
                     || !Set.of("Run", "Debug").contains(executor)
+                    || entry == Entry.NATIVE_JUNIT && !"Run".equals(executor)
                     || executionId <= 0
                     || pid <= 0
                     || startedAt < 1) throw new IllegalArgumentException("INVALID_RUN");
         }
+
+        public Launch(
+                UUID runId,
+                String configKey,
+                String module,
+                String executor,
+                long executionId,
+                long pid,
+                long startedAt) {
+            this(
+                    runId,
+                    configKey,
+                    module,
+                    executor,
+                    executionId,
+                    pid,
+                    startedAt,
+                    Entry.APPLICATION);
+        }
     }
 
-    public record Receipt(Launch launch, int generation, Long endedAt, Integer exitCode) {
+    public record Receipt(
+            Launch launch, int generation, Long endedAt, Integer exitCode, NativeTests tests) {
         public Receipt {
             if (launch == null
                     || generation < 1
+                    || tests != null && launch.entry != Entry.NATIVE_JUNIT
                     || (endedAt == null) != (exitCode == null)
                     || (endedAt != null && endedAt < 1))
                 throw new IllegalArgumentException("INVALID_RUN");
+        }
+
+        public Receipt(Launch launch, int generation, Long endedAt, Integer exitCode) {
+            this(launch, generation, endedAt, exitCode, null);
         }
     }
 
@@ -104,7 +158,42 @@ public final class RunLedger {
                     var existing = read(file);
                     if (existing.endedAt != null) return existing;
                     return write(
-                            file, new Receipt(existing.launch, existing.generation, when, code));
+                            file,
+                            new Receipt(
+                                    existing.launch,
+                                    existing.generation,
+                                    when,
+                                    code,
+                                    existing.tests));
+                });
+    }
+
+    public Receipt observeTests(UUID id, long executionId, NativeTests observed)
+            throws IOException {
+        Objects.requireNonNull(observed);
+        return locked(
+                () -> {
+                    var file = directory.resolve(id + ".json");
+                    var run = read(file);
+                    if (run.launch.entry != Entry.NATIVE_JUNIT
+                            || run.launch.executionId != executionId)
+                        throw new IOException("UNBOUND_TEST_RUN");
+                    var previous = run.tests;
+                    var result = observed;
+                    if (previous != null) {
+                        if (previous.state == NativeTests.State.CONFLICT
+                                || previous.state == observed.state
+                                        && previous.finished == observed.finished
+                                        && previous.failed == observed.failed
+                                        && previous.ignored == observed.ignored) return run;
+                        result =
+                                new NativeTests(
+                                        observed.observedAt, NativeTests.State.CONFLICT, 0, 0, 0);
+                    }
+                    return write(
+                            file,
+                            new Receipt(
+                                    run.launch, run.generation, run.endedAt, run.exitCode, result));
                 });
     }
 

@@ -1,0 +1,99 @@
+{
+  "version": "0.1.43",
+  "zipSha256": "73feaf3c89d65f837195e111b55e5fbecad1159f7a6c1c1a8031fedcde0f8cbe",
+  "scope": [
+    "T07 本机 JUnit 启动身份",
+    "T12 用户从真实测试调用点进入 IDEA Run",
+    "CP-17 原生测试文本未写入运行回执"
+  ],
+  "localChecks": {
+    "analysisCore": 57,
+    "fixtureTests": 5,
+    "hostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  },
+  "junitResults": [
+    {
+      "build": "IU-261.25134.95",
+      "installedJarsCompared": 6,
+      "nativeTest": {
+        "source": "demo.ReceiptPolicy.shouldRecord(int)",
+        "caller": "demo.ReceiptPolicyTest.recordsExactlyOneAffectedRow",
+        "fixtureResultsBeforeNativeRun": [],
+        "userAction": "IDEA Run context, Ctrl+Shift+F10",
+        "junit": [
+          "junit-jupiter-engine-5.12.2.jar"
+        ],
+        "nativeTestPassed": 3,
+        "observations": {
+          "2": "false",
+          "0": "false",
+          "1": "true"
+        }
+      },
+      "launches": [
+        {
+          "launch": {
+            "runId": "8314b6e8-1783-47ae-b41d-686a5db2a8fb",
+            "configKey": "5f49188b82f7d1e45fa10d1a90a69efdff55875eca0cf8a0312cf249fbbaca02",
+            "module": "fixture",
+            "executor": "Run",
+            "executionId": 2,
+            "pid": 496145,
+            "startedAt": 1796166138313,
+            "entry": "NATIVE_JUNIT"
+          },
+          "generation": 1,
+          "endedAt": 1796166139606,
+          "exitCode": 0,
+          "tests": {
+            "observedAt": 1796166139496,
+            "state": "COMPLETED",
+            "finished": 3,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "launch": {
+            "runId": "68e38e8f-5aed-4cfa-9ab4-d3166a637aa1",
+            "configKey": "5f49188b82f7d1e45fa10d1a90a69efdff55875eca0cf8a0312cf249fbbaca02",
+            "module": "fixture",
+            "executor": "Run",
+            "executionId": 3,
+            "pid": 496342,
+            "startedAt": 1796166155436,
+            "entry": "NATIVE_JUNIT"
+          },
+          "generation": 2,
+          "endedAt": 1796166157067,
+          "exitCode": 255,
+          "tests": {
+            "observedAt": 1796166157089,
+            "state": "FAILED",
+            "finished": 3,
+            "failed": 1,
+            "ignored": 1
+          }
+        }
+      ],
+      "verifiedFixturePids": [
+        496145,
+        496342
+      ],
+      "reopenedWithoutRerun": true,
+      "fixtureInvocationsAfterRestart": 6
+    }
+  ],
+  "defaultOffLocal": {
+    "build": "IU-263.7307.353",
+    "zipSha256": "73feaf3c89d65f837195e111b55e5fbecad1159f7a6c1c1a8031fedcde0f8cbe",
+    "nativeJunitPassed": 3,
+    "storedLaunches": 0
+  },
+  "limits": [
+    "计数属于 IDEA 原生测试运行器。业务方法的返回值及异常需要独立的观测来源。",
+    "当前运行中 JVM 的结构化方法实验和限时探针待验。"
+  ]
+}

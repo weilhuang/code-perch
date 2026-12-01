@@ -4,7 +4,7 @@
 
 ## 工程与数据流
 
-从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.42 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。当前运行面板会标明短时方法探针和手动方法实验尚未提供。各项实测范围见[验收记录](verification/STATUS.md)。
+从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.43 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。当前运行面板会标明短时方法探针和手动方法实验尚未提供。各项实测范围见[验收记录](verification/STATUS.md)。
 
 | 边界 | 输入与处理 | 生命周期与失败行为 |
 |---|---|---|
@@ -257,3 +257,9 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 ### 从 Java 方法打开项目测试
 
 在 Java 编辑器使用“用 CodePerch 查看 Java 方法关系”。直接调用来自项目测试源目录，且 IDEA 的测试框架识别了外层方法时，列表显示“测试调用点”。选中后到达实际调用行，可用 IDEA 的“运行上下文配置”手动运行这个测试。普通辅助方法仍显示“调用点”。运行结果由 IDEA 的 Run 窗口展示，运行中 JVM 的结构化方法实验仍显示未支持。[JetBrains 测试运行说明](https://www.jetbrains.com/help/idea/performing-tests.html) · [最低版测试方法识别接口](https://github.com/JetBrains/intellij-community/blob/idea/261.25134.95/java/java-psi-api/src/com/intellij/codeInsight/TestFrameworks.java)
+
+### 查看本机 JUnit 运行结果
+
+在“本机 Java 运行”勾选记录后，从 IDEA 原生 JUnit 配置启动 Run。CodePerch 按 IDEA 执行编号和实际 Java 进程核对测试树，显示完成、失败、忽略三个计数、观察时刻和进程退出码。同一配置的每次启动单独保存，重新打开项目后仍可阅读。测试名称、异常内容和控制台输出留在原生测试窗口。[最低版测试运行事件](https://github.com/JetBrains/intellij-community/blob/idea/261.25134.95/platform/smRunner/src/com/intellij/execution/testframework/sm/runner/SMTRunnerEventsListener.java)
+
+可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=test-run-results` 复核同一参数化测试连续运行两次及项目重开。

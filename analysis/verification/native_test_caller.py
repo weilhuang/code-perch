@@ -77,7 +77,6 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, fixture):
         value = copied().strip()
         xdo("key", "Left")
         if value != "boolean actual = ReceiptPolicy.shouldRecord(rows);":
-            (run / "observed-line.txt").write_text(value[:160])
             screen()
         return value == "boolean actual = ReceiptPolicy.shouldRecord(rows);"
     wait_for(at_test_call, 25, "CodePerch did not navigate to the real JUnit call site")
