@@ -1,0 +1,114 @@
+{
+  "repository": "weilhuang/code-perch",
+  "branch": "main",
+  "commit": "455916e37ff6fade12729230d9f576a1bd45b512",
+  "parent": "b6e10edf395ef4787cf356159a5b4b1a3d71f0f6",
+  "tree": "fe049b7e5f04ffc666b43a476e2a1fa1d60a2286",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46631977194",
+  "conclusion": "success",
+  "artifactId": 15479139745,
+  "buildTools": [
+    "JDK 21",
+    "Gradle Wrapper 9.5.0"
+  ],
+  "coreTests": 29,
+  "fixtureTests": 3,
+  "localBuildSha256": "218b731c6667fcf348a5b6e221cda403b65883b8f0111db7d535c083661b7aa8",
+  "installedZipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+  "expandedContentDifference": "Build-OS in plugin JAR manifest.",
+  "installation": "Original release ZIP unpacked into clean Linux IDEA config/plugins; native View > Tool Windows > CodePerch.",
+  "ciZipNativeTests": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "method": {
+        "overload": "shouldRecord(long)",
+        "range": [
+          8,
+          10
+        ],
+        "sourceSha256": "679de655c364cd12154fe7be7bb7ccafc352ac7e3460138ed876b3a9ec44c613",
+        "reopenedExactOverload": true
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "method": {
+        "overload": "shouldRecord(long)",
+        "range": [
+          8,
+          10
+        ],
+        "sourceSha256": "679de655c364cd12154fe7be7bb7ccafc352ac7e3460138ed876b3a9ec44c613",
+        "reopenedExactOverload": true
+      }
+    }
+  ],
+  "localZipNativeTests": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "218b731c6667fcf348a5b6e221cda403b65883b8f0111db7d535c083661b7aa8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "method": {
+        "overload": "shouldRecord(long)",
+        "range": [
+          8,
+          10
+        ],
+        "sourceSha256": "679de655c364cd12154fe7be7bb7ccafc352ac7e3460138ed876b3a9ec44c613",
+        "reopenedExactOverload": true
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "218b731c6667fcf348a5b6e221cda403b65883b8f0111db7d535c083661b7aa8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "method": {
+        "overload": "shouldRecord(long)",
+        "range": [
+          8,
+          10
+        ],
+        "sourceSha256": "679de655c364cd12154fe7be7bb7ccafc352ac7e3460138ed876b3a9ec44c613",
+        "reopenedExactOverload": true
+      }
+    },
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "218b731c6667fcf348a5b6e221cda403b65883b8f0111db7d535c083661b7aa8",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "disabledPlugin": "com.intellij.mcpServer",
+      "review": [
+        "capture",
+        "pin",
+        "redacted-export",
+        "restart",
+        "original-range",
+        "rebound-import",
+        "imported-range"
+      ]
+    }
+  ],
+  "coverage": "Caret inside Java overload, native question prompt with declared parameter type, original method range after full IDE restart.",
+  "limitations": [
+    "Index-completion focus, call-site/implementation back-navigation, remaining T01 cases pending.",
+    "M1a global exit, M1b, M2 and M3 pending."
+  ]
+}

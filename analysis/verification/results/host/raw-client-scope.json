@@ -1,0 +1,20 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "realModel": true,
+  "host": "LLM 0.38 with llm-tools-mcp 0.4 and MCP SDK 1.30.0",
+  "model": "Qwen3-4B Q4_K_M (local)",
+  "installedZipSha256": "218b731c6667fcf348a5b6e221cda403b65883b8f0111db7d535c083661b7aa8",
+  "permittedAndObserved": [
+    "codeperch_analysis_read",
+    "codeperch_analysis_claim"
+  ],
+  "refusedProposal": {
+    "toolInCatalog": true,
+    "projectMatches": false,
+    "analysisMatches": false
+  },
+  "revisionAfter": 1,
+  "appliedReceipt": false,
+  "conclusion": "Unbound generic host did not pass the end-to-end gate. The host approval check rejected the model proposal."
+}

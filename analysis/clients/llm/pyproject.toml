@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codeperch-llm-local"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["llm>=0.38,<0.39", "mcp>=1.30,<2", "httpx>=0.28,<1"]
+
+[project.entry-points.llm]
+codeperch = "codeperch_llm"
+
+[tool.setuptools]
+py-modules = ["codeperch_llm"]

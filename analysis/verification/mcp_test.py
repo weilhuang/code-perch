@@ -15,7 +15,7 @@ OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context", "
               "codeperch_analysis_claim", "codeperch_analysis_apply", "codeperch_analysis_await"}
 
 
-def prepare(config):
+def prepare(config, permitted_tools=None):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -25,8 +25,12 @@ def prepare(config):
         <option name="enableMcpServer" value="true"/>
         <option name="mcpServerPort" value="{port}"/>
     </component></application>''')
-    (options / "mcpToolFilter.xml").write_text('''<application><component name="McpToolFilterSettings">
-        <option name="toolsFilter" value="-*,+org.codeperch.analysis.idea.ReviewTools.*"/>
+    prefix = "+org.codeperch.analysis.idea.ReviewTools."
+    if permitted_tools is not None and not set(permitted_tools) <= OPERATIONS:
+        raise ValueError("Unexpected tool for fixture")
+    includes = ",".join(prefix + name for name in sorted(permitted_tools)) if permitted_tools else prefix + "*"
+    (options / "mcpToolFilter.xml").write_text(f'''<application><component name="McpToolFilterSettings">
+        <option name="toolsFilter" value="-*,{includes}"/>
         <option name="invocationMode" value="DIRECT"/>
     </component></application>''')
     (options / "mcpToolDisallowList.xml").write_text('''<application><component name="McpToolDisallowListSettings">

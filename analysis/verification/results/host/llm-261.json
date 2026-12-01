@@ -1,0 +1,53 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "5e38297e53a27008533578ea1afe34b589536d81ab2907b90918eca754826c71",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "host": {
+    "actualAIClient": true,
+    "host": {
+      "llm": "0.38",
+      "codeperch-llm-local": "0.1.0",
+      "mcp": "1.30.0"
+    },
+    "modelAlias": "fixture-qwen",
+    "transport": "loopback Streamable HTTP",
+    "nativeTools": [
+      "codeperch_analysis_apply",
+      "codeperch_analysis_capabilities",
+      "codeperch_analysis_claim",
+      "codeperch_analysis_read"
+    ],
+    "modelToolCalls": [
+      "CodePerch_read",
+      "CodePerch_claim",
+      "CodePerch_apply"
+    ],
+    "modelCallMatchedPersistedReply": true,
+    "logPrivacyCheck": "native and host files up to 16 MiB",
+    "revision": 2,
+    "receiptId": "7ac0d76d-7440-4e23-bc56-4b846985dc9d",
+    "findingId": "f-1ee2f9b5-9a6a-4f16-a107-9ed8a12401d3",
+    "citedEvidence": [
+      "e1"
+    ],
+    "interpretation": "The source range recorded is lines 4-5 of ReceiptPolicy.java. Runtime evidence would require confirming the behavior of the code during execution, which is not available in the static analysis.",
+    "offlineRestart": [
+      "MCP disabled",
+      "original lines copied",
+      "same finding and receipt"
+    ],
+    "model": {
+      "name": "Qwen3-4B Q4_K_M",
+      "repository": "Qwen/Qwen3-4B-GGUF",
+      "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+      "fileSha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "engine": "llama.cpp v1.1.0 / b12774 (171527522), Linux CPU, loopback only"
+    }
+  },
+  "pluginCommit": "455916e37ff6fade12729230d9f576a1bd45b512",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46631977194",
+  "fixture": "order-review, fresh Linux IDEA sandbox, receipt policy lines 4–5",
+  "review": "The model correctly reported the selected line range and identified runtime behavior as unobserved."
+}

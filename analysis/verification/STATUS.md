@@ -20,10 +20,10 @@
 | T14 | 未执行 | 事务、批次、连接借用及异步作用域 |
 | T15 | 未执行 | 1 万文件和 30 样本；四组 JVM 性能预算 |
 | T16 | 英文深色、菜单、鼠标、键盘和导出预览有真实窗口证据 | 两主题 × 两语言全矩阵、后台修订与焦点 |
-| T17 | 最低版 IDEA 原生 MCP 的确定性客户端测通 capabilities、context、create、选区授权、重放与撤销，详见 results/mcp、results/create | 详见下文的 0.1.5 分页读取；0.1.6 已验证本机队列和按授权列出请求；0.1.7 的领取与 apply 见 results/leases；0.1.8 的显式取消与限时等待见 results/await；实际 AI 宿主仍待验收 |
+| T17 | 261 的确定性客户端测通九项协议工具、授权、分页、取消、租约与回执。真实 LLM CLI + 本地 Qwen3-4B 完成提问、领取、引用、写回及离线重开（results/host） | 多个同时打开项目的真实路由、完整隐私与能力矩阵 |
 | T18 | 未执行 | 同行分支、跨线程调度与缺传播 |
 
-本阶段 realIDE 使用独立 IDEA/JBR 实例。realJVM 业务观测、realDatabase、nativeDatabaseTools、actualAIClient 尚未执行。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
+realIDE 使用独立 IDEA/JBR 实例。actualAIClient 已在最低版本完成本地模型闭环；realJVM 业务观测、realDatabase、nativeDatabaseTools 尚待验收。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
 
 首个纵切面已在 261.25134.95 实际通过。一次测试先在 Java 编辑器选取第 4–5 行，输入问题、固定作者解读、审阅 JSON 并导出；随后结束整个 IDE 进程并重启，点击“返回原始行”。最后再启动一份不同路径的项目，确认绑定项目根后导入，再次导航。两次均从实际编辑器复制选区，对比夹具中的方法声明与返回语句，逐行相同。导出前注入的私有哨兵及沙箱绝对路径均未出现在 JSON 中。重跑命令为 ./gradlew :verification:isolatedIdeTest -PreviewScenario=review。对应版本、ZIP 摘要、选区和源摘要见 results/selection。
 
@@ -54,3 +54,5 @@ IU-263.7307.353 的原生服务器在设置工具过滤和请求白名单后仍�
 
 0.1.9 在 261.25134.95、263.7307.353 中使用相同 ZIP，从没有选区的 shouldRecord(long) 方法体提问，检查输入框的重载类型，核对持久化范围与待处理请求。重启真实 IDE 后复制的三行与 long 方法一致。两次均关闭 MCP，结果见 results/method。
 同包最低版的选区回归还完成脱敏导出、重启与跨项目导入。首次操作未在打开的文件名输入框中写入文件，随后按实际标签定位输入框并复验通过。本地 ZIP SHA-256 为 218b731c6667fcf348a5b6e221cda403b65883b8f0111db7d535c083661b7aa8。
+
+T17 实际宿主使用 LLM CLI 0.38、CodePerch 工具箱 0.1.0、MCP SDK 1.30.0 与本地 Qwen3-4B。261 沙箱安装 CI 的 0.1.9 ZIP，先输入本机私有问题，再单独核对公开问题和授权。模型主动读取、领取并提交引用 e1 的解读，指出第 4–5 行及静态证据的运行时缺口。宿主的实际参数与持久化发现逐项一致；禁用 MCP、结束并重启 IDE 后，仍能复制回原行并找回同一回执。已检查模型交互与 16 MiB 以内的宿主／IDE 日志文件中没有私有哨兵或原租约。另保留通用宿主连接器的拒绝反例，错误项目与分析 ID 的提案未获批准。该验收仅覆盖受测本地模型、宿主和单个项目。

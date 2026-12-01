@@ -11,7 +11,7 @@ def committed_review(pointer):
     digest = json.loads(head)["reviewHash"] if head.startswith("{") else head
     return json.loads((pointer.parent / (digest + ".json")).read_text())
 
-def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
+def capture_question(sdk, project, run, env, xdo, screen, wait_for, question):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env,
                    capture_output=True, timeout=40, check=True)
@@ -32,7 +32,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     xdo("key", "Menu")
     wait_for(lambda: click_text(run, xdo, "Analyze with CodePerch"), 30, "Editor context menu action missing")
     wait_for(lambda: "understand" in screen().lower(), 30, "Question dialog missing")
-    xdo("type", "When should the local receipt be recorded?")
+    xdo("type", question)
     xdo("key", "Return")
     records = run / "config/codeperch-analysis/projects"
     wait_for(lambda: records.exists() and any(records.glob("*/analyses/*/current")), 30, "Review missing")
@@ -42,7 +42,15 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     assert len(pending) == 1 and pending[0]["state"] == "PENDING" and pending[0]["questionId"] == "q1"
     anchor = data["anchors"][0]
     assert (anchor["path"], anchor["fromLine"], anchor["toLine"]) == ("src/main/java/demo/ReceiptPolicy.java", 4, 5), anchor
-    assert data["questions"][0]["text"] == "When should the local receipt be recorded?"
+    assert data["questions"][0]["text"] == question
+    return current
+
+
+def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
+    current = capture_question(sdk, project, run, env, xdo, screen, wait_for, "When should the local receipt be recorded?")
+    data = committed_review(current)
+    anchor = data["anchors"][0]
+    pending = json.loads(current.read_text())["requests"]
     click = lambda label: wait_for(lambda: click_command(run, xdo, label), 35, label)
     if (sdk / "build.txt").read_text().strip().startswith("IU-263."):
         xdo("key", "ctrl+alt+shift+F9")

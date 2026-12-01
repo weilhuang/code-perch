@@ -37,9 +37,13 @@ if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
 if scenario in ("no-mcp", "method"):
     (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
-if scenario == "mcp":
+if scenario in ("mcp", "host"):
     import mcp_test
-    port = mcp_test.prepare(config)
+    if scenario == "host":
+        import host_test
+        port = mcp_test.prepare(config, host_test.HOST_TOOLS)
+    else:
+        port = mcp_test.prepare(config)
 if scenario == "method":
     import method_test
     method_test.prepare(project)
@@ -189,6 +193,19 @@ with (run / "startup.txt").open("w") as log:
                 assert after["applied"]["receiptId"] == record["mcp"]["reply"]["receipt"]["receiptId"]
                 record["mcp"]["reply"]["committedReplyRecovered"] = True
                 record["mcp"]["restart"] = ["question restored", "original lines copied", "grant expired"]
+        if scenario == "host":
+            import host_test
+            from selection_test import verify_navigation, committed_review
+            record["host"] = host_test.verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible)
+            stop_ide(process)
+            (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
+            process = launch(project, log)
+            open_window("Return to original lines")
+            verify_navigation(run, xdo, wait_for)
+            current = next((config / "codeperch-analysis/projects").glob("*/analyses/*/current"))
+            assert committed_review(current)["findings"][-1]["id"] == record["host"]["findingId"]
+            assert json.loads(current.read_text())["requests"][0]["applied"]["receiptId"] == record["host"]["receiptId"]
+            record["host"]["offlineRestart"] = ["MCP disabled", "original lines copied", "same finding and receipt"]
         if scenario == "method":
             record["disabledPlugin"] = "com.intellij.mcpServer"
             record["method"] = method_test.verify(sdk, project, run, env, xdo, screen, wait_for)
