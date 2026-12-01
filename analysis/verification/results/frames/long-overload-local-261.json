@@ -1,0 +1,85 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "a1acb4266c194b7e904686cf4d7b56924b6437e0801627c53495e14608fd1a2d",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "frame": {
+    "callerEntry": "Debug > Frames > Capture selected Java frame with CodePerch",
+    "targetRuntime": "21.0.13.1+2-LTS",
+    "top": {
+      "id": "18892aa6-0c98-4c0b-8376-3b04003a400f",
+      "runId": "1d84094b-a3bb-4f79-b88b-f8c6a89ca08a",
+      "pauseId": "df953d1c-3743-40b6-ae04-ef73d5c5ff34",
+      "capturedAt": 1796150458482,
+      "threadId": 1,
+      "frameIndex": 0,
+      "owner": "demo.NoLocals",
+      "method": "pause",
+      "descriptor": "(I)I",
+      "classObjectId": 994,
+      "loaderId": 997,
+      "codeIndex": 0,
+      "sourceName": "NoLocals.java",
+      "line": 4,
+      "localsStatus": "NO_VARIABLE_TABLE",
+      "numbers": {},
+      "exceptionType": null,
+      "definitions": {
+        "reported": 2,
+        "items": [
+          {
+            "classObjectId": 693,
+            "loaderId": 998,
+            "prepared": true
+          },
+          {
+            "classObjectId": 994,
+            "loaderId": 997,
+            "prepared": true
+          }
+        ]
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "exceptionSite": null
+    },
+    "selectedCaller": {
+      "id": "5319b0cf-c643-41ba-a412-de3ab3cf854a",
+      "runId": "1d84094b-a3bb-4f79-b88b-f8c6a89ca08a",
+      "pauseId": "df953d1c-3743-40b6-ae04-ef73d5c5ff34",
+      "capturedAt": 1796150477607,
+      "threadId": 1,
+      "frameIndex": 1,
+      "owner": "demo.LocalRunFixture",
+      "method": "review",
+      "descriptor": "(J)I",
+      "classObjectId": 445,
+      "loaderId": 997,
+      "codeIndex": 8,
+      "sourceName": "LocalRunFixture.java",
+      "line": 15,
+      "localsStatus": "AVAILABLE",
+      "numbers": {
+        "affectedRows": 41
+      },
+      "exceptionType": null,
+      "definitions": {
+        "reported": 1,
+        "items": [
+          {
+            "classObjectId": 445,
+            "loaderId": 997,
+            "prepared": true
+          }
+        ]
+      },
+      "eventSuspendPolicy": "EVENT_THREAD",
+      "contextSuspendPolicy": "ALL",
+      "exceptionSite": null
+    },
+    "actualPid": 380165,
+    "afterResume": "unavailable",
+    "historicalAfterRestart": true
+  }
+}

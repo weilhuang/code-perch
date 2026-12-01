@@ -21,7 +21,7 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"update-to-database", "fixture-database", "database-unavailable", "frame-menu", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "frame-menu", "frame-overload", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -82,10 +82,13 @@ if scenario in ("selection-index", "selection-index-drift"):
 if scenario == "document":
     import document_test
     document_test.prepare(config)
-if scenario in ("frame", "frame-menu", "exception-all", "exception-thread"):
+if scenario in ("frame", "frame-menu", "frame-overload", "exception-all", "exception-thread"):
     import frame_test
     frame_policy = {"exception-all":"ALL", "exception-thread":"THREAD"}.get(scenario)
-    frame_test.prepare(project, config, frame_policy)
+    frame_test.prepare(project, config, frame_policy, scenario == "frame-overload")
+if scenario == "receipt-replay":
+    import receipt_replay_test
+    replay_root = receipt_replay_test.prepare(project, config)
 if scenario in ("provenance", "runtime-review", "runtime-site", "recording-coverage"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
@@ -356,8 +359,8 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             document_test.reopen(project, run, xdo, screen, wait_for)
             record["document"]["reopenedReadOnly"] = True
-        if scenario in ("frame", "frame-menu", "exception-all", "exception-thread"):
-            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario == "frame-menu")
+        if scenario in ("frame", "frame-menu", "frame-overload", "exception-all", "exception-thread"):
+            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario in ("frame-menu", "frame-overload"), long_overload=scenario == "frame-overload")
             stop_ide(process)
             process = launch(project, log)
             open_window("CodePerch")
@@ -434,6 +437,13 @@ with (run / "startup.txt").open("w") as log:
                     xdo("mousemove", "1158", "596", "click", "1")
                 wait_for(lambda: "SOURCE_DRIFT" in screen().upper(), 35, "Changed source was accepted")
                 record["changedSite"] = "SOURCE_DRIFT"
+        if scenario == "receipt-replay":
+            older = receipt_replay_test.launch(run, replay_root, xdo, screen, wait_for, 1)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            newer = receipt_replay_test.launch(run, replay_root, xdo, screen, wait_for, 2)
+            record["receiptReplay"] = receipt_replay_test.inspect(run, replay_root, xdo, screen, wait_for, older, newer)
         if scenario == "recording-coverage":
             record["sourceCoverage"] = recording_coverage_test.verify(fixture_recordings, external_recordings, run, xdo, screen, wait_for)
         if scenario == "provenance":

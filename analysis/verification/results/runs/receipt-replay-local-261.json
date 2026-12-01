@@ -1,0 +1,62 @@
+{
+  "control": {
+    "commit": "d5ff16af174dd75f2da46d12c4255e88a993c4d9",
+    "sha256": "80be8e9c50141ae3a4536bed8c44a0b55867ca623ae8fe83a8f012ad02324beb",
+    "IDE": "IU-261.25134.95",
+    "launches": [
+      {
+        "generation": 1,
+        "pid": 379856,
+        "runId": "9d181bb9-ebd8-4f1f-b861-087abc61c731",
+        "distinctReceiptsFromJVM": 4,
+        "distinctReceiptsSaved": 4
+      },
+      {
+        "generation": 2,
+        "pid": 380429,
+        "runId": "219179fc-f165-4c26-a96c-02d9c76a88c9",
+        "distinctReceiptsFromJVM": 4,
+        "distinctReceiptsSaved": 2
+      }
+    ],
+    "outcome": "Second JVM exited successfully. Two of its four file receipts were absent."
+  },
+  "fixed": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "fde5566b2eec256c93b16407d6fc3f3b9d3f7c61a074fc83b6e100cfc18216de",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "receiptReplay": {
+      "old": {
+        "generation": 1,
+        "runId": "a9567f06-4bba-4d84-b60e-38c0a276e971",
+        "pid": 387137,
+        "build": "dd3cce7f7c3ebe7dd0e8be1a0d3ce4c8e7c5559d15f439db6802e1f3a039438e",
+        "files": [
+          "0781c4d9f9b3f48f15632b25d1b272a2786cdb291f2d1e8ef598f5ec97688e85",
+          "4fdcdf76ad6e29a95ec3cfb5a3b5ba49edaf79e861a3219df7fe9af04ef9ed03",
+          "6d50162f493660670e89589e54b56b2b728af0dc6115b022bdabee64e2786d70",
+          "af51b3e007098827834a7f5561d41cd9ad826ed6136d64dc27702ef0e6c3e0a6"
+        ]
+      },
+      "new": {
+        "generation": 2,
+        "runId": "5eda5c9b-098b-454a-b150-8d26f885bbfd",
+        "pid": 387734,
+        "build": "dd3cce7f7c3ebe7dd0e8be1a0d3ce4c8e7c5559d15f439db6802e1f3a039438e",
+        "files": [
+          "01196493d9eb54ae6aceb6d28d3ede139885beb963d0b94547bbc1bc30a0edb8",
+          "37362701f091dc3c75a71472c76c40221725d3ebb61c89636a1e7ce9ec20be13",
+          "848602a84189f8ca09f4bab90cc832bd4d09a0db0d3bd16616c780fdcefaade7",
+          "ed1c8037690f44d2ac43ee3dfbbdb5d1331fb67264fb73ff4276db16d7d21d72"
+        ]
+      },
+      "identicalOldReceiptsReplayed": 4,
+      "additionalIdenticalNewReceipts": 4,
+      "importsDisplayedWithRespectiveRuns": true,
+      "activeMethodsShownUnavailable": true
+    }
+  },
+  "scope": "独立 IDEA 中使用同一编译的订单夹具，重启 IDE，先重送上一进程的真回执，再重复发送新进程的真回执。"
+}

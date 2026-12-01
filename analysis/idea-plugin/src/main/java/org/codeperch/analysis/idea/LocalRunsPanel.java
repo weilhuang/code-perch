@@ -198,7 +198,9 @@ final class LocalRunsPanel extends JPanel {
                                             ? msg("runs.noSource")
                                             : msg(
                                                     "frame.observed",
-                                                    Integer.toString(frames.size()))));
+                                                    Integer.toString(frames.size())))
+                                    + "\n"
+                                    + msg("runs.probeAvailability"));
                     detail.setCaretPosition(0);
                 });
     }

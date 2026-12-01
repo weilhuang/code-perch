@@ -8,26 +8,34 @@ import com.intellij.openapi.util.Key;
 import java.io.IOException;
 import java.nio.file.*;
 import java.security.*;
+import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.Set;
+import java.util.regex.Pattern;
 import org.codeperch.analysis.core.RecordingSource;
 import org.codeperch.analysis.core.RunLedger;
 import org.jetbrains.annotations.NotNull;
 
 /** 只读自建订单夹具的七字段输出行。其他控制台文本不缓存、不持久化。 */
 final class FixtureSourceListener extends ProcessAdapter {
+    private static final Pattern RECEIPT =
+            Pattern.compile(
+                    "CODEPERCH_FILE_V1 [0-9]{1,19} [0-9]{1,19} [0-9]{1,19} [0-9]{1,19} (JFR|OTLP_JSON) [0-9a-f]{64} [0-9a-f]{64}");
     private final RunLedger.Launch launch;
     private final LocalRunSession session;
     private final long processStart;
     private final Path outputClass, projectRoot;
     private final StringBuilder line = new StringBuilder(256);
     private boolean skipping;
-    private int accepted;
+    private final String processPrefix;
+    private final Set<String> submitted = new HashSet<>(4);
 
     private FixtureSourceListener(
             RunLedger.Launch launch, LocalRunSession session, long start, Path file, Path root) {
         this.launch = launch;
         this.session = session;
         processStart = start;
+        processPrefix = RecordingSource.PREFIX + launch.pid() + " " + start + " ";
         outputClass = file;
         projectRoot = root;
     }
@@ -62,18 +70,19 @@ final class FixtureSourceListener extends ProcessAdapter {
     @Override
     public synchronized void onTextAvailable(@NotNull ProcessEvent event, @NotNull Key outputType) {
         if (!ProcessOutputTypes.STDOUT.equals(outputType)
-                || accepted >= 4
+                || submitted.size() >= 4
                 || !session.observingFixtures()) return;
         String text = event.getText();
-        for (int i = 0; i < text.length() && accepted < 4; i++) {
+        for (int i = 0; i < text.length() && submitted.size() < 4; i++) {
             char c = text.charAt(i);
             if (c == '\n') {
                 if (!skipping && line.length() > RecordingSource.PREFIX.length()) {
                     String candidate = line.toString();
                     long observedAt = System.currentTimeMillis();
-                    if (candidate.matches(
-                            "CODEPERCH_FILE_V1 [0-9]{1,19} [0-9]{1,19} [0-9]{1,19} [0-9]{1,19} (JFR|OTLP_JSON) [0-9a-f]{64} [0-9a-f]{64}")) {
-                        accepted++;
+                    // 失效进程的输出和精确重送不占用本次运行的四个文件名额。
+                    if (candidate.startsWith(processPrefix)
+                            && RECEIPT.matcher(candidate).matches()
+                            && submitted.add(candidate)) {
                         session.fixtureSource(
                                 launch,
                                 processStart,

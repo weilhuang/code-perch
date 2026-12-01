@@ -9,7 +9,7 @@ import local_run_test
 from selection_test import click_text
 
 
-def prepare(project, config, policy=None):
+def prepare(project, config, policy=None, long_overload=False):
     local_run_test.prepare(project, config)
     target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"])).resolve()
     build_jdk = Path(os.environ["JAVA_HOME"]).resolve()
@@ -34,6 +34,10 @@ public class LocalRunFixture {
         String privateNote = "FRAME_PRIVATE_SENTINEL";
         return NoLocals.pause(affectedRows - 11);
     }
+    public static int review(long affectedRows) {
+        String privateNote = "FRAME_PRIVATE_OVERLOAD";
+        return NoLocals.pause((int) affectedRows - 39);
+    }
     private static Class<?> otherDefinition;
     private static void prepareCopies() throws Exception {
         java.net.URL jar = Paths.get("libs/no-locals.jar").toUri().toURL();
@@ -43,6 +47,8 @@ public class LocalRunFixture {
     }
 }
 ''')
+    if long_overload:
+        caller.write_text(caller.read_text().replace("review(13);", "review(41L);"))
     lib_source = project.parent / "no-locals-src"
     top = lib_source / "demo/NoLocals.java"
     top.parent.mkdir(parents=True)
@@ -112,7 +118,8 @@ final class FrameProbe {
     (config / "options/keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="Frame"/></component></application>')
 
 
-def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False):
+def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False, long_overload=False):
+    expected_rows = 41 if long_overload else 13
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Recording toggle missing")
     xdo("key", "shift+F9")
@@ -162,16 +169,17 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False):
                         "-colorspace", "Gray", "-negate", "-auto-level", str(variables)], check=True)
         text = subprocess.check_output(["tesseract", str(variables), "stdout", "--psm", "6"],
                                        text=True, stderr=subprocess.DEVNULL)
-        return "affectedrows = 13" in text.lower()
+        return f"affectedrows = {expected_rows}" in text.lower()
     wait_for(caller_locals_visible, 35, "Native debugger did not select caller locals")
     caller = capture(2)
     if frame_menu:
         assert len(frames()) == 2
     assert caller["method"] == "review" and caller["owner"] == "demo.LocalRunFixture" and caller["frameIndex"] == 1
-    assert caller["numbers"] == {"affectedRows": 13} and caller["descriptor"] == "(I)I"
+    assert caller["numbers"] == {"affectedRows": expected_rows}
+    assert caller["descriptor"] == ("(J)I" if long_overload else "(I)I")
     assert caller["pauseId"] == top["pauseId"] and caller["threadId"] == top["threadId"]
     assert caller["runId"] == top["runId"] and caller["loaderId"] == top["loaderId"]
-    assert caller["sourceName"] == "LocalRunFixture.java" and caller["line"] == 11
+    assert caller["sourceName"] == "LocalRunFixture.java" and caller["line"] == (15 if long_overload else 11)
     receipt = json.loads(next(base.glob("*/runs/*.json")).read_text())
     assert receipt["launch"]["runId"] == caller["runId"] and receipt["launch"]["pid"] == int((project / "debug-pid").read_text())
     if policy:
@@ -195,7 +203,7 @@ def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False):
     xdo("key", "ctrl+alt+shift+F6")
     wait_for(lambda: "pause a registered" in screen().lower(), 25, "Expired frame not rejected")
     xdo("key", "Return")
-    assert len(frames()) == 2 and "FRAME_PRIVATE_SENTINEL" not in json.dumps(frames())
+    assert len(frames()) == 2 and "FRAME_PRIVATE_" not in json.dumps(frames())
     runtime = (project / "target-version").read_text()
     target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"]))
     properties = subprocess.check_output([target / "bin/java", "-XshowSettings:properties", "-version"],
@@ -213,5 +221,5 @@ def reopen(run, xdo, screen, wait_for, saved):
     def copied_history():
         xdo("mousemove", "1100", "350", "click", "1", "key", "ctrl+a", "ctrl+c")
         value = subprocess.run(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, capture_output=True, timeout=20)
-        return value.returncode == 0 and saved["top"]["pauseId"] in value.stdout and "affectedRows = 13" in value.stdout and "No local variable table" in value.stdout and "2 shown of 2" in value.stdout
+        return value.returncode == 0 and saved["top"]["pauseId"] in value.stdout and f'affectedRows = {saved["selectedCaller"]["numbers"]["affectedRows"]}' in value.stdout and "No local variable table" in value.stdout and "2 shown of 2" in value.stdout
     wait_for(copied_history, 30, "Reopened history did not contain both actual frames")

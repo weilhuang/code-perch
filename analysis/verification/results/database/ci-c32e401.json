@@ -1,0 +1,31 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "c32e401fefa24b3c4ac4a75a8254fa0172f228ff",
+  "tree": "1c11f93eeb9506c2d827f9c8243abc0b3d6c58cf",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46717697090",
+  "conclusion": "success",
+  "artifactId": 15525221582,
+  "originalFilename": "CodePerch-Analysis-0.1.31.zip",
+  "bytes": 14574766,
+  "sha256": "11ae7a828f6b9491694426dc930e8c14d56e07d924fb8adab8c5860d1c643786",
+  "observedUpdateToIndependentRead": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "11ae7a828f6b9491694426dc930e8c14d56e07d924fb8adab8c5860d1c643786",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "linkedDatabase": {
+      "sourceEvidence": "e-0935e1db-81fc-4943-90c1-432db50d1437",
+      "reviewRevision": 2,
+      "leftRows": 0,
+      "rightRows": 1,
+      "leftTrace": "3fce1f400b1319ac2a44b3e6f651fd2e",
+      "rightTrace": "0b5a14b8a73c7d0280d3d057ae8c2170",
+      "emptyKeyRejected": true,
+      "selectedOrder": 1002,
+      "observerState": "PENDING",
+      "revisionAfterRead": 2
+    }
+  },
+  "database": "project-local SQLite main.orders; read-only independent connection"
+}
