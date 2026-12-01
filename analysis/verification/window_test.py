@@ -21,7 +21,7 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -41,6 +41,9 @@ if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").
         <action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>
     </keymap>''')
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
+if scenario in {"citation-details", "cited-presentation"}:
+    import citation_test
+    citation_test.prepare(config)
 if scenario == "presentation":
     import presentation_test
     presentation_test.keymap(config)
@@ -249,6 +252,18 @@ with (run / "startup.txt").open("w") as log:
         }
         if scenario == "selection-performance":
             record["performance"] = selection_performance_test.verify(sdk, project, run, env, xdo, screen, wait_for)
+        if scenario in {"citation-details", "cited-presentation"}:
+            record["citations"] = citation_test.verify(sdk, project, run, env, xdo, screen, wait_for)
+        if scenario == "cited-presentation":
+            record["narrow"] = citation_test.narrow_preview(run, xdo, screen, wait_for)
+            record["appearances"] = []
+            for lang, theme in (("en", "dark"), ("en", "light"), ("zh-CN", "light"), ("zh-CN", "dark")):
+                stop_ide(process)
+                presentation = citation_test.presentation_test
+                presentation.configure(config, lang, theme)
+                process = launch(project, log)
+                wait_for(project_window, 150, "Populated project window missing")
+                record["appearances"].append(citation_test.appearance(run, xdo, screen, wait_for, lang, theme, record["citations"]))
         if scenario == "presentation":
             record["presentation"] = []
             for lang, theme in (("en", "dark"), ("en", "light"), ("zh-CN", "light"), ("zh-CN", "dark")):

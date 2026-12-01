@@ -24,6 +24,7 @@ final class AnalysisPanel extends JPanel {
     private final JComboBox<String> entries = new JComboBox<>();
     private final JTextArea detail = new JTextArea();
     private final SelectionDeclaration declaration;
+    private final CitationDetails citations;
     private final JPanel commands = new JPanel();
     private final JBScrollPane commandScroll = new JBScrollPane(commands);
     private Review review;
@@ -55,7 +56,11 @@ final class AnalysisPanel extends JPanel {
         detail.setLineWrap(true);
         detail.setWrapStyleWord(true);
         detail.setText(msg("window.empty"));
-        add(new JBScrollPane(detail), BorderLayout.CENTER);
+        citations = new CitationDetails(() -> render(true), this::openCitation);
+        var content = new JPanel(new BorderLayout(0, 2));
+        content.add(new JBScrollPane(detail), BorderLayout.CENTER);
+        content.add(citations, BorderLayout.SOUTH);
+        add(content, BorderLayout.CENTER);
         commands.setLayout(new GridLayout(0, 1, 2, 2));
         commandScroll.setBorder(JBUI.Borders.empty());
         commandScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -89,6 +94,7 @@ final class AnalysisPanel extends JPanel {
         String id = (String) entries.getSelectedItem();
         review = null;
         declaration.clear();
+        citations.clear();
         selectedText = "";
         detail.setText(msg("window.empty"));
         buttons();
@@ -132,6 +138,10 @@ final class AnalysisPanel extends JPanel {
     }
 
     private void render() {
+        render(false);
+    }
+
+    private void render(boolean revealEvidence) {
         leaseExpiry.stop();
         var anchor = review.anchorFor(activeQuestion);
         declaration.showFor(review.analysisId(), anchor);
@@ -189,8 +199,11 @@ final class AnalysisPanel extends JPanel {
         for (var f : review.findings()) {
             if (f.questionId().equals(activeQuestion)) body.append("\n\n").append(findingText(f));
         }
+        int evidenceStart = body.length();
+        citations.update(review, activeQuestion, body);
         detail.setText(body.toString());
-        detail.setCaretPosition(0);
+        detail.setCaretPosition(
+                revealEvidence && body.length() > evidenceStart ? evidenceStart + 2 : 0);
         buttons();
     }
 
@@ -216,7 +229,7 @@ final class AnalysisPanel extends JPanel {
         return (client ? msg("finding.client") : msg("finding." + f.status()))
                 + assessment
                 + " · "
-                + f.evidenceIds().getFirst()
+                + String.join(", ", f.evidenceIds())
                 + "\n"
                 + f.text()
                 + (f.reviewReason() == null ? "" : "\n" + msg("review.reason", f.reviewReason()));
@@ -248,7 +261,11 @@ final class AnalysisPanel extends JPanel {
                                         null,
                                         facts,
                                         facts[0]);
-        if (selected == null) return;
+        if (selected != null) inspectObservation(item, selected);
+    }
+
+    private void inspectObservation(Review item, String selected) {
+        String question = activeQuestion;
         session.work(
                 () -> {
                     var store = session.store();
@@ -274,7 +291,7 @@ final class AnalysisPanel extends JPanel {
                     return new Inspection(details, left, right);
                 },
                 view -> {
-                    if (review != item) return;
+                    if (review != item || !question.equals(activeQuestion)) return;
                     var text = new JTextArea(view.details(), 14, 60);
                     text.setEditable(false);
                     text.setLineWrap(true);
@@ -403,6 +420,15 @@ final class AnalysisPanel extends JPanel {
     private void button(String key, Runnable action) {
         var button = new JButton(msg(key));
         button.addActionListener(event -> action.run());
+        // 键盘遍历到下方动作时，让整枚按钮进入当前面板的可视范围。
+        button.addFocusListener(
+                new java.awt.event.FocusAdapter() {
+                    @Override
+                    public void focusGained(java.awt.event.FocusEvent event) {
+                        button.scrollRectToVisible(
+                                new Rectangle(0, 0, button.getWidth(), button.getHeight()));
+                    }
+                });
         commands.add(button);
     }
 
@@ -433,9 +459,19 @@ final class AnalysisPanel extends JPanel {
     }
 
     private void navigate() {
+        navigate(review.anchorFor(activeQuestion));
+    }
+
+    private void openCitation(CitationDetails.Citation citation) {
+        if (review == null) return;
+        if (citation.evidence().comparison() != null)
+            inspectObservation(review, citation.evidence().id());
+        else navigate(citation.anchor());
+    }
+
+    private void navigate(Review.Anchor a) {
         var item = review;
         String question = activeQuestion;
-        var a = item.anchorFor(question);
         java.util.function.BooleanSupplier current =
                 () -> review == item && question.equals(activeQuestion);
         if (a.diff() != null) {

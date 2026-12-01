@@ -1,0 +1,64 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "afe3a4e413bc784f977eb17762c8c756b5576de95753f856086d8c7f9fc878c1",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "citations": {
+    "question": "When should a payment receipt be recorded?",
+    "citation": "e1",
+    "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+    "observedAt": "2026-12-01T17:34:00.519170636Z",
+    "copiedLines": [
+      "public static boolean shouldRecord(int affectedRows) {",
+      "return affectedRows == 1;"
+    ],
+    "keyboardCollapseExpandOpen": true,
+    "reviewRevision": 2,
+    "togglePoint": [
+      1108,
+      561
+    ]
+  },
+  "narrow": {
+    "width": 1040,
+    "height": 680,
+    "keyboardExportPreview": true,
+    "publicQuestion": "When is a test receipt recorded?",
+    "publicFinding": "Only one affected row matches the fixture."
+  },
+  "appearances": [
+    {
+      "locale": "en",
+      "theme": "dark",
+      "scope": "Scope selected lines",
+      "citation": "Evidence e1",
+      "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+      "editorLuminance": 0.102
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "scope": "Scope selected lines",
+      "citation": "Evidence e1",
+      "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+      "editorLuminance": 1.0
+    },
+    {
+      "locale": "zh-CN",
+      "theme": "light",
+      "scope": "范围 所选行",
+      "citation": "依据 e1",
+      "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+      "editorLuminance": 1.0
+    },
+    {
+      "locale": "zh-CN",
+      "theme": "dark",
+      "scope": "范围 所选行",
+      "citation": "依据 e1",
+      "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+      "editorLuminance": 0.102
+    }
+  ]
+}
