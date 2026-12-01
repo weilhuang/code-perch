@@ -22,7 +22,7 @@ plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
-                    "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
+                    "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
@@ -96,7 +96,7 @@ if scenario == "multi-release":
 if scenario == "java":
     import java_test
     java_test.prepare(project)
-if scenario in ("library-follow", "library-recovery"):
+if scenario in ("library-follow", "library-recovery", "reviewed-calls"):
     import library_follow_test
     baseline = library_follow_test.prepare(project, config)
 if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot", "diff-unsaved"):
@@ -432,6 +432,9 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             library_follow_test.verify_changed_jar(run, xdo, screen, wait_for)
             record["changedFallback"] = "SOURCE_DRIFT"
+        if scenario == "reviewed-calls":
+            record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline, True)
+            record["assessment"] = library_follow_test.assess_saved_call(run, xdo, screen, wait_for)
         if scenario == "library-follow":
             record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline)
             stop_ide(process)

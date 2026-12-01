@@ -12,11 +12,20 @@ import java.nio.file.Path;
 import org.codeperch.analysis.core.SourceAnchor;
 
 /** Java 插件可用时，为该项目查找选区所属的声明。 */
-final class JavaSelectionResolver implements SelectionDeclaration.Resolver {
+final class JavaSelectionResolver implements JavaReviewNavigation {
     private final Project project;
 
     JavaSelectionResolver(Project project) {
         this.project = project;
+    }
+
+    @Override
+    public void showCalls(
+            AnalysisSession session,
+            org.codeperch.analysis.core.Review.Anchor anchor,
+            javax.swing.JComponent owner,
+            java.util.function.BooleanSupplier current) {
+        ReviewedCalls.show(project, session, anchor, owner, current);
     }
 
     @Override

@@ -40,19 +40,30 @@ def selection(xdo):
     return clipboard.stdout if clipboard.returncode == 0 else ""
 
 
-def capture(sdk, project, run, env, xdo, screen, wait_for, baseline):
-    diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line=REVIEWED_LINE)
-    xdo("key", "Escape")
-    file = project / "src/main/java/demo/ReceiptPolicy.java"
-    subprocess.run([sdk / "bin/idea", "--line", "5", str(file)], env=env, capture_output=True, timeout=40, check=True)
-    def locate_caller():
-        xdo("mousemove", "760", "211", "click", "1")
-        xdo("key", "--delay", "110", "ctrl+shift+KP_Add", "ctrl+Home", "Down", "Down", "Down", "Down", "Home", "shift+End")
-        return selection(xdo).strip() == REVIEWED_LINE.replace("== 1", "> 99")
-    wait_for(locate_caller, 35, "Versioned Java caller missing")
-    xdo("key", "--delay", "75", "End", *(["Left"] * 20))
-    xdo("key", "ctrl+alt+shift+F6")
-    wait_for(lambda: "declaration" in screen().lower(), 40, "Resolved declaration missing")
+def capture(sdk, project, run, env, xdo, screen, wait_for, baseline, from_saved_diff=False):
+    diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line=REVIEWED_LINE,
+                     change_overload=from_saved_diff)
+    if from_saved_diff:
+        # 当前调用已显式转换为 long，只有历史文本解析才会选中 int。
+        assert "shouldRecord((long)" in (project / "src/main/java/demo/ReceiptPolicy.java").read_text()
+        wait_for(lambda: click_command(run, xdo, "Find calls in saved lines"), 35, "Saved calls action missing")
+        def candidates():
+            visible = screen().lower()
+            return "saved diff calls" in visible and "current module" in visible and "client1" in visible
+        wait_for(candidates, 30, "No current-module declaration for the saved call")
+        (run / "saved-candidates.png").write_bytes((run / "window.png").read_bytes())
+    else:
+        xdo("key", "Escape")
+        file = project / "src/main/java/demo/ReceiptPolicy.java"
+        subprocess.run([sdk / "bin/idea", "--line", "5", str(file)], env=env, capture_output=True, timeout=40, check=True)
+        def locate_caller():
+            xdo("mousemove", "760", "211", "click", "1")
+            xdo("key", "--delay", "110", "ctrl+shift+KP_Add", "ctrl+Home", "Down", "Down", "Down", "Down", "Home", "shift+End")
+            return selection(xdo).strip() == REVIEWED_LINE.replace("== 1", "> 99")
+        wait_for(locate_caller, 35, "Versioned Java caller missing")
+        xdo("key", "--delay", "75", "End", *(["Left"] * 20))
+        xdo("key", "ctrl+alt+shift+F6")
+        wait_for(lambda: "declaration" in screen().lower(), 40, "Resolved declaration missing")
     xdo("key", "Home", "Return")
     expected = "public static boolean shouldRecord(int rows) { return rows == 1; }"
     def choose_method():
@@ -171,3 +182,27 @@ def move_to_gradle_layout(project):
             assert "libs/" + old.name in text
             module.write_text(text.replace("libs/" + old.name, target.relative_to(client).as_posix()))
     return target
+
+
+def assess_saved_call(run, xdo, screen, wait_for):
+    from selection_test import review_saved_finding
+    ptr = next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
+    def read(): return committed_review(ptr)
+    def click(label): wait_for(lambda: click_command(run, xdo, label), 35, label)
+    recorded = read()
+    assert recorded["revision"] == 3 and recorded["anchors"][0]["type"] == "NATIVE_DIFF"
+    xdo("key", "ctrl+alt+shift+F9")
+    result = review_saved_finding(run, xdo, screen, wait_for, read, click)
+    click("Switch question")
+    time.sleep(.5)
+    xdo("key", "--delay", "180", "Home", "Return")
+    time.sleep(.5)
+    xdo("key", "Return")
+    wait_for(lambda: "which condition" in screen().lower(), 25, "Root question missing")
+    click("Return to original lines")
+    wait_for(lambda: "saved comparison" in screen().lower(), 35, "Original Diff missing")
+    xdo("key", "--delay", "140", "Home", "shift+End")
+    original_line = selection(xdo).strip()
+    assert original_line == REVIEWED_LINE, original_line
+    assert read()["anchors"] == recorded["anchors"]
+    return dict(result, originalLine=original_line, libraryModule="client1", currentOverload="long", savedOverload="int")

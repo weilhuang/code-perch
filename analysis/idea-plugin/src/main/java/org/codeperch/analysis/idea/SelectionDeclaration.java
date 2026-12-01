@@ -14,10 +14,6 @@ final class SelectionDeclaration extends JLabel {
     private final Project project;
     private volatile Request current;
 
-    interface Resolver {
-        String resolve(SourceAnchor source);
-    }
-
     private record Request(String analysisId, SourceAnchor source) {}
 
     SelectionDeclaration(Project project) {
@@ -40,7 +36,7 @@ final class SelectionDeclaration extends JLabel {
         }
         var request = new Request(analysisId, anchor.source());
         if (request.equals(current)) return;
-        var resolver = project.getService(Resolver.class);
+        var resolver = project.getService(JavaReviewNavigation.class);
         if (resolver == null) {
             clear();
             return;

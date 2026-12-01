@@ -1,6 +1,6 @@
 <idea-plugin>
     <extensions defaultExtensionNs="com.intellij">
-        <projectService serviceInterface="org.codeperch.analysis.idea.SelectionDeclaration$Resolver"
+        <projectService serviceInterface="org.codeperch.analysis.idea.JavaReviewNavigation"
                         serviceImplementation="org.codeperch.analysis.idea.JavaSelectionResolver"/>
     </extensions>
     <projectListeners>

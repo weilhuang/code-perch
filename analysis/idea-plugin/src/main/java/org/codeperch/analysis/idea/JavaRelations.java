@@ -32,7 +32,7 @@ import org.jetbrains.annotations.NotNull;
 public final class JavaRelations extends AnAction {
     private static final int LIMIT = 20;
 
-    private record Entry(String label, SmartPsiElementPointer<PsiElement> location) {
+    record Entry(String label, SmartPsiElementPointer<PsiElement> location) {
         @Override
         public String toString() {
             return label;
@@ -92,34 +92,29 @@ public final class JavaRelations extends AnAction {
                                                     result.truncated()
                                                             ? "java.limit"
                                                             : "java.scope"))
-                                    .setItemChosenCallback(
-                                            entry -> {
-                                                var element = entry.location().getElement();
-                                                if (element instanceof Navigatable nav
-                                                        && nav.canNavigate()) {
-                                                    CommandProcessor.getInstance()
-                                                            .executeCommand(
-                                                                    project,
-                                                                    () -> {
-                                                                        IdeDocumentHistory
-                                                                                .getInstance(
-                                                                                        project)
-                                                                                .includeCurrentCommandAsNavigation();
-                                                                        nav.navigate(true);
-                                                                    },
-                                                                    AnalysisWindow.msg(
-                                                                            "java.declaration"),
-                                                                    null);
-                                                } else
-                                                    Messages.showInfoMessage(
-                                                            project,
-                                                            AnalysisWindow.msg("drift"),
-                                                            "CodePerch");
-                                            })
+                                    .setItemChosenCallback(entry -> navigate(project, entry))
                                     .createPopup()
                                     .showInBestPositionFor(editor);
                         })
                 .submit(AppExecutorUtil.getAppExecutorService());
+    }
+
+    static void navigate(Project project, Entry entry) {
+        var element = entry.location().getElement();
+        if (element instanceof Navigatable target && target.canNavigate()) {
+            CommandProcessor.getInstance()
+                    .executeCommand(
+                            project,
+                            () -> {
+                                IdeDocumentHistory.getInstance(project)
+                                        .includeCurrentCommandAsNavigation();
+                                target.navigate(true);
+                            },
+                            AnalysisWindow.msg("java.declaration"),
+                            null);
+        } else {
+            Messages.showInfoMessage(project, AnalysisWindow.msg("drift"), "CodePerch");
+        }
     }
 
     private static Result collect(Project project, PsiFile file, int offset) {
@@ -198,7 +193,7 @@ public final class JavaRelations extends AnAction {
         return new Result(entries, !allCallers || !allImplementations || callees.size() > LIMIT);
     }
 
-    private static Entry entry(
+    static Entry entry(
             String kind,
             PsiMethod method,
             PsiElement location,

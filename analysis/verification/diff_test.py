@@ -36,7 +36,7 @@ def prepare(project, nested=False, staged=False, second_root=False):
         tree.write(mappings, encoding="utf-8")
     return baseline
 
-def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line="return affectedRows == 1;", side="RIGHT", nested=False, staged=False, exact_line=False):
+def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line="return affectedRows == 1;", side="RIGHT", nested=False, staged=False, exact_line=False, change_overload=False):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 30, "Java editor missing")
@@ -98,7 +98,10 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_lin
         assert {a["diff"][key]["vcsRoot"] for key in ("left", "right")} == {"src" if nested else "."}
     repository = project / "src" if nested else project
     subprocess.run(["git", "-C", str(repository), "switch", "-qc", "moved"], check=True)
-    source.write_text(source.read_text().replace("== 1", "> 99").replace("> 42", "> 99"))
+    moved = source.read_text().replace("== 1", "> 99").replace("> 42", "> 99")
+    if change_overload:
+        moved = moved.replace("DependencyPolicy.shouldRecord(affectedRows)", "DependencyPolicy.shouldRecord((long) affectedRows)")
+    source.write_text(moved)
     subprocess.run(["git", "-C", str(repository), "add", str(source)], check=True)
     subprocess.run(["git", "-C", str(repository), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                     "commit", "-qm", "Move the current branch"], check=True)

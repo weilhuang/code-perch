@@ -122,7 +122,7 @@ def click_command(run, xdo, label):
     if click_text(run, xdo, label):
         return True
     wheel = "4" if label in ("Return to original lines", "Pin finding", "Follow up") else "5"
-    xdo("mousemove", "1200", "790", "click", wheel, "click", wheel, "click", wheel)
+    xdo("mousemove", "979", "765", "click", wheel, "click", wheel, "click", wheel)
     return False
 
 def verify_navigation(run, xdo, wait_for):
@@ -176,13 +176,19 @@ def verify_branch(run, xdo, screen, wait_for):
     xdo("key", "Return")
     wait_for(lambda: read()["revision"] == 4, 25, "Branch finding missing")
     assert read()["findings"][-1]["questionId"] == branch["id"]
+    return review_saved_finding(run, xdo, screen, wait_for, read, click)
+
+
+def review_saved_finding(run, xdo, screen, wait_for, read, click):
+    initial_revision = read()["revision"]
+    root_question = read()["questions"][0]["text"]
     click("Review a finding")
     wait_for(lambda: "Accepted" in screen(), 25, "Assessment choices missing")
     wait_for(lambda: click_text(run, xdo, "Questioned"), 20, "Questioned missing")
     wait_for(lambda: "assessment" in screen().lower(), 20, "Reason prompt missing")
     xdo("type", "PRIVATE_REVIEW_REASON: actual row count was not observed.")
     xdo("key", "Return")
-    wait_for(lambda: read()["revision"] == 5, 25, "Assessment missing")
+    wait_for(lambda: read()["revision"] == initial_revision + 1, 25, "Assessment missing")
     first = read()["findings"][-1]
     assert first["reviewState"] == "QUESTIONED" and first["reviewReason"].startswith("PRIVATE_REVIEW_REASON")
     assert first["supersedes"] == read()["findings"][-2]["id"]
@@ -191,18 +197,18 @@ def verify_branch(run, xdo, screen, wait_for):
     wait_for(lambda: "assessment" in screen().lower(), 20, "Recheck reason prompt missing")
     xdo("type", "The cited condition still describes exactly one row.")
     xdo("key", "Return")
-    wait_for(lambda: read()["revision"] == 6, 25, "Recheck missing")
+    wait_for(lambda: read()["revision"] == initial_revision + 2, 25, "Recheck missing")
     latest = read()["findings"][-1]
     assert latest["reviewState"] == "RECHECKED" and latest["supersedes"] == first["id"]
     assert latest["status"] == "INFERRED" and latest["evidenceIds"] == first["evidenceIds"]
     click("Recent revisions")
-    wait_for(lambda: "Revision 6" in screen(), 25, "Revision picker missing")
+    wait_for(lambda: f"Revision {initial_revision + 2}" in screen(), 25, "Revision picker missing")
     # 点击对话框的下拉箭头，背后的侧栏也显示当前修订。
     xdo("mousemove", "1260", "458", "click", "1")
     xdo("key", "--delay", "160", "Home", "Down", "Return")
     time.sleep(.4)
     xdo("mousemove", "1114", "501", "click", "1")
-    wait_for(lambda: "When should the local receipt" in screen(), 25, "Historical review missing")
+    wait_for(lambda: " ".join(root_question.split()[:3]).lower() in screen().lower(), 25, "Historical review missing")
     xdo("mousemove", "1100", "390", "click", "1")
     xdo("key", "--delay", "100", "ctrl+a", "ctrl+c")
     helper = Path(__file__).with_name("ReadSelection.java")
@@ -210,4 +216,4 @@ def verify_branch(run, xdo, screen, wait_for):
     assert first["reviewReason"] in history and latest["reviewReason"] not in history, history
     xdo("key", "Escape")
     return {"root": read()["rootQuestionId"], "questions": len(read()["questions"]), "revision": read()["revision"],
-            "assessment": latest["reviewState"], "priorRevision": 5, "historicalReasonCopied": True}
+            "assessment": latest["reviewState"], "priorRevision": initial_revision + 1, "historicalReasonCopied": True}

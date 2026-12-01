@@ -338,6 +338,22 @@ final class AnalysisPanel extends JPanel {
         commands.removeAll();
         if (review != null) {
             button("open.source", this::navigate);
+            var anchor = review.anchorFor(activeQuestion);
+            if (anchor.diff() != null && anchor.path().endsWith(".java")) {
+                var java = project.getService(JavaReviewNavigation.class);
+                if (java != null)
+                    button(
+                            "diff.calls",
+                            () -> {
+                                var item = review;
+                                var question = activeQuestion;
+                                java.showCalls(
+                                        session,
+                                        anchor,
+                                        this,
+                                        () -> review == item && question.equals(activeQuestion));
+                            });
+            }
             button("pin", this::pin);
             button("follow", this::follow);
             if (review.questions().size() > 1) button("questions", this::chooseQuestion);
