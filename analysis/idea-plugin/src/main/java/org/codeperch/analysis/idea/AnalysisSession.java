@@ -38,6 +38,15 @@ public final class AnalysisSession implements com.intellij.openapi.Disposable {
         return new ReviewStore(Path.of(PathManager.getConfigPath()), root());
     }
 
+    record QuestionTarget(org.codeperch.analysis.core.Review review, String question) {}
+
+    QuestionTarget target() { return panel == null ? null : panel.target(); }
+
+    void followed(QuestionTarget previous, org.codeperch.analysis.core.Review saved) {
+        if (previous.equals(target())) panel.showFollowUp(saved);
+        else changedInBackground(saved.analysisId());
+    }
+
     void attach(AnalysisPanel next) {
         panel = next;
         panel.reload(selected);

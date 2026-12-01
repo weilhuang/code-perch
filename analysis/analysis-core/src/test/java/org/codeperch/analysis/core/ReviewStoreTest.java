@@ -31,7 +31,7 @@ class ReviewStoreTest {
         assertThrows(IOException.class, () -> store.save(imported, 0, ""));
         assertEquals(pinned, store.read(review.analysisId()));
         assertEquals("private-token", store.excerpt(review.analysisId()));
-        Files.writeString(file, Files.readString(file).replace("\"schemaVersion\" : 1", "\"schemaVersion\" : 2"));
+        Files.writeString(file, Files.readString(file).replace("\"schemaVersion\" : 1", "\"schemaVersion\" : 999"));
         assertThrows(IOException.class, () -> ReviewFile.read(file));
     }
 }

@@ -46,6 +46,7 @@ class ReviewTools : McpToolset {
         buildJsonObject {
             put("protocolVersion", "1.0")
             put("schemaVersion", 1)
+            putJsonArray("supportedSchemaVersions") { add(1); add(2) }
             val supported = GrantSelection.supportsSelectionSharing()
             putJsonArray("operations") {
                 add("codeperch_analysis_capabilities")
@@ -261,8 +262,9 @@ class ReviewTools : McpToolset {
                 put("analysisId", snapshot.analysisId())
                 put("revision", snapshot.revision())
                 put("question", q)
-                put("anchors", doc.getValue("anchors"))
-                put("evidence", doc.getValue("evidence"))
+                val source = q.jsonObject.getValue("anchorId")
+                put("anchors", JsonArray(doc.getValue("anchors").jsonArray.filter { it.jsonObject["id"] == source }))
+                put("evidence", JsonArray(doc.getValue("evidence").jsonArray.filter { it.jsonObject["anchorId"] == source }))
                 put("findings", JsonArray(doc.getValue("findings").jsonArray.filter {
                     it.jsonObject["questionId"]?.jsonPrimitive?.content == questionId
                 }))

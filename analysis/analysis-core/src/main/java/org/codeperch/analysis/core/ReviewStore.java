@@ -313,7 +313,7 @@ public final class ReviewStore {
             if (!permit.grantId().equals(old.lease().grantId())) throw new IOException("LEASE_EXPIRED");
             if (base != old.lease().baseRevision() || base != review.revision() || base != permit.revision())
                 throw new IOException("REVISION_CONFLICT");
-            var cited = review.evidence().getFirst();
+            var cited = review.sourceFor(old.questionId());
             var target = review.questions().stream().filter(q -> q.id().equals(old.questionId())).findFirst().orElseThrow();
             if (!cited.id().equals(evidence) || !cited.anchorId().equals(target.anchorId())) throw new IOException("INVALID_REFERENCE");
             boolean finding = kind.equals("finding");

@@ -18,14 +18,22 @@ def prepare(project):
     (project / ".idea/vcs.xml").write_text('<project version="4"><component name="VcsDirectoryMappings"><mapping directory="$PROJECT_DIR$" vcs="Git"/></component></project>')
     return baseline
 
-def verify(sdk, project, run, env, xdo, screen, wait_for, baseline):
+def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line="return affectedRows == 1;"):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 30, "Java editor missing")
     time.sleep(3)
     from selection_test import click_text, committed_review
     xdo("key", "alt+0")
-    wait_for(lambda: click_text(run, xdo, "ReceiptPolicy.java", max_x=500), 40, "Changed file in Commit missing")
+    def changed_file():
+        if click_text(run, xdo, "ReceiptPolicy.java", max_x=500):
+            return True
+        # 两模块夹具的变更表只有一个已跟踪文件，另有独立的未跟踪组。
+        if "Unversioned Files" in screen() and "Commit Message" in screen():
+            xdo("mousemove", "204", "152", "click", "1")
+            return True
+        return False
+    wait_for(changed_file, 40, "Changed file in Commit missing")
     xdo("key", "ctrl+d")
     wait_for(lambda: "difference" in screen().lower(), 45, "Native Git Diff missing")
     # 固定尺寸的 Xvfb 中，右侧源码的行文本由实际 Diff 呈现。
@@ -69,5 +77,5 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline):
     xdo("key", "ctrl+a", "ctrl+c")
     from pathlib import Path
     copied = subprocess.check_output(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, timeout=20)
-    assert "return affectedRows == 1;" in copied and "> 99" not in copied, copied
+    assert expected_line in copied and "> 99" not in copied, copied
     return a

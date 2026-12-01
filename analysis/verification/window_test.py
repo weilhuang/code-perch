@@ -39,7 +39,7 @@ if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").
 if scenario == "presentation":
     import presentation_test
     presentation_test.keymap(config)
-if scenario in ("no-mcp", "method", "relations", "disk", "presentation"):
+if scenario in ("no-mcp", "method", "relations", "disk", "presentation", "library-follow"):
     (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
 if scenario in ("mcp", "host"):
     import mcp_test
@@ -57,6 +57,9 @@ if scenario == "method":
 if scenario == "java":
     import java_test
     java_test.prepare(project)
+if scenario == "library-follow":
+    import library_follow_test
+    baseline = library_follow_test.prepare(project, config)
 if scenario == "diff":
     import diff_test
     baseline = diff_test.prepare(project)
@@ -245,6 +248,22 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             method_test.verify_reopened(run, xdo, wait_for)
             record["method"]["reopenedExactOverload"] = True
+        if scenario == "library-follow":
+            record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("Return to original lines")
+            library_follow_test.reopened(run, xdo, screen, wait_for)
+            record["linked"]["reopenedLibrarySelection"] = True
+            record["linked"]["markdownSha256"] = library_follow_test.export_markdown(run, xdo, screen, wait_for)
+            stop_ide(process)
+            # IDE 关闭后，将同一坐标的附源码替换为错误版本，排除路径或模块名碰巧相同。
+            shutil.copyfile(project / "client2/libs/receipt-policy-2.0-sources.jar",
+                            project / "client1/libs/receipt-policy-1.0-sources.jar")
+            process = launch(project, log)
+            open_window("Return to original lines")
+            library_follow_test.verify_changed_jar(run, xdo, screen, wait_for)
+            record["linked"]["changedJar"] = "SOURCE_DRIFT"
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "diff":

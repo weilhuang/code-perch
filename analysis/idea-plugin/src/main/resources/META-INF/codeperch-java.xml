@@ -6,5 +6,8 @@
         <action id="CodePerch.Analysis.JavaRelations" class="org.codeperch.analysis.idea.JavaRelations">
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
         </action>
+        <action id="CodePerch.Analysis.FollowLibrary" class="org.codeperch.analysis.idea.FollowLibrary">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
     </actions>
 </idea-plugin>

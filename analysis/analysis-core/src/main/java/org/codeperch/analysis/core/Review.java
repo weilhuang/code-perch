@@ -10,7 +10,8 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
                      List<Question> questions, List<Anchor> anchors, List<Evidence> evidence, List<Finding> findings) {
     public record Question(String id, String text, String anchorId, String parentId) {}
     public record Anchor(String id, String type, String root, String path, String contentBasis, String sha256,
-                         int fromLine, int toLine, DiffOrigin diff) {
+                         int fromLine, int toLine, DiffOrigin diff,
+                         @JsonInclude(JsonInclude.Include.NON_NULL) LibraryOrigin library) {
         public SourceAnchor source() { return new SourceAnchor(path, sha256, fromLine, toLine); }
     }
     public record Evidence(String id, String kind, String origin, String anchorId, String scope, String completeness,
@@ -25,14 +26,14 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
 
     static Review create(SourceAnchor source, String question, String id) {
         var anchor = new Anchor("a1", "WORKTREE", "project", source.path(), "DOCUMENT_UTF8",
-                source.sha256(), source.fromLine(), source.toLine(), null);
+                source.sha256(), source.fromLine(), source.toLine(), null, null);
         return start(anchor, question, id);
     }
 
     public static Review fromDiff(DiffOrigin diff, int first, int last, String question) {
         var selected = diff.selected();
         return start(new Anchor("a1", "NATIVE_DIFF", "project", selected.path(), "DOCUMENT_UTF8",
-                selected.sha256(), first, last, diff), question, UUID.randomUUID().toString());
+                selected.sha256(), first, last, diff, null), question, UUID.randomUUID().toString());
     }
 
     private static Review start(Anchor anchor, String question, String id) {
@@ -49,12 +50,40 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
         return revised(next, findings);
     }
 
+    public Anchor anchorFor(String questionId) {
+        var question = questions.stream().filter(q -> q.id.equals(questionId)).findFirst().orElseThrow();
+        return anchors.stream().filter(a -> a.id.equals(question.anchorId)).findFirst().orElseThrow();
+    }
+
+    public Evidence sourceFor(String questionId) {
+        var anchor = anchorFor(questionId);
+        return evidence.stream().filter(e -> e.anchorId.equals(anchor.id)).findFirst().orElseThrow();
+    }
+
+    public Review followLibrary(String parent, String question, SourceAnchor source, LibraryOrigin library) {
+        anchorFor(parent);
+        String key = UUID.randomUUID().toString();
+        var anchor = new Anchor("a-" + key, "LIBRARY", "project", source.path(), "DOCUMENT_UTF8",
+                source.sha256(), source.fromLine(), source.toLine(), null, library);
+        var added = new Question("q-" + key, question, anchor.id, parent);
+        var fact = new Evidence("e-" + key, "SOURCE", anchor.type, anchor.id, "selected lines",
+                "COMPLETE", Instant.now().toString(), "Versioned source selection");
+        var qs = new java.util.ArrayList<>(questions);
+        var sources = new java.util.ArrayList<>(anchors);
+        var facts = new java.util.ArrayList<>(evidence);
+        qs.add(added);
+        sources.add(anchor);
+        facts.add(fact);
+        return new Review(kind, 2, analysisId, Math.incrementExact(revision), rootQuestionId,
+                List.copyOf(qs), List.copyOf(sources), List.copyOf(facts), findings);
+    }
+
     public Review pin(String text) { return pin(rootQuestionId, text); }
 
     public Review pin(String question, String text) {
         var items = new java.util.ArrayList<>(findings);
         items.add(new Finding("f-" + UUID.randomUUID(), question, "INFERRED", text,
-                List.of(evidence.getFirst().id()), null, null, null));
+                List.of(sourceFor(question).id()), null, null, null));
         return revised(questions, items);
     }
 
@@ -95,10 +124,9 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
             var q = questions.get(i);
             qs.add(new Question(q.id, publicQuestions.get(i), q.anchorId, q.parentId));
         }
-        var fact = evidence.getFirst();
-        var safe = new Evidence(fact.id, "SOURCE", fact.origin, fact.anchorId, "selected lines",
-                fact.completeness, fact.observedAt, "Versioned source selection");
+        var safe = evidence.stream().map(fact -> new Evidence(fact.id, "SOURCE", fact.origin, fact.anchorId,
+                "selected lines", fact.completeness, fact.observedAt, "Versioned source selection")).toList();
         return new Review(kind, schemaVersion, analysisId, revision, rootQuestionId,
-                List.copyOf(qs), anchors, List.of(safe), List.copyOf(clean));
+                List.copyOf(qs), anchors, safe, List.copyOf(clean));
     }
 }

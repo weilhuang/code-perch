@@ -88,6 +88,15 @@ final class AnalysisPanel extends JPanel {
         });
     }
 
+    AnalysisSession.QuestionTarget target() {
+        return review == null ? null : new AnalysisSession.QuestionTarget(review, activeQuestion);
+    }
+
+    void showFollowUp(Review saved) {
+        activeQuestion = saved.questions().getLast().id();
+        session.select(saved.analysisId());
+    }
+
     void refreshIfSelected(String id) {
         if (id.equals(entries.getSelectedItem())) loadSelection();
     }
@@ -104,7 +113,7 @@ final class AnalysisPanel extends JPanel {
 
     private void render() {
         leaseExpiry.stop();
-        var anchor = review.anchors().getFirst();
+        var anchor = review.anchorFor(activeQuestion);
         var q = review.questions().stream().filter(item -> item.id().equals(activeQuestion)).findFirst().orElseThrow();
         var body = new StringBuilder(q.text()).append("\n\n")
                 .append(anchor.path()).append(" · ").append(anchor.fromLine()).append("–").append(anchor.toLine())
@@ -126,7 +135,8 @@ final class AnalysisPanel extends JPanel {
             body.append("\n").append(state);
         }
         if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
-        if (!selectedText.isEmpty()) body.append("\n\n").append(selectedText);
+        if (anchor.library() != null) body.append("\n").append(anchor.library().module()).append(" · ").append(anchor.library().artifact());
+        if (anchor.id().equals(review.anchorFor(review.rootQuestionId()).id()) && !selectedText.isEmpty()) body.append("\n\n").append(selectedText);
         for (var f : review.findings()) {
             if (f.questionId().equals(activeQuestion)) body.append("\n\n").append(findingText(f));
         }
@@ -196,12 +206,15 @@ final class AnalysisPanel extends JPanel {
 
     private void navigate() {
         var item = review;
-        var a = item.anchors().getFirst();
+        String question = activeQuestion;
+        var a = item.anchorFor(question);
+        java.util.function.BooleanSupplier current = () -> review == item && question.equals(activeQuestion);
         if (a.diff() != null) {
-            HistoricalDiff.open(project, session, a, () -> review == item);
+            HistoricalDiff.open(project, session, a, current);
             return;
         }
         session.work(() -> {
+            if (a.library() != null) return LibrarySource.resolve(project, a);
             Path path = a.source().resolve(session.root());
             if (Files.size(path) > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
             var file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
@@ -216,7 +229,7 @@ final class AnalysisPanel extends JPanel {
             }
             return file;
         }, file -> {
-            if (review != item) return;
+            if (!current.getAsBoolean()) return;
             var manager = FileDocumentManager.getInstance();
             var doc = manager.getDocument(file);
             if (doc == null || doc.getTextLength() > SourceAnchor.MAX_BYTES || a.toLine() > doc.getLineCount()
@@ -227,8 +240,8 @@ final class AnalysisPanel extends JPanel {
             var frozen = doc.getImmutableCharSequence();
             long stamp = doc.getModificationStamp(), fileStamp = file.getModificationStamp();
             session.work(() -> !"DOCUMENT_UTF8".equals(a.contentBasis()) || a.sha256().equals(SourceAnchor.digest(frozen.toString())), matches -> {
-                if (review != item) return;
-                if (!matches || doc.getModificationStamp() != stamp || file.getModificationStamp() != fileStamp) {
+                if (!current.getAsBoolean()) return;
+                if (!matches || !file.isValid() || doc.getModificationStamp() != stamp || file.getModificationStamp() != fileStamp) {
                     Messages.showInfoMessage(project, msg("drift"), "CodePerch");
                     return;
                 }
@@ -390,10 +403,7 @@ final class AnalysisPanel extends JPanel {
             chooser.setSelectedFile(new java.io.File(item.analysisId() + (format == 0 ? ".codeperch-analysis.json" : ".md")));
             if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
             var path = chooser.getSelectedFile().toPath();
-            var a = safe.anchors().getFirst();
-            String output = format == 0 ? json : "# " + String.join("\n\n## ", publicQuestions) + "\n\n" + a.path() + " · " + a.fromLine() + "–" + a.toLine()
-                    + "\n\nSHA-256 " + a.sha256() + "\n\n" + String.join("\n\n", summaries) + "\n";
-            session.work(() -> Files.writeString(path, output, StandardOpenOption.CREATE_NEW), saved ->
+            session.work(() -> Files.writeString(path, format == 0 ? json : ReviewMarkdown.render(safe), StandardOpenOption.CREATE_NEW), saved ->
                     Messages.showInfoMessage(project, msg("exported"), "CodePerch"));
         });
     }
