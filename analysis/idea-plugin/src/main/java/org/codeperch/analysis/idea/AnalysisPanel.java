@@ -28,6 +28,7 @@ final class AnalysisPanel extends JPanel {
     private String selectedText = "";
     private long generation;
     private String activeQuestion;
+    private List<ReviewStore.Request> requests = List.of();
 
     AnalysisPanel(Project project, AnalysisSession session) {
         super(new BorderLayout(4, 4));
@@ -66,7 +67,7 @@ final class AnalysisPanel extends JPanel {
         });
     }
 
-    private record Loaded(Review review, String excerpt) {}
+    private record Loaded(ReviewStore.Snapshot snapshot, String excerpt) {}
     private void loadSelection() {
         long ticket = ++generation;
         String id = (String) entries.getSelectedItem();
@@ -75,9 +76,10 @@ final class AnalysisPanel extends JPanel {
         detail.setText(msg("window.empty"));
         buttons();
         if (id == null) return;
-        session.work(() -> new Loaded(session.store().read(id), session.store().excerpt(id)), loaded -> {
+        session.work(() -> new Loaded(session.store().snapshot(id), session.store().excerpt(id)), loaded -> {
             if (ticket != generation) return;
-            review = loaded.review;
+            review = loaded.snapshot.review();
+            requests = loaded.snapshot.requests();
             selectedText = loaded.excerpt;
             if (review.questions().stream().noneMatch(q -> q.id().equals(activeQuestion))) activeQuestion = review.rootQuestionId();
             render();
@@ -91,6 +93,8 @@ final class AnalysisPanel extends JPanel {
                 .append(anchor.path()).append(" · ").append(anchor.fromLine()).append("–").append(anchor.toLine())
                 .append("\n").append(anchor.contentBasis()).append(" · SHA-256 ").append(anchor.sha256())
                 .append("\n").append(msg("revision", review.revision()));
+        var request = activeRequest();
+        if (request != null) body.append("\n").append(msg("request." + request.state()));
         if (anchor.diff() != null) body.append("\n").append(msg("diff.range", anchor.diff().side()));
         if (!selectedText.isEmpty()) body.append("\n\n").append(selectedText);
         for (var f : review.findings()) {
@@ -115,6 +119,9 @@ final class AnalysisPanel extends JPanel {
             if (review.questions().size() > 1) button("questions", this::chooseQuestion);
             if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion))) button("assess", this::assess);
             if (review.revision() > 1) button("history", this::history);
+            var request = activeRequest();
+            boolean enqueue = request == null || request.state() == ReviewStore.RequestState.CANCELLED;
+            button(enqueue ? "request.queue" : "request.cancel", () -> changeRequest(request, enqueue));
             button("share", () -> share(false));
             if (GrantSelection.supportsSelectionSharing() && com.intellij.openapi.actionSystem.ActionManager.getInstance()
                     .getAction("CodePerch.Analysis.Grant") != null) button("share.ai", () -> share(true));
@@ -131,6 +138,19 @@ final class AnalysisPanel extends JPanel {
         var button = new JButton(msg(key));
         button.addActionListener(event -> action.run());
         commands.add(button);
+    }
+
+    private ReviewStore.Request activeRequest() {
+        return requests.stream().filter(r -> r.questionId().equals(activeQuestion)).findFirst().orElse(null);
+    }
+
+    private void changeRequest(ReviewStore.Request request, boolean enqueue) {
+        var item = review;
+        String question = activeQuestion;
+        String expected = request == null ? null : request.requestId();
+        session.work(() -> session.store().changeRequest(item.analysisId(), item.revision(), question, expected, enqueue), saved -> {
+            if (review == item && !project.isDisposed()) loadSelection();
+        });
     }
 
     private void navigate() {
@@ -196,7 +216,7 @@ final class AnalysisPanel extends JPanel {
         String parent = activeQuestion;
         String text = Messages.showInputDialog(project, msg("follow.prompt"), msg("follow"), null);
         if (text == null || text.isBlank()) return;
-        session.work(() -> session.store().save(item.follow(parent, text), item.revision(), ""), saved -> {
+        session.work(() -> session.store().saveQuestion(item.follow(parent, text), item.revision(), ""), saved -> {
             activeQuestion = saved.questions().getLast().id();
             session.select(saved.analysisId());
         });
@@ -261,6 +281,7 @@ final class AnalysisPanel extends JPanel {
 
     private void share(boolean toClient) {
         var item = review;
+        var snapshot = new ReviewStore.Snapshot(item, requests);
         String title = msg(toClient ? "share.ai" : "share");
         var publicQuestions = new java.util.ArrayList<String>();
         for (int i = 0; i < item.questions().size(); i++) {
@@ -276,9 +297,15 @@ final class AnalysisPanel extends JPanel {
             summaries.add(note);
         }
         if (toClient) {
-            session.work(() -> SharedReviews.Preview.prepare(item, publicQuestions, summaries), preview -> {
+            session.work(() -> SharedReviews.Preview.prepare(snapshot, publicQuestions, summaries), preview -> {
                 if (review != item) return;
-                var fields = new JTextArea(preview.json(), 16, 55);
+                var content = new StringBuilder(preview.json());
+                if (!preview.pending().isEmpty()) {
+                    content.append("\n\n").append(msg("request.preview"));
+                    for (var pending : preview.pending()) content.append("\n").append(pending.requestId())
+                            .append(" · ").append(pending.questionId());
+                }
+                var fields = new JTextArea(content.toString(), 16, 55);
                 fields.setEditable(false);
                 var prompt = new Object[]{msg("share.ai.scope"), new JBScrollPane(fields)};
                 var choices = new String[]{msg("share.ai.allow"), msg("cancel")};

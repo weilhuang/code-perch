@@ -49,6 +49,7 @@ class ReviewTools : McpToolset {
                     add("codeperch_analysis_create")
                     add("codeperch_analysis_list")
                     add("codeperch_analysis_read")
+                    add("codeperch_analysis_requests")
                 }
             }
             putJsonArray("sources") { if (supported) add("WORKTREE_LOCATION") }
@@ -120,6 +121,31 @@ class ReviewTools : McpToolset {
             buildJsonObject { put("error", "STALE_CURSOR") }
         }
     }
+
+    @McpTool
+    @McpDescription("List pending request identifiers from user-approved, current review snapshots in this project.")
+    suspend fun codeperch_analysis_requests(analysisId: String = "", cursor: String = ""): String =
+        routed(optional = setOf("analysisId", "cursor")) { project ->
+            if (!GrantSelection.supportsSelectionSharing()) return@routed buildJsonObject { put("error", "UNSUPPORTED") }
+            val session = project.getService(AnalysisSession::class.java)
+            try {
+                val page = withContext(Dispatchers.IO) { session.shared.requests(session.store(), analysisId, cursor) }
+                buildJsonObject {
+                    putJsonArray("items") {
+                        page.items().forEach { item -> addJsonObject {
+                            put("analysisId", item.analysisId())
+                            put("revision", item.revision())
+                            put("requestId", item.requestId())
+                            put("questionId", item.questionId())
+                        } }
+                    }
+                    page.nextCursor()?.let { put("nextCursor", it) }
+                }
+            } catch (failure: IOException) {
+                val code = failure.message?.takeIf { it == "STALE_CURSOR" || it == "INVALID_REQUEST" } ?: "READ_WRITE_ERROR"
+                buildJsonObject { put("error", code) }
+            }
+        }
 
     @McpTool
     @McpDescription("Read the exact approved review snapshot, or its cited evidence and findings for one question.")

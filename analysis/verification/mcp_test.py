@@ -6,10 +6,10 @@ import socket
 import subprocess
 import time
 
-from selection_test import click_text
+from selection_test import click_text, click_command, committed_review
 
 OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context", "codeperch_analysis_create",
-              "codeperch_analysis_list", "codeperch_analysis_read"}
+              "codeperch_analysis_list", "codeperch_analysis_read", "codeperch_analysis_requests"}
 
 
 def prepare(config):
@@ -104,6 +104,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
         assert payload(client.call("codeperch_analysis_create", create_args)) == {"error": "UNSUPPORTED"}
         assert payload(client.call("codeperch_analysis_list", args)) == {"error": "UNSUPPORTED"}
         assert payload(client.call("codeperch_analysis_read", {**args, "analysisId": "fixture"})) == {"error": "UNSUPPORTED"}
+        assert payload(client.call("codeperch_analysis_requests", args)) == {"error": "UNSUPPORTED"}
         return {"selectionSharing": "UNSUPPORTED", "reason": advertised["missing"], "nativeCatalog": sorted(names),
                 "grantIssued": False, "actualAIClient": False}
     assert names == OPERATIONS, names
@@ -159,7 +160,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     records = list((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
     assert len(records) == 1
     current = records[0]
-    review = json.loads((current.parent / (current.read_text() + ".json")).read_text())
+    review = committed_review(current)
     assert review["analysisId"] == receipt["analysisId"] and review["questions"][0]["text"] == question
     assert review["anchors"][0]["sha256"] == active["sha256"]
     assert not (current.parent / "selected.txt").read_text()
@@ -179,6 +180,8 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     shared_args = {**args, "analysisId": receipt["analysisId"]}
     listing = lambda: payload(client.call("codeperch_analysis_list", args))
     read = lambda **extra: payload(client.call("codeperch_analysis_read", {**shared_args, **extra}))
+    requests = lambda **extra: payload(client.call("codeperch_analysis_requests", {**args, **extra}))
+    assert requests() == {"items": []}
     assert listing() == {"items": []}
     assert read() == {"error": "REVIEW_NOT_SHARED"}
     wait_for(lambda: click_text(run, xdo, "Share review with"), 30, "Review sharing action missing")
@@ -192,14 +195,29 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
     wait_for(lambda: len(listing()["items"]) == 1, 10, "Review not listed")
     assert listing()["items"][0]["analysisId"] == receipt["analysisId"]
     assert payload(client.call("codeperch_analysis_list", {**args, "cursor": "bad"})) == {"error": "STALE_CURSOR"}
+    pending = json.loads(current.read_text())["requests"][0]
+    identity = {"analysisId": receipt["analysisId"], "revision": 1, "questionId": "q1", "requestId": pending["requestId"]}
+    assert requests() == {"items": [identity]}
+    assert requests(analysisId=receipt["analysisId"]) == {"items": [identity]}
+    assert requests(analysisId="different") == {"items": []}
+    assert requests(cursor="unrelated") == {"error": "STALE_CURSOR"}
     shared = read()
+    assert pending["requestId"] not in json.dumps(shared)
     assert shared["review"]["questions"][0]["text"] == "What does this reviewed location establish?"
     assert shared["review"]["anchors"][0]["sha256"] == active["sha256"]
     assert not shared["truncated"] and question not in json.dumps(shared) and str(run) not in json.dumps(shared)
     scoped = read(questionId="q1")
     assert scoped["question"] == shared["review"]["questions"][0] and scoped["evidence"] == shared["review"]["evidence"]
     assert read(questionId="absent") == {"error": "INVALID_REFERENCE"}
-    wait_for(lambda: click_text(run, xdo, "Stop sharing reviews"), 25, "Review revocation missing")
+    wait_for(lambda: click_text(run, xdo, "Cancel request"), 25, "Cancel request action missing")
+    wait_for(lambda: requests() == {"items": []}, 10, "Cancelled request still exposed")
+    wait_for(lambda: click_text(run, xdo, "Queue question"), 25, "Requeue action missing")
+    def replacement():
+        row = json.loads(current.read_text())["requests"][0]
+        return row["requestId"] if row["state"] == "PENDING" and row["requestId"] != pending["requestId"] else None
+    wait_for(replacement, 10, "New local request missing")
+    assert requests() == {"items": []}
+    wait_for(lambda: click_command(run, xdo, "Stop sharing reviews"), 30, "Review revocation missing")
     wait_for(lambda: not listing()["items"], 10, "Review remained listed")
     assert read() == {"error": "REVIEW_NOT_SHARED"}
     return {"transport": "loopback Streamable HTTP", "client": "deterministic fixture 1", "actualAIClient": False,
@@ -208,4 +226,5 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port):
             "missing project", "wrong project", "read-only rejection", "native write approval", "create", "replay",
             "changed payload", "consumed grant", "editor focus retained", "revoke", "receipt after revoke",
             "unshared review hidden", "reviewed projection", "stale cursor", "scoped question", "review access revoked"], "range": [4, 5],
-            "created": receipt}
+            "created": receipt, "queue": {"approvedRequest": pending["requestId"], "replacement": replacement(),
+            "cancelledRequestHidden": True, "replacementNeedsApproval": True}}

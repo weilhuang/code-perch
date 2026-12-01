@@ -43,7 +43,7 @@ public final class AnalyzeSelection extends DumbAwareAction {
         Path path = file.toNioPath();
         session.work(() -> {
             var anchor = SourceAnchor.capture(session.root(), path, frozen.toString(), first, last);
-            return session.store().save(Review.create(anchor, question), 0, frozen.subSequence(start, end).toString());
+            return session.store().saveQuestion(Review.create(anchor, question), 0, frozen.subSequence(start, end).toString());
         }, result -> {
             session.select(result.analysisId());
             var window = ToolWindowManager.getInstance(project).getToolWindow(AnalysisWindow.ID);

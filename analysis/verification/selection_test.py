@@ -6,6 +6,11 @@ import os
 import subprocess
 import time
 
+def committed_review(pointer):
+    head = pointer.read_text()
+    digest = json.loads(head)["reviewHash"] if head.startswith("{") else head
+    return json.loads((pointer.parent / (digest + ".json")).read_text())
+
 def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env,
@@ -31,11 +36,13 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     records = run / "config/codeperch-analysis/projects"
     wait_for(lambda: records.exists() and any(records.glob("*/analyses/*/current")), 30, "Review missing")
     current = next(records.glob("*/analyses/*/current"))
-    data = json.loads((current.parent / (current.read_text() + ".json")).read_text())
+    data = committed_review(current)
+    pending = json.loads(current.read_text())["requests"]
+    assert len(pending) == 1 and pending[0]["state"] == "PENDING" and pending[0]["questionId"] == "q1"
     anchor = data["anchors"][0]
     assert (anchor["path"], anchor["fromLine"], anchor["toLine"]) == ("src/main/java/demo/ReceiptPolicy.java", 4, 5), anchor
     assert data["questions"][0]["text"] == "When should the local receipt be recorded?"
-    click = lambda label: wait_for(lambda: click_text(run, xdo, label), 35, label)
+    click = lambda label: wait_for(lambda: click_command(run, xdo, label), 35, label)
     if (sdk / "build.txt").read_text().strip().startswith("IU-263."):
         xdo("key", "ctrl+alt+shift+F9")
     click("Pin finding")
@@ -43,7 +50,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     xdo("type", "Only one updated row records a local receipt. PRIVATE_SENTINEL")
     xdo("key", "Return")
     def latest():
-        return json.loads((current.parent / (current.read_text() + ".json")).read_text())
+        return committed_review(current)
     wait_for(lambda: latest()["revision"] == 2, 20, "Pin did not persist")
     assert latest()["findings"][0]["evidenceIds"] == ["e1"]
     click("Export review")
@@ -69,7 +76,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     xdo("key", "Return")
     wait_for(exported.exists, 30, "Export missing")
     payload = exported.read_text()
-    assert "PRIVATE_SENTINEL" not in payload and str(run) not in payload
+    assert "PRIVATE_SENTINEL" not in payload and str(run) not in payload and pending[0]["requestId"] not in payload
     assert json.loads(payload)["findings"][0]["text"] == "The source tests for exactly one affected row."
     xdo("key", "Return")
     (run / "selection-result.json").write_text(json.dumps({"analysisId": data["analysisId"],
@@ -99,8 +106,15 @@ def click_text(run, xdo, label, max_x=1440):
                 return True
     return False
 
+def click_command(run, xdo, label):
+    if click_text(run, xdo, label):
+        return True
+    wheel = "4" if label in ("Return to original lines", "Pin finding", "Follow up") else "5"
+    xdo("mousemove", "1200", "790", "click", wheel, "click", wheel, "click", wheel)
+    return False
+
 def verify_navigation(run, xdo, wait_for):
-    wait_for(lambda: click_text(run, xdo, "Return to original lines"), 40, "Return control missing")
+    wait_for(lambda: click_command(run, xdo, "Return to original lines"), 40, "Return control missing")
     from pathlib import Path
     helper = Path(__file__).with_name("ReadSelection.java")
     def copied_lines_match():
@@ -126,7 +140,7 @@ def verify_import(run, xdo, screen, wait_for):
     payload = json.loads((run / "shared.codeperch-analysis.json").read_text())
     def imported():
         for ptr in (run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"):
-            data = json.loads((ptr.parent / (ptr.read_text() + ".json")).read_text())
+            data = committed_review(ptr)
             if data == payload:
                 return True
         return False
@@ -135,9 +149,9 @@ def verify_import(run, xdo, screen, wait_for):
 def verify_branch(run, xdo, screen, wait_for):
     current = next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"))
     def read():
-        return json.loads((current.parent / (current.read_text() + ".json")).read_text())
+        return committed_review(current)
     def click(label):
-        wait_for(lambda: click_text(run, xdo, label), 35, label)
+        wait_for(lambda: click_command(run, xdo, label), 35, label)
     click("Follow up")
     wait_for(lambda: "follow-up" in screen().lower(), 25, "Follow-up dialog missing")
     xdo("type", "What would prove that this run occurred?")

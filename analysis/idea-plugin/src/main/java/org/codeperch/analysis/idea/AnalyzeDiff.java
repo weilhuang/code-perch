@@ -88,7 +88,7 @@ public final class AnalyzeDiff extends DumbAwareAction {
             if (right != null) DiffOrigin.relativePath(root, right.path());
             var origin = new DiffOrigin(left == null ? null : left.save(root, store),
                     right == null ? null : right.save(root, store), sideName);
-            return store.save(Review.fromDiff(origin, first, last, question), 0, excerpt);
+            return store.saveQuestion(Review.fromDiff(origin, first, last, question), 0, excerpt);
         }, result -> {
             session.select(result.analysisId());
             var window = ToolWindowManager.getInstance(project).getToolWindow(AnalysisWindow.ID);

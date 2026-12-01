@@ -18,7 +18,7 @@ import java.util.Set;
 /** 导入前先核对预算、协议和引用，再交给本机存储。 */
 public final class ReviewFile {
     public static final int MAX_SIZE = 1024 * 1024;
-    private static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
+    static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
                     .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                     .streamReadConstraints(StreamReadConstraints.builder().maxNestingDepth(12).maxStringLength(8192).build()).build())
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)

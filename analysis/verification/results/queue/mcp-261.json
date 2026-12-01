@@ -1,0 +1,63 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "ca5de9f06ceab387d13a020b81d070a5be5d819b39fe5e6b3b997da67ec2a6c6",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "mcp": {
+    "transport": "loopback Streamable HTTP",
+    "client": "deterministic fixture 1",
+    "actualAIClient": false,
+    "mcpVersion": "2025-06-18",
+    "protocolVersion": "1.0",
+    "tools": [
+      "codeperch_analysis_capabilities",
+      "codeperch_analysis_context",
+      "codeperch_analysis_create",
+      "codeperch_analysis_list",
+      "codeperch_analysis_read",
+      "codeperch_analysis_requests"
+    ],
+    "scenarios": [
+      "no grant",
+      "native approval",
+      "versioned projection",
+      "missing project",
+      "wrong project",
+      "read-only rejection",
+      "native write approval",
+      "create",
+      "replay",
+      "changed payload",
+      "consumed grant",
+      "editor focus retained",
+      "revoke",
+      "receipt after revoke",
+      "unshared review hidden",
+      "reviewed projection",
+      "stale cursor",
+      "scoped question",
+      "review access revoked"
+    ],
+    "range": [
+      4,
+      5
+    ],
+    "created": {
+      "analysisId": "mcp-3f01a3d8c41ee39a29f68aa27dd0e469e78f1c27da3c9657b4d1fa3b77a7f7d6",
+      "revision": 1
+    },
+    "queue": {
+      "approvedRequest": "c72da2a2-a3b2-4ac7-912c-c8c0caeaa247",
+      "replacement": "f6f238ef-407c-4af0-a02d-f46916c059b9",
+      "cancelledRequestHidden": true,
+      "replacementNeedsApproval": true,
+      "localPendingRecovered": true
+    },
+    "restart": [
+      "question restored",
+      "original lines copied",
+      "grant expired"
+    ]
+  }
+}

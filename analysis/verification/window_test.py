@@ -179,6 +179,11 @@ with (run / "startup.txt").open("w") as log:
                 client = mcp_test.Client(port)
                 client.initialize()
                 assert mcp_test.payload(client.call("codeperch_analysis_context", {"projectPath": str(project)})) == {"error": "STALE_SELECTION"}
+                assert mcp_test.payload(client.call("codeperch_analysis_requests", {"projectPath": str(project)})) == {"items": []}
+                current = next((config / "codeperch-analysis/projects").glob("*/analyses/*/current"))
+                after = json.loads(current.read_text())["requests"][0]
+                assert after["requestId"] == record["mcp"]["queue"]["replacement"] and after["state"] == "PENDING"
+                record["mcp"]["queue"]["localPendingRecovered"] = True
                 record["mcp"]["restart"] = ["question restored", "original lines copied", "grant expired"]
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)

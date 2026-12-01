@@ -14,20 +14,30 @@ public final class SharedReviews {
         private final String analysisId;
         private final int revision;
         private final String json;
-        private Preview(String analysisId, int revision, String json) {
+        private final List<ReviewStore.Request> pending;
+        private Preview(String analysisId, int revision, String json, List<ReviewStore.Request> pending) {
             this.analysisId = analysisId;
             this.revision = revision;
             this.json = json;
+            this.pending = List.copyOf(pending);
         }
         public String analysisId() { return analysisId; }
         public int revision() { return revision; }
         public String json() { return json; }
 
+        public List<ReviewStore.Request> pending() { return pending; }
+
         public static Preview prepare(Review local, List<String> questions, List<String> findings) throws IOException {
+            return prepare(new ReviewStore.Snapshot(local, List.of()), questions, findings);
+        }
+
+        public static Preview prepare(ReviewStore.Snapshot snapshot, List<String> questions, List<String> findings) throws IOException {
+            var local = snapshot.review();
             var safe = local.share(questions, findings);
             byte[] bytes = ReviewFile.encode(safe);
-            if (bytes.length > 32768) throw new IOException("LIMIT_EXCEEDED");
-            return new Preview(safe.analysisId(), safe.revision(), new String(bytes, StandardCharsets.UTF_8));
+            var pending = snapshot.requests().stream().filter(r -> r.state() == ReviewStore.RequestState.PENDING).toList();
+            if (bytes.length + ReviewFile.JSON.writeValueAsBytes(pending).length > 32768) throw new IOException("LIMIT_EXCEEDED");
+            return new Preview(safe.analysisId(), safe.revision(), new String(bytes, StandardCharsets.UTF_8), pending);
         }
     }
     public record Item(String analysisId, int revision, Instant expiresAt) {}
@@ -61,6 +71,47 @@ public final class SharedReviews {
                 .map(e -> new Item(e.preview.analysisId(), e.preview.revision(), e.expiresAt)).toList();
         String next = candidates.size() > page.size() ? generation + "." + page.getLast().analysisId() : null;
         return new Page(page, next);
+    }
+
+    public record Available(String analysisId, int revision, String requestId, String questionId) {}
+    public record Requests(List<Available> items, String nextCursor) {}
+    private record Catalog(String generation, List<Preview> previews) {}
+
+    private synchronized Catalog catalog(String analysisId) {
+        expire();
+        var approved = shared.values().stream().map(Entry::preview)
+                .filter(p -> analysisId.isEmpty() || p.analysisId.equals(analysisId)).toList();
+        return new Catalog(generation, approved);
+    }
+
+    public Requests requests(ReviewStore store, String analysisId, String cursor) throws IOException {
+        if (analysisId.length() > 96 || cursor.length() > 160) throw new IOException("INVALID_REQUEST");
+        var catalog = catalog(analysisId);
+        var items = new java.util.ArrayList<Available>();
+        for (var preview : catalog.previews) {
+            if (preview.pending.isEmpty()) continue;
+            var saved = store.snapshot(preview.analysisId);
+            if (preview.revision != saved.review().revision()) continue;
+            var live = new java.util.HashSet<>(saved.requests());
+            for (var approved : preview.pending) {
+                if (live.contains(approved))
+                    items.add(new Available(preview.analysisId, preview.revision, approved.requestId(), approved.questionId()));
+            }
+        }
+        String prefix = SourceAnchor.digest(catalog.generation + "/" + analysisId + "/" + items) + ".";
+        int offset = 0;
+        if (!cursor.isEmpty()) {
+            if (!cursor.startsWith(prefix) || !cursor.substring(prefix.length()).matches("[1-9][0-9]{0,3}"))
+                throw new IOException("STALE_CURSOR");
+            offset = Integer.parseInt(cursor.substring(prefix.length()));
+            if (offset >= items.size() || offset % 20 != 0) throw new IOException("STALE_CURSOR");
+        }
+        int end = Math.min(offset + 20, items.size());
+        synchronized (this) {
+            expire();
+            if (!catalog.generation.equals(generation)) throw new IOException("STALE_CURSOR");
+            return new Requests(List.copyOf(items.subList(offset, end)), end == items.size() ? null : prefix + end);
+        }
     }
 
     public synchronized Preview read(String id) throws IOException {

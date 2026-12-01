@@ -23,7 +23,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline):
     subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 30, "Java editor missing")
     time.sleep(3)
-    from selection_test import click_text
+    from selection_test import click_text, committed_review
     xdo("key", "alt+0")
     wait_for(lambda: click_text(run, xdo, "ReceiptPolicy.java", max_x=500), 40, "Changed file in Commit missing")
     xdo("key", "ctrl+d")
@@ -49,7 +49,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline):
     def pointer(): return next((run / "config/codeperch-analysis/projects").glob("*/analyses/*/current"), None)
     wait_for(lambda: pointer() is not None, 25, "Diff record missing")
     ptr = pointer()
-    review = json.loads((ptr.parent / (ptr.read_text() + ".json")).read_text())
+    review = committed_review(ptr)
     a = review["anchors"][0]
     assert a["type"] == "NATIVE_DIFF", a
     assert a["diff"]["left"]["commit"] == baseline, a

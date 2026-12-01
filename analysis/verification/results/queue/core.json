@@ -1,0 +1,17 @@
+{
+  "runner": "JDK 21, Gradle 9.5.0",
+  "coreTests": 22,
+  "queueCases": {
+    "PointerExitTest": [
+      "onlyCommittedCreationCanBeReplayedAfterProcessExit(boolean) committed=false",
+      "onlyCommittedCreationCanBeReplayedAfterProcessExit(boolean) committed=true",
+      "cancelledRequestAndReviewRecoverFromOnePointer(boolean) committed=false",
+      "cancelledRequestAndReviewRecoverFromOnePointer(boolean) committed=true"
+    ],
+    "OfflineQueueTest": [
+      "requestPagesRequireThePreviewedIdentityAndCurrentRevision()",
+      "reopenCancelAndRequeueNeverReviveTheOldRequest()",
+      "legacyHeadMigratesOnDemandAndDamagedHeadIsNotOverwritten()"
+    ]
+  }
+}

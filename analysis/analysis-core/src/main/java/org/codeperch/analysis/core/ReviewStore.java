@@ -42,10 +42,32 @@ public final class ReviewStore {
     }
 
     public Review read(String id) throws IOException {
+        return snapshot(id).review();
+    }
+
+    public enum RequestState { PENDING, CANCELLED }
+
+    public record Request(String requestId, String questionId, RequestState state) {
+        public Request {
+            if (requestId == null || !requestId.matches("[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")
+                    || questionId == null || !questionId.matches("[A-Za-z0-9_-]{1,96}") || state == null)
+                throw new IllegalArgumentException("INVALID_REQUEST");
+        }
+    }
+
+    public record Snapshot(Review review, List<Request> requests) {}
+
+    public Snapshot snapshot(String id) throws IOException {
         Path dir = directory(id);
-        String digest = Files.readString(dir.resolve("current"));
-        if (!digest.matches("[0-9a-f]{64}")) throw new IOException("CORRUPT_SNAPSHOT");
-        return ReviewFile.read(dir.resolve(digest + ".json"));
+        return snapshot(dir, LocalHead.read(dir));
+    }
+
+    private static Snapshot snapshot(Path dir, LocalHead head) throws IOException {
+        var review = ReviewFile.read(dir.resolve(head.reviewHash() + ".json"));
+        if (!dir.getFileName().toString().equals(review.analysisId())) throw new IOException("CORRUPT_SNAPSHOT");
+        var questions = review.questions().stream().map(Review.Question::id).collect(java.util.stream.Collectors.toSet());
+        if (head.requests().stream().anyMatch(r -> !questions.contains(r.questionId()))) throw new IOException("CORRUPT_SNAPSHOT");
+        return new Snapshot(review, head.requests());
     }
 
     public String excerpt(String id) throws IOException {
@@ -69,7 +91,7 @@ public final class ReviewStore {
         var source = grant.reserveQuestion(selectionId, key);
         boolean saved = false;
         try {
-            save(Review.create(source, question, id), 0, "", fingerprint);
+            save(Review.create(source, question, id), 0, "", fingerprint, true);
             saved = true;
         } catch (IOException failure) {
             // 替换已生效、确认却丢失时，以提交点判定。读取也失败则保留该授权的请求键。
@@ -105,18 +127,27 @@ public final class ReviewStore {
     }
 
     public Review save(Review next, int baseRevision, String selectedText) throws IOException {
-        return save(next, baseRevision, selectedText, null);
+        return save(next, baseRevision, selectedText, null, false);
     }
 
-    private Review save(Review next, int baseRevision, String selectedText, String createFingerprint) throws IOException {
+    public Review saveQuestion(Review next, int baseRevision, String selectedText) throws IOException {
+        return save(next, baseRevision, selectedText, null, true);
+    }
+
+    private Review save(Review next, int baseRevision, String selectedText, String createFingerprint, boolean enqueue) throws IOException {
         byte[] data = ReviewFile.encode(next);
         Path dir = directory(next.analysisId());
         Files.createDirectories(dir);
-        try (var channel = FileChannel.open(dir.resolve("lock"), CREATE, WRITE);
-             var lock = channel.tryLock()) {
-            if (lock == null) throw new IOException("BUSY");
-            if (Files.exists(dir.resolve("current"))) {
-                Review current = read(next.analysisId());
+        return locked(dir, () -> {
+            LocalHead previous = null;
+            try {
+                previous = LocalHead.read(dir);
+            } catch (NoSuchFileException missing) {
+                if (baseRevision != 0) throw new IOException("REVISION_CONFLICT");
+            }
+            Review current = null;
+            if (previous != null) {
+                current = snapshot(dir, previous).review();
                 if (createFingerprint != null) {
                     if (matchesReceipt(dir, createFingerprint)) return current;
                     throw new IOException("REQUEST_CONFLICT");
@@ -124,8 +155,6 @@ public final class ReviewStore {
                 if (current.equals(next)) return current;
                 if (baseRevision != current.revision() || next.revision() != baseRevision + 1)
                     throw new IOException("REVISION_CONFLICT");
-            } else if (baseRevision != 0) {
-                throw new IOException("REVISION_CONFLICT");
             }
             String hash = SourceAnchor.digest(new String(data, StandardCharsets.UTF_8));
             writeAtomic(dir.resolve(hash + ".json"), data);
@@ -136,11 +165,63 @@ public final class ReviewStore {
                 else writeAtomic(dir.resolve("create.sha256"), createFingerprint.getBytes(StandardCharsets.US_ASCII));
                 writeAtomic(dir.resolve("selected.txt"), selectedText.getBytes(StandardCharsets.UTF_8));
             }
-            if (baseRevision > 0) {
-                writeAtomic(dir.resolve(hash + ".parent"), Files.readAllBytes(dir.resolve("current")));
+            var requests = new java.util.ArrayList<Request>();
+            if (previous != null) {
+                requests.addAll(previous.requests());
+                writeAtomic(dir.resolve(hash + ".parent"), previous.reviewHash().getBytes(StandardCharsets.US_ASCII));
             }
-            writeAtomic(dir.resolve("current"), hash.getBytes(StandardCharsets.US_ASCII), pointerMove);
+            if (enqueue) {
+                var before = current == null ? List.<Review.Question>of() : current.questions();
+                if (next.questions().size() != before.size() + 1 || !next.questions().subList(0, before.size()).equals(before))
+                    throw new IOException("INVALID_REQUEST");
+                requests.add(pending(next.questions().getLast().id()));
+            }
+            var questions = next.questions().stream().map(Review.Question::id).collect(java.util.stream.Collectors.toSet());
+            if (requests.stream().anyMatch(r -> !questions.contains(r.questionId()))) throw new IOException("INVALID_REFERENCE");
+            commit(dir, new LocalHead(1, hash, requests));
             return next;
+        });
+    }
+
+    private static Request pending(String question) {
+        return new Request(java.util.UUID.randomUUID().toString(), question, RequestState.PENDING);
+    }
+
+    /** 用户指令绑定其看过的请求 ID；迟到的取消不能影响重新排队的请求。 */
+    public Snapshot changeRequest(String id, int revision, String question, String expectedRequest, boolean enqueue) throws IOException {
+        Path dir = directory(id);
+        return locked(dir, () -> {
+            var head = LocalHead.read(dir);
+            var old = snapshot(dir, head);
+            if (old.review().revision() != revision) throw new IOException("REVISION_CONFLICT");
+            if (old.review().questions().stream().noneMatch(q -> q.id().equals(question))) throw new IOException("INVALID_REFERENCE");
+            var requests = new java.util.ArrayList<>(head.requests());
+            var current = requests.stream().filter(r -> r.questionId().equals(question)).findFirst().orElse(null);
+            if (!java.util.Objects.equals(expectedRequest, current == null ? null : current.requestId()))
+                throw new IOException("REQUEST_CONFLICT");
+            if (enqueue && current != null && current.state() == RequestState.PENDING) return old;
+            if (!enqueue && current == null) throw new IOException("INVALID_REFERENCE");
+            if (!enqueue && current.state() == RequestState.CANCELLED) return old;
+            requests.remove(current);
+            requests.add(enqueue ? pending(question) : new Request(current.requestId(), question, RequestState.CANCELLED));
+            var updated = new LocalHead(1, head.reviewHash(), requests);
+            commit(dir, updated);
+            return new Snapshot(old.review(), updated.requests());
+        });
+    }
+
+    private void commit(Path dir, LocalHead head) throws IOException {
+        writeAtomic(dir.resolve("current"), head.encode(), pointerMove);
+    }
+
+    @FunctionalInterface
+    private interface Change<T> { T run() throws IOException; }
+
+    private static <T> T locked(Path dir, Change<T> change) throws IOException {
+        try (var channel = FileChannel.open(dir.resolve("lock"), CREATE, WRITE);
+             var lock = channel.tryLock()) {
+            if (lock == null) throw new IOException("BUSY");
+            return change.run();
         } catch (OverlappingFileLockException busy) {
             throw new IOException("BUSY");
         }
@@ -149,7 +230,7 @@ public final class ReviewStore {
     /** 从已提交指针向上读取，排除失败写入遗留的孤立文件。 */
     public List<Review> history(String id) throws IOException {
         Path dir = directory(id);
-        String hash = Files.readString(dir.resolve("current"));
+        String hash = LocalHead.read(dir).reviewHash();
         var reviews = new java.util.ArrayList<Review>();
         var seen = new java.util.HashSet<String>();
         while (reviews.size() < 20) {
