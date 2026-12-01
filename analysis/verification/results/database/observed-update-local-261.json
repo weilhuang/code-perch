@@ -1,0 +1,19 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "adaaaf9b2e7251a036983c0f3dff2295f128469a54fa51d050076e4eae091659",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "linkedDatabase": {
+    "sourceEvidence": "e-b0ee4e84-4e4c-48bb-ac2d-aa7cfc907974",
+    "reviewRevision": 2,
+    "leftRows": 0,
+    "rightRows": 1,
+    "leftTrace": "3a16c0d396e36c1cb4c26cc246ca1ed0",
+    "rightTrace": "d7c5aaa4e6605d4383c451dc90010718",
+    "emptyKeyRejected": true,
+    "selectedOrder": 1002,
+    "observerState": "PENDING",
+    "revisionAfterRead": 2
+  }
+}

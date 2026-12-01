@@ -1,0 +1,82 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "d5ff16af174dd75f2da46d12c4255e88a993c4d9",
+  "tree": "3693054db82ed98302408c2dcaf3c0fdc8af7205",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46712242826",
+  "conclusion": "success",
+  "artifactId": 15521608889,
+  "originalFilename": "CodePerch-Analysis-0.1.30.zip",
+  "bytes": 14573176,
+  "sha256": "80be8e9c50141ae3a4536bed8c44a0b55867ca623ae8fe83a8f012ad02324beb",
+  "environment": "Debian GNU/Linux 13 x86_64, Gradle 9.5.0, JDK 21",
+  "installs": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "80be8e9c50141ae3a4536bed8c44a0b55867ca623ae8fe83a8f012ad02324beb",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.30.zip",
+        "bytes": 14573176,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer",
+        "selectedCopy": "Perch.zip"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "80be8e9c50141ae3a4536bed8c44a0b55867ca623ae8fe83a8f012ad02324beb",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.30.zip",
+        "bytes": 14573176,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "nativeDatabase": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "80be8e9c50141ae3a4536bed8c44a0b55867ca623ae8fe83a8f012ad02324beb",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "database": {
+      "databaseToolsEnabled": true,
+      "nativeView": "Database > CodePerch training",
+      "fixture": "SQLite",
+      "first": "CodePerch training · main.orders\nTenant training · order 1001\nState PAID\nIndependent read at 2026-12-01T18:19:32.171904398Z · maximum 1 row",
+      "rollback": "CodePerch training · main.orders\nTenant training · order 1002\nState PENDING\nIndependent read at 2026-12-01T18:19:44.576625541Z · maximum 1 row",
+      "missing": "CodePerch training · main.orders\nTenant training · order 1003\nState No matching row\nIndependent read at 2026-12-01T18:19:53.625996803Z · maximum 1 row",
+      "timeout": "The independent read timed out. The last lookup returned no result.",
+      "permission": "The independent read-only connection was denied.",
+      "restored": "CodePerch training · main.orders\nTenant training · order 1001\nState PAID\nIndependent read at 2026-12-01T18:20:12.933951847Z · maximum 1 row",
+      "idProjection": "CodePerch training · main.orders\nTenant training · order 1001\nColumn id · 1001\nIndependent read at 2026-12-01T18:20:23.973317874Z · maximum 1 row",
+      "sensitiveColumnOutsideLogsAndPanel": true
+    }
+  },
+  "withoutDatabaseTools": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "80be8e9c50141ae3a4536bed8c44a0b55867ca623ae8fe83a8f012ad02324beb",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "database": {
+      "databaseToolsEnabled": false,
+      "display": "Database Tools is unavailable"
+    }
+  },
+  "scope": "仅自建订单夹具，独立只读连接。原生导航选中已绑定的数据源节点。"
+}

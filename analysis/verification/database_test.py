@@ -9,11 +9,11 @@ import time
 from pathlib import Path
 
 import presentation_test
-from selection_test import click_text
+from selection_test import click_text, open_tool_tab
 from library_follow_test import selection
 
 
-def prepare(project, config, disabled=False):
+def prepare(project, config, disabled=False, launch_in_ide=False):
     presentation_test.keymap(config)
     keymap = config / "keymaps/CodePerchView.xml"
     model = ET.parse(keymap)
@@ -26,16 +26,17 @@ def prepare(project, config, disabled=False):
         (config / "disabled_plugins.txt").write_text("com.intellij.database\ncom.intellij.mcpServer\n")
         return None
     output = project / "build/codeperch-fixture"
-    subprocess.run(["java", "-cp", os.environ["CODEPERCH_TELEMETRY_CP"], "demo.OrderTelemetry", str(output)],
-                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
     database = output / "orders.sqlite"
-    assert database.is_file()
+    if not launch_in_ide:
+        subprocess.run(["java", "-cp", os.environ["CODEPERCH_TELEMETRY_CP"], "demo.OrderTelemetry", str(output)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        assert database.is_file()
+        with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as con:
+            assert con.execute("select tenant,id,state from orders order by tenant,id").fetchall() == [
+                ("other", 1001, "PENDING"), ("training", 1001, "PAID"), ("training", 1002, "PENDING")]
+        with sqlite3.connect(database) as writable:
+            writable.execute("alter table orders add column private_note text default 'PRIVATE_ROW_FIXTURE_CANARY'")
     uri = database.as_uri() + "?mode=ro"
-    with sqlite3.connect(uri, uri=True) as con:
-        assert con.execute("select tenant,id,state from orders order by tenant,id").fetchall() == [
-            ("other", 1001, "PENDING"), ("training", 1001, "PAID"), ("training", 1002, "PENDING")]
-    with sqlite3.connect(database) as writable:
-        writable.execute("alter table orders add column private_note text default 'PRIVATE_ROW_FIXTURE_CANARY'")
     root = ET.Element("project", version="4")
     sources = ET.SubElement(root, "component", name="DataSourceManagerImpl", format="xml",
                             attrib={"multifile-model": "true"})
@@ -50,15 +51,7 @@ def prepare(project, config, disabled=False):
 
 
 def verify(database, run, xdo, screen, wait_for, disabled=False):
-    def test_tab():
-        if click_text(run, xdo, "Test database"):
-            return True
-        if "test database" in screen().lower():
-            return False
-        # 窗口溢出时由工具窗口标题的标签选择器打开。
-        xdo("mousemove", "1312", "71", "click", "1")
-        return False
-    wait_for(test_tab, 40, "Test database tab missing")
+    open_tool_tab(run, xdo, wait_for, "Test database")
     def displayed():
         xdo("mousemove", "1090", "250", "click", "1", "key", "ctrl+a")
         return selection(xdo)
@@ -137,3 +130,46 @@ def verify(database, run, xdo, screen, wait_for, disabled=False):
     return {"databaseToolsEnabled":True, "nativeView":"Database > CodePerch training", "fixture":"SQLite",
             "first":a,"rollback":c,"missing":missing,"timeout":timeout,"permission":denied,
             "restored":restored,"idProjection":identity,"sensitiveColumnOutsideLogsAndPanel":True}
+
+def linked(run, database, xdo, screen, wait_for, verified, pointer):
+    from selection_test import click_command, committed_review
+    original = committed_review(pointer)
+    observed = verified["pinned"]["observed"]
+    basis = verified["pinned"]["privateBasis"]
+    assert observed["comparison"]["kind"] == "OBSERVED_ROW_COUNT"
+    wait_for(lambda: click_command(run, xdo, "Inspect runtime evidence"), 35, "Verified observation missing")
+    wait_for(lambda: "fixture-reported call site" in screen().lower() or "spanid" in screen().lower(),
+             35, "Rechecked recording references missing")
+    # 默认焦点是关闭；上一个按钮从本次证据打开独立观察。
+    xdo("key", "--delay", "180", "shift+Tab", "space")
+    def displayed():
+        xdo("mousemove", "1090", "250", "click", "1", "key", "ctrl+a")
+        return selection(xdo)
+    def scoped():
+        view = displayed()
+        return all(t in view for t in (observed["id"], basis["left"]["traceId"], basis["right"]["traceId"], "no order key"))
+    wait_for(scoped, 25, "Source identities or explicit manual lookup missing")
+    wait_for(lambda: click_text(run, xdo, "Bind order fixture"), 25, "Binding action absent")
+    wait_for(lambda: "lock wait" in screen().lower(), 25, "Read-only scope missing")
+    xdo("key","Return")
+    wait_for(lambda: "Enter an order ID" in displayed(), 25, "Source did not bind")
+    wait_for(lambda: click_text(run, xdo, "Look up order state"), 20, "Lookup control absent")
+    wait_for(lambda: "Choose a positive order ID" in displayed(), 25, "An order key was guessed")
+    wait_for(lambda: click_text(run, xdo, "Training order ID", offset_x=240), 25, "Manual key field missing")
+    xdo("key", "ctrl+a")
+    xdo("type","1002")
+    wait_for(lambda: click_text(run, xdo, "Look up order state"), 25, "Lookup control missing")
+    def complete():
+        view = displayed()
+        return all(t in view for t in ("State PENDING", "order 1002", "Independent read at",
+                                       observed["id"], basis["left"]["traceId"], basis["right"]["traceId"]))
+    wait_for(complete, 30, "Independent observation did not preserve original basis")
+    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as fresh:
+        assert fresh.execute("select state from orders where tenant=? and id=?", ("training", 1002)).fetchone() == ("PENDING",)
+    assert committed_review(pointer) == original
+    xdo("key", "Right")
+    screen()
+    (run/"application-and-row.png").write_bytes((run/"window.png").read_bytes())
+    return {"sourceEvidence":observed["id"],"reviewRevision":original["revision"],"leftRows":observed["comparison"]["leftRows"],
+            "rightRows":observed["comparison"]["rightRows"],"leftTrace":basis["left"]["traceId"],"rightTrace":basis["right"]["traceId"],
+            "emptyKeyRejected":True,"selectedOrder":1002,"observerState":"PENDING","revisionAfterRead":original["revision"]}

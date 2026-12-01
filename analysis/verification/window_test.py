@@ -21,7 +21,7 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"fixture-database", "database-unavailable", "frame-menu", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"update-to-database", "fixture-database", "database-unavailable", "frame-menu", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -31,6 +31,10 @@ if scenario != "disk":
         package.extractall(plugins)
 project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
+if scenario == "disk":
+    # 启动前备好一份短名副本，原生选择器能从项目目录直接选到它。
+    shutil.copyfile(archive, project / "Perch.zip")
+    assert hashlib.sha256((project / "Perch.zip").read_bytes()).hexdigest() == zip_digest
 if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
     # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
     options = config / "options"
@@ -44,6 +48,10 @@ if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").
 if scenario in {"citation-details", "cited-presentation"}:
     import citation_test
     citation_test.prepare(config)
+if scenario == "update-to-database":
+    import database_test, provenance_test
+    order_database = database_test.prepare(project, config, launch_in_ide=True)
+    fixture_recordings = provenance_test.prepare(project, config, "build/codeperch-fixture")
 if scenario in {"fixture-database", "database-unavailable"}:
     import database_test
     order_database = database_test.prepare(project, config, scenario == "database-unavailable")
@@ -283,7 +291,7 @@ with (run / "startup.txt").open("w") as log:
             record["install"] = {"entry": "Settings > Plugins > Install Plugin from Disk",
                                  "filename": archive.name, "bytes": archive.stat().st_size,
                                  "system": platform.freedesktop_os_release()["PRETTY_NAME"],
-                                 "architecture": platform.machine(), "initialUserPlugins": [],
+                                 "architecture": platform.machine(), "initialUserPlugins": [], "selectedCopy": "Perch.zip",
                                  "disabledPlugin": "com.intellij.mcpServer"}
         if scenario == "no-mcp":
             record["disabledPlugin"] = "com.intellij.mcpServer"
@@ -355,6 +363,15 @@ with (run / "startup.txt").open("w") as log:
             open_window("CodePerch")
             frame_test.reopen(run, xdo, screen, wait_for, record["frame"])
             record["frame"]["historicalAfterRestart"] = True
+        if scenario == "update-to-database":
+            from selection_test import capture_question, open_tool_tab
+            current = capture_question(sdk, project, run, env, xdo, screen, wait_for, "Which orders should be checked independently?")
+            source = provenance_test.verify(fixture_recordings, run, xdo, screen, wait_for, current, project)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            open_tool_tab(run, xdo, wait_for, "Source review")
+            record["linkedDatabase"] = database_test.linked(run, order_database, xdo, screen, wait_for, source, current)
         if scenario in ("runtime-review", "runtime-site"):
             from selection_test import capture_question, click_text, click_command
             current = capture_question(sdk, project, run, env, xdo, screen, wait_for, "Why did the receipt path change?")

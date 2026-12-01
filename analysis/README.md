@@ -198,4 +198,6 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 
 在 Database Tools 新建名为 `CodePerch training` 的 SQLite 数据源，驱动为 Xerial（org.sqlite.JDBC）。URL 使用 `jdbc:sqlite:`、本项目 `build/codeperch-fixture/orders.sqlite` 的完整 file URI 和 `?mode=ro`。回到 CodePerch 的“测试数据库”，点“绑定订单夹具”并核对会话范围。每次查询按 main.orders、training 租户和一个正整数订单号打开独立只读连接。可选列为 state、id。状态是查询时刻的独立观察；应用事务的结果由各自的运行证据表示。[JetBrains SQLite 数据源设置](https://www.jetbrains.com/help/idea/sqlite.html)
 
+固定带更新行数的运行对照后，重开该问题，选“查看运行依据”，再选“查看独立测试行”。窗口保留所选证据和两侧的运行、trace、span 与文件摘要。重新绑定夹具，手工填写订单号后才会读取。查询时刻和状态单独列出。
+
 夹具订单 1001 应为 PAID，1002 为 PENDING，1003 无行。点“在 Database 中打开已绑定数据源”可回到原生 Database 窗口中的对应数据源。查询结果仅在当前面板显示。运行 `-PreviewScenario=fixture-database` 与 `-PreviewScenario=database-unavailable` 可分别验收启用和禁用 Database Tools 的沙箱。

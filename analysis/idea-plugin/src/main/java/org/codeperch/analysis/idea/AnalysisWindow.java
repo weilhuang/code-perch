@@ -19,20 +19,24 @@ public final class AnalysisWindow implements ToolWindowFactory, DumbAware {
     @Override
     public void createToolWindowContent(@NotNull Project project, @NotNull ToolWindow window) {
         var session = project.getService(AnalysisSession.class);
-        var panel = new AnalysisPanel(project, session);
-        session.attach(panel);
         var manager = window.getContentManager();
+        var database = new FixtureDatabasePanel(project, session);
+        var databaseTab = manager.getFactory().createContent(database, msg("database.tab"), false);
+        var panel =
+                new AnalysisPanel(
+                        project,
+                        session,
+                        summary -> {
+                            database.showUpdate(summary);
+                            manager.setSelectedContent(databaseTab, true);
+                        });
+        session.attach(panel);
         manager.addContent(
                 manager.getFactory().createContent(panel, BUNDLE.getMessage("window.tab"), false));
         manager.addContent(
                 manager.getFactory()
                         .createContent(new RecordingPanel(project), msg("recordings.tab"), false));
-        manager.addContent(
-                manager.getFactory()
-                        .createContent(
-                                new FixtureDatabasePanel(project, session),
-                                msg("database.tab"),
-                                false));
+        manager.addContent(databaseTab);
         if (com.intellij
                         .openapi
                         .actionSystem

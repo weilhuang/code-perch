@@ -19,8 +19,9 @@ final class FixtureDatabasePanel extends JPanel {
     private final FixtureDatabaseAccess access;
     private final AnalysisSession session;
     private final JTextArea output = new JTextArea();
-    private final JSpinner key =
-            new JSpinner(new SpinnerNumberModel(1001, 1, Integer.MAX_VALUE, 1));
+    private final JTextField key = new JTextField("1001");
+    private String update = "";
+    private long generation;
     private final JComboBox<FixtureOrderReader.Column> column =
             new JComboBox<>(FixtureOrderReader.Column.values());
     private final JButton bind = new JButton(msg("database.bind"));
@@ -36,7 +37,7 @@ final class FixtureDatabasePanel extends JPanel {
         output.setEditable(false);
         output.setLineWrap(true);
         output.setWrapStyleWord(true);
-        output.setText(msg(access == null ? "database.noTools" : "database.start"));
+        display(msg(access == null ? "database.noTools" : "database.start"));
         add(new JBScrollPane(output), BorderLayout.CENTER);
         if (access == null) return;
         var actions = new JPanel(new GridLayout(0, 1, 3, 3));
@@ -63,7 +64,7 @@ final class FixtureDatabasePanel extends JPanel {
                             access::sources,
                             sources -> {
                                 if (sources.isEmpty()) {
-                                    output.setText(msg("database.MISSING_BINDING"));
+                                    display(msg("database.MISSING_BINDING"));
                                     return;
                                 }
                                 var chosen =
@@ -88,20 +89,21 @@ final class FixtureDatabasePanel extends JPanel {
                                                 null)
                                         == Messages.OK) {
                                     binding = chosen;
-                                    output.setText(msg("database.bound", chosen.name()));
-                                } else output.setText(msg("database.start"));
+                                    display(msg("database.bound", chosen.name()));
+                                } else display(msg("database.start"));
                             });
                 });
         lookup.addActionListener(
                 event -> {
+                    int order;
                     try {
-                        key.commitEdit();
-                    } catch (java.text.ParseException invalid) {
-                        output.setText(msg("database.ROW_SCOPE_DENIED"));
+                        order = Integer.parseInt(key.getText().strip());
+                        if (order <= 0) throw new NumberFormatException();
+                    } catch (NumberFormatException invalid) {
+                        display(msg("database.ROW_SCOPE_DENIED"));
                         return;
                     }
                     var selected = binding;
-                    int order = (Integer) key.getValue();
                     var field = (FixtureOrderReader.Column) column.getSelectedItem();
                     run(
                             () -> access.read(selected, order, field),
@@ -111,8 +113,23 @@ final class FixtureDatabasePanel extends JPanel {
         controls(false);
     }
 
+    void showUpdate(String summary) {
+        generation++;
+        update = summary;
+        binding = null;
+        key.setText("");
+        column.setSelectedItem(FixtureOrderReader.Column.STATE);
+        display(msg("database.manualKey"));
+        controls(false);
+    }
+
+    private void display(String value) {
+        output.setText(update.isEmpty() ? value : value + "\n\n" + update);
+        output.setCaretPosition(0);
+    }
+
     private void showRow(FixtureDatabaseAccess.Source source, FixtureOrderReader.Observation row) {
-        output.setText(
+        display(
                 msg(
                         row.column() == FixtureOrderReader.Column.ID
                                 ? "database.idRow"
@@ -137,6 +154,7 @@ final class FixtureDatabasePanel extends JPanel {
                     "FIXTURE_LIMIT");
 
     private <T> void run(Callable<T> query, Consumer<T> display) {
+        long request = ++generation;
         controls(true);
         session.work(
                 () -> {
@@ -154,10 +172,11 @@ final class FixtureDatabasePanel extends JPanel {
                     }
                 },
                 answer -> {
+                    if (generation != request) return;
                     if (answer.status().isEmpty()) display.accept(answer.value());
                     else {
                         if ("MISSING_BINDING".equals(answer.status())) binding = null;
-                        output.setText(msg("database." + answer.status()));
+                        display(msg("database." + answer.status()));
                     }
                     controls(false);
                 });

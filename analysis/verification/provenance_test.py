@@ -8,10 +8,10 @@ from xml.sax.saxutils import escape
 
 import local_run_test
 import recording_test
-from selection_test import click_text
+from selection_test import click_text, open_tool_tab
 
 
-def prepare(project, config):
+def prepare(project, config, destination="reports"):
     local_run_test.prepare(project, config)
     source = Path(__file__).resolve().parents[1] / "fixtures/order-telemetry/src/main/java/demo/OrderTelemetry.java"
     shutil.copyfile(source, project / "src/main/java/demo/OrderTelemetry.java")
@@ -31,11 +31,11 @@ def prepare(project, config):
     module.write_text(module.read_text().replace("</component>", deps + "</component>"))
     launch = project / ".idea/runConfigurations/Fixture.xml"
     launch.write_text(launch.read_text().replace("demo.LocalRunFixture", "demo.OrderTelemetry").replace(
-        '<module name="fixture"/>', '<module name="fixture"/><option name="PROGRAM_PARAMETERS" value="reports"/>'))
-    return project / "reports"
+        '<module name="fixture"/>', f'<module name="fixture"/><option name="PROGRAM_PARAMETERS" value="{escape(destination)}"/>'))
+    return project / destination
 
 
-def verify(inputs, run, xdo, screen, wait_for, review_pointer=None):
+def verify(inputs, run, xdo, screen, wait_for, review_pointer=None, project=None):
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 35, "Launch consent missing")
     wait_for(lambda: click_text(run, xdo, "Verify file receipts"), 35, "File receipt consent missing")
@@ -44,7 +44,7 @@ def verify(inputs, run, xdo, screen, wait_for, review_pointer=None):
     def witnesses(): return list(store.glob("*/runs/sources/*/*.json"))
     wait_for(lambda: len(witnesses()) == 4, 90, "Four verified fixture receipts missing")
     launch = json.loads(next(store.glob("*/runs/*.json")).read_text())["launch"]
-    actual_build = hashlib.sha256((inputs.parent / "classes/demo/OrderTelemetry.class").read_bytes()).hexdigest()
+    actual_build = hashlib.sha256(((project or inputs.parent) / "classes/demo/OrderTelemetry.class").read_bytes()).hexdigest()
     records = [json.loads(path.read_text()) for path in witnesses()]
     for record in records:
         assert record["runId"] == launch["runId"] and record["pid"] == launch["pid"]
@@ -73,7 +73,7 @@ def verify(inputs, run, xdo, screen, wait_for, review_pointer=None):
     edited = inputs / "edited.json"
     edited.write_bytes((inputs / "A.json").read_bytes() + b"\n")
     wait_for(lambda: click_text(run, xdo, "Import OTLP JSON"), 30, "Import entry missing")
-    wait_for(lambda: "file name" in screen().lower(), 30, "File chooser missing")
+    wait_for(lambda: recording_test.file_chooser(screen), 30, "File chooser missing")
     xdo("key", "ctrl+a"); xdo("type", str(edited)); xdo("key", "Return")
     edited_hash = hashlib.sha256(edited.read_bytes()).hexdigest()
     def independent():
@@ -87,5 +87,5 @@ def verify(inputs, run, xdo, screen, wait_for, review_pointer=None):
 
 
 def reopen(run, xdo, wait_for, prior):
-    wait_for(lambda: click_text(run, xdo, "Recordings"), 35, "Recordings tab missing")
+    open_tool_tab(run, xdo, wait_for, "Recordings")
     wait_for(lambda: prior["launch"]["runId"] in recording_test.copied(xdo, 1130, 322), 35, "Persisted run binding missing")

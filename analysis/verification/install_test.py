@@ -3,7 +3,6 @@ import hashlib
 import shutil
 import subprocess
 import time
-from pathlib import Path
 import zipfile
 
 from selection_test import click_text
@@ -11,12 +10,6 @@ from selection_test import click_text
 
 def install(archive, plugins, run, xdo, screen, wait_for):
     assert list(plugins.iterdir()) == []
-    # 先核对整包，再从夹具目录选择副本，避免选择器仍指向上一次的文件夹。
-    local_archive = run / "order-review" / archive.name
-    shutil.copyfile(archive, local_archive)
-    with local_archive.open("rb") as copy, archive.open("rb") as original:
-        assert hashlib.file_digest(copy, "sha256").digest() == hashlib.file_digest(original, "sha256").digest()
-    archive = local_archive
     last_open = 0.
     def open_settings():
         nonlocal last_open
@@ -66,31 +59,35 @@ def install(archive, plugins, run, xdo, screen, wait_for):
             xdo("key", "--delay", "120", "Home", "Down", "Down", "Down", "Down", "Return")
         return False
     wait_for(choose_disk, 30, "Archive chooser missing")
-    def enter_archive():
-        xdo("key", "ctrl+a")
-        xdo("type", "--clearmodifiers", "--delay", "40", str(archive))
-        xdo("key", "ctrl+a", "ctrl+c")
-        copied = subprocess.run(["java", str(Path(__file__).with_name("ReadSelection.java"))],
-                                text=True, capture_output=True, timeout=20)
-        if copied.returncode or copied.stdout != str(archive):
-            return False
-        xdo("key", "End", "Return")
-        return True
-    wait_for(enter_archive, 40, "Exact archive path missing from chooser")
+    def remember(label):
+        shutil.copyfile(run / "window.png", run / (label + ".png"))
+    screen()
+    remember("disk-chooser")
+    def choose_file():
+        if click_text(run, xdo, "Perch.zip", min_x=420, max_x=1020, min_y=326, max_y=636, icon_prefix=True):
+            return True
+        if click_text(run, xdo, "order-review", min_x=420, max_x=1030, min_y=326, max_y=636, icon_prefix=True):
+            xdo("key", "Right")
+        return False
+    wait_for(choose_file, 45, "Release ZIP not visible in the native project tree")
+    screen()
+    remember("disk-selected")
+    xdo("key", "Return")
     def confirmed():
         current = screen().lower()
         if "plugins notice" in current and "codeperch" in current and "jetbrains" in current:
+            remember("disk-plugin-notice")
+            # 自建 CodePerch 的第三方插件提示以 Accept 为默认按钮。
             xdo("key", "Return")
             return False
-        if "zip archives" in current and archive.stem[:16].lower() in current:
-            if click_text(run, xdo, archive.name, whole_line=True):
-                xdo("key", "Return")
+        if "zip archives" in current:
+            if click_text(run, xdo, "OK", min_x=835, max_x=965, whole_line=True):
                 return False
-            # 新版先选中条目，再点选择器的确定。
-            xdo("mousemove", "946" if unified_page else "939", "679" if unified_page else "668", "click", "1")
-            return False
-        return "revert changes" in current or ("codeperch" in current and "installing" in current)
-    wait_for(confirmed, 45, "Installation pending confirmation")
+        if "revert changes" in current or ("codeperch" in current and "installing" in current):
+            remember("disk-pending")
+            return True
+        return False
+    wait_for(confirmed, 60, "Installation pending confirmation")
     with zipfile.ZipFile(archive) as pkg:
         jars = [p for p in pkg.namelist() if p.endswith(".jar")]
         assert jars

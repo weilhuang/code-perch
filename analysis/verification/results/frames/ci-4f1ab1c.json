@@ -1,0 +1,95 @@
+{
+  "commit": "4f1ab1c4430594a3660307eb6bc1e12c9d6c9d04",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46709639164",
+  "conclusion": "success",
+  "artifactId": 15522375668,
+  "originalFilename": "CodePerch-Analysis-0.1.29.zip",
+  "fileBytes": 2454826,
+  "sha256": "22225613f980186e125630fb08a9c2b8c4ae8e4fa7e7e3fd062add39effda6f1",
+  "scope": "T08 · 原生帧菜单，恢复以后拒绝读当前帧，重启后查看已保存的两帧",
+  "frameMenu": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "22225613f980186e125630fb08a9c2b8c4ae8e4fa7e7e3fd062add39effda6f1",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "frame": {
+      "callerEntry": "Debug > Frames > Capture selected Java frame with CodePerch",
+      "targetRuntime": "21.0.13.1+2-LTS",
+      "top": {
+        "id": "c322e511-76a1-4dbc-808f-5d9e2b4258ad",
+        "runId": "4ac96e79-0711-4982-84da-0197f97d3dff",
+        "pauseId": "7a2d468f-c440-4aa7-8aa1-e407d12edf65",
+        "capturedAt": 1796149185423,
+        "threadId": 1,
+        "frameIndex": 0,
+        "owner": "demo.NoLocals",
+        "method": "pause",
+        "descriptor": "(I)I",
+        "classObjectId": 994,
+        "loaderId": 997,
+        "codeIndex": 0,
+        "sourceName": "NoLocals.java",
+        "line": 4,
+        "localsStatus": "NO_VARIABLE_TABLE",
+        "numbers": {},
+        "exceptionType": null,
+        "definitions": {
+          "reported": 2,
+          "items": [
+            {
+              "classObjectId": 693,
+              "loaderId": 998,
+              "prepared": true
+            },
+            {
+              "classObjectId": 994,
+              "loaderId": 997,
+              "prepared": true
+            }
+          ]
+        },
+        "eventSuspendPolicy": "EVENT_THREAD",
+        "contextSuspendPolicy": "ALL",
+        "exceptionSite": null
+      },
+      "selectedCaller": {
+        "id": "90573eaa-dacc-4239-96fa-32dce3363bf7",
+        "runId": "4ac96e79-0711-4982-84da-0197f97d3dff",
+        "pauseId": "7a2d468f-c440-4aa7-8aa1-e407d12edf65",
+        "capturedAt": 1796149204871,
+        "threadId": 1,
+        "frameIndex": 1,
+        "owner": "demo.LocalRunFixture",
+        "method": "review",
+        "descriptor": "(I)I",
+        "classObjectId": 445,
+        "loaderId": 997,
+        "codeIndex": 7,
+        "sourceName": "LocalRunFixture.java",
+        "line": 11,
+        "localsStatus": "AVAILABLE",
+        "numbers": {
+          "affectedRows": 13
+        },
+        "exceptionType": null,
+        "definitions": {
+          "reported": 1,
+          "items": [
+            {
+              "classObjectId": 445,
+              "loaderId": 997,
+              "prepared": true
+            }
+          ]
+        },
+        "eventSuspendPolicy": "EVENT_THREAD",
+        "contextSuspendPolicy": "ALL",
+        "exceptionSite": null
+      },
+      "actualPid": 367135,
+      "afterResume": "unavailable",
+      "historicalAfterRestart": true
+    }
+  }
+}

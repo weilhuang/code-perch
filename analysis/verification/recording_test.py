@@ -6,7 +6,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from selection_test import click_text
+from selection_test import click_text, open_tool_tab
 
 
 def prepare(run, config, include_rows=True):
@@ -18,6 +18,11 @@ def prepare(run, config, include_rows=True):
     return inputs
 
 
+def file_chooser(screen):
+    current = screen().lower()
+    return "file name" in current or ("look in" in current and "otlp json / jfr" in current)
+
+
 def copied(xdo, x, y):
     xdo("mousemove", str(x), str(y), "click", "1", "key", "ctrl+a", "ctrl+c")
     r = subprocess.run(["java", str(Path(__file__).with_name("ReadSelection.java"))], text=True, capture_output=True, timeout=20)
@@ -25,12 +30,12 @@ def copied(xdo, x, y):
 
 
 def verify(inputs, run, xdo, screen, wait_for, include_rows=True):
-    wait_for(lambda: click_text(run, xdo, "Recordings"), 40, "Recordings tab missing")
+    open_tool_tab(run, xdo, wait_for, "Recordings")
     stored = run / 'config/codeperch-analysis/projects'
     artifacts = {}
     for filename in ('A.json', 'B.json', 'C.json', 'orders.jfr', 'B.json'):
         wait_for(lambda: click_text(run, xdo, "Import OTLP JSON"), 35, "Local import action missing")
-        wait_for(lambda: 'file name' in screen().lower(), 30, "File chooser missing")
+        wait_for(lambda: file_chooser(screen), 30, "File chooser missing")
         xdo("key", "ctrl+a"); xdo("type", str(inputs/filename)); xdo("key", "Return")
         digest = hashlib.sha256((inputs/filename).read_bytes()).hexdigest()
         wait_for(lambda: digest in copied(xdo, 1130, 322), 35, "The recording was not displayed")
@@ -76,7 +81,7 @@ def verify(inputs, run, xdo, screen, wait_for, include_rows=True):
 
 
 def reopen(run, xdo, screen, wait_for):
-    wait_for(lambda: click_text(run, xdo, 'Recordings'), 30, 'Recordings tab missing after restart')
+    open_tool_tab(run, xdo, wait_for, "Recordings")
     wait_for(lambda: 'JVM identity unverified' in copied(xdo, 1130, 322), 30, 'Unbound recording history missing')
     assert len(list((run/'config/codeperch-analysis/projects').glob('*/imports/*.json'))) == 4
 
@@ -94,7 +99,7 @@ def verify_missing_batch(inputs, run, xdo, screen, wait_for):
     edited.write_text(json.dumps(payload))
     digest = hashlib.sha256(edited.read_bytes()).hexdigest()
     wait_for(lambda: click_text(run, xdo, "Import OTLP JSON"), 35, "Import command missing")
-    wait_for(lambda: "file name" in screen().lower(), 30, "File chooser missing")
+    wait_for(lambda: file_chooser(screen), 30, "File chooser missing")
     xdo("key", "ctrl+a")
     xdo("type", str(edited))
     xdo("key", "Return")

@@ -92,7 +92,7 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     (run / "selection-result.json").write_text(json.dumps({"analysisId": data["analysisId"],
         "fromLine": 4, "toLine": 5, "sha256": anchor["sha256"], "realIDE": True}, indent=2))
 
-def click_text(run, xdo, label, max_x=1440, offset_x=0, whole_line=False, min_x=0):
+def click_text(run, xdo, label, max_x=1440, offset_x=0, whole_line=False, min_x=0, min_y=0, max_y=900, icon_prefix=False):
     image = run / "interaction.png"
     subprocess.run(["import", "-window", "root", str(image)], check=True)
     ocr = run / "interaction-ocr.png"
@@ -111,12 +111,23 @@ def click_text(run, xdo, label, max_x=1440, offset_x=0, whole_line=False, min_x=
                 phrase = " ".join(w["text"] for w in words[start:]).lower()
                 if whole_line and (start != 0 or phrase.strip() != label.lower()):
                     continue
-                if not phrase.startswith(label.lower()) or not min_x <= int(first["left"]) // scale <= max_x:
+                matched = phrase.startswith(label.lower()) or (icon_prefix and first["text"].lower().endswith(label.lower()))
+                if not matched or not (min_x <= int(first["left"]) // scale <= max_x
+                                       and min_y <= int(first["top"]) // scale <= max_y):
                     continue
                 xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // scale + offset_x),
                     str((int(first["top"]) + int(first["height"]) // 2) // scale), "click", "1")
                 return True
     return False
+
+def open_tool_tab(run, xdo, wait_for, label):
+    if click_text(run, xdo, label, min_x=925):
+        return
+    # 用原生分隔条展开右侧工具窗口，让折叠的标签完整出现。
+    xdo("mousemove", "925", "300", "mousedown", "1", "sleep", ".2",
+        "mousemove", "610", "300", "sleep", ".25", "mouseup", "1")
+    wait_for(lambda: click_text(run, xdo, label, min_x=605), 35, label + " tab missing")
+
 
 def click_command(run, xdo, label):
     if click_text(run, xdo, label):

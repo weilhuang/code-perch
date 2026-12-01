@@ -11,14 +11,14 @@
 | T05 · CP-01/06 | 两个原生客户端同时领取或提交，只有一个写入修订。同键异载荷、修订冲突和授权到期有拒绝结果。独立 JVM 验证原子替换前后恢复。[并发实测](results/leases/contention-local-261.json) | 崩溃注入使用独立测试 JVM |
 | T06 · CP-07/17 | 两个干净 IDEA 从发行 ZIP 打开窗口。脱敏 JSON、Markdown、换目录绑定源码和库、拒绝无效导入及冲突均有用例。[不同检出与安装](results/library/ci-b46c06f.json) | 私有历史 Diff 字节不随导出转移 |
 | T07 · CP-08/11 | IDEA 同时运行和调试本机夹具，按启动代次、进程和 JVM 区分。五种目标 JDK 均核对 JDI 与两份同名类定义。[本机记录](results/runs) | 旧批次重送、按加载器归属及 M2 探针能力 |
-| T08 · CP-09 | 从原生 Frames 选择调用者；变量过滤、无变量表、恢复后失效、历史重开、异常位置及两种暂停上下文有实测。[原生帧入口](results/frames/native-entry-local-261.json) · [异常现场](results/frames/exception-local-261.json) | 其他事件和探针传输需独立证据 |
+| T08 · CP-09 | 从原生 Frames 选择调用者；变量过滤、无变量表、恢复后失效、历史重开、异常位置及两种暂停上下文有实测。[CI 原包帧入口](results/frames/ci-4f1ab1c.json) · [异常现场](results/frames/exception-local-261.json) | 其他事件和探针传输需独立证据 |
 | T09 · CP-08/10 | 导入真 OTLP/JFR，核对父子、重复导入、身份未知、不同构建、丢失批次和仅有聚合的录制。[不同构建与聚合 JFR](results/recordings/sqlite-and-foreign-ci-1be6673.json) | 缺少完整性计数时，消失的末端 span 可能无从辨认 |
 | T10 · CP-05/10/14 | SQLite 的 A/B/C 行数为 1/0/1，C 回滚。界面比较 A/B 的行数与 A/C 的路径，能从已核验的夹具 span 返回编译输入中的调用行。[SQLite 与回滚](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [源码回查](results/recordings/fixture-site-local-261.json) | M3 事务及写入者关联 |
 | T11 · CP-11 | 尚无发行版受限方法探针 | 启停、过期、指定加载器、重转换与性能预算 |
 | T12 · CP-12 | 尚无发行版方法实验适配器 | 明确发起的受限实验、结果未知及禁止重跑 |
-| T13 · CP-13/15/17 | 在 261 从绑定的 SQLite 读取指定租户、主键和允许列。核对无行、权限、锁超时、恢复、禁用 Database Tools；原生窗口选中同一自建数据源。[双沙箱记录](results/database/fixture-source-local-261.json) | 从应用更新进入独立观察；M3 原生数据行反查 |
+| T13 · CP-13/15/17 | 在 261 从绑定的 SQLite 读取指定租户、主键和允许列。核对无行、权限、锁超时、恢复、禁用 Database Tools；原生窗口选中同一自建数据源。[CI 原包安装与只读查询](results/database/ci-d5ff16a.json) · [从已存证据手动查行](results/database/observed-update-local-261.json) | M3 原生数据行反查 |
 | T14 · CP-13/14/15/18 | SQLite 单事务提交、回滚、独立连接前后读已作为夹具真值核对 | Spring/Mapper 整合，并发、批次、连接复用、写入者及缺证据降级 |
-| T15 · CP-11/16 | 4 vCPU、16 GiB 云机，10,001 个 Java 文件索引完成，6 次预热及 30 次真实像素测量。[原始样本](results/document/static-performance.json) | 在 8 GiB 参考限额复测；四组目标 JVM 性能预算 |
+| T15 · CP-11/16 | 4 vCPU、16 GiB 云机，10,001 个 Java 文件索引完成，6 次预热及 30 次真实像素测量，选区反馈 p95 为 140 ms，首屏上下文 p95 为 103.39 ms。[原始样本](results/document/static-performance.json) | 在 8 GiB 参考限额复测；四组目标 JVM 性能预算 |
 | T16 · CP-16/17 | 四种中英与明暗组合分别核对已保存的引用。键盘打开原行，1040×680 下到达完整的导出按钮和预览。[CI 原包](results/assessment/ci-2866437.json) | 后台修订期间的编辑器选区另见 T01、T17 |
 | T17 · CP-06/07/17 | 261 的九项协议工具、双项目、取消、重试均有确定性客户端记录。本地 Qwen3-4B 真实宿主完成提问、领取、引用、写回和离线重开。[宿主与路由](results/host) | 263 上无法确认调用会话身份的 MCP 操作返回 UNSUPPORTED |
 | T18 · CP-18 | 尚无发行版精确条件分支或跨线程事务关联 | 同行条件、缺行号、重编译、异步调度及缺传播反例 |

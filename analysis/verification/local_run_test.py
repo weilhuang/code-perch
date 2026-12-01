@@ -6,7 +6,7 @@ import subprocess
 import time
 from xml.sax.saxutils import escape
 
-from selection_test import click_text
+from selection_test import click_text, open_tool_tab
 
 
 def prepare(project, config):
@@ -56,16 +56,7 @@ public class LocalRunFixture {
 
 
 def open_runs(run, xdo, wait_for):
-    # 窄工具窗口将第三个内容页放在标题栏的下拉菜单中。
-    if click_text(run, xdo, "Local Java runs"):
-        return
-    xdo("mousemove", "1310", "72", "click", "1")
-    time.sleep(.4)
-    if click_text(run, xdo, "Local Java runs"):
-        return
-    xdo("key", "Escape")
-    xdo("mousemove", "925", "455", "mousedown", "1", "mousemove", "745", "455", "mouseup", "1")
-    wait_for(lambda: click_text(run, xdo, "Local Java runs"), 35, "Local runs tab missing")
+    open_tool_tab(run, xdo, wait_for, "Local Java runs")
 
 
 def verify(project, run, xdo, screen, wait_for):

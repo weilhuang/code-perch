@@ -21,6 +21,7 @@ import org.codeperch.analysis.core.*;
 final class AnalysisPanel extends JPanel {
     private final Project project;
     private final AnalysisSession session;
+    private final java.util.function.Consumer<String> inspectRow;
     private final JComboBox<String> entries = new JComboBox<>();
     private final JTextArea detail = new JTextArea();
     private final SelectionDeclaration declaration;
@@ -39,10 +40,14 @@ final class AnalysisPanel extends JPanel {
     private String activeQuestion;
     private List<ReviewStore.Request> requests = List.of();
 
-    AnalysisPanel(Project project, AnalysisSession session) {
+    AnalysisPanel(
+            Project project,
+            AnalysisSession session,
+            java.util.function.Consumer<String> inspectRow) {
         super(new BorderLayout(4, 4));
         this.project = project;
         this.session = session;
+        this.inspectRow = inspectRow;
         leaseExpiry.setRepeats(false);
         setBorder(JBUI.Borders.empty(8));
         entries.getAccessibleContext().setAccessibleName(msg("reviews"));
@@ -235,7 +240,8 @@ final class AnalysisPanel extends JPanel {
                 + (f.reviewReason() == null ? "" : "\n" + msg("review.reason", f.reviewReason()));
     }
 
-    private record Inspection(String details, SourceAnchor left, SourceAnchor right) {}
+    private record Inspection(
+            String details, SourceAnchor left, SourceAnchor right, String update) {}
 
     private void inspectObservation() {
         var item = review;
@@ -288,7 +294,20 @@ final class AnalysisPanel extends JPanel {
                                     + "\n\nB · "
                                     + describe(pair.right())
                                     + siteLabel(right);
-                    return new Inspection(details, left, right);
+                    String update =
+                            "OBSERVED_ROW_COUNT".equals(confirmed.kind())
+                                    ? msg(
+                                                    "database.updates",
+                                                    stored.id(),
+                                                    Integer.toString(item.revision()),
+                                                    Long.toString(confirmed.leftRows()),
+                                                    Long.toString(confirmed.rightRows()))
+                                            + "\nA · "
+                                            + describe(pair.left())
+                                            + "\nB · "
+                                            + describe(pair.right())
+                                    : null;
+                    return new Inspection(details, left, right, update);
                 },
                 view -> {
                     if (review != item || !question.equals(activeQuestion)) return;
@@ -299,6 +318,12 @@ final class AnalysisPanel extends JPanel {
                     var buttons = new java.util.ArrayList<String>();
                     if (view.left() != null) buttons.add(msg("recordings.openSite", "A"));
                     if (view.right() != null) buttons.add(msg("recordings.openSite", "B"));
+                    int lookup = -1;
+                    if (view.update() != null
+                            && project.getService(FixtureDatabaseAccess.class) != null) {
+                        lookup = buttons.size();
+                        buttons.add(msg("database.fromUpdate"));
+                    }
                     String close = msg("close");
                     buttons.add(close);
                     int choice =
@@ -312,6 +337,10 @@ final class AnalysisPanel extends JPanel {
                                     buttons.toArray(),
                                     close);
                     if (choice < 0 || choice == buttons.size() - 1 || review != item) return;
+                    if (choice == lookup) {
+                        inspectRow.accept(view.update());
+                        return;
+                    }
                     var site = choice == 0 && view.left() != null ? view.left() : view.right();
                     var anchor =
                             new Review.Anchor(
