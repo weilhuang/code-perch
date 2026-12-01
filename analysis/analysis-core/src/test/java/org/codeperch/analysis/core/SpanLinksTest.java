@@ -49,6 +49,25 @@ class SpanLinksTest {
                         .findFirst()
                         .orElseThrow();
         assertEquals("demo.AsyncOrders.enqueue", target.operation());
+        var elapsed = RuntimeRecording.AsyncSample.elapsed(linked, target);
+        assertNotNull(elapsed);
+        assertTrue(elapsed >= 0);
+        var unlinked = workers.stream().filter(s -> s.links().isEmpty()).findFirst().orElseThrow();
+        assertNull(RuntimeRecording.AsyncSample.elapsed(unlinked, target));
+        var reversed = (ObjectNode) ReviewFile.JSON.valueToTree(linked);
+        ((ObjectNode) reversed.get("asyncSample")).put("tick", 0);
+        assertTrue(target.asyncSample().tick() > 0);
+        assertNull(
+                RuntimeRecording.AsyncSample.elapsed(
+                        ReviewFile.JSON.treeToValue(reversed, RuntimeRecording.Span.class),
+                        target));
+        var otherClock = (ObjectNode) ReviewFile.JSON.valueToTree(target);
+        ((ObjectNode) otherClock.get("asyncSample"))
+                .put("clock", java.util.UUID.randomUUID().toString());
+        assertNull(
+                RuntimeRecording.AsyncSample.elapsed(
+                        linked,
+                        ReviewFile.JSON.treeToValue(otherClock, RuntimeRecording.Span.class)));
         var latestReturn =
                 recording.spans().stream()
                         .filter(s -> s.operation().equals("demo.AsyncOrders.receivedFuture"))

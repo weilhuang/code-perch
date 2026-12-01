@@ -11,7 +11,7 @@ public final class RecordingImports {
     private static final int MAX_PROJECTION = 16 * 1024 * 1024;
 
     private static int schema(String source) {
-        return "JFR".equals(source) ? 6 : 4;
+        return "JFR".equals(source) ? 6 : 5;
     }
 
     private final Path directory;

@@ -20,18 +20,19 @@ final class RecordingPanel extends JPanel {
     private final JTextArea body = new JTextArea();
     private final JButton compare = new JButton(msg("recordings.compare"));
     private final JButton follow = new JButton(msg("recordings.openLink"));
+    private final JButton openSubmission = new JButton(msg("recordings.openSubmission"));
     private final JPanel controls = new JPanel(new GridLayout(0, 1, 2, 2));
     private List<LinkChoice> choices = List.of();
     private RuntimeRecording.SpanLink focused;
     private RuntimeRecording current;
     private long generation;
     private List<RecordingSource> origins = List.of();
-    private Map<RuntimeRecording.SpanLink, String> linkedOperations = Map.of();
+    private Map<RuntimeRecording.SpanLink, RuntimeRecording.Span> linkedSpans = Map.of();
 
     private record Loaded(
             RuntimeRecording recording,
             List<RecordingSource> origins,
-            Map<RuntimeRecording.SpanLink, String> linkedOperations) {}
+            Map<RuntimeRecording.SpanLink, RuntimeRecording.Span> linkedSpans) {}
 
     private record LinkChoice(RuntimeRecording.SpanLink link, String operation) {
         public String toString() {
@@ -69,6 +70,7 @@ final class RecordingPanel extends JPanel {
                 });
         compare.addActionListener(e -> compare());
         follow.addActionListener(e -> openLink());
+        openSubmission.addActionListener(e -> openSubmission(project));
         controls.add(select);
         controls.add(compare);
         add(controls, BorderLayout.SOUTH);
@@ -83,11 +85,11 @@ final class RecordingPanel extends JPanel {
         var recording = store().load(id);
         var targets = new HashSet<RuntimeRecording.SpanLink>();
         for (var span : recording.spans()) targets.addAll(span.links());
-        var found = new HashMap<RuntimeRecording.SpanLink, String>();
+        var found = new HashMap<RuntimeRecording.SpanLink, RuntimeRecording.Span>();
         if (!targets.isEmpty()) {
             for (var span : recording.spans()) {
                 var identity = new RuntimeRecording.SpanLink(span.traceId(), span.spanId());
-                if (targets.contains(identity)) found.put(identity, span.operation());
+                if (targets.contains(identity)) found.put(identity, span);
             }
         }
         return new Loaded(
@@ -135,7 +137,7 @@ final class RecordingPanel extends JPanel {
         current = null;
         origins = List.of();
         focused = null;
-        linkedOperations = Map.of();
+        linkedSpans = Map.of();
         traces.setModel(new DefaultComboBoxModel<>());
         showSelected();
         String id = (String) files.getSelectedItem();
@@ -147,7 +149,7 @@ final class RecordingPanel extends JPanel {
                     var recording = loaded.recording();
                     current = recording;
                     origins = loaded.origins();
-                    linkedOperations = loaded.linkedOperations();
+                    linkedSpans = loaded.linkedSpans();
                     traces.setModel(new DefaultComboBoxModel<>(traces(recording)));
                     showSelected();
                 });
@@ -243,8 +245,8 @@ final class RecordingPanel extends JPanel {
                                             Integer.toString(spans.size() - 1)));
                 if (s.rows() != null) text.append("\napp.order.rows_affected = ").append(s.rows());
                 for (var link : s.links()) {
-                    String target = linkedOperations.get(link);
-                    if (target != null) available.add(new LinkChoice(link, target));
+                    var target = linkedSpans.get(link);
+                    if (target != null) available.add(new LinkChoice(link, target.operation()));
                     text.append("\n")
                             .append(
                                     msg(
@@ -253,7 +255,21 @@ final class RecordingPanel extends JPanel {
                                             link.spanId(),
                                             target == null
                                                     ? msg("recordings.missingLink")
-                                                    : msg("recordings.observedLink", target)));
+                                                    : msg(
+                                                            "recordings.observedLink",
+                                                            target.operation())));
+                    if (target != null
+                            && "demo.AsyncOrders.execute".equals(s.operation())
+                            && "demo.AsyncOrders.enqueue".equals(target.operation())) {
+                        Long nanos = RuntimeRecording.AsyncSample.elapsed(s, target);
+                        text.append("\n")
+                                .append(
+                                        nanos == null
+                                                ? msg("recordings.clockUnknown")
+                                                : msg(
+                                                        "recordings.asyncElapsed",
+                                                        Long.toString(nanos)));
+                    }
                 }
                 if (s.moreLinks()) text.append("\n").append(msg("recordings.linkLimit"));
                 if (s.parentSpanId() == null && s.links().isEmpty())
@@ -269,12 +285,45 @@ final class RecordingPanel extends JPanel {
 
     private void linkChoices(List<LinkChoice> available) {
         choices = available;
-        boolean needsButton = !choices.isEmpty();
-        if (needsButton == (follow.getParent() == controls)) return;
-        if (needsButton) controls.add(follow);
-        else controls.remove(follow);
+        updateButton(follow, !choices.isEmpty());
+        var target = focused == null ? null : linkedSpans.get(focused);
+        updateButton(
+                openSubmission,
+                target != null
+                        && target.asyncSample() != null
+                        && "demo.AsyncOrders.enqueue".equals(target.operation()));
+    }
+
+    private void updateButton(JButton action, boolean visible) {
+        if (visible == (action.getParent() == controls)) return;
+        if (visible) controls.add(action);
+        else controls.remove(action);
         controls.revalidate();
         controls.repaint();
+    }
+
+    private void openSubmission(Project project) {
+        var link = focused;
+        var span = link == null ? null : linkedSpans.get(link);
+        if (span == null
+                || span.asyncSample() == null
+                || !"demo.AsyncOrders.enqueue".equals(span.operation())) return;
+        var source = span.asyncSample().anchor();
+        var anchor =
+                new Review.Anchor(
+                        "submission",
+                        "WORKTREE",
+                        "project",
+                        source.path(),
+                        "DISK_BYTES",
+                        source.sha256(),
+                        source.fromLine(),
+                        source.toLine(),
+                        null,
+                        null);
+        long ticket = generation;
+        SourceNavigation.open(
+                project, session, anchor, () -> ticket == generation && link.equals(focused));
     }
 
     private void openLink() {

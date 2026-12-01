@@ -32,14 +32,59 @@ public record RuntimeRecording(
                             com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
                     CallSite fixtureSite,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) List<SpanLink> links,
-            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean moreLinks) {
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean moreLinks,
+            @JsonInclude(JsonInclude.Include.NON_NULL) AsyncSample asyncSample) {
         public Span {
             links = links == null ? List.of() : List.copyOf(links);
             moreLinks = Boolean.TRUE.equals(moreLinks);
             if (links.size() > SpanLink.LIMIT
                     || moreLinks && links.size() != SpanLink.LIMIT
-                    || links.stream().distinct().count() != links.size())
+                    || links.stream().distinct().count() != links.size()
+                    || asyncSample != null && !AsyncSample.supports(operation))
                 throw new IllegalArgumentException("INVALID_SPAN_LINKS");
+        }
+    }
+
+    /** 同一次夹具运行的相对单调时钟；两端还需有实际记录的调度链接。 */
+    public record AsyncSample(String clock, long tick, String sourceSha, int line) {
+        static final long MAX_TICK = 86_400_000_000_000L;
+        static final Pattern CLOCK =
+                Pattern.compile(
+                        "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}");
+
+        public AsyncSample {
+            if (clock == null
+                    || !CLOCK.matcher(clock).matches()
+                    || tick < 0
+                    || tick > MAX_TICK
+                    || sourceSha == null
+                    || !sourceSha.matches("[0-9a-f]{64}")
+                    || line <= 0
+                    || line > 100000) throw new IllegalArgumentException("INVALID_ASYNC_SAMPLE");
+        }
+
+        static boolean supports(String operation) {
+            return "demo.AsyncOrders.enqueue".equals(operation)
+                    || "demo.AsyncOrders.execute".equals(operation);
+        }
+
+        public SourceAnchor anchor() {
+            return new SourceAnchor("src/main/java/demo/AsyncOrders.java", sourceSha, line, line);
+        }
+
+        public static Long elapsed(Span worker, Span queued) {
+            if (!"demo.AsyncOrders.execute".equals(worker.operation())
+                    || !"demo.AsyncOrders.enqueue".equals(queued.operation())
+                    || !worker.links().contains(new SpanLink(queued.traceId(), queued.spanId())))
+                return null;
+            var first = queued.asyncSample();
+            var last = worker.asyncSample();
+            if (first == null
+                    || last == null
+                    || !first.clock.equals(last.clock)
+                    || !first.sourceSha.equals(last.sourceSha)
+                    || last.tick < first.tick) return null;
+            return last.tick - first.tick;
         }
     }
 

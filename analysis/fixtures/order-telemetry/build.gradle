@@ -9,15 +9,17 @@ dependencies {
 
 // 将编译输入的摘要内联到夹具主类；运行回执已经分别核对该类和导出文件的字节。
 def sourceInput = layout.projectDirectory.file('src/main/java/demo/OrderTelemetry.java')
+def asyncInput = layout.projectDirectory.file('src/main/java/demo/AsyncOrders.java')
 def generated = layout.buildDirectory.dir('generated/sources/fixture')
 tasks.register('fixtureSourceIdentity') {
-    inputs.file(sourceInput)
+    inputs.files(sourceInput, asyncInput)
     outputs.dir(generated)
     doLast {
         def sha = java.security.MessageDigest.getInstance('SHA-256').digest(sourceInput.asFile.bytes).encodeHex()
+        def asyncSha = java.security.MessageDigest.getInstance('SHA-256').digest(asyncInput.asFile.bytes).encodeHex()
         def output = generated.get().file('demo/FixtureBuild.java').asFile
         output.parentFile.mkdirs()
-        output.text = "package demo;\nfinal class FixtureBuild { static final String SOURCE_SHA256 = \"$sha\"; }\n"
+        output.text = "package demo;\nfinal class FixtureBuild { static final String SOURCE_SHA256 = \"$sha\"; static final String ASYNC_SHA256 = \"$asyncSha\"; }\n"
     }
 }
 sourceSets.main.java.srcDir(tasks.named('fixtureSourceIdentity'))

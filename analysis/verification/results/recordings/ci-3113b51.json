@@ -1,0 +1,131 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "3113b510303f07fcca194863c2def314584ad40b",
+  "tree": "d97c14923a456fd21f4fe4ee26b074c7e9f9cbf4",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46747512141",
+  "conclusion": "success",
+  "artifactId": 15540871859,
+  "zipSha256": "f6ed89e2b5c97f5e877eeb69bddfd2a7d1b1dcc0a92203b0925e2fc240ce0ad3",
+  "bytes": 14611338,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "f6ed89e2b5c97f5e877eeb69bddfd2a7d1b1dcc0a92203b0925e2fc240ce0ad3",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.39.zip",
+        "bytes": 14611338,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "f6ed89e2b5c97f5e877eeb69bddfd2a7d1b1dcc0a92203b0925e2fc240ce0ad3",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.39.zip",
+        "bytes": 14611338,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "f6ed89e2b5c97f5e877eeb69bddfd2a7d1b1dcc0a92203b0925e2fc240ce0ad3",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "standby": {
+      "postgres": "postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)",
+      "primaryRows": 1,
+      "otherTenant": "PENDING",
+      "transport": "private Unix sockets",
+      "recordings": {
+        "complete": {
+          "sha256": "9658c85c7a5203e2edd25e5ec4a2543e2f2f574a867e893d53df99d9f5bb77be",
+          "reads": [
+            {
+              "attemptId": "19bab37e-a5ec-45b0-b105-7a277a8868b6",
+              "scopeId": "74591d75-28a7-4451-a8cd-cac636c3a34d",
+              "primaryDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "standbyDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "updateCount": 1,
+              "afterCommit": "0/3000148",
+              "received": "0/3000148",
+              "replayed": "0/3000000",
+              "inRecovery": true,
+              "paused": true,
+              "state": "PENDING",
+              "readAt": "2026-12-01T21:23:39.453203Z"
+            },
+            {
+              "attemptId": "19bab37e-a5ec-45b0-b105-7a277a8868b6",
+              "scopeId": "74591d75-28a7-4451-a8cd-cac636c3a34d",
+              "primaryDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "standbyDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "updateCount": 1,
+              "afterCommit": "0/3000148",
+              "received": "0/3000148",
+              "replayed": "0/3000148",
+              "inRecovery": true,
+              "paused": false,
+              "state": "PAID",
+              "readAt": "2026-12-01T21:23:39.475792Z"
+            }
+          ]
+        },
+        "missing-reference": {
+          "sha256": "ce64cbae8267064998b2ac39b3ad8719a8c3f9d3851d59a9643c6b38585474e0",
+          "reads": [
+            {
+              "attemptId": "19bab37e-a5ec-45b0-b105-7a277a8868b6",
+              "scopeId": "74591d75-28a7-4451-a8cd-cac636c3a34d",
+              "primaryDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "standbyDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "updateCount": 1,
+              "afterCommit": null,
+              "received": "0/3000148",
+              "replayed": "0/3000000",
+              "inRecovery": true,
+              "paused": true,
+              "state": "PENDING",
+              "readAt": "2026-12-01T21:23:39.453203Z"
+            },
+            {
+              "attemptId": "19bab37e-a5ec-45b0-b105-7a277a8868b6",
+              "scopeId": "74591d75-28a7-4451-a8cd-cac636c3a34d",
+              "primaryDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "standbyDomain": "4b23d9dae61556b900d6ae6ca77015068055b8c371fbcf85c74cefe45bcc7b8d",
+              "updateCount": 1,
+              "afterCommit": null,
+              "received": "0/3000148",
+              "replayed": "0/3000148",
+              "inRecovery": true,
+              "paused": false,
+              "state": "PAID",
+              "readAt": "2026-12-01T21:23:39.475792Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "scope": "PostgreSQL 17.12 同一时间线的自建物理热备，只解释固定夹具的 JFR。主库样本不是单笔提交的精确 WAL 记录。原生行写入者、4 核 8 GiB、主动方法能力仍待验。"
+}

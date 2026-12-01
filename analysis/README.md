@@ -241,3 +241,9 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 在“录制文件”打开夹具的 JFR，可查看主库提交后的 WAL 采样、备库接收及回放位置、独立查询时刻和订单状态。只有两端的文件内集群及时间线标识匹配、位置完整，才能比较回放进度。提交后采样取自独立语句。主库实际更新行数和备库读值各有来源。[PostgreSQL 热备](https://www.postgresql.org/docs/17/hot-standby.html) · [WAL 位置和回放控制](https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-RECOVERY-CONTROL)
 
 设置 `CODEPERCH_PG_BIN` 为官方 PostgreSQL 17 安装的 bin 目录，再运行 `./gradlew :verification:isolatedIdeTest -PreviewScenario=replica-recording`。测试在随机私有目录初始化主库、从真实基础备份启动物理备库，只通过 Unix 套接字连接。结束时关闭两端并清理临时数据库。插件只读取操作者选择的 JFR。
+
+## 异步提交到工作入口（0.1.40）
+
+自建夹具在调用执行器前和任务代码入口分别采样本 JVM 的相对单调时钟。打开工作 span 后，明确指向排队 span 的 Link、同一时钟标识、相同编译输入摘要及有序采样齐备时，面板才给出两个采样点之间的纳秒差。这个区间包含提交调用本身。原始 OTLP 的起止时间继续按各自的 span 展示。[Java 单调时钟](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#nanoTime())
+
+点击“打开链接的 span”，再点“打开提交采样的源码行”。IDE 会核验当前项目中 AsyncOrders.java 的编译输入摘要，再选中实际记录的那一行。相同路径的源码发生变化时会提示漂移。可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=async-timing` 复测。

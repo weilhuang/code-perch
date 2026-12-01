@@ -76,7 +76,7 @@ def verify(run, xdo, screen, wait_for, facts):
         projection, = stored.glob("*/imports/OTLP_JSON-" + digest + ".json")
         raw = projection.read_text()
         saved = json.loads(raw)
-        assert saved["schema"] == 4 and "PRIVATE_ASYNC_LINK_SENTINEL" not in raw
+        assert saved["schema"] in (4, 5) and "PRIVATE_ASYNC_LINK_SENTINEL" not in raw
         links = [link for s in saved["spans"] for link in s.get("links", [])]
         assert links == [{"traceId": facts["queueTrace"], "spanId": facts["queueSpan"]}]
         select_trace(run, xdo, screen, wait_for, facts, facts["workerTrace"], facts["linked"])

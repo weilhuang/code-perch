@@ -2,7 +2,7 @@ tasks.register('isolatedIdeTest', Exec) {
     dependsOn ':idea-plugin:buildPlugin'
     def sdk = providers.gradleProperty('testIdeaHome').orElse(providers.gradleProperty('ideaHome')).orElse(providers.environmentVariable('CODEPERCH_IDEA_HOME'))
     def scenario = providers.gradleProperty('reviewScenario').orElse('window')
-    def needsTelemetry = scenario.get() in ['async-links', 'receipt-replay', 'update-to-database', 'fixture-database', 'comparison-sites', 'recording-coverage', 'recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site', 'missing-counts']
+    def needsTelemetry = scenario.get() in ['async-timing', 'async-links', 'receipt-replay', 'update-to-database', 'fixture-database', 'comparison-sites', 'recording-coverage', 'recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site', 'missing-counts']
     if (needsTelemetry) dependsOn ':fixtures:order-telemetry:classes', ':fixtures:order-review:jar'
     if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported', 'boundary-recording', 'replica-recording']) dependsOn ':fixtures:order-transactions:classes'
     doFirst {

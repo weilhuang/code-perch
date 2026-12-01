@@ -1,0 +1,27 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "2198b988488fe0012af2dbe0783d5a08ca2145859b194d8a977a0a9eb0a4d195",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "asyncTiming": {
+    "clock": "8587a0bc-b1f3-4816-9215-e22ed981aeb0",
+    "nanos": 53334279,
+    "sourceSha256": "c0c71975a70a25c62446e0eb3ee02b34af0ccbe962b1d36d31754b93517538c8",
+    "submissionLine": 70,
+    "sourceText": "                var submitted = clock.sample();",
+    "digests": {
+      "mixed-clock": "03d2366c8a53ec7f0565aa6abeb570647d6769c9f3715b46b503b925f3c3862c",
+      "changed-source": "3e2a3a3c73dcc175213e9ce069bb469f8077b75b578ce00d282397fbc792310d",
+      "async": "fe78fb201a01dbcd7f3d562e626884f0b4cc3228faf475e1b5fc0b3cc3f644c4"
+    },
+    "worker": "61df4ea93d638ea6",
+    "queue": "9985ba5edd3a3a98",
+    "checked": [
+      "mixed-clock unknown",
+      "changed-source refused",
+      "compiled submission line selected"
+    ]
+  },
+  "scenario": "async-timing"
+}

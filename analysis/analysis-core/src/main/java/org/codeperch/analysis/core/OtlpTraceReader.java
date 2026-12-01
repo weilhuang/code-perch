@@ -122,7 +122,8 @@ final class OtlpTraceReader {
                         ? null
                         : new RuntimeRecording.CallSite(fields.sourceSha, fields.callLine),
                 List.copyOf(links),
-                moreLinks);
+                moreLinks,
+                fields.asyncSample(label));
     }
 
     private static boolean readLinks(JsonParser p, Set<RuntimeRecording.SpanLink> links)
@@ -181,7 +182,19 @@ final class OtlpTraceReader {
         Long rows;
         Integer descendants, callLine;
         String sourceSha;
+        String clock;
+        Long tick;
+        boolean clockSeen, tickSeen;
         private boolean operationSeen, rowsSeen, descendantsSeen, shaSeen, lineSeen;
+
+        RuntimeRecording.AsyncSample asyncSample(String label) {
+            if (!RuntimeRecording.AsyncSample.supports(label)
+                    || clock == null
+                    || tick == null
+                    || sourceSha == null
+                    || callLine == null) return null;
+            return new RuntimeRecording.AsyncSample(clock, tick, sourceSha, callLine);
+        }
 
         void read(JsonParser p) throws IOException {
             need(p.currentToken() == START_ARRAY);
@@ -222,6 +235,19 @@ final class OtlpTraceReader {
                         && string.length() <= 256
                         && string.matches("[a-zA-Z_$][a-zA-Z0-9_$.#]*")) {
                     function = string;
+                } else if ("app.fixture.nano_clock".equals(name)) {
+                    need(!clockSeen);
+                    clockSeen = true;
+                    if (string != null
+                            && RuntimeRecording.AsyncSample.CLOCK.matcher(string).matches())
+                        clock = string;
+                } else if ("app.fixture.elapsed_ns".equals(name)) {
+                    need(!tickSeen);
+                    tickSeen = true;
+                    if (integer != null && integer.matches("0|[1-9][0-9]{0,13}")) {
+                        long value = Long.parseLong(integer);
+                        if (value <= RuntimeRecording.AsyncSample.MAX_TICK) tick = value;
+                    }
                 } else if ("app.fixture.source_sha256".equals(name)) {
                     need(!shaSeen);
                     shaSeen = true;

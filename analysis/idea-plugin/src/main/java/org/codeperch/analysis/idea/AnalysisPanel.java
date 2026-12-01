@@ -2,12 +2,8 @@ package org.codeperch.analysis.idea;
 
 import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
-import com.intellij.openapi.fileEditor.FileDocumentManager;
-import com.intellij.openapi.fileEditor.FileEditorManager;
-import com.intellij.openapi.fileEditor.OpenFileDescriptor;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
-import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
 import java.awt.*;
@@ -535,7 +531,7 @@ final class AnalysisPanel extends JPanel {
                                             type,
                                             body);
                             frozen.setWritable(false);
-                            openRange(frozen, a);
+                            SourceNavigation.openRange(project, frozen, a);
                         }
                     });
             return;
@@ -543,83 +539,8 @@ final class AnalysisPanel extends JPanel {
         navigateLive(a, current);
     }
 
-    private void navigateLive(Review.Anchor a, java.util.function.BooleanSupplier current) {
-        session.work(
-                () -> {
-                    if (a.library() != null) return LibrarySource.resolve(project, a);
-                    Path path;
-                    try {
-                        path = a.source().resolve(session.root());
-                    } catch (NoSuchFileException absent) {
-                        throw new IOException(
-                                "DOCUMENT_SNAPSHOT".equals(a.type())
-                                        ? "MISSING_DOCUMENT_SNAPSHOT"
-                                        : "MISSING_SOURCE");
-                    }
-                    if (Files.size(path) > SourceAnchor.MAX_BYTES)
-                        throw new IOException("LIMIT_EXCEEDED");
-                    var file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path);
-                    if (file == null) throw new IOException("MISSING_SOURCE");
-                    if ("DISK_BYTES".equals(a.contentBasis())) {
-                        try (var in = Files.newInputStream(path)) {
-                            byte[] data = in.readNBytes(SourceAnchor.MAX_BYTES + 1);
-                            if (data.length > SourceAnchor.MAX_BYTES)
-                                throw new IOException("LIMIT_EXCEEDED");
-                            var sha =
-                                    java.security.MessageDigest.getInstance("SHA-256").digest(data);
-                            if (!a.sha256().equals(java.util.HexFormat.of().formatHex(sha)))
-                                throw new IOException("SOURCE_DRIFT");
-                        }
-                    }
-                    return file;
-                },
-                file -> {
-                    if (!current.getAsBoolean()) return;
-                    var manager = FileDocumentManager.getInstance();
-                    var doc = manager.getDocument(file);
-                    if (doc == null
-                            || doc.getTextLength() > SourceAnchor.MAX_BYTES
-                            || a.toLine() > doc.getLineCount()
-                            || ("DISK_BYTES".equals(a.contentBasis())
-                                    && manager.isDocumentUnsaved(doc))) {
-                        Messages.showInfoMessage(project, msg("drift"), "CodePerch");
-                        return;
-                    }
-                    var frozen = doc.getImmutableCharSequence();
-                    long stamp = doc.getModificationStamp(),
-                            fileStamp = file.getModificationStamp();
-                    session.work(
-                            () ->
-                                    !"DOCUMENT_UTF8".equals(a.contentBasis())
-                                            || a.sha256()
-                                                    .equals(SourceAnchor.digest(frozen.toString())),
-                            matches -> {
-                                if (!current.getAsBoolean()) return;
-                                if (!matches
-                                        || !file.isValid()
-                                        || doc.getModificationStamp() != stamp
-                                        || file.getModificationStamp() != fileStamp) {
-                                    Messages.showInfoMessage(project, msg("drift"), "CodePerch");
-                                    return;
-                                }
-                                openRange(file, a);
-                            });
-                });
-    }
-
-    private void openRange(com.intellij.openapi.vfs.VirtualFile file, Review.Anchor anchor) {
-        var doc = FileDocumentManager.getInstance().getDocument(file);
-        if (doc == null || anchor.toLine() > doc.getLineCount()) {
-            Messages.showInfoMessage(project, msg("drift"), "CodePerch");
-            return;
-        }
-        var target = new OpenFileDescriptor(project, file, anchor.fromLine() - 1, 0);
-        var editor = FileEditorManager.getInstance(project).openTextEditor(target, true);
-        if (editor != null)
-            editor.getSelectionModel()
-                    .setSelection(
-                            doc.getLineStartOffset(anchor.fromLine() - 1),
-                            doc.getLineEndOffset(anchor.toLine() - 1));
+    private void navigateLive(Review.Anchor anchor, java.util.function.BooleanSupplier current) {
+        SourceNavigation.open(project, session, anchor, current);
     }
 
     private void pin() {

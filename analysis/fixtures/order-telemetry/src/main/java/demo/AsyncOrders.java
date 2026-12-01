@@ -18,6 +18,33 @@ public final class AsyncOrders {
 
     private record Pending(CompletableFuture<Integer> value, SpanContext method) {}
 
+    private record Sample(long tick, int line) {}
+
+    private static final class RunClock {
+        final String domain = UUID.randomUUID().toString();
+        final long start = System.nanoTime();
+
+        Sample sample() {
+            long tick = System.nanoTime() - start;
+            int line =
+                    StackWalker.getInstance()
+                            .walk(
+                                    frames ->
+                                            frames.skip(1)
+                                                    .findFirst()
+                                                    .orElseThrow()
+                                                    .getLineNumber());
+            return new Sample(tick, line);
+        }
+
+        void mark(Span span, Sample sample) {
+            span.setAttribute("app.fixture.nano_clock", domain);
+            span.setAttribute("app.fixture.elapsed_ns", sample.tick());
+            span.setAttribute("app.fixture.source_sha256", FixtureBuild.ASYNC_SHA256);
+            span.setAttribute("app.fixture.call_line", (long) sample.line());
+        }
+    }
+
     private static Span start(Tracer tracer, String name, SpanContext parent) {
         var builder =
                 tracer.spanBuilder(name)
@@ -30,7 +57,7 @@ public final class AsyncOrders {
     private static Pending submit(
             Tracer tracer,
             ExecutorService executor,
-            CountDownLatch returned,
+            RunClock clock,
             List<Long> observedThreads,
             boolean link,
             int value) {
@@ -40,11 +67,11 @@ public final class AsyncOrders {
             var queued = start(tracer, "enqueue", call.getSpanContext());
             try {
                 var queueId = queued.getSpanContext();
+                var submitted = clock.sample();
                 executor.execute(
                         () -> {
+                            var entered = clock.sample();
                             try {
-                                if (!returned.await(10, TimeUnit.SECONDS))
-                                    throw new IllegalStateException("FUTURES_NOT_RETURNED");
                                 var builder =
                                         tracer.spanBuilder("execute")
                                                 .setNoParent()
@@ -59,6 +86,7 @@ public final class AsyncOrders {
                                                     "PRIVATE_ASYNC_LINK_SENTINEL"));
                                 var work = builder.startSpan();
                                 try {
+                                    clock.mark(work, entered);
                                     observedThreads.add(Thread.currentThread().threadId());
                                     var done =
                                             start(tracer, "completeFuture", work.getSpanContext());
@@ -70,13 +98,11 @@ public final class AsyncOrders {
                                 } finally {
                                     work.end();
                                 }
-                            } catch (InterruptedException stopped) {
-                                Thread.currentThread().interrupt();
-                                future.completeExceptionally(stopped);
                             } catch (RuntimeException failed) {
                                 future.completeExceptionally(failed);
                             }
                         });
+                clock.mark(queued, submitted);
             } finally {
                 queued.end();
             }
@@ -115,15 +141,29 @@ public final class AsyncOrders {
                                     .build();
                     var worker = Executors.newSingleThreadExecutor()) {
                 var tracer = provider.get("codeperch-async-fixture");
+                var clock = new RunClock();
                 var returned = new CountDownLatch(1);
+                // 先占用工作线程，使两项订单都排入队列并返回 Future 后才能开始运行。
+                var occupied = new CountDownLatch(1);
+                var blocker =
+                        worker.submit(
+                                () -> {
+                                    occupied.countDown();
+                                    if (!returned.await(10, TimeUnit.SECONDS))
+                                        throw new IllegalStateException("FUTURES_NOT_RETURNED");
+                                    return null;
+                                });
+                if (!occupied.await(10, TimeUnit.SECONDS))
+                    throw new IllegalStateException("WORKER_NOT_READY");
                 var observedThreads = new ArrayList<Long>();
-                var one = submit(tracer, worker, returned, observedThreads, true, 1);
+                var one = submit(tracer, worker, clock, observedThreads, true, 1);
                 start(tracer, "receivedFuture", one.method()).end();
-                var two = submit(tracer, worker, returned, observedThreads, false, 0);
+                var two = submit(tracer, worker, clock, observedThreads, false, 0);
                 start(tracer, "receivedFuture", two.method()).end();
                 if (one.value().isDone() || two.value().isDone())
                     throw new IllegalStateException("EARLY_COMPLETION");
                 returned.countDown();
+                blocker.get(12, TimeUnit.SECONDS);
                 var values =
                         List.of(
                                 one.value().get(15, TimeUnit.SECONDS),

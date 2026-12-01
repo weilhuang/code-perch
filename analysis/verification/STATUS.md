@@ -19,11 +19,11 @@ M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均�
 | T11 · CP-11 | 本机运行详情明确显示暂不支持限时方法探针 | 启停、过期、指定加载器、重转换与性能预算 |
 | T12 · CP-12 | 本机运行详情明确显示暂不支持手动方法实验 | 明确发起的受限实验、结果未知及禁止重跑 |
 | T13 · CP-13/15/17 | 在 261 从绑定的 SQLite 读取指定租户、主键和允许列。核对无行、权限、锁超时、恢复、禁用 Database Tools；原生窗口选中同一自建数据源。[CI 原包安装与只读查询](results/database/ci-d5ff16a.json) · [CI 原包从已存证据手动查行](results/database/ci-c32e401.json) | 最低版沙箱的原生数据编辑器要求 Ultimate 订阅，行反查待验。[数据编辑器实测](results/database/native-editor-261.json) |
-| T14 · CP-13/14/15/18 | Spring/MyBatis 在同一物理连接上运行 A/B/C 三个事务。录制中分别保留三次 Mapper 回读行数、应用内读、独立连接前后读和真实完成回调。省略回调时均显示证据缺失。[Spring 事务与双版本原包安装](results/recordings/ci-bc1e5bf.json) | 两笔同键请求在写前同步，连接池复用以不同借用标识区分。[连接池 CI 原包](results/recordings/ci-024f5b0.json)。[批处理与自动提交 CI 原包](results/recordings/ci-ac47ce4.json)已核对两个批内结果及缺少模式的反例。[PostgreSQL 物理备库](results/recordings/standby-orders-local-261.json)已核对接收与回放位置；原生行写入者待验 |
+| T14 · CP-13/14/15/18 | Spring/MyBatis 在同一物理连接上运行 A/B/C 三个事务。录制中分别保留三次 Mapper 回读行数、应用内读、独立连接前后读和真实完成回调。省略回调时均显示证据缺失。[Spring 事务与双版本原包安装](results/recordings/ci-bc1e5bf.json) | 两笔同键请求在写前同步，连接池复用以不同借用标识区分。[连接池 CI 原包](results/recordings/ci-024f5b0.json)。[批处理与自动提交 CI 原包](results/recordings/ci-ac47ce4.json)已核对两个批内结果及缺少模式的反例。[PostgreSQL 物理备库 CI 原包](results/recordings/ci-3113b51.json)已核对接收与回放位置；原生行写入者待验 |
 | T15 · CP-11/16 | 4 vCPU、16 GiB 云机，10,001 个 Java 文件索引完成，6 次预热及 30 次真实像素测量，0.1.32 原包选区反馈 p95 为 149.79 ms，首屏上下文 p95 为 265.46 ms。实测 cgroup 内存为 16 GiB。[30 次测量与实际限额](results/document/ci-6eaf41e.json) | 在 8 GiB 参考限额复测；四组目标 JVM 性能预算 |
 | T16 · CP-16/17 | 四种中英与明暗组合分别核对已保存的引用。键盘打开原行，1040×680 下到达完整的导出按钮和预览。[CI 原包](results/assessment/ci-2866437.json) | 后台保存修订后从编辑器复制了原选区，见[并发写回记录](results/leases/contention-local-261.json) |
 | T17 · CP-06/07/17 | 261 的九项协议工具、双项目、取消、重试均有确定性客户端记录。本地 Qwen3-4B 真实宿主完成提问、领取、引用、写回和离线重开。[宿主与路由](results/host) | 263 上无法确认调用会话身份的 MCP 操作返回 UNSUPPORTED |
-| T18 · CP-18 | 单个工作线程依次完成两个 Future。显式跨 trace 链接能在 IDEA 中选中原排队 span；缺少目标和未传播分别显示。[0.1.37 双版本安装和真实异步录制](results/recordings/ci-f01cab4.json) | 同行条件精确映射、异步等待的构建源码和可比时钟仍待验 |
+| T18 · CP-18 | 单个工作线程依次完成两个 Future。显式跨 trace 链接能在 IDEA 中选中原排队 span；缺少目标和未传播分别显示。[0.1.37 双版本安装和真实异步录制](results/recordings/ci-f01cab4.json) | [同一单调时钟与编译行](results/recordings/async-samples-local-261.json)已核对。同行条件的精确分支映射待验 |
 
 realIDE 使用独立 IDEA/JBR 实例。actualAIClient 已在最低版本完成本地模型闭环；realJVM 已在最低版获选中帧，realDatabase 的 H2 独立真值已由夹具断言。0.1.30 已实测 nativeDatabaseTools 的绑定数据源节点，见 T13。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
 
@@ -154,3 +154,7 @@ T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解�
 0.1.38 的 MyBatis 批处理在一次 flush 前排入两次同键更新，驱动依序返回 1、0。应用连接在 flush 前读到 PENDING，flush 后读到 PAID；另一个连接在 Spring 完成前后依次读到 PENDING、PAID。独立的 JDBC 自动提交语句影响 1 行。省略模式事件后，相同的 JDBC 返回和数据库终值仍只得到“完成证据缺失或不唯一”。两份原件分别包含 13 和 12 个夹具事件，两个不同租户的同号订单按预期隔离。[最低版原生录制面板](results/recordings/boundary-orders-local-261.json)
 
 0.1.39 用 PostgreSQL 17.12 初始化仅使用私有 Unix 套接字的主库和物理热备。暂停备库回放后，主库更新 1 行并成功提交；备库已接收相应 WAL，仍读到 PENDING。恢复回放后的新查询读到 PAID。两端另一个租户的同号订单保持 PENDING。最低版 IDEA 在完整 JFR 展示两个观察点；省略主库采样的另一份 JFR 保留相同读值，进度均显示证据缺失。[实机读副本对照](results/recordings/standby-orders-local-261.json)
+
+0.1.40 在最低版 IDEA 导入了一份真实异步导出和两份各改一个字段的反例。完整文件按标准 Link 比较提交与工作入口的同域单调采样，窗口显示的纳秒差与原件两端计数相同。通过链接打开排队 span 后，IDE 选中了编译输入中的提交采样行。更换时钟标识后用时显示未知；改动来源摘要后报告 SOURCE_DRIFT。[原生导航与反例](results/recordings/async-samples-local-261.json)
+
+相同 0.1.40 本地 ZIP 在较新版 IDEA 复验了原有选区记录、重启及异目录导回，复用源码校验后仍能返回原行。[263 编辑器往返](results/selection/roundtrip-local-040-263.json)
