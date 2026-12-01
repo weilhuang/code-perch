@@ -68,6 +68,13 @@ final class LocalRunsPanel extends JPanel {
                             Long.toString(f.loaderId()), Long.toString(f.codeIndex()))).append("\n");
             if (f.sourceName() != null) out.append(f.sourceName()).append(' ').append(f.line()).append("\n");
             if (f.exceptionType() != null) out.append(msg("frame.exception", f.exceptionType())).append("\n");
+            if (f.eventSuspendPolicy() != null) out.append(msg("frame.suspend." + f.eventSuspendPolicy())).append("\n");
+            if (f.contextSuspendPolicy() != null) out.append(msg("frame.context." + f.contextSuspendPolicy())).append("\n");
+            if (f.exceptionSite() != null) {
+                var site = f.exceptionSite();
+                out.append(msg("frame.eventSite", site.owner(), site.method(), site.descriptor(),
+                        Integer.toString(site.line()), Long.toString(site.codeIndex()))).append("\n");
+            }
             out.append(msg("frame." + f.localsStatus())).append("\n");
             f.numbers().forEach((name, value) -> out.append(name).append(" = ").append(value).append("\n"));
             if (f.definitions() == null) out.append(msg("frame.noQuery")).append("\n");

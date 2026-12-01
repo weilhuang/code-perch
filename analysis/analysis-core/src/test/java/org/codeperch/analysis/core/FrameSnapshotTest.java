@@ -27,7 +27,7 @@ class FrameSnapshotTest {
     @Test void historicalFramesWithoutAClassQueryRemainReadable() throws Exception {
         var old = frame(UUID.randomUUID(), UUID.randomUUID(), Map.of("affected", 2L));
         var data = (com.fasterxml.jackson.databind.node.ObjectNode) ReviewFile.JSON.valueToTree(old);
-        data.remove("definitions");
+        data.remove(List.of("definitions", "eventSuspendPolicy", "contextSuspendPolicy", "exceptionSite"));
         assertEquals(old, ReviewFile.JSON.treeToValue(data, FrameSnapshot.class));
         var item = new FrameSnapshot.Definition(5, 1, true);
         assertThrows(IllegalArgumentException.class, () -> new FrameSnapshot.Definitions(2, List.of(item, item)));
@@ -36,6 +36,6 @@ class FrameSnapshotTest {
 
     private FrameSnapshot frame(UUID run, UUID id, Map<String,Long> fields) {
         return new FrameSnapshot(id, run, UUID.randomUUID(), 100, 2, 1, "demo.Order", "review", "(I)I",
-                3, 1, 4, "Order.java", 3, "AVAILABLE", fields, null, null);
+                3, 1, 4, "Order.java", 3, "AVAILABLE", fields, null, null, null, null, null);
     }
 }

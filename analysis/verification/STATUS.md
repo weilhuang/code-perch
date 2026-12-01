@@ -11,7 +11,7 @@
 | T05 | 核心测试重开记录、过时写入冲突、重复导入幂等，沿提交链读取最近修订。0.1.4 两个独立 JVM 分别在创建的指针替换前后退出，核对可见性、重领授权和回执重放。两个并发核心调用只生成一条记录 | 0.1.7 已核对申请租约、提交点前后退出和回执重放；0.1.23 完成两个原生 MCP 客户端的同时领取及提交。崩溃时点由独立测试 JVM 核对 |
 | T06 | 两个干净配置通过原生“从磁盘安装”加载同一 CI 包并打开窗口；真实 IDE 导出脱敏 JSON，核心验证换项目导入、未知版本、路径边界、重复键、超限与 ID 冲突 | 完整协议及所有来源类型 |
 | T07 | 在 261 / JDK 21 上由 IDEA 同时 Run、Debug 两个真实夹具 JVM，独立核对 PID、执行 ID、代次与实际退出；重开后第三次启动取得新身份 | 0.1.16 已实测五个目标 JDK 的暂停帧与同名类查询；旧事件批次、并行加载器的事件归属及 M2 探针仍待验收 |
-| T08 | JDK 21 真实 Debug：顶层缺变量表、选中调用者取得行数、恢复后拒绝再捕获，重开显示历史 | 0.1.16 已复测五个目标 JDK；异常暂停与部分线程暂停待验证 |
+| T08 | JDK 21 真实 Debug：顶层缺变量表、选中调用者取得行数、恢复后拒绝再捕获，重开显示历史 | 0.1.16 已复测五个目标 JDK；0.1.24 已实测异常抛出位置与两种暂停上下文；其他事件来源待验证 |
 | T09 | 两版安装了 0.1.15 原始 CI 包；261 从窗口导入 OTLP 和 JFR、重复导入及重开，核对真实父子 ID 和录制内 10 个事件 | 0.1.17 的订单夹具已核对本机运行身份与改字节反例；0.1.21 实测夹具丢失一个 span 批次。其他应用及没有完整性计数的缺失叶节点仍不可判定 |
 | T10 | 独立 H2 连接断言 A/B/C 影响行数 1/0/1，C 回滚；原生窗口比较了 A/B，核心测试移除行数字段后仅展示回执路径分歧 | 0.1.18 已将分歧固定到版本化问题并在重启后核对原 span；0.1.23 实测夹具 span 到对应编译输入的行；其他数据源和 M3 事务关联仍待验收 |
 | T11 | 未执行 | 可停止、受预算约束的目标观测 |
@@ -104,3 +104,7 @@ T03 的[双仓库用例](results/comparison/multiroot-ci-fd2ff73.json)包含两�
 0.1.23 在[最低版真实窗口](results/recordings/fixture-site-local-261.json)从选区创建问题，再从 IDEA Run 运行订单夹具，导入三份 OTLP 和 JFR，固定 A/B 行数分歧。重启后查看原 span，选择 A 的夹具调用行，实际复制到 OrderTelemetry.java 第 66 行的 markPaid 调用。改写该文件后再启动，选择 B 的同一调用位置得到 SOURCE_DRIFT。复测入口为 `runtime-site`。已登记主类与编译输入摘要的关联只用于自建夹具。
 
 T05 在[原生 MCP 双客户端测试](results/leases/contention-local-261.json)中同时领取同一请求，取得一份租约，另一客户端收到 BUSY。两客户端同时提交相同提案，重试后取得同一回执。问题从第 1 版变为第 2 版，撤销后重放仍为原回执。重开后仍可读历史，实际令牌未纳入证据文件。
+
+T08 的[异常断点记录](results/frames/exception-local-261.json)来自 IDEA 管理的两个本地 JDK 21 Debug 会话。顶帧为 NoLocals.pause 第 4 行，用户选中的调用方为 LocalRunFixture.review 第 11 行，两个快照保留同一异常事件位置和各自的帧位置。原生 JDI 事件策略在两次均为 EVENT_THREAD；IDEA 的暂停上下文分别是 EVENT_THREAD、ALL。独立夹具工作线程只在第一种暂停期间应答，恢复后两次业务返回均为 2。重开仍可查看历史。复测入口为 `exception-thread` 和 `exception-all`。事件位置的定义见 [JDI ExceptionEvent](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/event/ExceptionEvent.html)。
+
+T10 的[无行数用例](results/recordings/no-counts-ci-fd2ff73.json)让正式 OTLP 导出器用 `--omit-row-counts` 再跑同一订单夹具。三个原文件都没有更新行数。0.1.22 的原始 ZIP 在真实窗口中对照 A 和 B，结果指出 recordReceipt 路径的差异与缺失的计数依据。复测场景为 `missing-counts`。

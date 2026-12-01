@@ -9,7 +9,7 @@ import local_run_test
 from selection_test import click_text
 
 
-def prepare(project, config):
+def prepare(project, config, policy=None):
     local_run_test.prepare(project, config)
     target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"])).resolve()
     build_jdk = Path(os.environ["JAVA_HOME"]).resolve()
@@ -54,6 +54,30 @@ public class NoLocals {
     }
 }
 ''')
+    if policy:
+        assert policy in ("THREAD", "ALL")
+        caller.write_text(caller.read_text().replace("prepareCopies();", "FrameProbe.start(); prepareCopies();")
+                          .replace("return NoLocals.pause(affectedRows - 11);",
+                                   "try { return NoLocals.pause(affectedRows - 11); } catch (IllegalStateException expected) { return 2; }"))
+        top.write_text(top.read_text().replace('System.out.println("CodePerch debugger fixture");',
+                           'if (affected == 2) throw new IllegalStateException("FRAME_PRIVATE_EXCEPTION");'))
+        (java / "FrameProbe.java").write_text("""package demo;
+import java.nio.file.*;
+final class FrameProbe {
+    static void start() throws Exception {
+        Thread worker = new Thread(() -> {
+            try {
+                Files.write(Paths.get("probe-ready"), new byte[]{1});
+                long deadline = System.nanoTime() + 180_000_000_000L;
+                while (System.nanoTime() < deadline && !Files.exists(Paths.get("probe-request"))) Thread.sleep(25);
+                if (Files.exists(Paths.get("probe-request"))) Files.write(Paths.get("probe-ack"), new byte[]{1});
+            } catch (Exception error) { throw new AssertionError(error); }
+        });
+        worker.start();
+        while (!Files.exists(Paths.get("probe-ready"))) Thread.sleep(5);
+    }
+}
+""")
     classes = project / "classes"
     lib_classes = project.parent / "no-locals-classes"
     lib_classes.mkdir()
@@ -63,7 +87,7 @@ public class NoLocals {
     subprocess.run(["jar", "cf", jar, "-C", lib_classes, "."], check=True)
     disassembly = subprocess.check_output(["javap", "-l", "-classpath", jar, "demo.NoLocals"], text=True)
     assert "LineNumberTable" in disassembly and "LocalVariableTable" not in disassembly
-    subprocess.run(["javac", "--release", "8", "-g", "-cp", jar, "-d", classes, caller], check=True)
+    subprocess.run(["javac", "--release", "8", "-g", "-cp", jar, "-d", classes, caller, *([java / "FrameProbe.java"] if policy else [])], check=True)
     module = project / "fixture.iml"
     library = ('<orderEntry type="module-library"><library name="no-locals"><CLASSES>'
         '<root url="jar://$MODULE_DIR$/libs/no-locals.jar!/"/></CLASSES><SOURCES>'
@@ -74,13 +98,21 @@ public class NoLocals {
 <breakpoint-manager><breakpoints><line-breakpoint enabled="true" type="java-line">
 <url>file://$PROJECT_DIR$/../no-locals-src/demo/NoLocals.java</url><line>3</line><option name="timeStamp" value="1"/>
 </line-breakpoint></breakpoints></breakpoint-manager></component></project>'''))
+    if policy:
+        import xml.etree.ElementTree as ET
+        doc = ET.parse(workspace)
+        points = doc.find(".//breakpoints")
+        points.remove(points.find("line-breakpoint"))
+        exception = ET.SubElement(points, "breakpoint", enabled="true", type="java-exception", **{"suspend":policy})
+        ET.SubElement(exception, "properties", {"class":"java.lang.IllegalStateException", "package":"java.lang"})
+        doc.write(workspace, encoding="utf-8")
     (config / "keymaps").mkdir(exist_ok=True)
     (config / "keymaps/Frame.xml").write_text('<keymap version="1" name="Frame" parent="$default">'
         '<action id="CodePerch.Analysis.DebugFrame"><keyboard-shortcut first-keystroke="control alt shift F6"/></action></keymap>')
     (config / "options/keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="Frame"/></component></application>')
 
 
-def verify(project, run, xdo, screen, wait_for):
+def verify(project, run, xdo, screen, wait_for, policy=None):
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Recording toggle missing")
     xdo("key", "shift+F9")
@@ -98,6 +130,20 @@ def verify(project, run, xdo, screen, wait_for):
     top = capture(1)
     assert top["method"] == "pause" and top["owner"] == "demo.NoLocals" and top["frameIndex"] == 0
     assert top["localsStatus"] == "NO_VARIABLE_TABLE" and top["numbers"] == {}
+    if policy:
+        assert (project / "probe-ready").is_file()
+        assert top["exceptionType"] == "java.lang.IllegalStateException"
+        site = top["exceptionSite"]
+        assert (site["owner"], site["method"], site["descriptor"], site["line"]) == ("demo.NoLocals", "pause", "(I)I", 4)
+        assert (site["classObjectId"], site["loaderId"], site["codeIndex"]) == (top["classObjectId"], top["loaderId"], top["codeIndex"])
+        assert top["eventSuspendPolicy"] in ("EVENT_THREAD", "ALL")
+        (project / "probe-request").write_bytes(b"1")
+        if policy == "THREAD":
+            wait_for(lambda: (project / "probe-ack").is_file(), 15, "Second fixture thread did not answer")
+        else:
+            time.sleep(2)
+            assert not (project / "probe-ack").exists()
+        assert top["contextSuspendPolicy"] == ("EVENT_THREAD" if policy == "THREAD" else "ALL"), top
     definitions = top["definitions"]
     assert definitions["reported"] == 2
     assert len({d["classObjectId"] for d in definitions["items"]}) == len({d["loaderId"] for d in definitions["items"]}) == 2
@@ -122,6 +168,11 @@ def verify(project, run, xdo, screen, wait_for):
     assert caller["sourceName"] == "LocalRunFixture.java" and caller["line"] == 11
     receipt = json.loads(next(base.glob("*/runs/*.json")).read_text())
     assert receipt["launch"]["runId"] == caller["runId"] and receipt["launch"]["pid"] == int((project / "debug-pid").read_text())
+    if policy:
+        assert caller["exceptionSite"] == top["exceptionSite"] and caller["eventSuspendPolicy"] == top["eventSuspendPolicy"]
+        assert caller["contextSuspendPolicy"] == top["contextSuspendPolicy"]
+        assert caller["exceptionType"] == top["exceptionType"] and "FRAME_PRIVATE_EXCEPTION" not in json.dumps(frames())
+        if policy == "ALL": assert not (project / "probe-ack").exists()
     last_resume = 0.
     def resumed():
         nonlocal last_resume
@@ -134,6 +185,7 @@ def verify(project, run, xdo, screen, wait_for):
         return False
     wait_for(resumed, 75, "Debug fixture did not resume")
     assert (project / "finished").read_text() == "2"
+    if policy: wait_for(lambda: (project / "probe-ack").is_file(), 12, "Fixture worker did not finish")
     xdo("key", "ctrl+alt+shift+F6")
     wait_for(lambda: "pause a registered" in screen().lower(), 25, "Expired frame not rejected")
     xdo("key", "Return")
@@ -143,7 +195,9 @@ def verify(project, run, xdo, screen, wait_for):
     properties = subprocess.check_output([target / "bin/java", "-XshowSettings:properties", "-version"],
                                          stderr=subprocess.STDOUT, text=True)
     assert f"java.runtime.version = {runtime}" in properties
-    return {"targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
+    reported = {} if not policy else {"workerAnsweredDuringPause": policy == "THREAD", "workerAnsweredByExit":True,
+                                          "fixtureReturnAfterResume":2}
+    return {**reported, "targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
 
 
 def reopen(run, xdo, screen, wait_for, saved):

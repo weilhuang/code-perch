@@ -65,23 +65,41 @@ public final class CaptureDebugFrame extends AnAction {
                         status = values.isEmpty() ? "NO_ALLOWED_LOCALS" : "AVAILABLE";
                     } catch (AbsentInformationException missing) { status = "NO_VARIABLE_TABLE"; }
                     String exception = null;
+                    FrameSnapshot.ExceptionSite exceptionSite = null;
+                    String suspendPolicy = null;
                     var events = current.getEventSet();
                     if (events != null) {
+                        suspendPolicy = policyName(events.suspendPolicy());
                         for (var event : events) if (event instanceof ExceptionEvent ex && ex.thread().equals(frame.thread())) {
                             exception = ex.exception().referenceType().name();
+                            var eventLocation = ex.location();
+                            var type = eventLocation.declaringType();
+                            var eventLoader = type.classLoader();
+                            exceptionSite = new FrameSnapshot.ExceptionSite(type.name(), eventLocation.method().name(),
+                                    eventLocation.method().signature(), type.classObject().uniqueID(),
+                                    eventLoader == null ? 0 : eventLoader.uniqueID(), eventLocation.codeIndex(), eventLocation.lineNumber());
                             break;
                         }
                     }
                     var saved = new FrameSnapshot(UUID.randomUUID(), run, pause, System.currentTimeMillis(),
                             frame.thread().uniqueID(), proxy.getFrameIndex(), owner.name(), location.method().name(),
                             location.method().signature(), owner.classObject().uniqueID(), loader == null ? 0 : loader.uniqueID(),
-                            location.codeIndex(), source, location.lineNumber(), status, values, exception, definitions(owner));
+                            location.codeIndex(), source, location.lineNumber(), status, values, exception, definitions(owner), suspendPolicy, policyName(current.getSuspendPolicy()), exceptionSite);
                     session.saveFrame(saved);
                 } catch (com.intellij.debugger.engine.evaluation.EvaluateException | InvalidStackFrameException |
                          ObjectCollectedException | VMDisconnectedException stale) { info(project, "frame.stale"); }
             }
             @Override protected void commandCancelled() { info(project, "frame.stale"); }
         });
+    }
+
+    private static String policyName(int policy) {
+        return switch (policy) {
+            case com.sun.jdi.request.EventRequest.SUSPEND_ALL -> "ALL";
+            case com.sun.jdi.request.EventRequest.SUSPEND_EVENT_THREAD -> "EVENT_THREAD";
+            case com.sun.jdi.request.EventRequest.SUSPEND_NONE -> "NONE";
+            default -> null;
+        };
     }
 
     private static FrameSnapshot.Definitions definitions(ReferenceType owner) {

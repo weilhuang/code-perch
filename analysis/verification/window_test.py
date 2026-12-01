@@ -22,9 +22,9 @@ plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
-                    "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "runtime-review",
+                    "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left",
-                    "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot"}:
+                    "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
@@ -62,15 +62,16 @@ if scenario == "selection-performance":
 if scenario == "document":
     import document_test
     document_test.prepare(config)
-if scenario == "frame":
+if scenario in ("frame", "exception-all", "exception-thread"):
     import frame_test
-    frame_test.prepare(project, config)
+    frame_policy = {"exception-all":"ALL", "exception-thread":"THREAD"}.get(scenario)
+    frame_test.prepare(project, config, frame_policy)
 if scenario in ("provenance", "runtime-review", "runtime-site"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
-if scenario in ("recordings", "missing-batch"):
+if scenario in ("recordings", "missing-batch", "missing-counts"):
     import recording_test
-    recording_inputs = recording_test.prepare(run, config)
+    recording_inputs = recording_test.prepare(run, config, scenario != "missing-counts")
 if scenario == "local-run":
     import local_run_test
     local_run_test.prepare(project, config)
@@ -293,8 +294,8 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             document_test.reopen(project, run, xdo, screen, wait_for)
             record["document"]["reopenedReadOnly"] = True
-        if scenario == "frame":
-            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for)
+        if scenario in ("frame", "exception-all", "exception-thread"):
+            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy)
             stop_ide(process)
             process = launch(project, log)
             open_window("CodePerch")
@@ -371,6 +372,9 @@ with (run / "startup.txt").open("w") as log:
             record["verifiedAfterRestart"] = True
         if scenario == "missing-batch":
             record["coverage"] = recording_test.verify_missing_batch(recording_inputs, run, xdo, screen, wait_for)
+        if scenario == "missing-counts":
+            record["withoutCounts"] = recording_test.verify(recording_inputs, run, xdo, screen, wait_for, include_rows=False)
+            record["comparison"] = "OBSERVED_PATH"
         if scenario == "recordings":
             record["recordings"] = recording_test.verify(recording_inputs, run, xdo, screen, wait_for)
             stop_ide(process)

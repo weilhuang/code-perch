@@ -8,7 +8,16 @@ import java.util.UUID;
 /** 明确允许的本机调试字段；不接受对象、任意字符串值或表达式。 */
 public record FrameSnapshot(UUID id, UUID runId, UUID pauseId, long capturedAt, long threadId, int frameIndex,
         String owner, String method, String descriptor, long classObjectId, long loaderId, long codeIndex,
-        String sourceName, int line, String localsStatus, Map<String,Long> numbers, String exceptionType, Definitions definitions) {
+        String sourceName, int line, String localsStatus, Map<String,Long> numbers, String exceptionType, Definitions definitions,
+        String eventSuspendPolicy, String contextSuspendPolicy, ExceptionSite exceptionSite) {
+    /** JDI 报告的异常事件位置；与用户选中的调用方帧分别保存。 */
+    public record ExceptionSite(String owner, String method, String descriptor, long classObjectId, long loaderId,
+                                long codeIndex, int line) {
+        public ExceptionSite {
+            if (!symbol(owner) || !symbol(method) || !symbol(descriptor) || classObjectId <= 0 || loaderId < 0
+                    || codeIndex < -1 || line < -1) throw new IllegalArgumentException("INVALID_EXCEPTION_SITE");
+        }
+    }
     public record Definition(long classObjectId, long loaderId, boolean prepared) {
         public Definition {
             if (classObjectId <= 0 || loaderId < 0) throw new IllegalArgumentException("INVALID_CLASS_ID");
@@ -29,6 +38,9 @@ public record FrameSnapshot(UUID id, UUID runId, UUID pauseId, long capturedAt, 
                 codeIndex < -1 || line < -1 || (sourceName != null && (!symbol(sourceName) || sourceName.contains("/") || sourceName.contains("\\"))) ||
                 (exceptionType != null && !symbol(exceptionType)) || !Set.of("AVAILABLE", "NO_ALLOWED_LOCALS", "NO_VARIABLE_TABLE").contains(localsStatus))
             throw new IllegalArgumentException("INVALID_FRAME");
+        if (eventSuspendPolicy != null && !Set.of("ALL", "EVENT_THREAD", "NONE").contains(eventSuspendPolicy)
+                || contextSuspendPolicy != null && !Set.of("ALL", "EVENT_THREAD", "NONE").contains(contextSuspendPolicy)
+                || exceptionSite != null && exceptionType == null) throw new IllegalArgumentException("INVALID_EVENT");
         numbers = Map.copyOf(numbers);
         if (!ROW_COUNTS.containsAll(numbers.keySet()) || !("AVAILABLE".equals(localsStatus) == !numbers.isEmpty()))
             throw new IllegalArgumentException("INVALID_FRAME_LOCALS");

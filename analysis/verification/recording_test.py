@@ -9,10 +9,10 @@ from pathlib import Path
 from selection_test import click_text
 
 
-def prepare(run, config):
+def prepare(run, config, include_rows=True):
     cp = os.environ['CODEPERCH_TELEMETRY_CP']
     inputs = run / "order-recordings"
-    outcome = subprocess.check_output(["java", "-cp", cp, "demo.OrderTelemetry", str(inputs)], text=True, timeout=90)
+    outcome = subprocess.check_output(["java", "-cp", cp, "demo.OrderTelemetry", str(inputs), *([] if include_rows else ["--omit-row-counts"])], text=True, timeout=90)
     assert "attempt=C" in outcome and "otherAfterEnd=PENDING" in outcome
     (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\nintellij.debuggerMcp\n")
     return inputs
@@ -24,7 +24,7 @@ def copied(xdo, x, y):
     return r.stdout if r.returncode == 0 else ""
 
 
-def verify(inputs, run, xdo, screen, wait_for):
+def verify(inputs, run, xdo, screen, wait_for, include_rows=True):
     wait_for(lambda: click_text(run, xdo, "Recordings"), 40, "Recordings tab missing")
     stored = run / 'config/codeperch-analysis/projects'
     artifacts = {}
@@ -42,9 +42,13 @@ def verify(inputs, run, xdo, screen, wait_for):
             root = next(s for s in data['spans'] if s['parentSpanId'] is None)
             assert all(s == root or s['parentSpanId'] == root['spanId'] for s in data['spans'])
             rows = next(s['rows'] for s in data['spans'] if s['operation']=='markPaid')
-            assert rows == (0 if filename == 'B.json' else 1)
+            if include_rows:
+                assert rows == (0 if filename == 'B.json' else 1)
+            else:
+                assert rows is None and "app.order.rows_affected" not in (inputs / filename).read_text()
             display = copied(xdo, 1130, 322)
-            assert f'app.order.rows_affected = {rows}' in display
+            if include_rows: assert f'app.order.rows_affected = {rows}' in display
+            else: assert 'app.order.rows_affected =' not in display
             if filename == 'C.json': assert 'rollback' in display
             artifacts[filename] = {'sha256':digest,'spans':len(data['spans']),'rows':rows,'traceId':root['traceId']}
         else:
@@ -57,8 +61,16 @@ def verify(inputs, run, xdo, screen, wait_for):
     wait_for(lambda: 'choose the otlp' in screen().lower(), 30, 'Comparison selector missing')
     hashes = sorted(artifacts[n]['sha256'] for n in ('A.json','B.json','C.json'))
     xdo('key', '--delay', '100', 'Home', *(['Down'] * hashes.index(artifacts['A.json']['sha256'])), 'Return')
-    wait_for(lambda: 'reported update' in screen().lower() or 'pin observed difference' in screen().lower(),
-             45, 'Row-count comparison missing')
+    if include_rows:
+        wait_for(lambda: 'reported update' in screen().lower() or 'pin observed difference' in screen().lower(),
+                 45, 'Row-count comparison missing')
+    else:
+        def path_only():
+            text = copied(xdo, 1000, 396)
+            return (all(artifacts[n]['sha256'] in text for n in ('A.json', 'B.json')) and
+                    'First difference in observed operations' in text and 'Update count evidence is missing' in text and
+                    'recordReceipt' in text and 'reported update counts' not in text)
+        wait_for(path_only, 45, 'Missing-count comparison was not limited to the observed receipt path')
     assert artifacts['B.json']['traceId'] != artifacts['A.json']['traceId']
     return artifacts
 
