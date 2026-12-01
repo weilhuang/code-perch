@@ -35,8 +35,13 @@ public final class RecordingImports {
             }
             String hash = HexFormat.of().formatHex(digest.digest());
             String id = source + "-" + hash;
-            if (Files.exists(directory.resolve(id + ".json"))) return load(id);
-            var recording = new RuntimeRecording(1, id, source, hash,
+            int schema = source.equals("OTLP_JSON") ? 2 : 1;
+            if (Files.exists(directory.resolve(id + ".json"))) {
+                var saved = load(id);
+                if (saved.schema() == schema) return saved;
+                // 用户重新提供相同原件时，才有依据补读旧投影没有记录的覆盖信息。
+            }
+            var recording = new RuntimeRecording(schema, id, source, hash,
                     source.equals("OTLP_JSON") ? OtlpTraceReader.read(fixed) : List.of(),
                     source.equals("JFR") ? JfrSummary.read(fixed) : List.of());
             var projected = ReviewFile.JSON.writeValueAsBytes(recording);
@@ -64,7 +69,8 @@ public final class RecordingImports {
             byte[] data = input.readNBytes(MAX_PROJECTION + 1);
             if (data.length > MAX_PROJECTION) throw new IOException("RECORDING_PROJECTION_LIMIT");
             var value = ReviewFile.JSON.readValue(data, RuntimeRecording.class);
-            if (value.schema() != 1 || !id.equals(value.importId()) || !id.equals(value.source() + "-" + value.fileSha256()))
+            if ((value.schema() != 1 && !(value.schema() == 2 && "OTLP_JSON".equals(value.source())))
+                    || !id.equals(value.importId()) || !id.equals(value.source() + "-" + value.fileSha256()))
                 throw new IOException("INVALID_RECORDING");
             return value;
         }

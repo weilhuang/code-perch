@@ -82,7 +82,8 @@ final class OtlpTraceReader {
         need(p.currentToken() == END_OBJECT && trace != null && id != null && start != null && end != null
                 && !id.equals(parent) && new BigInteger(end).compareTo(new BigInteger(start)) >= 0);
         String label = fields.operation.equals("UNKNOWN") && fields.function != null ? fields.function : fields.operation;
-        return new Span(trace, id, parent, label, start, end, status, fields.rows, flags, droppedAttributes, droppedEvents, droppedLinks);
+        return new Span(trace, id, parent, label, start, end, status, fields.rows, flags, droppedAttributes, droppedEvents, droppedLinks,
+                "applyPayment".equals(label) && parent == null ? fields.descendants : null);
     }
 
     private static long unsigned32(JsonParser p) throws IOException {
@@ -110,7 +111,8 @@ final class OtlpTraceReader {
         String operation = "UNKNOWN";
         String function;
         Long rows;
-        private boolean operationSeen, rowsSeen;
+        Integer descendants;
+        private boolean operationSeen, rowsSeen, descendantsSeen;
         void read(JsonParser p) throws IOException {
             need(p.currentToken() == START_ARRAY);
             int count = 0;
@@ -139,6 +141,12 @@ final class OtlpTraceReader {
                 } else if ("code.function.name".equals(name) && string != null && string.length() <= 256
                         && string.matches("[a-zA-Z_$][a-zA-Z0-9_$.#]*")) {
                     function = string;
+                } else if ("app.order.descendant_spans".equals(name)) {
+                    need(!descendantsSeen);
+                    descendantsSeen = true;
+                    need(integer != null && integer.matches("[0-9]{1,5}"));
+                    descendants = Integer.valueOf(integer);
+                    need(descendants <= 20000);
                 } else if ("app.order.rows_affected".equals(name)) {
                     need(!rowsSeen); rowsSeen = true;
                     // 缺失或错误类型保留为未知；负数或过大值不解释为有效行数。

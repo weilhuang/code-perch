@@ -67,3 +67,36 @@ def reopen(run, xdo, screen, wait_for):
     wait_for(lambda: click_text(run, xdo, 'Recordings'), 30, 'Recordings tab missing after restart')
     wait_for(lambda: 'JVM identity unverified' in copied(xdo, 1130, 322), 30, 'Unbound recording history missing')
     assert len(list((run/'config/codeperch-analysis/projects').glob('*/imports/*.json'))) == 4
+
+
+def verify_missing_batch(inputs, run, xdo, screen, wait_for):
+    reports = verify(inputs, run, xdo, screen, wait_for)
+    xdo("key", "Escape")
+    payload = json.loads((inputs / "A.json").read_text())
+    batches = payload["resourceSpans"]
+    # 自建导出器每个批次一个 span；只删 markPaid 批，保留真实父 span 的声明。
+    missing = [batch for batch in batches if batch["scopeSpans"][0]["spans"][0]["name"] == "markPaid"]
+    assert len(missing) == 1
+    batches.remove(missing[0])
+    edited = inputs / "omitted.json"
+    edited.write_text(json.dumps(payload))
+    digest = hashlib.sha256(edited.read_bytes()).hexdigest()
+    wait_for(lambda: click_text(run, xdo, "Import OTLP JSON"), 35, "Import command missing")
+    wait_for(lambda: "file name" in screen().lower(), 30, "File chooser missing")
+    xdo("key", "ctrl+a")
+    xdo("type", str(edited))
+    xdo("key", "Return")
+    def displayed():
+        text = copied(xdo, 1130, 322)
+        return digest in text and "Root reported 3 descendants. This trace contains 2 other spans." in text
+    wait_for(displayed, 35, "Declared and observed counts missing")
+    wait_for(lambda: click_text(run, xdo, "Compare observed traces"), 30, "Compare missing")
+    wait_for(lambda: "choose the otlp" in screen().lower(), 30, "Recording selection missing")
+    hashes = sorted([reports[name]["sha256"] for name in ("A.json", "B.json", "C.json")] + [digest])
+    xdo("key", "--delay", "120", "Home", *(["Down"] * hashes.index(reports["A.json"]["sha256"])), "Return")
+    def incomplete():
+        detail = copied(xdo, 1090, 430)
+        return "First difference unknown." in detail and digest in detail and reports["A.json"]["sha256"] in detail
+    wait_for(incomplete, 40, "Missing batch did not yield unknown for both selected files")
+    return {"fullFileSha256":reports["A.json"]["sha256"], "partialFileSha256":digest,
+            "removedBatch":"markPaid", "reportedDescendants":3, "observedDescendants":2, "comparison":"INCOMPLETE_TRACE"}

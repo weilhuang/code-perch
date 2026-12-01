@@ -41,7 +41,9 @@ public final class TraceComparison {
             sub.sort(Comparator.comparing(s -> new BigInteger(s.startUnixNano())));
             stack.addAll(sub);
         }
-        return visited == spans.size() ? new Tree(roots.getFirst(), children) : null;
+        var root = roots.getFirst();
+        if (visited != spans.size() || (root.reportedDescendants() != null && root.reportedDescendants() != visited - 1)) return null;
+        return new Tree(root, children);
     }
 
     private Result visit(Span first, Span second, int depth) {

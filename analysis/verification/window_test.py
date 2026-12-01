@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "library-follow", "mcp", "host", "selection-performance", "document", "frame", "runtime-review",
-                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left", "binary", "binary-symbols"}:
+                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left", "binary", "binary-symbols", "missing-batch"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
@@ -67,7 +67,7 @@ if scenario == "frame":
 if scenario in ("provenance", "runtime-review"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
-if scenario == "recordings":
+if scenario in ("recordings", "missing-batch"):
     import recording_test
     recording_inputs = recording_test.prepare(run, config)
 if scenario == "local-run":
@@ -321,6 +321,8 @@ with (run / "startup.txt").open("w") as log:
             open_window("Recordings")
             provenance_test.reopen(run, xdo, wait_for, record["provenance"])
             record["verifiedAfterRestart"] = True
+        if scenario == "missing-batch":
+            record["coverage"] = recording_test.verify_missing_batch(recording_inputs, run, xdo, screen, wait_for)
         if scenario == "recordings":
             record["recordings"] = recording_test.verify(recording_inputs, run, xdo, screen, wait_for)
             stop_ide(process)

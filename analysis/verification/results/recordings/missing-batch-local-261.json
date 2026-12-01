@@ -1,0 +1,15 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "cab6bdcc921bb4cc1d4132f6c41e375a5fbe5657b9292f4e960d7911ec9e07ad",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "coverage": {
+    "fullFileSha256": "bf998e04518427bfc019a84efb367c78b5b2d159857c96410dcdecfc765f5a86",
+    "partialFileSha256": "86c08bbe21f9bfc75e2a50d92a7860b8a5cfb424dcbbe01f6515707f1f6e02e9",
+    "removedBatch": "markPaid",
+    "reportedDescendants": 3,
+    "observedDescendants": 2,
+    "comparison": "INCOMPLETE_TRACE"
+  }
+}

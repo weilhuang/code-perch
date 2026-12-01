@@ -25,6 +25,7 @@ public final class OrderTelemetry {
     private final Connection app, observer;
     private final boolean includeCounts;
     private int receipts;
+    private int startedSteps;
 
     private OrderTelemetry(Tracer tracer, Connection app, Connection observer, boolean counts) {
         this.tracer = tracer; this.app = app; this.observer = observer; this.includeCounts = counts;
@@ -32,6 +33,7 @@ public final class OrderTelemetry {
 
     private <T> T step(String operation, Work<T> work) throws SQLException {
         var span = tracer.spanBuilder(operation).startSpan();
+        int sequence = ++startedSteps;
         span.setAttribute("app.order.operation", operation);
         span.setAttribute("fixture.private", "PRIVATE_OTLP_SENTINEL");
         var event = new StepEvent();
@@ -45,6 +47,8 @@ public final class OrderTelemetry {
             span.setStatus(StatusCode.ERROR);
             throw failed;
         } finally {
+            // 同一夹具实例串行执行；只声明本次实际启动的子 span 数量。
+            if ("applyPayment".equals(operation)) span.setAttribute("app.order.descendant_spans", (long) (startedSteps - sequence));
             event.commit();
             span.end();
         }

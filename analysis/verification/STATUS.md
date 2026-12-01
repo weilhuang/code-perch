@@ -90,3 +90,5 @@ T17 实际宿主使用 LLM CLI 0.38、CodePerch 工具箱 0.1.0、MCP SDK 1.30.0
 0.1.18 的[发行包验收](results/recordings/ci-885b154.json)覆盖两版安装和重开后的原始 span。0.1.19 的[发行包验收](results/comparison/ci-0eb42b3.json)包括两版从磁盘安装、原生暂存区右侧、嵌套仓库提交左侧，以及最低版上 LLM CLI 0.38 与本机 Qwen3-4B 的领取、引用及离线重开。
 
 0.1.20 的[原生二进制导航](results/library/binary-local-261.json)在最低版使用两个模块。client1 实际打开自建库的 `shouldRecord(int)`，client2 打开无附加源码的本地 JDK 的 `Integer.compare(int,int)`。返回前从原生反编译编辑器的高亮行复制方法签名，然后用 Back 回到各自调用方。记录中的签名用于方法定位，原始源码行保持未知。复测场景为 `binary`；`binary-symbols` 仅核对候选。反编译测试在独立夹具沙箱显示 JetBrains 自身的许可确认。
+
+0.1.21 从实际 SDK 导出的 A 记录移除 markPaid 批次。自建夹具报告有 3 个后代 span，比较器只找到 2 个。原生窗口展示两份文件的 SHA-256，并将首个差异标为未知。缺少计数的外部文件无法据此辨认丢失的叶节点。复测入口为 `missing-batch`，见[最低版实测](results/recordings/missing-batch-local-261.json)。

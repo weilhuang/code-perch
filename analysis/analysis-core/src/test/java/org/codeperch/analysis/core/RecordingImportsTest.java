@@ -53,6 +53,35 @@ class RecordingImportsTest {
         assertEquals("recordReceipt", result.left()); assertNull(result.right());
         assertTrue(result.missingRows()); assertNull(result.leftRows()); assertNull(result.rightRows());
     }
+    @Test void aMissingExportBatchMakesTheFirstDifferenceUnknown() throws Exception {
+        var reports = dir.resolve("reports");
+        OrderTelemetry.generate(reports, true);
+        var full = reports.resolve("A.json");
+        var imports = new RecordingImports(dir, dir);
+        var original = imports.importFile(full);
+        Path projection = dir.resolve("codeperch-analysis/projects").resolve(SourceAnchor.digest(dir.toRealPath().toString()))
+                .resolve("imports").resolve(original.importId() + ".json");
+        var old = (com.fasterxml.jackson.databind.node.ObjectNode) ReviewFile.JSON.readTree(projection.toFile());
+        old.put("schema", 1);
+        old.get("spans").forEach(span -> ((com.fasterxml.jackson.databind.node.ObjectNode) span).remove("reportedDescendants"));
+        Files.write(projection, ReviewFile.JSON.writeValueAsBytes(old));
+        assertEquals(1, imports.load(original.importId()).schema());
+        assertEquals(original, imports.importFile(full));
+        assertEquals(1, imports.ids().size());
+        var json = ReviewFile.JSON.readTree(full.toFile());
+        var batches = (com.fasterxml.jackson.databind.node.ArrayNode) json.get("resourceSpans");
+        assertEquals("markPaid", batches.get(0).at("/scopeSpans/0/spans/0/name").textValue());
+        batches.remove(0);
+        var missing = imports.importFile(Files.write(dir.resolve("missing.json"), ReviewFile.JSON.writeValueAsBytes(json)));
+        var root = missing.spans().stream().filter(s -> s.parentSpanId() == null).findFirst().orElseThrow();
+        assertEquals(3, root.reportedDescendants());
+        assertEquals(2, missing.spans().size() - 1);
+        var diff = TraceComparison.compare(missing, root.traceId(), original, root.traceId());
+        assertEquals("INCOMPLETE_TRACE", diff.kind());
+        assertNull(diff.leftSpan());
+        assertThrows(IllegalArgumentException.class, () -> ObservedComparison.of(diff));
+    }
+
     @Test void incompleteAndOversizedInputsLeaveNoProjection() throws Exception {
         var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("p")));
         Path malformed = Files.writeString(dir.resolve("incomplete.json"), "{\"resourceSpans\":[");

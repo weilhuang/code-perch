@@ -122,6 +122,8 @@ final class RecordingPanel extends JPanel {
                         .append(" · ").append(msg((s.flags() & 1) == 1 ? "recordings.sampled" : "recordings.noSampleFlag"));
                 if (s.droppedAttributes() + s.droppedEvents() + s.droppedLinks() > 0) text.append("\n").append(msg("recordings.dropped",
                         Long.toString(s.droppedAttributes()), Long.toString(s.droppedEvents()), Long.toString(s.droppedLinks())));
+                if (s.reportedDescendants() != null) text.append("\n").append(msg("recordings.coverage",
+                        String.valueOf(s.reportedDescendants()), Integer.toString(spans.size() - 1)));
                 if (s.rows() != null) text.append("\napp.order.rows_affected = ").append(s.rows());
                 text.append("\n");
             }
@@ -162,8 +164,8 @@ final class RecordingPanel extends JPanel {
                 String detail = msg("recordings." + result.kind()) + "\nA · " + Objects.toString(result.left(), "—")
                         + " · " + Objects.toString(result.leftRows(), "—") + "\nB · " + Objects.toString(result.right(), "—")
                         + " · " + Objects.toString(result.rightRows(), "—") + (result.missingRows() ? "\n" + msg("recordings.missingRows") : "");
-                var output = new JTextArea(detail + "\n\nA · " + left + "\n" + identity(firstOrigins)
-                        + "\n\nB · " + selection + "\n" + identity(loaded.origins()), 15, 60);
+                var output = new JTextArea(detail + "\n\nA · " + left + "\nSHA-256 " + first.fileSha256() + "\n" + identity(firstOrigins)
+                        + "\n\nB · " + selection + "\nSHA-256 " + other.fileSha256() + "\n" + identity(loaded.origins()), 15, 60);
                 output.setEditable(false); output.setLineWrap(true); output.setWrapStyleWord(true);
                 var target = session.target();
                 boolean observed = Set.of("OBSERVED_ROW_COUNT", "OBSERVED_PATH").contains(result.kind());
