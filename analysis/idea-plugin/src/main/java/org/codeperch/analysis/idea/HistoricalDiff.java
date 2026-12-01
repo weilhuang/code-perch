@@ -37,7 +37,9 @@ final class HistoricalDiff {
 
     private static String title(DiffOrigin.Version version) {
         if (version == null) return AnalysisWindow.msg("diff.absent");
-        return version.path() + " · " + (version.commit() == null ? "SHA-256 " + version.sha256() : version.commit());
+        String scope = version.basis() == null ? "" : AnalysisWindow.msg("diff." + version.basis()) + " · ";
+        if (version.vcsRoot() != null) scope += AnalysisWindow.msg("diff.root", version.vcsRoot()) + " · ";
+        return scope + version.path() + " · " + (version.commit() == null ? "SHA-256 " + version.sha256() : version.commit());
     }
 
     private static DiffContent content(Project project, DiffOrigin.Version version, String body) {

@@ -3,22 +3,26 @@ import json
 import subprocess
 import time
 
-def prepare(project):
+def prepare(project, nested=False, staged=False):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     current = source.read_text()
     source.write_text(current.replace("== 1", ">= 0"))
+    repository = project / "src" if nested else project
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(project), *args], text=True).strip()
+        return subprocess.check_output(["git", "-C", str(repository), *args], text=True).strip()
     git("init", "-q", "-b", "main")
-    git("add", "src")
+    git("add", str(source))
     git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Before review")
     baseline = git("rev-parse", "HEAD")
     source.write_text(current)
+    if staged:
+        git("add", str(source))
+        source.write_text(current.replace("== 1", "> 42"))
     (project / ".idea").mkdir(exist_ok=True)
-    (project / ".idea/vcs.xml").write_text('<project version="4"><component name="VcsDirectoryMappings"><mapping directory="$PROJECT_DIR$" vcs="Git"/></component></project>')
+    (project / ".idea/vcs.xml").write_text('<project version="4"><component name="VcsDirectoryMappings"><mapping directory="$PROJECT_DIR$" vcs="Git"/></component></project>'.replace("$PROJECT_DIR$", "$PROJECT_DIR$/src" if nested else "$PROJECT_DIR$"))
     return baseline
 
-def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line="return affectedRows == 1;"):
+def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_line="return affectedRows == 1;", side="RIGHT", nested=False, staged=False):
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 30, "Java editor missing")
@@ -26,6 +30,12 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_lin
     from selection_test import click_text, committed_review
     xdo("key", "alt+0")
     def changed_file():
+        if staged:
+            if "staged" not in screen().lower(): return False
+            # “Staged”展开后，已暂存文件为该分组首行。
+            if not click_text(run, xdo, "Staged", max_x=360, whole_line=False): return False
+            xdo("key", "Right", "Down")
+            return True
         if click_text(run, xdo, "ReceiptPolicy.java", max_x=500):
             return True
         # 两模块夹具的变更表只有一个已跟踪文件，另有独立的未跟踪组。
@@ -39,16 +49,17 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_lin
     # 固定尺寸的 Xvfb 中，右侧源码的行文本由实际 Diff 呈现。
     time.sleep(2)
     subprocess.run(["import", "-window", "root", str(run / "diff.png")], check=True)
-    xdo("mousemove", "862", "234", "click", "1")
+    x = "862" if side == "RIGHT" else "606"
+    xdo("mousemove", x, "234", "click", "1")
     xdo("key", "Home", "shift+End")
     time.sleep(0.6)
-    xdo("mousemove", "862", "234", "click", "3")
+    xdo("mousemove", x, "234", "click", "3")
     def open_diff_action():
         if click_text(run, xdo, "Analyze Diff with CodePerch"):
             return True
         visible = screen().lower()
         if "difference" in visible and "clipboard" not in visible and "context actions" not in visible:
-            xdo("mousemove", "862", "234", "click", "3")
+            xdo("mousemove", x, "234", "click", "3")
         return False
     wait_for(open_diff_action, 40, "Diff context menu action missing")
     wait_for(lambda: "understand" in screen().lower(), 25, "Diff question missing")
@@ -65,11 +76,17 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, baseline, expected_lin
     versions = ptr.parents[2] / "versions"
     assert ">= 0" in (versions / a["diff"]["left"]["sha256"]).read_text()
     assert "== 1" in (versions / a["diff"]["right"]["sha256"]).read_text()
-    assert a["diff"]["side"] == "RIGHT" and a["fromLine"] == 5
-    subprocess.run(["git", "-C", str(project), "switch", "-qc", "moved"], check=True)
-    source.write_text(source.read_text().replace("== 1", "> 99"))
-    subprocess.run(["git", "-C", str(project), "add", "src"], check=True)
-    subprocess.run(["git", "-C", str(project), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+    assert a["diff"]["side"] == side and a["fromLine"] == 5
+    if nested or staged:
+        assert review["schemaVersion"] == 4
+        assert a["diff"]["left"]["basis"] == "COMMIT"
+        assert a["diff"]["right"]["basis"] == ("INDEX" if staged else "WORKTREE_DOCUMENT")
+        assert {a["diff"][key]["vcsRoot"] for key in ("left", "right")} == {"src" if nested else "."}
+    repository = project / "src" if nested else project
+    subprocess.run(["git", "-C", str(repository), "switch", "-qc", "moved"], check=True)
+    source.write_text(source.read_text().replace("== 1", "> 99").replace("> 42", "> 99"))
+    subprocess.run(["git", "-C", str(repository), "add", str(source)], check=True)
+    subprocess.run(["git", "-C", str(repository), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                     "commit", "-qm", "Move the current branch"], check=True)
     wait_for(lambda: click_text(run, xdo, "Return to original lines"), 30, "Historical Diff control missing")
     wait_for(lambda: "Saved comparison" in screen(), 30, "Saved native Diff missing")

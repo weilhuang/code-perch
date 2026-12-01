@@ -50,6 +50,7 @@ class ReviewTools : McpToolset {
                 add(1)
                 add(2)
                 add(3)
+                add(4)
             }
             val supported = GrantSelection.supportsSelectionSharing()
             putJsonArray("operations") {

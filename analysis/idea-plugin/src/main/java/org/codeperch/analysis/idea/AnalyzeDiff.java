@@ -15,13 +15,20 @@ import org.codeperch.analysis.core.*;
 import org.jetbrains.annotations.NotNull;
 
 public final class AnalyzeDiff extends DumbAwareAction {
-    private record Input(Path path, String commit, CharSequence text) {
+    private record Input(Path path, String commit, CharSequence text, String basis, Path vcsRoot) {
         DiffOrigin.Version save(Path root, ReviewStore store) throws IOException {
             String relative = DiffOrigin.relativePath(root, path);
             String body = text.toString();
             String digest = SourceAnchor.digest(body);
             store.keepVersion(digest, body);
-            return new DiffOrigin.Version(relative, digest, commit);
+            String alias = null;
+            if (vcsRoot != null) {
+                var actualRoot = vcsRoot.toRealPath();
+                var projectRoot = root.toRealPath();
+                if (actualRoot.equals(projectRoot)) alias = ".";
+                else if (actualRoot.startsWith(projectRoot)) alias = DiffOrigin.relativePath(root, actualRoot);
+            }
+            return new DiffOrigin.Version(relative, digest, commit, basis, alias);
         }
     }
 
@@ -68,8 +75,8 @@ public final class AnalyzeDiff extends DumbAwareAction {
         }
         Input left, right;
         try {
-            left = capture(sides.get(0));
-            right = capture(sides.get(1));
+            left = capture(project, sides.get(0));
+            right = capture(project, sides.get(1));
         } catch (IOException error) {
             Messages.showInfoMessage(project, AnalysisWindow.msg("error", error.getMessage()), "CodePerch");
             return;
@@ -96,23 +103,35 @@ public final class AnalyzeDiff extends DumbAwareAction {
         });
     }
 
-    private static Input capture(DiffContent content) throws IOException {
+    private static Input capture(com.intellij.openapi.project.Project project, DiffContent content) throws IOException {
         if (content instanceof EmptyContent) return null;
         if (!(content instanceof DocumentContent text)) throw new IOException("UNSUPPORTED_CONTENT");
         var doc = text.getDocument();
         if (doc.getTextLength() > SourceAnchor.MAX_BYTES) throw new IOException("LIMIT_EXCEEDED");
-        var info = content.getUserData(DiffVcsDataKeys.REVISION_INFO);
         Path path;
         String commit = null;
-        if (info != null && !info.first.isNonLocal()) {
+        var documents = com.intellij.openapi.fileEditor.FileDocumentManager.getInstance();
+        var physical = documents.getFile(doc);
+        boolean staged = physical != null && "gitIndexFs".equals(physical.getFileSystem().getProtocol())
+                && physical instanceof com.intellij.openapi.vfs.VirtualFilePathWrapper;
+        String basis = staged ? "INDEX" : "DIFF_DOCUMENT";
+        var info = content.getUserData(DiffVcsDataKeys.REVISION_INFO);
+        if (staged) {
+            var wrapper = (com.intellij.openapi.vfs.VirtualFilePathWrapper) physical;
+            path = Path.of(wrapper.getPresentablePath());
+        } else if (info != null && !info.first.isNonLocal()) {
             path = info.first.getIOFile().toPath();
             String revision = info.second.asString();
-            if (revision.matches("[0-9a-f]{40}|[0-9a-f]{64}")) commit = revision;
+            if (revision.matches("[0-9a-f]{40}|[0-9a-f]{64}")) { commit = revision; basis = "COMMIT"; }
         } else {
             var file = content instanceof FileContent f ? f.getFile() : text.getHighlightFile();
             if (file == null || !file.isInLocalFileSystem()) throw new IOException("UNBOUND_SOURCE");
             path = file.toNioPath();
         }
-        return new Input(path, commit, doc.getImmutableCharSequence());
+        if (commit == null && !staged && physical != null && physical.isInLocalFileSystem()
+                && physical.toNioPath().equals(path)) basis = documents.isDocumentUnsaved(doc) ? "UNSAVED_DOCUMENT" : "WORKTREE_DOCUMENT";
+        var vcs = com.intellij.openapi.vcs.ProjectLevelVcsManager.getInstance(project);
+        var root = vcs.getVcsRootFor(com.intellij.vcsUtil.VcsUtil.getFilePath(path.toFile(), false));
+        return new Input(path, commit, doc.getImmutableCharSequence(), basis, root == null ? null : root.toNioPath());
     }
 }

@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 if scenario not in {"window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "library-follow", "mcp", "host", "selection-performance", "document", "frame", "runtime-review",
-                    "provenance", "recordings", "local-run", "java", "diff"}:
+                    "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-left"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
 if scenario != "disk":
     with zipfile.ZipFile(archive) as package:
@@ -82,9 +82,13 @@ if scenario == "java":
 if scenario == "library-follow":
     import library_follow_test
     baseline = library_follow_test.prepare(project, config)
-if scenario == "diff":
+if scenario in ("diff", "diff-left", "diff-index"):
     import diff_test
-    baseline = diff_test.prepare(project)
+    baseline = diff_test.prepare(project, nested=scenario == "diff-left", staged=scenario == "diff-index")
+    if scenario == "diff-index":
+        options = config / "options"
+        options.mkdir(exist_ok=True)
+        (options / "git.xml").write_text('<application><component name="Git.Application.Settings"><option name="STAGING_AREA_ENABLED" value="true"/></component></application>')
 properties = run / "idea.properties"
 properties.write_text("\n".join([
     f"idea.config.path={config}", f"idea.system.path={run / 'system'}",
@@ -346,8 +350,11 @@ with (run / "startup.txt").open("w") as log:
             record["linked"]["changedJar"] = "SOURCE_DRIFT"
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
-        if scenario == "diff":
-            record["nativeDiff"] = diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline)
+        if scenario in ("diff", "diff-left", "diff-index"):
+            left = scenario == "diff-left"
+            record["nativeDiff"] = diff_test.verify(sdk, project, run, env, xdo, screen, wait_for, baseline,
+                    expected_line="return affectedRows >= 0;" if left else "return affectedRows == 1;",
+                    side="LEFT" if left else "RIGHT", nested=left, staged=scenario == "diff-index")
         if scenario in ("review", "branch", "no-mcp"):
             from selection_test import verify_selection, verify_navigation, verify_import, verify_branch
             verify_selection(sdk, project, run, env, xdo, screen, wait_for)

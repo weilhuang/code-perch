@@ -52,6 +52,7 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
         var fact = new Evidence("e1", "SOURCE", anchor.type(), "a1", "selected lines", "COMPLETE",
                 Instant.now().toString(), "Versioned source selection");
         int schema = "DOCUMENT_SNAPSHOT".equals(anchor.type()) ? 2 : 1;
+        if (anchor.diff() != null && anchor.diff().selected().basis() != null) schema = 4;
         return new Review("codeperch.analysis", schema, id, 1, "q1",
                 List.of(new Question("q1", question, "a1", null)), List.of(anchor), List.of(fact), List.of());
     }
@@ -107,7 +108,7 @@ public record Review(String kind, int schemaVersion, String analysisId, int revi
         facts.add(fact);
         var pinned = new java.util.ArrayList<>(findings);
         pinned.add(new Finding("f-" + UUID.randomUUID(), question, "OBSERVED", text, List.of(evidenceId), null, null, null));
-        return new Review(kind, 3, analysisId, Math.incrementExact(revision), rootQuestionId,
+        return new Review(kind, Math.max(3, schemaVersion), analysisId, Math.incrementExact(revision), rootQuestionId,
                 questions, anchors, List.copyOf(facts), List.copyOf(pinned));
     }
 

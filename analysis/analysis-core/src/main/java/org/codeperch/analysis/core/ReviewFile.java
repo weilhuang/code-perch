@@ -17,6 +17,7 @@ import java.util.Set;
 
 /** 导入前先核对预算、协议和引用，再交给本机存储。 */
 public final class ReviewFile {
+    private static final Set<Integer> SCHEMAS = Set.of(1, 2, 3, 4);
     public static final int MAX_SIZE = 1024 * 1024;
     static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
                     .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -31,7 +32,7 @@ public final class ReviewFile {
             byte[] data = input.readNBytes(MAX_SIZE + 1);
             if (data.length > MAX_SIZE) throw new IOException("LIMIT_EXCEEDED");
             var node = JSON.readTree(data);
-            if (node == null || !node.path("schemaVersion").isInt() || !Set.of(1, 2, 3).contains(node.path("schemaVersion").intValue())
+            if (node == null || !node.path("schemaVersion").isInt() || !SCHEMAS.contains(node.path("schemaVersion").intValue())
                     || !"codeperch.analysis".equals(node.path("kind").textValue())) throw new IOException("UNSUPPORTED_SCHEMA");
             try {
                 var review = JSON.treeToValue(node, Review.class);
@@ -51,7 +52,7 @@ public final class ReviewFile {
     }
 
     public static void validate(Review r) {
-        require("codeperch.analysis".equals(r.kind()) && Set.of(1, 2, 3).contains(r.schemaVersion())
+        require("codeperch.analysis".equals(r.kind()) && SCHEMAS.contains(r.schemaVersion())
                 && r.revision() >= 1 && id(r.analysisId()) && !r.questions().isEmpty() && r.questions().size() <= 200
                 && !r.anchors().isEmpty() && r.anchors().size() <= 200
                 && r.evidence().size() <= 400 && r.findings().size() <= 200);
@@ -63,6 +64,9 @@ public final class ReviewFile {
             if ("NATIVE_DIFF".equals(a.type())) {
                 require(a.library() == null && a.diff() != null && a.path().equals(a.diff().selected().path())
                         && a.sha256().equals(a.diff().selected().sha256()) && "DOCUMENT_UTF8".equals(a.contentBasis()));
+                for (var side : new DiffOrigin.Version[]{a.diff().left(), a.diff().right()}) {
+                    if (side != null && (side.basis() != null || side.vcsRoot() != null)) require(r.schemaVersion() >= 4 && side.basis() != null);
+                }
             } else if ("LIBRARY".equals(a.type())) {
                 require(r.schemaVersion() >= 2 && a.diff() == null && a.library() != null && "DOCUMENT_UTF8".equals(a.contentBasis()));
             } else if ("DOCUMENT_SNAPSHOT".equals(a.type())) {
@@ -77,12 +81,12 @@ public final class ReviewFile {
             require(id(e.id()) && a != null && facts.put(e.id(), e) == null && text(e.summary()) && text(e.scope()));
             if ("SOURCE".equals(e.kind())) {
                 require(covered.add(a.id()) && a.type().equals(e.origin()) && "COMPLETE".equals(e.completeness()) && e.comparison() == null);
-            } else require(r.schemaVersion() == 3 && "RUNTIME".equals(e.kind()) && "OTLP_JSON".equals(e.origin())
+            } else require(r.schemaVersion() >= 3 && "RUNTIME".equals(e.kind()) && "OTLP_JSON".equals(e.origin())
                     && "PARTIAL".equals(e.completeness()) && "selected traces".equals(e.scope()) && e.comparison() != null);
             Instant.parse(e.observedAt());
         }
         require(covered.size() == sources.size());
-        require(r.schemaVersion() < 3 || r.evidence().size() > sources.size());
+        require(r.schemaVersion() != 3 || r.evidence().size() > sources.size());
         var questions = new java.util.HashMap<String, Review.Question>();
         for (var q : r.questions()) {
             require(id(q.id()) && text(q.text()) && sources.containsKey(q.anchorId()) && questions.put(q.id(), q) == null);
