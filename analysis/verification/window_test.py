@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -91,6 +91,9 @@ if scenario in frame_scenarios:
     frame_policy = frame_policies.get(scenario)
     debug_info = partial_frame_info.get(scenario, "source,lines")
     frame_test.prepare(project, config, frame_policy, scenario == "frame-overload", scenario == "frame-loaders", debug_info)
+if scenario == "async-links":
+    import async_links_test
+    async_facts = async_links_test.prepare(run, config)
 if scenario == "method-recording":
     import method_recording_test
     method_facts = method_recording_test.prepare(run, config)
@@ -282,6 +285,8 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "async-links":
+            record["asyncLinks"] = async_links_test.verify(run, xdo, screen, wait_for, async_facts)
         if scenario == "method-recording":
             record["methodRecordings"] = method_recording_test.verify(run, xdo, screen, wait_for, method_facts)
             stop_ide(process)

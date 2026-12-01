@@ -19,11 +19,25 @@ final class RecordingPanel extends JPanel {
     private final JComboBox<String> files = new JComboBox<>(), traces = new JComboBox<>();
     private final JTextArea body = new JTextArea();
     private final JButton compare = new JButton(msg("recordings.compare"));
+    private final JButton follow = new JButton(msg("recordings.openLink"));
+    private final JPanel controls = new JPanel(new GridLayout(0, 1, 2, 2));
+    private List<LinkChoice> choices = List.of();
+    private RuntimeRecording.SpanLink focused;
     private RuntimeRecording current;
     private long generation;
     private List<RecordingSource> origins = List.of();
+    private Map<RuntimeRecording.SpanLink, String> linkedOperations = Map.of();
 
-    private record Loaded(RuntimeRecording recording, List<RecordingSource> origins) {}
+    private record Loaded(
+            RuntimeRecording recording,
+            List<RecordingSource> origins,
+            Map<RuntimeRecording.SpanLink, String> linkedOperations) {}
+
+    private record LinkChoice(RuntimeRecording.SpanLink link, String operation) {
+        public String toString() {
+            return operation + " · " + link.traceId() + " / " + link.spanId();
+        }
+    }
 
     RecordingPanel(Project project) {
         super(new BorderLayout(4, 4));
@@ -41,7 +55,6 @@ final class RecordingPanel extends JPanel {
         body.setLineWrap(true);
         body.setWrapStyleWord(true);
         add(new JBScrollPane(body), BorderLayout.CENTER);
-        var controls = new JPanel(new GridLayout(0, 1, 2, 2));
         var select = new JButton(msg("recordings.import"));
         select.addActionListener(
                 e -> {
@@ -55,6 +68,7 @@ final class RecordingPanel extends JPanel {
                             () -> store().importFile(input), saved -> reload(saved.importId()));
                 });
         compare.addActionListener(e -> compare());
+        follow.addActionListener(e -> openLink());
         controls.add(select);
         controls.add(compare);
         add(controls, BorderLayout.SOUTH);
@@ -66,9 +80,20 @@ final class RecordingPanel extends JPanel {
     }
 
     private Loaded loadRecording(String id) throws java.io.IOException {
+        var recording = store().load(id);
+        var targets = new HashSet<RuntimeRecording.SpanLink>();
+        for (var span : recording.spans()) targets.addAll(span.links());
+        var found = new HashMap<RuntimeRecording.SpanLink, String>();
+        if (!targets.isEmpty()) {
+            for (var span : recording.spans()) {
+                var identity = new RuntimeRecording.SpanLink(span.traceId(), span.spanId());
+                if (targets.contains(identity)) found.put(identity, span.operation());
+            }
+        }
         return new Loaded(
-                store().load(id),
-                new RunLedger(Path.of(PathManager.getConfigPath()), session.root()).sources(id));
+                recording,
+                new RunLedger(Path.of(PathManager.getConfigPath()), session.root()).sources(id),
+                Map.copyOf(found));
     }
 
     private static String identity(List<RecordingSource> origins) {
@@ -109,6 +134,8 @@ final class RecordingPanel extends JPanel {
         long token = ++generation;
         current = null;
         origins = List.of();
+        focused = null;
+        linkedOperations = Map.of();
         traces.setModel(new DefaultComboBoxModel<>());
         showSelected();
         String id = (String) files.getSelectedItem();
@@ -120,6 +147,7 @@ final class RecordingPanel extends JPanel {
                     var recording = loaded.recording();
                     current = recording;
                     origins = loaded.origins();
+                    linkedOperations = loaded.linkedOperations();
                     traces.setModel(new DefaultComboBoxModel<>(traces(recording)));
                     showSelected();
                 });
@@ -128,9 +156,13 @@ final class RecordingPanel extends JPanel {
     private void showSelected() {
         var r = current;
         String trace = (String) traces.getSelectedItem();
+        if (focused != null && !focused.traceId().equals(trace)) focused = null;
+        var available = new LinkedHashSet<LinkChoice>();
+        int start = -1, end = -1;
         traces.setVisible(r != null && !r.spans().isEmpty());
         compare.setEnabled(trace != null);
         if (r == null) {
+            linkChoices(List.of());
             body.setText(msg("recordings.empty"));
             return;
         }
@@ -165,8 +197,17 @@ final class RecordingPanel extends JPanel {
                             .sorted(Comparator.comparing(s -> new BigInteger(s.startUnixNano())))
                             .toList();
             text.append(msg("recordings.trace", Integer.toString(spans.size()))).append("\n");
-            for (var s : spans.stream().limit(200).toList()) {
+            var displayed = new ArrayList<>(spans.subList(0, Math.min(200, spans.size())));
+            if (focused != null && spans.size() > 200)
+                spans.subList(200, spans.size()).stream()
+                        .filter(s -> focused.spanId().equals(s.spanId()))
+                        .findFirst()
+                        .ifPresent(displayed::add);
+            for (var s : displayed) {
+                boolean selected = focused != null && focused.spanId().equals(s.spanId());
+                if (selected) start = text.length();
                 text.append(s.operation()).append(" · ").append(s.spanId());
+                if (selected) end = text.length();
                 if (s.parentSpanId() != null) text.append(" ← ").append(s.parentSpanId());
                 text.append("\n")
                         .append(s.startUnixNano())
@@ -199,11 +240,60 @@ final class RecordingPanel extends JPanel {
                                             String.valueOf(s.reportedDescendants()),
                                             Integer.toString(spans.size() - 1)));
                 if (s.rows() != null) text.append("\napp.order.rows_affected = ").append(s.rows());
+                for (var link : s.links()) {
+                    String target = linkedOperations.get(link);
+                    if (target != null) available.add(new LinkChoice(link, target));
+                    text.append("\n")
+                            .append(
+                                    msg(
+                                            "recordings.spanLink",
+                                            link.traceId(),
+                                            link.spanId(),
+                                            target == null
+                                                    ? msg("recordings.missingLink")
+                                                    : msg("recordings.observedLink", target)));
+                }
+                if (s.moreLinks()) text.append("\n").append(msg("recordings.linkLimit"));
+                if (s.parentSpanId() == null && s.links().isEmpty())
+                    text.append("\n").append(msg("recordings.noRecordedLink"));
                 text.append("\n");
             }
         } else text.append(msg("recordings.noSpans"));
+        linkChoices(List.copyOf(available));
         body.setText(text.toString());
-        body.setCaretPosition(0);
+        if (start >= 0) body.select(start, end);
+        else body.setCaretPosition(0);
+    }
+
+    private void linkChoices(List<LinkChoice> available) {
+        choices = available;
+        boolean needsButton = !choices.isEmpty();
+        if (needsButton == (follow.getParent() == controls)) return;
+        if (needsButton) controls.add(follow);
+        else controls.remove(follow);
+        controls.revalidate();
+        controls.repaint();
+    }
+
+    private void openLink() {
+        if (choices.isEmpty()) return;
+        var choice =
+                choices.size() == 1
+                        ? choices.getFirst()
+                        : (LinkChoice)
+                                JOptionPane.showInputDialog(
+                                        this,
+                                        msg("recordings.pickLink"),
+                                        msg("recordings.openLink"),
+                                        JOptionPane.PLAIN_MESSAGE,
+                                        null,
+                                        choices.toArray(),
+                                        choices.getFirst());
+        if (choice == null) return;
+        focused = choice.link();
+        traces.setSelectedItem(focused.traceId());
+        showSelected();
+        body.requestFocusInWindow();
     }
 
     private static void appendReceiptMethods(

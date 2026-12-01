@@ -1,0 +1,22 @@
+{
+  "ide": "IU-261.25134.95",
+  "system": "Debian GNU/Linux 13 x86_64, Xvfb",
+  "pluginZipSha256": "527cf65f4bd6c5377d684dbd913ef064d433afb28598c8f3e491617a4c662774",
+  "source": "CodePerch training",
+  "driver": "org.sqlite.JDBC 3.54.1.0",
+  "driverSetup": "Data Sources and Drivers > Drivers > SQLite > Custom JARs",
+  "databaseAccess": "Self-created SQLite fixture with mode=ro",
+  "nativePath": [
+    "Database",
+    "CodePerch training",
+    "main",
+    "tables",
+    "orders"
+  ],
+  "action": "Double-clicked orders in the native Database tree",
+  "screenTitle": "Ultimate Subscription Feature",
+  "screenAction": "Purchase Subscription",
+  "rowSelectionVerified": false,
+  "scope": "数据源和表结构已打开。当前云端沙箱无数据编辑器授权，CP-15 原生数据行入口待验。",
+  "screenshotSha256": "953831b3c78808cf8c5496017fc3d91c45b6606150f156f809b4332444368bce"
+}

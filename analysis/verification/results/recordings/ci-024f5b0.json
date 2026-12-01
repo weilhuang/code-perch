@@ -1,0 +1,213 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "024f5b0cd03bec943972e48095c33844118cbd59",
+  "tree": "2dda0fd8b6a37123cb88c5d48e53dd4295da8c0d",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46738858885",
+  "conclusion": "success",
+  "artifactId": 15536079242,
+  "zipSha256": "c40e81cd0a080fc0f1bbf1a9d855b4e6a4dee701d3f023afe70d7d962043e3d1",
+  "bytes": 14594087,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "c40e81cd0a080fc0f1bbf1a9d855b4e6a4dee701d3f023afe70d7d962043e3d1",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.36.zip",
+        "bytes": 14594087,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "c40e81cd0a080fc0f1bbf1a9d855b4e6a4dee701d3f023afe70d7d962043e3d1",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.36.zip",
+        "bytes": 14594087,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "c40e81cd0a080fc0f1bbf1a9d855b4e6a4dee701d3f023afe70d7d962043e3d1",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "pooledTransactions": {
+      "fileSha256": "12e45dd1828231f9110356b3fa1a43b542f064223715a0f01dbda9fd18944d36",
+      "observedEvents": 18,
+      "projection": {
+        "items": [
+          {
+            "id": "a4f1f5e3-de15-44c1-ac84-3f8050c8a3aa",
+            "scopeId": "4af96236-c8ee-4222-a758-6ddc4dc89318",
+            "completion": "ROLLED_BACK",
+            "steps": [
+              {
+                "phase": "ACTIVE_BORROW",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.900023358Z"
+              },
+              {
+                "phase": "MAPPER_UPDATE",
+                "rows": 1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.900708423Z"
+              },
+              {
+                "phase": "APPLICATION_READ",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:37:04.906722172Z"
+              },
+              {
+                "phase": "INDEPENDENT_BEFORE",
+                "rows": -1,
+                "state": "PENDING",
+                "at": "2026-12-01T20:37:04.908002511Z"
+              },
+              {
+                "phase": "ROLLED_BACK",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.911624312Z"
+              },
+              {
+                "phase": "INDEPENDENT_AFTER",
+                "rows": -1,
+                "state": "PENDING",
+                "at": "2026-12-01T20:37:04.914744609Z"
+              }
+            ],
+            "borrow": {
+              "connectionId": "03334934-3d95-4b3f-a4d4-fe7aeec5509e",
+              "leaseId": "29eecbdb-b07b-403e-8fd2-0de94df0a036"
+            }
+          },
+          {
+            "id": "22c9ce4d-a4bd-4c5e-92ff-2bf11e5cdeda",
+            "scopeId": "b5a9a104-6982-4a29-a71d-92d33c550890",
+            "completion": "COMMITTED",
+            "steps": [
+              {
+                "phase": "ACTIVE_BORROW",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.779131096Z"
+              },
+              {
+                "phase": "MAPPER_UPDATE",
+                "rows": 0,
+                "state": "",
+                "at": "2026-12-01T20:37:04.880621801Z"
+              },
+              {
+                "phase": "APPLICATION_READ",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:37:04.888268150Z"
+              },
+              {
+                "phase": "INDEPENDENT_BEFORE",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:37:04.891869571Z"
+              },
+              {
+                "phase": "COMMITTED",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.892335542Z"
+              },
+              {
+                "phase": "INDEPENDENT_AFTER",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:37:04.895162444Z"
+              }
+            ],
+            "borrow": {
+              "connectionId": "a99bc83c-67c5-4408-a598-ad3471d3f716",
+              "leaseId": "ea0df138-b87d-43a8-ac54-dfbbb02df584"
+            }
+          },
+          {
+            "id": "6a800ce4-6ca0-40ea-b1d7-993b96e1449b",
+            "scopeId": "b5a9a104-6982-4a29-a71d-92d33c550890",
+            "completion": "COMMITTED",
+            "steps": [
+              {
+                "phase": "ACTIVE_BORROW",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.778761108Z"
+              },
+              {
+                "phase": "MAPPER_UPDATE",
+                "rows": 1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.820087904Z"
+              },
+              {
+                "phase": "APPLICATION_READ",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:37:04.841791018Z"
+              },
+              {
+                "phase": "INDEPENDENT_BEFORE",
+                "rows": -1,
+                "state": "PENDING",
+                "at": "2026-12-01T20:37:04.842969015Z"
+              },
+              {
+                "phase": "COMMITTED",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:37:04.864580303Z"
+              },
+              {
+                "phase": "INDEPENDENT_AFTER",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:37:04.866300654Z"
+              }
+            ],
+            "borrow": {
+              "connectionId": "03334934-3d95-4b3f-a4d4-fe7aeec5509e",
+              "leaseId": "4f30911b-bcf4-484a-9f30-e6d345648343"
+            }
+          }
+        ],
+        "ignoredEvents": 0,
+        "moreTransactions": false
+      },
+      "schema": 4,
+      "heldReadBeforeWrites": "PENDING",
+      "sameReadSnapshotAfterCommit": "PENDING",
+      "freshReadAfterCommit": "PAID",
+      "otherTenantAfterRollback": "PENDING"
+    }
+  },
+  "scope": "两笔并发的同键请求及一次物理连接再借出。保留读事务的 WAL 快照与新读取另行对照；批处理、自动提交、读副本、原生行写入者及跨线程因果仍待验。"
+}

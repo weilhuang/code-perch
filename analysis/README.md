@@ -223,3 +223,9 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 0.1.36 也可读取订单夹具的连接池借用事件。在“录制文件”内，每笔事务分别显示文件内的物理连接和本次借用标识。两个并发请求可使用相同业务键；归还后再次借出同一物理连接会产生新的借用标识。同一事务的借用依据冲突时，面板会显示原因。
 
 `./gradlew :verification:isolatedIdeTest -PreviewScenario=pooled-recording` 启动实际 MyBatis `PooledDataSource`，在两个 Spring 事务都开始后才允许更新相同的订单。第三笔事务操作另一个租户的同号订单并回滚。夹具另行核对 SQLite WAL 读事务与新快照的可见值。[MyBatis 连接池接口](https://mybatis.org/mybatis-3/apidocs/org/apache/ibatis/datasource/pooled/PooledDataSource.html)
+
+## 异步任务的 OTLP 链接（0.1.37）
+
+在“录制文件”选择一份 OTLP JSON，再选择 trace。每个 span 可以列出至多 16 个不同的标准 Link 目标。点击“打开链接的 span”会定位并选中同一文件中的目标，跨 trace 时也保留两端的标识。目标批次缺失时显示缺项；父 span 字段和显式 Link 分别展示。Link 的自由文本属性、tracestate 和原始队列载荷不进入投影。
+
+`./gradlew :verification:isolatedIdeTest -PreviewScenario=async-links` 使用正式 OpenTelemetry Java SDK 和单线程执行器，核对实际返回的 Future、排队、工作执行及完成记录。旧文件摘要可继续离线阅读，重选同一份原件后才补读 Link。[OpenTelemetry Link 定义](https://opentelemetry.io/docs/specs/otel/trace/api/#link)

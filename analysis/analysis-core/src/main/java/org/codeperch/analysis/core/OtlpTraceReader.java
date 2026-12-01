@@ -69,6 +69,8 @@ final class OtlpTraceReader {
     private static Span parseSpan(JsonParser p) throws IOException {
         String trace = null, id = null, parent = null, start = null, end = null;
         var fields = new Fields();
+        var links = new LinkedHashSet<RuntimeRecording.SpanLink>();
+        boolean moreLinks = false;
         int status = 0;
         long flags = 0, droppedAttributes = 0, droppedEvents = 0, droppedLinks = 0;
         while (p.nextToken() == FIELD_NAME) {
@@ -81,6 +83,7 @@ final class OtlpTraceReader {
                 case "startTimeUnixNano" -> start = timestamp(p);
                 case "endTimeUnixNano" -> end = timestamp(p);
                 case "attributes" -> fields.read(p);
+                case "links" -> moreLinks = readLinks(p, links);
                 case "status" -> status = status(p);
                 case "flags" -> flags = unsigned32(p);
                 case "droppedAttributesCount" -> droppedAttributes = unsigned32(p);
@@ -117,7 +120,35 @@ final class OtlpTraceReader {
                 "applyPayment".equals(label) && parent == null ? fields.descendants : null,
                 fields.sourceSha == null || fields.callLine == null || !ORDER_STEPS.contains(label)
                         ? null
-                        : new RuntimeRecording.CallSite(fields.sourceSha, fields.callLine));
+                        : new RuntimeRecording.CallSite(fields.sourceSha, fields.callLine),
+                List.copyOf(links),
+                moreLinks);
+    }
+
+    private static boolean readLinks(JsonParser p, Set<RuntimeRecording.SpanLink> links)
+            throws IOException {
+        need(p.currentToken() == START_ARRAY);
+        boolean more = false;
+        int entries = 0;
+        while (p.nextToken() != END_ARRAY) {
+            need(p.currentToken() == START_OBJECT);
+            if (++entries > 1024) throw new IOException("TRACE_LINK_LIMIT");
+            String trace = null, span = null;
+            while (p.nextToken() == FIELD_NAME) {
+                var field = p.currentName();
+                p.nextToken();
+                switch (field) {
+                    case "traceId" -> trace = identifier(p, 32, false);
+                    case "spanId" -> span = identifier(p, 16, false);
+                    default -> p.skipChildren();
+                }
+            }
+            need(p.currentToken() == END_OBJECT && trace != null && span != null);
+            var link = new RuntimeRecording.SpanLink(trace, span);
+            if (links.size() == RuntimeRecording.SpanLink.LIMIT) more |= !links.contains(link);
+            else links.add(link);
+        }
+        return more;
     }
 
     private static long unsigned32(JsonParser p) throws IOException {

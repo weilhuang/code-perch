@@ -1,6 +1,8 @@
 package org.codeperch.analysis.core;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** 导入有自己的身份。没有本机运行清单时，不能把文件自动归给当前进程。 */
 public record RuntimeRecording(
@@ -28,7 +30,35 @@ public record RuntimeRecording(
                     Integer reportedDescendants,
             @com.fasterxml.jackson.annotation.JsonInclude(
                             com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
-                    CallSite fixtureSite) {}
+                    CallSite fixtureSite,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<SpanLink> links,
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) Boolean moreLinks) {
+        public Span {
+            links = links == null ? List.of() : List.copyOf(links);
+            moreLinks = Boolean.TRUE.equals(moreLinks);
+            if (links.size() > SpanLink.LIMIT
+                    || moreLinks && links.size() != SpanLink.LIMIT
+                    || links.stream().distinct().count() != links.size())
+                throw new IllegalArgumentException("INVALID_SPAN_LINKS");
+        }
+    }
+
+    /** OTLP Link 只保留目标标识。父子关系仍取自 span 自己的 parentSpanId。 */
+    public record SpanLink(String traceId, String spanId) {
+        static final int LIMIT = 16;
+        private static final Pattern TRACE = Pattern.compile("[0-9a-f]{32}");
+        private static final Pattern SPAN = Pattern.compile("[0-9a-f]{16}");
+
+        public SpanLink {
+            if (traceId == null
+                    || spanId == null
+                    || !TRACE.matcher(traceId).matches()
+                    || !SPAN.matcher(spanId).matches()
+                    || traceId.equals("0".repeat(32))
+                    || spanId.equals("0".repeat(16)))
+                throw new IllegalArgumentException("INVALID_SPAN_LINK");
+        }
+    }
 
     public record CallSite(String sha256, int line) {
         public SourceAnchor anchor() {

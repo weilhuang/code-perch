@@ -10,9 +10,7 @@ public final class RecordingImports {
     public static final int MAX_BYTES = 64 * 1024 * 1024;
     private static final int MAX_PROJECTION = 16 * 1024 * 1024;
 
-    private static int schema(String source) {
-        return "JFR".equals(source) ? 4 : 3;
-    }
+    private static final int SCHEMA = 4;
 
     private final Path directory;
 
@@ -49,12 +47,12 @@ public final class RecordingImports {
             String id = source + "-" + hash;
             if (Files.exists(directory.resolve(id + ".json"))) {
                 var saved = load(id);
-                if (saved.schema() == schema(source)) return saved;
+                if (saved.schema() == SCHEMA) return saved;
                 // 用户重新提供相同原件时，才有依据补读旧投影没有记录的覆盖信息。
             }
             var recording =
                     new RuntimeRecording(
-                            schema(source),
+                            SCHEMA,
                             id,
                             source,
                             hash,
@@ -99,7 +97,7 @@ public final class RecordingImports {
             if (data.length > MAX_PROJECTION) throw new IOException("RECORDING_PROJECTION_LIMIT");
             var value = ReviewFile.JSON.readValue(data, RuntimeRecording.class);
             if (value.schema() < 1
-                    || value.schema() > schema(value.source())
+                    || value.schema() > SCHEMA
                     || !id.equals(value.importId())
                     || !id.equals(value.source() + "-" + value.fileSha256()))
                 throw new IOException("INVALID_RECORDING");

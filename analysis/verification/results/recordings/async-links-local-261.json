@@ -1,0 +1,38 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "0c73a5463a2735ccc4c64915d87fe6ff0b1c76731de51aca9e72ad416bca9830",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "asyncLinks": {
+    "linked": "2249b9db140b5372",
+    "workerTrace": "19b2bdeccea1c25346fefcbd6d4ae005",
+    "unlinked": "f24dfd1d83a52a99",
+    "unlinkedTrace": "4ca1ff8b816fa664ceea72fa6a1cfc21",
+    "queueTrace": "e47b88678eadf636332425930b352724",
+    "queueSpan": "1b48e507ffb39e60",
+    "traces": [
+      "19b2bdeccea1c25346fefcbd6d4ae005",
+      "4ca1ff8b816fa664ceea72fa6a1cfc21",
+      "6b1558ebce6c41962e275fb2619ebba6",
+      "e47b88678eadf636332425930b352724"
+    ],
+    "submitThread": 1,
+    "workerThread": 20,
+    "futureValues": [
+      1,
+      0
+    ],
+    "files": {
+      "async.json": "3f36fcf68e267a77fab1521cdf71002dcf5c153286a3a5ddf61a36a55a6043a2",
+      "missing-queue.json": "da891b02a08f9c0dea1095f208ff20a277befa5ed06964b1a893f930bca9fc9c"
+    },
+    "distinctImports": 2,
+    "inspected": [
+      "exact queue span selected",
+      "absent target",
+      "worker with no linkage"
+    ]
+  },
+  "scenario": "async-links"
+}
