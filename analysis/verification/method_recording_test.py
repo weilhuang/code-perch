@@ -61,7 +61,7 @@ def verify(run, xdo, screen, wait_for, facts):
         projection, = projects.glob("*/imports/JFR-" + f["sha256"] + ".json")
         raw = projection.read_text()
         r = json.loads(raw)
-        assert r["schema"] in (2, 3) and not r["spans"] and "unselectedFixtureMethod" not in raw
+        assert r["schema"] in (2, 3, 4) and not r["spans"] and "unselectedFixtureMethod" not in raw
         counts = {t["name"]:t["receiptMethod"] for t in r["eventTypes"] if t.get("receiptMethod")}
         timing, = counts["jdk.MethodTiming"]
         assert timing["records"] == f["timingSamples"] and timing["latestInvocations"] == f["latestCounter"]
@@ -101,5 +101,5 @@ def reopen(run, xdo, screen, wait_for, facts, legacy):
     wait_for(lambda: "Latest invocation counter 3" in copied(xdo, 1130, 322), 30, "Original recording did not upgrade its projection")
     paths = sorted((run / "config/codeperch-analysis/projects").glob("*/imports/JFR-*.json"))
     actual = json.loads(paths[0].read_text())["schema"]
-    assert len(paths) == 2 and actual in (2, 3)
+    assert len(paths) == 2 and actual in (2, 3, 4)
     return {"reopenedSchema":1, "reimportedSchema":actual, "sameFileSha256":digest, "distinctImports":2}

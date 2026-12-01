@@ -253,6 +253,13 @@ final class RecordingPanel extends JPanel {
                     .append("\n")
                     .append(msg("recordings.tx.outcome", msg("recordings.tx." + tx.completion())))
                     .append("\n");
+            if (tx.borrow() != null)
+                text.append(
+                                msg(
+                                        "recordings.tx.borrow",
+                                        tx.borrow().connectionId(),
+                                        tx.borrow().leaseId()))
+                        .append("\n");
             for (var step : tx.steps()) {
                 text.append(step.at()).append(" · ").append(msg("recordings.tx." + step.phase()));
                 if (step.rows() >= 0)

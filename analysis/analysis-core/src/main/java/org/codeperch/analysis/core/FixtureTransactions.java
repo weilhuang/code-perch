@@ -1,5 +1,6 @@
 package org.codeperch.analysis.core;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -26,13 +27,32 @@ public record FixtureTransactions(
         }
     }
 
-    public record Transaction(String id, String scopeId, String completion, List<Step> steps) {
+    /** 物理连接和借用标识均由本次夹具运行在借出时分配。 */
+    public record Borrow(String connectionId, String leaseId) {
+        public Borrow {
+            if (!validId(connectionId) || !validId(leaseId))
+                throw new IllegalArgumentException("INVALID_FIXTURE_BORROW");
+        }
+    }
+
+    public record Transaction(
+            String id,
+            String scopeId,
+            String completion,
+            List<Step> steps,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Borrow borrow) {
         public Transaction {
             steps = List.copyOf(steps);
-            boolean conflict = "CONFLICTING_SCOPE".equals(completion);
+            boolean conflict =
+                    "CONFLICTING_SCOPE".equals(completion)
+                            || "CONFLICTING_BORROW".equals(completion);
             if (!validId(id)
                     || steps.size() > STEP_LIMIT
-                    || (conflict ? scopeId != null || !steps.isEmpty() : !validId(scopeId))
+                    || (conflict
+                            ? scopeId != null || borrow != null || !steps.isEmpty()
+                            : !validId(scopeId))
+                    || borrow == null
+                            && steps.stream().anyMatch(s -> s.phase().equals("ACTIVE_BORROW"))
                     || (!conflict
                             && !("STEP_LIMIT".equals(completion) && steps.size() == STEP_LIMIT)
                             && !observedCompletion(steps).equals(completion)))
@@ -64,6 +84,7 @@ public record FixtureTransactions(
 
     private static boolean validStep(String phase, int rows, String state) {
         if (phase == null || state == null) return false;
+        if ("ACTIVE_BORROW".equals(phase)) return rows == -1 && state.isEmpty();
         if ("MAPPER_UPDATE".equals(phase)) return rows >= 0 && rows <= 2 && state.isEmpty();
         if (READS.contains(phase))
             return rows == -1 && (state.equals("PENDING") || state.equals("PAID"));
@@ -76,7 +97,9 @@ public record FixtureTransactions(
         private boolean more;
 
         void accept(RecordedEvent event) {
-            if (!Integer.valueOf(1).equals(value(event, "protocol"))
+            var version = value(event, "protocol");
+            boolean pooled = Integer.valueOf(2).equals(version);
+            if ((!pooled && !Integer.valueOf(1).equals(version))
                     || !(value(event, "transactionId") instanceof String id)
                     || !validId(id)
                     || !(value(event, "scopeId") instanceof String scope)
@@ -84,16 +107,32 @@ public record FixtureTransactions(
                     || !(value(event, "phase") instanceof String phase)
                     || !(value(event, "state") instanceof String state)
                     || !(value(event, "rows") instanceof Integer rows)
-                    || !validStep(phase, rows, state)) {
+                    || !validStep(phase, rows, state)
+                    || !pooled && phase.equals("ACTIVE_BORROW")) {
                 ignored++;
                 return;
             }
-            if (!groups.containsKey(id) && groups.size() == TX_LIMIT) {
-                more = true;
-                return;
+            Borrow borrow = null;
+            if (pooled) {
+                if (!(value(event, "connectionId") instanceof String connection)
+                        || !validId(connection)
+                        || !(value(event, "leaseId") instanceof String lease)
+                        || !validId(lease)) {
+                    ignored++;
+                    return;
+                }
+                borrow = new Borrow(connection, lease);
             }
-            groups.computeIfAbsent(id, unused -> new Group(scope))
-                    .add(scope, new Step(phase, rows, state, event.getStartTime().toString()));
+            var group = groups.get(id);
+            if (group == null) {
+                if (groups.size() == TX_LIMIT) {
+                    more = true;
+                    return;
+                }
+                group = new Group(scope, borrow);
+                groups.put(id, group);
+            }
+            group.add(scope, borrow, new Step(phase, rows, state, event.getStartTime().toString()));
         }
 
         private static Object value(RecordedEvent event, String field) {
@@ -110,16 +149,22 @@ public record FixtureTransactions(
 
     private static final class Group {
         final String scope;
+        final Borrow borrow;
         final List<Step> steps = new ArrayList<>();
-        boolean scopeConflict, full;
+        boolean scopeConflict, borrowConflict, full;
 
-        Group(String scope) {
+        Group(String scope, Borrow borrow) {
             this.scope = scope;
+            this.borrow = borrow;
         }
 
-        void add(String suppliedScope, Step step) {
+        void add(String suppliedScope, Borrow suppliedBorrow, Step step) {
             if (!scope.equals(suppliedScope)) {
                 scopeConflict = true;
+                return;
+            }
+            if (!Objects.equals(borrow, suppliedBorrow)) {
+                borrowConflict = true;
                 return;
             }
             if (steps.size() == STEP_LIMIT) {
@@ -130,10 +175,16 @@ public record FixtureTransactions(
         }
 
         Transaction snapshot(String id) {
-            if (scopeConflict) return new Transaction(id, null, "CONFLICTING_SCOPE", List.of());
+            if (scopeConflict || borrowConflict)
+                return new Transaction(
+                        id,
+                        null,
+                        scopeConflict ? "CONFLICTING_SCOPE" : "CONFLICTING_BORROW",
+                        List.of(),
+                        null);
             steps.sort(Comparator.comparing(s -> Instant.parse(s.at())));
             return new Transaction(
-                    id, scope, full ? "STEP_LIMIT" : observedCompletion(steps), steps);
+                    id, scope, full ? "STEP_LIMIT" : observedCompletion(steps), steps, borrow);
         }
     }
 }

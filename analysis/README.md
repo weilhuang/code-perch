@@ -219,3 +219,7 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 运行 `./gradlew :fixtures:order-transactions:run --args="/tmp/new-orders-run"`，参数是尚未存在的目录。在 CodePerch 的“录制文件”中导入生成的 `transactions.jfr`。每笔事务分别列出 Mapper 的更新行数、应用连接内读、独立只读连接在完成前后的观察，以及 Spring `afterCompletion` 回调和时刻。事务标识和业务键范围仅在该文件内可比。再次运行时换一个新目录，加上 `--omit-completion` 可以检查回调缺失的情况。
 
 夹具采用 Spring Framework 7.0.11、MyBatis 3.5.19、MyBatis-Spring 4.1.0 和 SQLite JDBC 3.54.1.0。一次执行复用同一物理写连接，实际隔离级别为 SERIALIZABLE。观察使用单独的只读连接。投影保留最多 20 个事务，每个事务 16 步，范围冲突、回调重复和超限分别显示。通过 `./gradlew :verification:isolatedIdeTest -PreviewScenario=transaction-recording` 可在已配置的 IDEA 中复测。[MyBatis-Spring 事务管理](https://mybatis.org/spring/transactions.html)
+
+0.1.36 也可读取订单夹具的连接池借用事件。在“录制文件”内，每笔事务分别显示文件内的物理连接和本次借用标识。两个并发请求可使用相同业务键；归还后再次借出同一物理连接会产生新的借用标识。同一事务的借用依据冲突时，面板会显示原因。
+
+`./gradlew :verification:isolatedIdeTest -PreviewScenario=pooled-recording` 启动实际 MyBatis `PooledDataSource`，在两个 Spring 事务都开始后才允许更新相同的订单。第三笔事务操作另一个租户的同号订单并回滚。夹具另行核对 SQLite WAL 读事务与新快照的可见值。[MyBatis 连接池接口](https://mybatis.org/mybatis-3/apidocs/org/apache/ibatis/datasource/pooled/PooledDataSource.html)

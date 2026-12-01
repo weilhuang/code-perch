@@ -3,6 +3,7 @@ package org.codeperch.analysis.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import demo.tx.OrderTransactions;
+import demo.tx.PooledOrders;
 import java.nio.file.*;
 import java.util.*;
 import jdk.jfr.*;
@@ -75,7 +76,7 @@ class FixtureTransactionsTest {
             Files.write(file, ReviewFile.JSON.writeValueAsBytes(json));
             assertNull(transactions(imports.load(recording.importId())));
             assertEquals(recording, imports.importFile(source));
-            assertEquals(3, recording.schema());
+            assertEquals(4, recording.schema());
         }
         assertEquals(2, imports.ids().size());
     }
@@ -85,6 +86,8 @@ class FixtureTransactionsTest {
         int protocol = 1;
         String transactionId;
         String scopeId;
+        String connectionId;
+        String leaseId;
         String phase;
         int rows = -1;
         String state = "";
@@ -96,6 +99,97 @@ class FixtureTransactionsTest {
         fact.scopeId = scope;
         fact.phase = phase;
         fact.commit();
+    }
+
+    @Test
+    void realPoolKeepsConcurrentSameKeyAndSubsequentBorrowSeparate() throws Exception {
+        var folder = dir.resolve("pool");
+        var facts = PooledOrders.run(folder);
+        assertEquals(
+                List.of("PENDING", "PENDING", "PAID", "PENDING"),
+                List.of(
+                        facts.heldBefore(),
+                        facts.heldAfter(),
+                        facts.freshAfter(),
+                        facts.otherAfter()));
+        var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("project")));
+        var recording = imports.importFile(folder.resolve("transactions.jfr"));
+        var groups = transactions(recording);
+        assertEquals(3, groups.items().size());
+        assertEquals(0, groups.ignoredEvents());
+        var ids = facts.attempts().stream().map(PooledOrders.Attempt::transactionId).toList();
+        var observed =
+                ids.stream()
+                        .map(
+                                id ->
+                                        groups.items().stream()
+                                                .filter(t -> t.id().equals(id))
+                                                .findFirst()
+                                                .orElseThrow())
+                        .toList();
+        var a = observed.get(0);
+        var b = observed.get(1);
+        var c = observed.get(2);
+        assertEquals(a.scopeId(), b.scopeId());
+        assertNotEquals(a.scopeId(), c.scopeId());
+        assertEquals("COMMITTED", a.completion());
+        assertEquals("COMMITTED", b.completion());
+        assertEquals("ROLLED_BACK", c.completion());
+        assertNotEquals(a.borrow().connectionId(), b.borrow().connectionId());
+        assertTrue(
+                Set.of(a.borrow().connectionId(), b.borrow().connectionId())
+                        .contains(c.borrow().connectionId()));
+        assertEquals(3, observed.stream().map(t -> t.borrow().leaseId()).distinct().count());
+        for (int i = 0; i < observed.size(); i++) {
+            var tx = observed.get(i);
+            assertEquals(
+                    facts.attempts().get(i).borrow().connectionId(), tx.borrow().connectionId());
+            assertEquals(facts.attempts().get(i).borrow().leaseId(), tx.borrow().leaseId());
+            assertEquals("ACTIVE_BORROW", tx.steps().getFirst().phase());
+            assertEquals("MAPPER_UPDATE", tx.steps().get(1).phase());
+        }
+        assertEquals(Set.of(0, 1), Set.of(a.steps().get(1).rows(), b.steps().get(1).rows()));
+        var lastStart =
+                java.util.stream.Stream.of(a, b)
+                        .map(t -> java.time.Instant.parse(t.steps().getFirst().at()))
+                        .max(java.util.Comparator.naturalOrder())
+                        .orElseThrow();
+        for (var tx : List.of(a, b))
+            assertFalse(java.time.Instant.parse(tx.steps().get(1).at()).isBefore(lastStart));
+        assertEquals(recording, imports.load(recording.importId()));
+    }
+
+    @Test
+    void incompleteOrContradictoryCheckoutsDoNotEstablishACompletion() throws Exception {
+        var path = dir.resolve("conflict.jfr");
+        var tx = UUID.randomUUID().toString();
+        var scope = UUID.randomUUID().toString();
+        var connection = UUID.randomUUID().toString();
+        try (var recorder = new Recording()) {
+            recorder.enable(TestFact.class).withoutStackTrace();
+            recorder.start();
+            for (var lease :
+                    Arrays.asList(
+                            null, UUID.randomUUID().toString(), UUID.randomUUID().toString())) {
+                var fact = new TestFact();
+                fact.protocol = 2;
+                fact.transactionId = tx;
+                fact.scopeId = scope;
+                fact.connectionId = connection;
+                fact.leaseId = lease;
+                fact.phase = "COMMITTED";
+                fact.commit();
+            }
+            recorder.stop();
+            recorder.dump(path);
+        }
+        var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("project")));
+        var groups = transactions(imports.importFile(path));
+        assertEquals(1, groups.ignoredEvents());
+        var item = groups.items().getFirst();
+        assertEquals("CONFLICTING_BORROW", item.completion());
+        assertNull(item.borrow());
+        assertTrue(item.steps().isEmpty());
     }
 
     @Test

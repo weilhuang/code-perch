@@ -40,6 +40,8 @@ public final class OrderTransactions {
         int protocol;
         String transactionId;
         String scopeId;
+        String connectionId;
+        String leaseId;
         String phase;
         int rows;
         String state;
@@ -55,16 +57,24 @@ public final class OrderTransactions {
 
     private final Path database;
     private final SingleConnectionDataSource writer;
-    private final Connection physical;
+
+    public record Borrow(String connectionId, String leaseId) {}
+
+    private final Borrow borrow;
+    private final Runnable beforeUpdate;
+    private final Connection target;
     private final Orders mapper;
     private final TransactionTemplate template;
     private final List<Fact> facts = new ArrayList<>();
     private final List<String> completions = new ArrayList<>();
 
-    private OrderTransactions(Path file, Connection connection) throws Exception {
+    OrderTransactions(Path file, Connection connection, Borrow borrow, Runnable beforeUpdate)
+            throws Exception {
+        this.borrow = borrow;
+        this.beforeUpdate = beforeUpdate;
         database = file;
-        physical = connection;
-        writer = new SingleConnectionDataSource(physical, true);
+        target = connection;
+        writer = new SingleConnectionDataSource(target, true);
         template = new TransactionTemplate(new DataSourceTransactionManager(writer));
         var factoryBean = new SqlSessionFactoryBean();
         factoryBean.setDataSource(writer);
@@ -77,7 +87,11 @@ public final class OrderTransactions {
     private void fact(String tx, String scope, String phase, int rows, String state) {
         facts.add(new Fact(tx, scope, phase, rows, state));
         var event = new TransactionFact();
-        event.protocol = 1;
+        event.protocol = borrow == null ? 1 : 2;
+        if (borrow != null) {
+            event.connectionId = borrow.connectionId();
+            event.leaseId = borrow.leaseId();
+        }
         event.transactionId = tx;
         event.scopeId = scope;
         event.phase = phase;
@@ -88,23 +102,27 @@ public final class OrderTransactions {
 
     private String independent(String tenant, int id) {
         try (var observer =
-                        DriverManager.getConnection(
-                                "jdbc:sqlite:" + database.toUri().toASCIIString() + "?mode=ro");
-                var query =
-                        observer.prepareStatement(
-                                "SELECT state FROM orders WHERE tenant=? AND id=?")) {
+                DriverManager.getConnection(
+                        "jdbc:sqlite:" + database.toUri().toASCIIString() + "?mode=ro")) {
+            return state(observer, tenant, id);
+        } catch (SQLException failed) {
+            throw new IllegalStateException("FIXTURE_READ_FAILED", failed);
+        }
+    }
+
+    static String state(Connection reader, String tenant, int id) throws SQLException {
+        try (var query =
+                reader.prepareStatement("SELECT state FROM orders WHERE tenant=? AND id=?")) {
             query.setString(1, tenant);
             query.setInt(2, id);
             try (var rows = query.executeQuery()) {
                 if (!rows.next()) throw new IllegalStateException("MISSING_FIXTURE_ROW");
                 return rows.getString(1);
             }
-        } catch (SQLException failed) {
-            throw new IllegalStateException("FIXTURE_READ_FAILED", failed);
         }
     }
 
-    private void attempt(int order, String scope, boolean fail, boolean emitCompletion) {
+    String attempt(String tenant, int order, String scope, boolean fail, boolean emitCompletion) {
         var tx = UUID.randomUUID().toString();
         try {
             template.executeWithoutResult(
@@ -113,7 +131,7 @@ public final class OrderTransactions {
                         try {
                             if (!TransactionSynchronizationManager.isActualTransactionActive()
                                     || !DataSourceUtils.isConnectionTransactional(bound, writer)
-                                    || DataSourceUtils.getTargetConnection(bound) != physical)
+                                    || DataSourceUtils.getTargetConnection(bound) != target)
                                 throw new IllegalStateException("FIXTURE_CONNECTION_CHANGED");
                             TransactionSynchronizationManager.registerSynchronization(
                                     new TransactionSynchronization() {
@@ -129,19 +147,11 @@ public final class OrderTransactions {
                                             if (emitCompletion) fact(tx, scope, phase, -1, "");
                                         }
                                     });
-                            fact(tx, scope, "MAPPER_UPDATE", mapper.pay("training", order), "");
-                            fact(
-                                    tx,
-                                    scope,
-                                    "APPLICATION_READ",
-                                    -1,
-                                    mapper.state("training", order));
-                            fact(
-                                    tx,
-                                    scope,
-                                    "INDEPENDENT_BEFORE",
-                                    -1,
-                                    independent("training", order));
+                            if (borrow != null) fact(tx, scope, "ACTIVE_BORROW", -1, "");
+                            beforeUpdate.run();
+                            fact(tx, scope, "MAPPER_UPDATE", mapper.pay(tenant, order), "");
+                            fact(tx, scope, "APPLICATION_READ", -1, mapper.state(tenant, order));
+                            fact(tx, scope, "INDEPENDENT_BEFORE", -1, independent(tenant, order));
                             if (fail) throw new BeforeCommit();
                         } finally {
                             DataSourceUtils.releaseConnection(bound, writer);
@@ -150,7 +160,16 @@ public final class OrderTransactions {
         } catch (BeforeCommit expected) {
             if (!fail) throw expected;
         }
-        fact(tx, scope, "INDEPENDENT_AFTER", -1, independent("training", order));
+        fact(tx, scope, "INDEPENDENT_AFTER", -1, independent(tenant, order));
+        return tx;
+    }
+
+    static void initialize(java.sql.Statement setup) throws SQLException {
+        setup.execute("PRAGMA application_id=1129333576");
+        setup.execute(
+                "CREATE TABLE orders(tenant TEXT NOT NULL,id INTEGER NOT NULL,state TEXT NOT NULL,PRIMARY KEY(tenant,id))");
+        setup.execute(
+                "INSERT INTO orders VALUES ('training',1001,'PENDING'),('training',1002,'PENDING'),('other',1001,'PENDING')");
     }
 
     public static Result run(Path newDirectory, boolean emitCompletion) throws Exception {
@@ -161,18 +180,14 @@ public final class OrderTransactions {
                                 "jdbc:sqlite:" + file.toUri().toASCIIString() + "?mode=rw");
                 var setup = app.createStatement();
                 var recording = new Recording()) {
-            setup.execute("PRAGMA application_id=1129333576");
-            setup.execute(
-                    "CREATE TABLE orders(tenant TEXT NOT NULL,id INTEGER NOT NULL,state TEXT NOT NULL,PRIMARY KEY(tenant,id))");
-            setup.execute(
-                    "INSERT INTO orders VALUES ('training',1001,'PENDING'),('training',1002,'PENDING'),('other',1001,'PENDING')");
-            var fixture = new OrderTransactions(file, app);
+            initialize(setup);
+            var fixture = new OrderTransactions(file, app, null, () -> {});
             recording.enable(TransactionFact.class).withoutStackTrace();
             recording.start();
             String firstScope = UUID.randomUUID().toString();
-            fixture.attempt(1001, firstScope, false, emitCompletion);
-            fixture.attempt(1001, firstScope, false, emitCompletion);
-            fixture.attempt(1002, UUID.randomUUID().toString(), true, emitCompletion);
+            fixture.attempt("training", 1001, firstScope, false, emitCompletion);
+            fixture.attempt("training", 1001, firstScope, false, emitCompletion);
+            fixture.attempt("training", 1002, UUID.randomUUID().toString(), true, emitCompletion);
             recording.stop();
             recording.dump(directory.resolve("transactions.jfr"));
             return new Result(

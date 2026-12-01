@@ -1,0 +1,188 @@
+{
+  "previousPackage": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "527cf65f4bd6c5377d684dbd913ef064d433afb28598c8f3e491617a4c662774",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "pooledTransactions": {
+      "fileSha256": "22181f733e77b6648c99fee518d7f1cfef55ded8cf163a0cb6aa702db4f9fff3",
+      "observedEvents": 18,
+      "projection": {
+        "items": [],
+        "ignoredEvents": 18,
+        "moreTransactions": false
+      },
+      "schema": 3,
+      "heldReadBeforeWrites": "PENDING",
+      "sameReadSnapshotAfterCommit": "PENDING",
+      "freshReadAfterCommit": "PAID",
+      "otherTenantAfterRollback": "PENDING"
+    }
+  },
+  "currentPackage": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "ec6603c483c0dfdf50dd051d3646db2be8689494f1126ae6c63ca8b9b85b0aec",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "pooledTransactions": {
+      "fileSha256": "ae314a8cc8574e9d164d7dc509060f872b481e6e1b38fedccd7d157d0b108efa",
+      "observedEvents": 18,
+      "projection": {
+        "items": [
+          {
+            "id": "2b360cea-3b25-48ab-b6fc-27dfa1ac427b",
+            "scopeId": "18baa3c0-f6f7-4a8b-8a85-ac73561768e5",
+            "completion": "ROLLED_BACK",
+            "steps": [
+              {
+                "phase": "ACTIVE_BORROW",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.473384299Z"
+              },
+              {
+                "phase": "MAPPER_UPDATE",
+                "rows": 1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.473801337Z"
+              },
+              {
+                "phase": "APPLICATION_READ",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:28:38.474718858Z"
+              },
+              {
+                "phase": "INDEPENDENT_BEFORE",
+                "rows": -1,
+                "state": "PENDING",
+                "at": "2026-12-01T20:28:38.475594517Z"
+              },
+              {
+                "phase": "ROLLED_BACK",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.476073537Z"
+              },
+              {
+                "phase": "INDEPENDENT_AFTER",
+                "rows": -1,
+                "state": "PENDING",
+                "at": "2026-12-01T20:28:38.477030607Z"
+              }
+            ],
+            "borrow": {
+              "connectionId": "7225eef2-ccd4-4b99-af7d-73f64bc76a4a",
+              "leaseId": "eb161f82-8aaf-45b5-8254-ef7916e1188b"
+            }
+          },
+          {
+            "id": "15d383ff-326b-426e-aaf3-4a5eb403013e",
+            "scopeId": "f789d19b-8481-497a-9354-a6b3c2680537",
+            "completion": "COMMITTED",
+            "steps": [
+              {
+                "phase": "ACTIVE_BORROW",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.415209337Z"
+              },
+              {
+                "phase": "MAPPER_UPDATE",
+                "rows": 0,
+                "state": "",
+                "at": "2026-12-01T20:28:38.467022734Z"
+              },
+              {
+                "phase": "APPLICATION_READ",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:28:38.468865086Z"
+              },
+              {
+                "phase": "INDEPENDENT_BEFORE",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:28:38.470082862Z"
+              },
+              {
+                "phase": "COMMITTED",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.470296139Z"
+              },
+              {
+                "phase": "INDEPENDENT_AFTER",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:28:38.471019702Z"
+              }
+            ],
+            "borrow": {
+              "connectionId": "b3b1aae5-cc79-4928-8384-f34033689f6a",
+              "leaseId": "111d822a-c832-486d-87e7-0586c5350ba9"
+            }
+          },
+          {
+            "id": "9dcc078f-6fd2-48bb-8865-6a89dab05ced",
+            "scopeId": "f789d19b-8481-497a-9354-a6b3c2680537",
+            "completion": "COMMITTED",
+            "steps": [
+              {
+                "phase": "ACTIVE_BORROW",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.415392208Z"
+              },
+              {
+                "phase": "MAPPER_UPDATE",
+                "rows": 1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.433853274Z"
+              },
+              {
+                "phase": "APPLICATION_READ",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:28:38.447572777Z"
+              },
+              {
+                "phase": "INDEPENDENT_BEFORE",
+                "rows": -1,
+                "state": "PENDING",
+                "at": "2026-12-01T20:28:38.448954506Z"
+              },
+              {
+                "phase": "COMMITTED",
+                "rows": -1,
+                "state": "",
+                "at": "2026-12-01T20:28:38.452704428Z"
+              },
+              {
+                "phase": "INDEPENDENT_AFTER",
+                "rows": -1,
+                "state": "PAID",
+                "at": "2026-12-01T20:28:38.454001041Z"
+              }
+            ],
+            "borrow": {
+              "connectionId": "7225eef2-ccd4-4b99-af7d-73f64bc76a4a",
+              "leaseId": "2d60ddd8-7bd8-46fa-b7e0-9c5bcfdb2a16"
+            }
+          }
+        ],
+        "ignoredEvents": 0,
+        "moreTransactions": false
+      },
+      "schema": 4,
+      "heldReadBeforeWrites": "PENDING",
+      "sameReadSnapshotAfterCommit": "PENDING",
+      "freshReadAfterCommit": "PAID",
+      "otherTenantAfterRollback": "PENDING"
+    }
+  },
+  "jfrCliCompared": true,
+  "scope": "两次独立的 Spring/MyBatis 连接池实验；每个文件各自与 JDK JFR CLI 和实际 SQLite 观察核对。"
+}
