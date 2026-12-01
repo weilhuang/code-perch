@@ -1,0 +1,132 @@
+{
+  "version": "0.1.45",
+  "zipSha256": "ead0bcf180d57a2fc947024dfae7852ba41c34bfbbf4a8392d2e08dd31960a73",
+  "scope": [
+    "CP-12 / T12 固定静态夹具方法的原生控制台确认",
+    "CP-08 / T07 本地 JVM 身份、文件摘要和执行时段",
+    "CP-10 / T09 受限 JFR 投影"
+  ],
+  "localChecks": {
+    "analysisCore": 59,
+    "orderPolicy": 3,
+    "manualFixture": 2,
+    "telemetry": 1,
+    "transactions": 1,
+    "hostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  },
+  "experiments": [
+    {
+      "build": "IU-261.25134.95",
+      "entry": "Java 方法关系 → 夹具实验调用点 → IDEA Run → 控制台确认 → 手选 JFR → 重开",
+      "installedJarsCompared": 6,
+      "run": "12409454-d5c7-4a9b-b11d-31041b3085c3",
+      "pid": 516520,
+      "jfrSha256": "0d8f3530f3dbe5abb4b1c6e76336a6ad0c53f33e670975a1f24791f9d5ae3726",
+      "attempts": [
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 1,
+          "inputCase": 0,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-01T23:38:35.356365414Z"
+        },
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 2,
+          "inputCase": 1,
+          "state": "RETURNED",
+          "returned": true,
+          "observedAt": "2026-12-01T23:38:35.675200720Z"
+        },
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 3,
+          "inputCase": 2,
+          "state": "UNKNOWN",
+          "returned": null,
+          "observedAt": "2026-12-01T23:38:35.931380172Z"
+        },
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 4,
+          "inputCase": 2,
+          "state": "CANCELLED",
+          "returned": null,
+          "observedAt": "2026-12-01T23:38:36.252656082Z"
+        },
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 5,
+          "inputCase": 1,
+          "state": "DEADLINE",
+          "returned": null,
+          "observedAt": "2026-12-01T23:38:38.531782234Z"
+        },
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 6,
+          "inputCase": 0,
+          "state": "BUSY",
+          "returned": null,
+          "observedAt": "2026-12-01T23:38:41.065987139Z"
+        },
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 7,
+          "inputCase": 2,
+          "state": "THREW_STATE",
+          "returned": null,
+          "observedAt": "2026-12-01T23:38:45.908418692Z"
+        },
+        {
+          "pid": 516520,
+          "processStart": 1796168300210,
+          "number": 8,
+          "inputCase": 1,
+          "state": "EXPIRED",
+          "returned": null,
+          "observedAt": "2026-12-01T23:39:54.603966047Z"
+        }
+      ],
+      "methodCalls": [
+        "516520 0",
+        "516520 1",
+        "516520 2",
+        "516520 1",
+        "516520 2"
+      ],
+      "fixtureEvents": 20,
+      "delayedCallContinued": true,
+      "observationDeadlineSeconds": 2,
+      "fixtureScope": "static demo.ReceiptPolicy.shouldRecord(I)Z",
+      "reopenedWithoutRerun": true,
+      "fileOrigin": {
+        "runId": "12409454-d5c7-4a9b-b11d-31041b3085c3",
+        "pid": 516520,
+        "processStartedAt": 1796168300210,
+        "windowStart": 1796168301117,
+        "windowEnd": 1796168394613,
+        "source": "JFR",
+        "mainClassSha256": "7d55f9d3f178c4740bf62153b58bd6f6739f07f6fd8d5a1719ca31b9b3d68abb",
+        "fileSha256": "0d8f3530f3dbe5abb4b1c6e76336a6ad0c53f33e670975a1f24791f9d5ae3726"
+      },
+      "previewScreenshotSha256": "b9ce3d91c0ebae0f04af2431c102dfa9a3e186b3cabd49f62926bc6c80b72e1a",
+      "timeoutScreenshotSha256": "8bb951f650b3b26d4cdc989498a883923fefba57139da2b8874223ce6d8705ba",
+      "reviewScreenshotSha256": "7c001b3cbe0e29f05656031caa822f8e00de6b3349def870366427412909ef1f"
+    }
+  ],
+  "limits": [
+    "已验证 2 秒响应超时、在途拒绝、放行后的继续执行、异常分类、60 秒预览过期及重开时的调用计数。Spring 代理和已有实例仍待验。",
+    "文件绑定依据实际 IDEA 进程、启动时刻、编译入口和录制摘要。夹具参数仅允许公开的 0、1、2。"
+  ]
+}

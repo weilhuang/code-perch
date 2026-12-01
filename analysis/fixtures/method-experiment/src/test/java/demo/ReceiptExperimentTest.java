@@ -19,28 +19,8 @@ class ReceiptExperimentTest {
 
     @Test
     void confirmsFixedInputsOnceAndSharesOnlyTheRequestedResults() throws Exception {
-        var java = Path.of(System.getProperty("java.home"), "bin", "java");
-        String classes =
-                Path.of(
-                                ReceiptExperiment.class
-                                        .getProtectionDomain()
-                                        .getCodeSource()
-                                        .getLocation()
-                                        .toURI())
-                        + File.pathSeparator
-                        + Path.of(
-                                ReceiptPolicy.class
-                                        .getProtectionDomain()
-                                        .getCodeSource()
-                                        .getLocation()
-                                        .toURI());
         var console = root.resolve("console.txt");
-        var child =
-                new ProcessBuilder(java.toString(), "-cp", classes, "demo.ReceiptExperiment")
-                        .directory(root.toFile())
-                        .redirectErrorStream(true)
-                        .redirectOutput(console.toFile())
-                        .start();
+        var child = start(console, null);
         try {
             try (var commands = child.getOutputStream()) {
                 commands.write(
@@ -67,6 +47,9 @@ class ReceiptExperimentTest {
                                             e.getEventType()
                                                     .getName()
                                                     .equals("codeperch.fixture.ReceiptExperiment"))
+                            .sorted(
+                                    java.util.Comparator.comparing(
+                                            jdk.jfr.consumer.RecordedEvent::getStartTime))
                             .toList();
             assertEquals(10, events.size());
             assertTrue(
@@ -74,7 +57,7 @@ class ReceiptExperimentTest {
                             .allMatch(
                                     e ->
                                             e.getLong("pid") == child.pid()
-                                                    && e.getInt("protocol") == 1));
+                                                    && e.getInt("protocol") == 2));
             assertEquals(
                     List.of(1, 2, 3),
                     events.stream()
@@ -97,5 +80,128 @@ class ReceiptExperimentTest {
         } finally {
             if (child.isAlive()) child.destroyForcibly();
         }
+    }
+
+    @Test
+    void delayedInvocationContinuesAfterTimeoutAndDoesNotRunTwice() throws Exception {
+        var policy = root.resolve("ReceiptPolicy.java");
+        Files.writeString(
+                policy,
+                """
+                package demo;
+                import java.nio.file.*;
+                public class ReceiptPolicy {
+                    public static boolean shouldRecord(int rows) {
+                        try {
+                            Files.writeString(Path.of("calls"), rows + System.lineSeparator(),
+                                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                            if (rows == 0) {
+                                while (!Files.exists(Path.of("release"))) Thread.sleep(20);
+                                Files.createFile(Path.of("returning"));
+                            }
+                        } catch (Exception failed) { throw new IllegalStateException(); }
+                        if (rows == 2) throw new IllegalStateException("PRIVATE_METHOD_FAILURE_SENTINEL");
+                        return rows == 1;
+                    }
+                }
+                """);
+        var classes = Files.createDirectory(root.resolve("test-policy"));
+        var compiler = javax.tools.ToolProvider.getSystemJavaCompiler();
+        assertEquals(
+                0,
+                compiler.run(
+                        null,
+                        null,
+                        null,
+                        "--release",
+                        "21",
+                        "-d",
+                        classes.toString(),
+                        policy.toString()));
+        var console = root.resolve("console.txt");
+        var child = start(console, classes);
+        try (var commands = child.getOutputStream()) {
+            commands.write("0\nrun 1\nrun 1\n1\nrun 2\n".getBytes(StandardCharsets.US_ASCII));
+            commands.flush();
+            awaitText(console, "Previous invocation is still running");
+            assertEquals(List.of("0"), Files.readAllLines(root.resolve("calls")));
+            assertTrue(Files.readString(console).contains("Observation timed out"));
+            Files.createFile(root.resolve("release"));
+            awaitText(root.resolve("returning"), "");
+            long readyDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (!Files.readString(console).contains("Ready for another preview")
+                    && System.nanoTime() < readyDeadline) {
+                commands.write("status\n".getBytes(StandardCharsets.US_ASCII));
+                commands.flush();
+                Thread.sleep(50);
+            }
+            assertTrue(Files.readString(console).contains("Ready for another preview"));
+            commands.write("2\nrun 3\nrun 3\nfinish\n".getBytes(StandardCharsets.US_ASCII));
+            commands.flush();
+            assertTrue(child.waitFor(35, TimeUnit.SECONDS));
+            assertEquals(0, child.exitValue());
+            assertEquals(List.of("0", "2"), Files.readAllLines(root.resolve("calls")));
+            try (var files = Files.list(root.resolve("build/codeperch-fixture"))) {
+                var events =
+                        RecordingFile.readAllEvents(files.findFirst().orElseThrow()).stream()
+                                .filter(
+                                        e ->
+                                                e.getEventType()
+                                                        .getName()
+                                                        .equals(
+                                                                "codeperch.fixture.ReceiptExperiment"))
+                                .toList();
+                assertEquals(
+                        List.of("DEADLINE", "BUSY", "THREW_STATE"),
+                        events.stream()
+                                .filter(
+                                        e ->
+                                                List.of(
+                                                                "DEADLINE",
+                                                                "BUSY",
+                                                                "THREW_STATE",
+                                                                "RETURNED")
+                                                        .contains(e.getString("phase")))
+                                .sorted(java.util.Comparator.comparingInt(e -> e.getInt("attempt")))
+                                .map(e -> e.getString("phase"))
+                                .toList());
+            }
+            assertFalse(Files.readString(console).contains("PRIVATE_METHOD_FAILURE_SENTINEL"));
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    private static void awaitText(Path file, String marker) throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(25);
+        while (System.nanoTime() < until) {
+            if (Files.exists(file) && Files.readString(file).contains(marker)) return;
+            Thread.sleep(40);
+        }
+        fail("Missing fixture observation " + file.getFileName());
+    }
+
+    private Process start(Path console, Path alternatePolicy) throws Exception {
+        var javaBinary = Path.of(System.getProperty("java.home"), "bin", "java");
+        String classes =
+                Path.of(
+                                ReceiptExperiment.class
+                                        .getProtectionDomain()
+                                        .getCodeSource()
+                                        .getLocation()
+                                        .toURI())
+                        + File.pathSeparator
+                        + Path.of(
+                                ReceiptPolicy.class
+                                        .getProtectionDomain()
+                                        .getCodeSource()
+                                        .getLocation()
+                                        .toURI());
+        if (alternatePolicy != null) classes = alternatePolicy + File.pathSeparator + classes;
+        return new ProcessBuilder(javaBinary.toString(), "-cp", classes, "demo.ReceiptExperiment")
+                .directory(root.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(console.toFile())
+                .start();
     }
 }

@@ -14,6 +14,10 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import jdk.jfr.Event;
 import jdk.jfr.Name;
 import jdk.jfr.Recording;
@@ -26,7 +30,7 @@ public final class ReceiptExperiment {
     @Name("codeperch.fixture.ReceiptExperiment")
     @StackTrace(false)
     static final class AttemptEvent extends Event {
-        int protocol = 1;
+        int protocol = 2;
         String target = "demo.ReceiptPolicy.shouldRecord(I)Z";
         long pid;
         long processStart;
@@ -52,13 +56,22 @@ public final class ReceiptExperiment {
                 var recording = new Recording()) {
             recording.enable(AttemptEvent.class).withoutStackTrace();
             recording.start();
+            var invocation = new Invocation();
             for (int attempt = 1; attempt <= 8; ) {
-                System.out.println("Choose fixture rows / 选择夹具行数 0, 1, 2 · finish 保存并退出");
+                System.out.println(
+                        "Choose fixture rows / 选择夹具行数 0, 1, 2 · status 查看状态 · finish 保存并退出");
                 String choice = command(input);
                 if (choice == null || "finish".equals(choice)) break;
+                if ("status".equals(choice)) {
+                    System.out.println(
+                            invocation.running()
+                                    ? "Previous invocation is still running / 上次调用仍在执行"
+                                    : "Ready for another preview / 可以预览下一次调用");
+                    continue;
+                }
                 if (!("0".equals(choice) || "1".equals(choice) || "2".equals(choice))) continue;
                 int rows = choice.charAt(0) - '0';
-                if (!preview(input, target, attempt++, rows)) break;
+                if (!preview(input, target, attempt++, rows, invocation)) break;
             }
             recording.stop();
             long ended = System.currentTimeMillis();
@@ -81,8 +94,9 @@ public final class ReceiptExperiment {
         }
     }
 
-    private static boolean preview(BufferedReader input, Target target, int attempt, int rows)
-            throws IOException {
+    private static boolean preview(
+            BufferedReader input, Target target, int attempt, int rows, Invocation invocation)
+            throws IOException, InterruptedException {
         record(target, attempt, rows, "PREVIEW", false);
         long began = System.nanoTime();
         System.out.printf(
@@ -93,7 +107,7 @@ public final class ReceiptExperiment {
                 rows);
         System.out.printf(
                 Locale.ROOT,
-                "Pure calculation / 仅计算 · run %d share result / 分享结果 · private %d share start only / 仅分享开始 · cancel %d 取消%n",
+                "Pure calculation / 仅计算 · wait 2 s / 等待 2 秒 · run %d share result / 分享结果 · private %d share start only / 仅分享开始 · cancel %d 取消%n",
                 attempt,
                 attempt,
                 attempt);
@@ -102,14 +116,54 @@ public final class ReceiptExperiment {
             record(target, attempt, rows, "EXPIRED", false);
         } else if (("run " + attempt).equals(confirmation)
                 || ("private " + attempt).equals(confirmation)) {
-            record(target, attempt, rows, "STARTED", false);
-            boolean result = ReceiptPolicy.shouldRecord(rows);
-            System.out.println("Returned / 实际返回 " + result);
-            if (confirmation.startsWith("run ")) record(target, attempt, rows, "RETURNED", result);
+            invocation.run(target, attempt, rows, confirmation.startsWith("run "));
         } else {
             record(target, attempt, rows, "CANCELLED", false);
         }
         return confirmation != null && !"finish".equals(confirmation);
+    }
+
+    /** 观察超时只结束本次等待。仍在执行的调用不能再次提交。 */
+    private static final class Invocation {
+        private FutureTask<Boolean> active;
+
+        boolean running() {
+            return active != null && !active.isDone();
+        }
+
+        void run(Target target, int attempt, int rows, boolean share) throws InterruptedException {
+            if (running()) {
+                record(target, attempt, rows, "BUSY", false);
+                System.out.println("Previous invocation is still running / 上次调用仍在执行");
+                return;
+            }
+            active =
+                    new FutureTask<>(
+                            () -> {
+                                record(target, attempt, rows, "STARTED", false);
+                                return ReceiptPolicy.shouldRecord(rows);
+                            });
+            Thread.ofPlatform().daemon().name("order-fixture-experiment").start(active);
+            try {
+                boolean result = active.get(2, TimeUnit.SECONDS);
+                System.out.println("Returned / 实际返回 " + result);
+                if (share) record(target, attempt, rows, "RETURNED", result);
+            } catch (TimeoutException timeout) {
+                if (share) record(target, attempt, rows, "DEADLINE", false);
+                System.out.println("Observation timed out / 等待结果超时");
+            } catch (ExecutionException failed) {
+                var cause = failed.getCause();
+                if (cause instanceof Error fatal) throw fatal;
+                String kind =
+                        cause instanceof IllegalStateException
+                                ? "THREW_STATE"
+                                : cause instanceof IllegalArgumentException
+                                        ? "THREW_ARGUMENT"
+                                        : "THREW_OTHER";
+                System.out.println("Exception / 异常 " + kind);
+                if (share) record(target, attempt, rows, kind, false);
+            }
+        }
     }
 
     private static void record(Target target, int attempt, int rows, String phase, boolean result) {

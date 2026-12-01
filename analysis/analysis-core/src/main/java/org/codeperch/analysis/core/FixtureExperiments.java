@@ -18,7 +18,12 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
         RETURNED,
         CANCELLED,
         EXPIRED,
-        CONFLICT
+        CONFLICT,
+        BUSY,
+        DEADLINE,
+        THREW_STATE,
+        THREW_ARGUMENT,
+        THREW_OTHER
     }
 
     public record Attempt(
@@ -49,11 +54,24 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
     }
 
     private enum Phase {
-        PREVIEW,
-        STARTED,
-        RETURNED,
-        CANCELLED,
-        EXPIRED
+        PREVIEW(1, State.PREVIEW_ONLY),
+        STARTED(1, State.UNKNOWN),
+        RETURNED(1, State.RETURNED),
+        CANCELLED(1, State.CANCELLED),
+        EXPIRED(1, State.EXPIRED),
+        BUSY(2, State.BUSY),
+        DEADLINE(2, State.DEADLINE),
+        THREW_STATE(2, State.THREW_STATE),
+        THREW_ARGUMENT(2, State.THREW_ARGUMENT),
+        THREW_OTHER(2, State.THREW_OTHER);
+
+        final int minimumProtocol;
+        final State state;
+
+        Phase(int minimumProtocol, State state) {
+            this.minimumProtocol = minimumProtocol;
+            this.state = state;
+        }
     }
 
     private record Identity(long pid, long start, int number) {}
@@ -63,7 +81,8 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
         private boolean incomplete;
 
         void accept(RecordedEvent event) {
-            if (!Integer.valueOf(1).equals(field(event, "protocol"))
+            if (!(field(event, "protocol") instanceof Integer protocol)
+                    || (protocol != 1 && protocol != 2)
                     || !"demo.ReceiptPolicy.shouldRecord(I)Z".equals(field(event, "target"))
                     || !(field(event, "pid") instanceof Long pid)
                     || pid <= 0
@@ -87,14 +106,19 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
                 incomplete = true;
                 return;
             }
+            if (protocol < phase.minimumProtocol) {
+                incomplete = true;
+                return;
+            }
             var key = new Identity(pid, start, number);
             if (!groups.containsKey(key) && groups.size() == 8) {
                 incomplete = true;
                 return;
             }
-            var observed = groups.computeIfAbsent(key, unused -> new Observations(rows));
+            var observed = groups.computeIfAbsent(key, unused -> new Observations(rows, protocol));
             var at = event.getStartTime();
-            if (observed.input != rows
+            if (observed.protocol != protocol
+                    || observed.input != rows
                     || observed.times.putIfAbsent(phase, at) != null
                     || phase != Phase.RETURNED && result) observed.conflict = true;
             if (phase == Phase.RETURNED) observed.returned = result;
@@ -118,35 +142,49 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
     }
 
     private static final class Observations {
-        final int input;
+        final int input, protocol;
         final Map<Phase, Instant> times = new EnumMap<>(Phase.class);
         Boolean returned;
         boolean conflict;
 
-        Observations(int input) {
+        Observations(int input, int protocol) {
             this.input = input;
+            this.protocol = protocol;
         }
 
         Attempt snapshot(Identity key) {
             var preview = times.get(Phase.PREVIEW);
             var start = times.get(Phase.STARTED);
-            var end = times.get(Phase.RETURNED);
-            var cancel = times.get(Phase.CANCELLED);
-            var expired = times.get(Phase.EXPIRED);
+            var terminal = java.util.EnumSet.copyOf(times.keySet());
+            terminal.remove(Phase.PREVIEW);
+            terminal.remove(Phase.STARTED);
             var last = times.values().stream().max(Instant::compareTo).orElseThrow();
             State state;
             if (conflict
-                    || (cancel != null || expired != null) && (start != null || end != null)
-                    || cancel != null && expired != null
-                    || preview != null && times.values().stream().anyMatch(t -> t.isBefore(preview))
-                    || start != null && end != null && end.isBefore(start)) state = State.CONFLICT;
-            else if (preview == null
-                    || start != null && end == null
-                    || start == null && end != null) state = State.UNKNOWN;
-            else if (end != null) state = State.RETURNED;
-            else if (cancel != null) state = State.CANCELLED;
-            else if (expired != null) state = State.EXPIRED;
-            else state = State.PREVIEW_ONLY;
+                    || terminal.size() > 1
+                    || preview != null
+                            && times.values().stream().anyMatch(t -> t.isBefore(preview))) {
+                state = State.CONFLICT;
+            } else if (preview == null) {
+                state = State.UNKNOWN;
+            } else if (terminal.isEmpty()) {
+                state = start == null ? State.PREVIEW_ONLY : State.UNKNOWN;
+            } else {
+                Phase end = terminal.iterator().next();
+                boolean skipped =
+                        end == Phase.CANCELLED || end == Phase.EXPIRED || end == Phase.BUSY;
+                if (skipped && start != null
+                        || !skipped
+                                && start != null
+                                && end != Phase.DEADLINE
+                                && times.get(end).isBefore(start)) {
+                    state = State.CONFLICT;
+                } else if (!skipped && start == null && end != Phase.DEADLINE) {
+                    state = State.UNKNOWN;
+                } else {
+                    state = end.state;
+                }
+            }
             return new Attempt(
                     key.pid,
                     key.start,

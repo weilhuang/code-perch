@@ -89,11 +89,12 @@
         "mainClassSha256": "c0dbdf14a96b2aaee805dc86a0225b0030abd481d31b4dbf101b7d60b480a69a",
         "fileSha256": "30f36f560c694c9914e6d6df48b683a0b3cd68a26d692be47e88fa3f27ac1552"
       },
-      "previewScreenshotSha256": "3cfd564ed7dc7edbd3a8c3e7a87c00b3fb4396bb03b64566d4a0f506bfdea7b3"
+      "inputScreenshotSha256": "3cfd564ed7dc7edbd3a8c3e7a87c00b3fb4396bb03b64566d4a0f506bfdea7b3"
     }
   ],
   "limits": [
     "已核对 60 秒确认过期和未共享返回值。已开始调用的响应超时、异常、Spring 代理和已有实例仍待验。",
     "文件绑定依据实际 IDEA 进程、启动时刻、编译入口和录制摘要。夹具参数仅允许公开的 0、1、2。"
-  ]
+  ],
+  "verificationNote": "该截图只记录首次行数输入。原生控制台中的完整预览见 0.1.44 CI 原包补验。"
 }

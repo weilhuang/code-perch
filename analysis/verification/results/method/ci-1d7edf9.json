@@ -1,0 +1,238 @@
+{
+  "version": "0.1.44",
+  "zipSha256": "d29c988954f4ae21e197b29a872da3e2d3d48a93775c8d6e0759c41e45367277",
+  "scope": [
+    "CP-12 / T12 固定静态夹具方法的原生控制台确认",
+    "CP-08 / T07 本地 JVM 身份、文件摘要和执行时段",
+    "CP-10 / T09 受限 JFR 投影"
+  ],
+  "localChecks": {
+    "analysisCore": 58,
+    "orderPolicy": 3,
+    "manualFixture": 1,
+    "telemetry": 1,
+    "transactions": 1,
+    "hostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  },
+  "commit": "1d7edf958e4cec7d09d3616f18e832d71e6b3ed3",
+  "tree": "c710f0327da4f84a15758329d3b98ec88b5a1b68",
+  "ci": "https://github.com/weilhuang/code-perch/actions/runs/46769690431",
+  "artifact": "https://github.com/weilhuang/code-perch/actions/runs/46769690431/artifacts/15550968087",
+  "installations": [
+    {
+      "build": "IU-261.25134.95",
+      "entry": "View > Tool Windows > CodePerch",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.44.zip",
+        "bytes": 14655274,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "build": "IU-263.7307.353",
+      "entry": "View > Tool Windows > CodePerch",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.44.zip",
+        "bytes": 14655274,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "experiments": [
+    {
+      "build": "IU-261.25134.95",
+      "entry": "Java 方法关系 → 夹具实验调用点 → IDEA Run → 控制台确认 → 手选 JFR → 重开",
+      "installedJarsCompared": 6,
+      "run": "b98e3370-7fe7-4072-b0ee-5c1922d0ce29",
+      "pid": 514038,
+      "jfrSha256": "0ce44754734ccc48dd9c49acbca897e5d23169635dc8da380e43c4a6d88676ac",
+      "attempts": [
+        {
+          "pid": 514038,
+          "processStart": 1796168054590,
+          "number": 1,
+          "inputCase": 0,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-01T23:34:27.682994289Z"
+        },
+        {
+          "pid": 514038,
+          "processStart": 1796168054590,
+          "number": 2,
+          "inputCase": 1,
+          "state": "RETURNED",
+          "returned": true,
+          "observedAt": "2026-12-01T23:34:28.189174381Z"
+        },
+        {
+          "pid": 514038,
+          "processStart": 1796168054590,
+          "number": 3,
+          "inputCase": 2,
+          "state": "UNKNOWN",
+          "returned": null,
+          "observedAt": "2026-12-01T23:34:28.590817013Z"
+        },
+        {
+          "pid": 514038,
+          "processStart": 1796168054590,
+          "number": 4,
+          "inputCase": 2,
+          "state": "CANCELLED",
+          "returned": null,
+          "observedAt": "2026-12-01T23:34:29.011902265Z"
+        },
+        {
+          "pid": 514038,
+          "processStart": 1796168054590,
+          "number": 5,
+          "inputCase": 1,
+          "state": "EXPIRED",
+          "returned": null,
+          "observedAt": "2026-12-01T23:35:32.509111507Z"
+        }
+      ],
+      "methodCalls": [
+        "514038 0",
+        "514038 1",
+        "514038 2"
+      ],
+      "fixtureEvents": 12,
+      "fixtureScope": "static demo.ReceiptPolicy.shouldRecord(I)Z",
+      "reopenedWithoutRerun": true,
+      "fileOrigin": {
+        "runId": "b98e3370-7fe7-4072-b0ee-5c1922d0ce29",
+        "pid": 514038,
+        "processStartedAt": 1796168054590,
+        "windowStart": 1796168055499,
+        "windowEnd": 1796168132659,
+        "source": "JFR",
+        "mainClassSha256": "c0dbdf14a96b2aaee805dc86a0225b0030abd481d31b4dbf101b7d60b480a69a",
+        "fileSha256": "0ce44754734ccc48dd9c49acbca897e5d23169635dc8da380e43c4a6d88676ac"
+      },
+      "reviewScreenshotSha256": "8a57642397de031584e5a819aa681d2d02e3f1fb8627ddbeea3362b5107f0440",
+      "separatePreviewCheck": {
+        "pid": 517401,
+        "run": "435de432-5a5c-4284-96b0-cb4ca796a3e4",
+        "sameCiZip": true,
+        "nativeConsoleScreenshotSha256": "ecb3b34c404ad42061a14f132d85d8dd77616ba4a78847b42c1d943a1ee6be04",
+        "methodCallsAfterCancelAndRestart": 0,
+        "checks": [
+          "console region only",
+          "PID equals actual launch receipt",
+          "static boolean",
+          "ReceiptPolicy.shouldRecord",
+          "confirmation and private mode"
+        ]
+      }
+    },
+    {
+      "build": "IU-263.7307.353",
+      "entry": "Java 方法关系 → 夹具实验调用点 → IDEA Run → 控制台确认 → 手选 JFR → 重开",
+      "installedJarsCompared": 6,
+      "run": "d5fc0b3c-2ebe-430b-b27e-c74591aeb662",
+      "pid": 514230,
+      "jfrSha256": "1cf5003f8fd59c523931629374f313a8060a4823645154286e1cc4e5df02ceb5",
+      "attempts": [
+        {
+          "pid": 514230,
+          "processStart": 1796168074690,
+          "number": 1,
+          "inputCase": 0,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-01T23:34:49.371406993Z"
+        },
+        {
+          "pid": 514230,
+          "processStart": 1796168074690,
+          "number": 2,
+          "inputCase": 1,
+          "state": "RETURNED",
+          "returned": true,
+          "observedAt": "2026-12-01T23:34:49.692916064Z"
+        },
+        {
+          "pid": 514230,
+          "processStart": 1796168074690,
+          "number": 3,
+          "inputCase": 2,
+          "state": "UNKNOWN",
+          "returned": null,
+          "observedAt": "2026-12-01T23:34:50.019007588Z"
+        },
+        {
+          "pid": 514230,
+          "processStart": 1796168074690,
+          "number": 4,
+          "inputCase": 2,
+          "state": "CANCELLED",
+          "returned": null,
+          "observedAt": "2026-12-01T23:34:50.315607113Z"
+        },
+        {
+          "pid": 514230,
+          "processStart": 1796168074690,
+          "number": 5,
+          "inputCase": 1,
+          "state": "EXPIRED",
+          "returned": null,
+          "observedAt": "2026-12-01T23:35:54.534336128Z"
+        }
+      ],
+      "methodCalls": [
+        "514230 0",
+        "514230 1",
+        "514230 2"
+      ],
+      "fixtureEvents": 12,
+      "fixtureScope": "static demo.ReceiptPolicy.shouldRecord(I)Z",
+      "reopenedWithoutRerun": true,
+      "fileOrigin": {
+        "runId": "d5fc0b3c-2ebe-430b-b27e-c74591aeb662",
+        "pid": 514230,
+        "processStartedAt": 1796168074690,
+        "windowStart": 1796168075593,
+        "windowEnd": 1796168154761,
+        "source": "JFR",
+        "mainClassSha256": "c0dbdf14a96b2aaee805dc86a0225b0030abd481d31b4dbf101b7d60b480a69a",
+        "fileSha256": "1cf5003f8fd59c523931629374f313a8060a4823645154286e1cc4e5df02ceb5"
+      },
+      "reviewScreenshotSha256": "d30e155538d3296d446e0ef2ad68c37a1950e2d89271f4389eac48c9b6881c45",
+      "separatePreviewCheck": {
+        "pid": 519581,
+        "run": "9633f416-d21b-44f4-b2d2-ad4a38ee48ae",
+        "sameCiZip": true,
+        "nativeConsoleScreenshotSha256": "e27f90e62eb4e129339a7eed6843c1e87fb4501c0ec0bbd25850320230648e10",
+        "methodCallsAfterCancelAndRestart": 0,
+        "checks": [
+          "console region only",
+          "PID equals actual launch receipt",
+          "static boolean",
+          "ReceiptPolicy.shouldRecord",
+          "confirmation and private mode"
+        ]
+      }
+    }
+  ],
+  "verificationNote": "首次完整验收的截图判据也能命中源编辑器。两个版本另行启动同一 CI 原包，限定原生 Run 控制台核对预览，取消后重开，独立调用数为零。",
+  "limits": [
+    "已核对 60 秒确认过期和未共享返回值。已开始调用的响应超时、异常、Spring 代理和已有实例仍待验。",
+    "文件绑定依据实际 IDEA 进程、启动时刻、编译入口和录制摘要。夹具参数仅允许公开的 0、1、2。"
+  ]
+}

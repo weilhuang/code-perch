@@ -131,8 +131,10 @@ public final class JavaRelations extends AnAction {
                 && params.length == 1
                 && PsiTypes.intType().equals(params[0].getType())
                 && source != null
-                && "demo.ReceiptExperiment".equals(source.getQualifiedName())
-                && "preview".equals(caller.getName())) return "java.experimentCaller";
+                && (("demo.ReceiptExperiment".equals(source.getQualifiedName())
+                                && "preview".equals(caller.getName()))
+                        || ("demo.ReceiptExperiment.Invocation".equals(source.getQualifiedName())
+                                && "run".equals(caller.getName())))) return "java.experimentCaller";
         return "java.caller";
     }
 

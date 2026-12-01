@@ -4,7 +4,7 @@
 
 ## 工程与数据流
 
-从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.44 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。各项实测范围见[验收记录](verification/STATUS.md)。
+从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.45 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。各项实测范围见[验收记录](verification/STATUS.md)。
 
 | 边界 | 输入与处理 | 生命周期与失败行为 |
 |---|---|---|
@@ -271,3 +271,5 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 从 `ReceiptPolicy.shouldRecord(int)` 打开 Java 方法关系，选择“夹具实验调用点”。用 IDEA Run 启动夹具并在控制台输入 0、1 或 2。预览列出当前 PID、静态方法签名、夹具行数和本次编号。输入 `run 1` 确认第 1 次调用并分享布尔返回值。`private 1` 只分享开始事件，`cancel 1` 取消预览。每次确认只消费自己的编号，确认期限为 60 秒。
 
 输入 `finish` 后，在“录制文件”中手选项目 `build/codeperch-fixture/manual-*.jfr`。面板逐次显示已观察的返回、取消、过期及缺少结果的状态。文件回执与 IDEA 启动的 JVM 匹配时会标明进程来源。一次控制台会话最多预览 8 次。可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=manual-experiment` 在独立 IDEA 中复测。
+
+确认后，夹具最多等 2 秒取得结果。等待超时时，录制显示“等待结果超时 · 结果未知”。该调用可以继续执行，期间新的确认会得到“上次调用仍在执行”。在行数提示处输入 `status` 可查看是否已能发起下一项。重新输入已用编号不会再调用方法。抛出异常时仅分享 `IllegalStateException`、`IllegalArgumentException` 或“其他异常”分类。控制台中选择 `private` 的调用仅分享开始事件。[JDK 有时限的结果等待](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html#get(long,java.util.concurrent.TimeUnit))

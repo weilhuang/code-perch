@@ -72,11 +72,58 @@ class FixtureExperimentsTest {
         assertEquals(recording, imports.importFile(file));
     }
 
+    @Test
+    void separatesConfirmedOutcomesFromAnExpiredWait() throws Exception {
+        var file = root.resolve("observation-window.jfr");
+        try (var recording = new Recording()) {
+            recording.enable(Fact.class).withoutStackTrace();
+            recording.start();
+            emit(1, 2, "PREVIEW", "STARTED", "DEADLINE");
+            emit(2, 2, "PREVIEW", "STARTED", "THREW_STATE");
+            emit(3, 2, "PREVIEW", "BUSY");
+            emit(4, 2, "PREVIEW", "STARTED", "DEADLINE", "RETURNED");
+            emit(5, 1, "PREVIEW", "DEADLINE");
+            emit(6, 2, "PREVIEW", "STARTED", "BUSY");
+            emit(7, 1, "PREVIEW");
+            emit(7, 2, "STARTED");
+            emit(8, 2, "THREW_ARGUMENT");
+            recording.stop();
+            recording.dump(file);
+        }
+        var facts =
+                new RecordingImports(root.resolve("config"), root)
+                        .importFile(file).eventTypes().stream()
+                                .filter(t -> FixtureExperiments.EVENT.equals(t.name()))
+                                .findFirst()
+                                .orElseThrow()
+                                .experiments();
+        assertTrue(facts.incomplete());
+        assertEquals(
+                List.of(
+                        "DEADLINE",
+                        "THREW_STATE",
+                        "BUSY",
+                        "CONFLICT",
+                        "PREVIEW_ONLY",
+                        "CONFLICT",
+                        "CONFLICT",
+                        "UNKNOWN"),
+                facts.attempts().stream().map(a -> a.state().name()).toList());
+        assertTrue(facts.attempts().stream().allMatch(a -> a.returned() == null));
+    }
+
     private static void emit(int attempt, String phase) {
-        var e = new Fact();
-        e.attempt = attempt;
-        e.phase = phase;
-        e.commit();
+        emit(attempt, 1, phase);
+    }
+
+    private static void emit(int attempt, int protocol, String... phases) {
+        for (String phase : phases) {
+            var e = new Fact();
+            e.attempt = attempt;
+            e.protocol = protocol;
+            e.phase = phase;
+            e.commit();
+        }
     }
 
     @Name("codeperch.fixture.ReceiptExperiment")
