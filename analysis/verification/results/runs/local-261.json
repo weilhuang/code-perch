@@ -1,0 +1,58 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "c65531a352e9a333be18193c59b38511022d886a75596c80658e0ad630082b1f",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "localRuns": {
+    "actualPids": [
+      156292,
+      156358
+    ],
+    "receipts": [
+      {
+        "launch": {
+          "runId": "8f26028b-28de-4013-9d8c-7e061a6343c9",
+          "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+          "module": "fixture",
+          "executor": "Run",
+          "executionId": 2,
+          "pid": 156292,
+          "startedAt": 1796128460876
+        },
+        "generation": 1,
+        "endedAt": 1796128467916,
+        "exitCode": 0
+      },
+      {
+        "launch": {
+          "runId": "62b2f611-953e-4a8d-83a4-b45bf8789282",
+          "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+          "module": "fixture",
+          "executor": "Debug",
+          "executionId": 3,
+          "pid": 156358,
+          "startedAt": 1796128466310
+        },
+        "generation": 2,
+        "endedAt": 1796128467572,
+        "exitCode": 0
+      }
+    ],
+    "afterRestart": {
+      "launch": {
+        "runId": "40a707b9-864b-4850-8f20-13d2cee56556",
+        "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+        "module": "fixture",
+        "executor": "Run",
+        "executionId": 2,
+        "pid": 156830,
+        "startedAt": 1796128511031
+      },
+      "generation": 3,
+      "endedAt": 1796128511844,
+      "exitCode": 0
+    },
+    "historyAfterRestart": true
+  }
+}

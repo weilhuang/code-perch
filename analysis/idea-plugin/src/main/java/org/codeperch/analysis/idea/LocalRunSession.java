@@ -1,0 +1,67 @@
+package org.codeperch.analysis.idea;
+
+import com.intellij.openapi.Disposable;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.PathManager;
+import com.intellij.openapi.components.Service;
+import com.intellij.openapi.project.Project;
+import com.intellij.util.concurrency.AppExecutorUtil;
+import org.codeperch.analysis.core.RunLedger;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.function.Consumer;
+
+@Service(Service.Level.PROJECT)
+public final class LocalRunSession implements Disposable {
+    private final Project project;
+    private final ExecutorService worker = AppExecutorUtil.createBoundedApplicationPoolExecutor("CodePerch local launches", 1);
+    private volatile boolean observing;
+    private volatile Consumer<List<RunLedger.Receipt>> view;
+    private volatile Consumer<String> problem;
+
+    public LocalRunSession(Project project) { this.project = project; }
+
+    void attach(Consumer<List<RunLedger.Receipt>> view, Consumer<String> problem) {
+        this.view = view;
+        this.problem = problem;
+        refresh();
+    }
+
+    boolean observing() { return observing; }
+    void setObserving(boolean selected) { observing = selected; }
+    void start(RunLedger.Launch launch) { change(store -> store.start(launch)); }
+    void end(UUID id, long when, int code) { change(store -> store.end(id, when, code)); }
+    void refresh() { change(store -> {}); }
+
+    private interface Update { void run(RunLedger store) throws IOException; }
+
+    private synchronized void change(Update update) {
+        String base = project.getBasePath();
+        if (base == null || worker.isShutdown()) return;
+        worker.execute(() -> {
+            try {
+                var store = new RunLedger(Path.of(PathManager.getConfigPath()), Path.of(base));
+                update.run(store);
+                var latest = store.history();
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!project.isDisposed() && view != null) view.accept(latest);
+                });
+            } catch (IOException | IllegalArgumentException failed) {
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!project.isDisposed() && problem != null) problem.accept(AnalysisWindow.msg("error", "LOCAL_RUN_HISTORY_UNAVAILABLE"));
+                });
+            }
+        });
+    }
+
+    @Override public synchronized void dispose() {
+        observing = false;
+        view = null;
+        problem = null;
+        worker.shutdown();
+    }
+}
