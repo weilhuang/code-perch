@@ -14,12 +14,12 @@
 | T06 · CP-07/17 | 两个干净 IDEA 从发行 ZIP 打开窗口。脱敏 JSON、Markdown、换目录绑定源码和库、拒绝无效导入及冲突均有用例。[0.1.32 重开与异目录导入](results/selection/roundtrip-263-ci-6eaf41e.json) · [0.1.32 的两版原包安装](results/runs/ci-6eaf41e.json) | 私有历史 Diff 字节不随导出转移 |
 | T07 · CP-08/11 | IDEA 同时运行和调试本机夹具，按启动代次、进程和 JVM 区分。五种目标 JDK 均核对 JDI 与两份同名类定义。重启后按进程与启动时刻隔离旧回执，重复输出不占用四个有效文件名额。同一线程先后在两个加载器的同名方法处暂停，保存了不同的 JDI 类和加载器标识。[原包跨进程重送](results/runs/ci-6eaf41e.json) · [两次暂停的加载器身份](results/frames/two-loaders-ci-6eaf41e.json) | M2 探针的类代次及事件归属 |
 | T08 · CP-09 | 从原生 Frames 选择 int 和 long 重载，分别核对 13 和 41。变量过滤、无变量表、恢复后失效、历史重开、异常位置及两种暂停上下文有实测。[int 原包](results/frames/ci-4f1ab1c.json) · [261 long 重载](results/frames/long-overload-local-261.json) · [263 原包选帧与重开](results/frames/overload-263-ci-6eaf41e.json) · [异常现场](results/frames/exception-local-261.json) · [源码位置缺项与暂停超时](results/frames/partial-location-local-261.json) · [0.1.33 原包](results/frames/ci-95cbc81.json) | 其他事件和探针传输需独立证据 |
-| T09 · CP-08/10 | 导入真 OTLP/JFR，核对父子、重复导入、身份未知、不同构建、丢失批次和仅有聚合的录制。[不同构建与聚合 JFR](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [JDK 25 方法录制](results/recordings/method-events-local-261.json) | 缺少完整性计数时，消失的末端 span 可能无从辨认 |
+| T09 · CP-08/10 | 导入真 OTLP/JFR，核对父子、重复导入、身份未知、不同构建、丢失批次和仅有聚合的录制。[不同构建与聚合 JFR](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [JDK 25 方法录制与双版本原包安装](results/recordings/ci-b80c1a8.json) | 缺少完整性计数时，消失的末端 span 可能无从辨认 |
 | T10 · CP-05/10/14 | SQLite 的 A/B/C 行数为 1/0/1，C 回滚。界面比较 A/B 的行数与 A/C 的路径，能从已核验的夹具 span 返回编译输入中的调用行。[SQLite 与回滚](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [更新所属源码行](results/recordings/fixture-site-local-261.json) · [重开对照后的提交与回滚行](results/recordings/transaction-sites-ci-6eaf41e.json) | M3 事务及写入者关联 |
 | T11 · CP-11 | 本机运行详情明确显示暂不支持限时方法探针 | 启停、过期、指定加载器、重转换与性能预算 |
 | T12 · CP-12 | 本机运行详情明确显示暂不支持手动方法实验 | 明确发起的受限实验、结果未知及禁止重跑 |
 | T13 · CP-13/15/17 | 在 261 从绑定的 SQLite 读取指定租户、主键和允许列。核对无行、权限、锁超时、恢复、禁用 Database Tools；原生窗口选中同一自建数据源。[CI 原包安装与只读查询](results/database/ci-d5ff16a.json) · [CI 原包从已存证据手动查行](results/database/ci-c32e401.json) | M3 原生数据行反查 |
-| T14 · CP-13/14/15/18 | SQLite 单事务提交、回滚、独立连接前后读已作为夹具真值核对 | Spring/Mapper 整合，并发、批次、连接复用、写入者及缺证据降级 |
+| T14 · CP-13/14/15/18 | Spring/MyBatis 在同一物理连接上运行 A/B/C 三个事务。录制中分别保留三次 Mapper 回读行数、应用内读、独立连接前后读和真实完成回调。省略回调时均显示证据缺失。[真实录制和重开](results/recordings/spring-transactions-local-261.json) | 连接池并发借用、批处理、自动提交、滞后读以及原生行的写入者关联 |
 | T15 · CP-11/16 | 4 vCPU、16 GiB 云机，10,001 个 Java 文件索引完成，6 次预热及 30 次真实像素测量，0.1.32 原包选区反馈 p95 为 149.79 ms，首屏上下文 p95 为 265.46 ms。实测 cgroup 内存为 16 GiB。[30 次测量与实际限额](results/document/ci-6eaf41e.json) | 在 8 GiB 参考限额复测；四组目标 JVM 性能预算 |
 | T16 · CP-16/17 | 四种中英与明暗组合分别核对已保存的引用。键盘打开原行，1040×680 下到达完整的导出按钮和预览。[CI 原包](results/assessment/ci-2866437.json) | 后台保存修订后从编辑器复制了原选区，见[并发写回记录](results/leases/contention-local-261.json) |
 | T17 · CP-06/07/17 | 261 的九项协议工具、双项目、取消、重试均有确定性客户端记录。本地 Qwen3-4B 真实宿主完成提问、领取、引用、写回和离线重开。[宿主与路由](results/host) | 263 上无法确认调用会话身份的 MCP 操作返回 UNSUPPORTED |
@@ -144,3 +144,5 @@ T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解�
 0.1.33 在 IDEA 261 以真实异常断点验证三种自建 class 文件。仅有 SourceFile 时显示文件名和缺失的行号，仅有 LineNumberTable 时显示第 4 行，两者都缺时仍保留方法、字节码位置和调用者的行数值。独立测试进程向应用内工作线程发出一次带标识的文件请求。只暂停事件线程时收到应答，全线程暂停时 3 秒截止后返回超时。恢复后收到原请求应答，三次业务结果均为 2。复测入口为 `exception-file-only`、`exception-line-only`、`exception-no-location`。[三次真实暂停及重开](results/frames/partial-location-local-261.json)
 
 0.1.34 在两次独立的 JDK 25.0.5.1 测试进程内分别生成含逐次跟踪和计时、仅有计时的 JFR。夹具在录制前后各调用一次，在窗口内以 0/1/2 调用三次。正式 JFR CLI 与最低版 IDEA 对照了记录。第一份有三条目标方法跟踪，第二份只有计时，最后一次计数都为 3。文件里的另一个方法未进入面板摘要。旧版文件投影可离线重开，重新提供原件后补读方法字段，两份文件仍各只有一个导入 ID。这里的计数按文件和记录中的类定义展示。[本机实测](results/recordings/method-events-local-261.json)
+
+0.1.35 在 IDEA 261 导入两份 Spring/MyBatis 录制。完整文件有 15 个事件，A、B 回调为提交，C 回调为回滚。第二份有 12 个事件，三笔事务的底层结果相同，面板逐笔显示缺少完成回调。两份原件移离原路径后，IDE 从本机投影重开；重导同文件仍保留两条文件记录。使用自建目录和只读连接另行核对了两租户的最终数据。[应用、数据库、JFR 和面板的核对记录](results/recordings/spring-transactions-local-261.json)

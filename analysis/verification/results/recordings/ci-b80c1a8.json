@@ -1,0 +1,91 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "b80c1a8412e7c6726665bde29677c6719805e292",
+  "tree": "b70fb919c9031b1cc8cb21bae469913dec789823",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46734412865",
+  "conclusion": "success",
+  "artifactId": 15534519555,
+  "zipSha256": "4a1b99d5a7731c9bfcf990b80f8f2f592ef6a5b70dbe31fbb1d213efe686160b",
+  "bytes": 14581425,
+  "environment": "Debian GNU/Linux 13 x86_64, Temurin 21.0.13.1+2-LTS, Gradle 9.5.0",
+  "nativeInstalls": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "4a1b99d5a7731c9bfcf990b80f8f2f592ef6a5b70dbe31fbb1d213efe686160b",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.34.zip",
+        "bytes": 14581425,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "4a1b99d5a7731c9bfcf990b80f8f2f592ef6a5b70dbe31fbb1d213efe686160b",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.34.zip",
+        "bytes": 14581425,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "installedJarsCompared": 6
+    }
+  ],
+  "featureVerification": {
+    "realIDE": true,
+    "build": "IU-261.25134.95",
+    "zipSha256": "4a1b99d5a7731c9bfcf990b80f8f2f592ef6a5b70dbe31fbb1d213efe686160b",
+    "entry": "View > Tool Windows > CodePerch",
+    "observed": "No saved questions",
+    "methodRecordings": {
+      "both": {
+        "sha256": "34d197ac1e5ce59450daefa9009561736e3ec658b284a06c39d2609ed63a8b6f",
+        "targetRuntime": "25.0.5.1+2-LTS",
+        "traceEvents": 3,
+        "timingSamples": 6,
+        "latestCounter": 3,
+        "callsInsideWindow": 3,
+        "acceptedByPolicy": 1,
+        "otherSymbolPresentInFile": true,
+        "classId": 1845,
+        "loaderId": 3,
+        "lastTimingAt": "2026-12-01T20:14:06.470803580Z"
+      },
+      "timing": {
+        "sha256": "0e0896e8962420204c28527d8a83a5c55ef353e49d12635367734acc76ce308b",
+        "targetRuntime": "25.0.5.1+2-LTS",
+        "traceEvents": 0,
+        "timingSamples": 6,
+        "latestCounter": 3,
+        "callsInsideWindow": 3,
+        "acceptedByPolicy": 1,
+        "otherSymbolPresentInFile": true,
+        "classId": 1848,
+        "loaderId": 3,
+        "lastTimingAt": "2026-12-01T20:14:08.324641980Z"
+      }
+    },
+    "legacyProjection": {
+      "reopenedSchema": 1,
+      "reimportedSchema": 2,
+      "sameFileSha256": "0e0896e8962420204c28527d8a83a5c55ef353e49d12635367734acc76ce308b",
+      "distinctImports": 2
+    }
+  },
+  "scope": "JDK 25 固定夹具方法的文件内计数。普通运行的主动探针、参数、返回和单请求归因仍未验收。"
+}

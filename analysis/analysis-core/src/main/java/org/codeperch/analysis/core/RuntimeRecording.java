@@ -65,10 +65,15 @@ public record RuntimeRecording(
                     List<MethodCount> receiptMethod,
             @com.fasterxml.jackson.annotation.JsonInclude(
                             com.fasterxml.jackson.annotation.JsonInclude.Include.NON_DEFAULT)
-                    Boolean moreDefinitions) {
+                    Boolean moreDefinitions,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    FixtureTransactions transactions) {
         public EventType {
             receiptMethod = receiptMethod == null ? List.of() : List.copyOf(receiptMethod);
             moreDefinitions = Boolean.TRUE.equals(moreDefinitions);
+            if (transactions != null && !FixtureTransactions.EVENT.equals(name))
+                throw new IllegalArgumentException("INVALID_FIXTURE_TX_EVENT");
             if (receiptMethod.size() > 20
                     || moreDefinitions && receiptMethod.size() != 20
                     || !receiptMethod.isEmpty()

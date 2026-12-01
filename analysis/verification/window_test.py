@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -94,6 +94,9 @@ if scenario in frame_scenarios:
 if scenario == "method-recording":
     import method_recording_test
     method_facts = method_recording_test.prepare(run, config)
+if scenario == "transaction-recording":
+    import transaction_recording_test
+    tx_facts = transaction_recording_test.prepare(run, config)
 if scenario == "receipt-replay":
     import receipt_replay_test
     replay_root = receipt_replay_test.prepare(project, config)
@@ -283,6 +286,13 @@ with (run / "startup.txt").open("w") as log:
             process = launch(project, log)
             open_window("CodePerch")
             record["legacyProjection"] = method_recording_test.reopen(run, xdo, screen, wait_for, method_facts, legacy)
+        if scenario == "transaction-recording":
+            record["transactions"] = transaction_recording_test.verify(run, xdo, screen, wait_for, tx_facts)
+            stop_ide(process)
+            transaction_recording_test.remove_inputs(run)
+            process = launch(project, log)
+            open_window("CodePerch")
+            record["reopened"] = transaction_recording_test.reopen(run, xdo, wait_for, tx_facts)
         if scenario in {"fixture-database", "database-unavailable"}:
             record["database"] = database_test.verify(order_database, run, xdo, screen, wait_for, scenario == "database-unavailable")
         if scenario == "selection-performance":

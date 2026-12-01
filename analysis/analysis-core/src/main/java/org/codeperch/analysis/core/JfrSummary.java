@@ -14,6 +14,7 @@ final class JfrSummary {
         Instant first, last;
         final Map<Definition, MethodCounter> methods = new LinkedHashMap<>();
         boolean moreDefinitions;
+        FixtureTransactions.Collector transactions;
     }
 
     private record Definition(long classId, Long loaderId) {}
@@ -79,6 +80,11 @@ final class JfrSummary {
                 if (count == null) throw new IOException("INVALID_JFR_METADATA");
                 count.events++;
                 receiptMethod(event, count);
+                if (FixtureTransactions.EVENT.equals(event.getEventType().getName())) {
+                    if (count.transactions == null)
+                        count.transactions = new FixtureTransactions.Collector();
+                    count.transactions.accept(event);
+                }
                 if (count.first == null || event.getStartTime().isBefore(count.first))
                     count.first = event.getStartTime();
                 if (count.last == null || event.getEndTime().isAfter(count.last))
@@ -96,7 +102,10 @@ final class JfrSummary {
                                         e.getValue().methods.entrySet().stream()
                                                 .map(m -> m.getValue().snapshot(m.getKey()))
                                                 .toList(),
-                                        e.getValue().moreDefinitions))
+                                        e.getValue().moreDefinitions,
+                                        e.getValue().transactions == null
+                                                ? null
+                                                : e.getValue().transactions.snapshot()))
                 .toList();
     }
 }

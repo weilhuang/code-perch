@@ -2,6 +2,7 @@ plugins { id 'java-library' }
 dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.6'
     testImplementation project(':fixtures:order-telemetry')
+    testImplementation project(':fixtures:order-transactions')
 }
 tasks.named('test') {
     inputs.file(rootProject.file('verification/examples/order-review.codeperch-analysis.json'))

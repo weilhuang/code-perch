@@ -1,0 +1,254 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "9e91ca483c69e73a211064052abae39d9e7edf943303d245ed9c23ed4df3a9f0",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "transactions": {
+    "complete": {
+      "fileSha256": "322f13b1d0212b06a09895bf7ec5f8e0ca108e2ca0fc8601e2068462555a2994",
+      "recordedEvents": 15,
+      "transactions": [
+        {
+          "id": "3d2fa647-449d-4d3b-b5da-993795a229b8",
+          "scopeId": "c97c61f3-153b-4503-a1bf-7384f66f0000",
+          "completion": "COMMITTED",
+          "steps": [
+            {
+              "phase": "MAPPER_UPDATE",
+              "rows": 1,
+              "state": "",
+              "at": "2026-12-01T20:14:37.434151805Z"
+            },
+            {
+              "phase": "APPLICATION_READ",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:37.465918722Z"
+            },
+            {
+              "phase": "INDEPENDENT_BEFORE",
+              "rows": -1,
+              "state": "PENDING",
+              "at": "2026-12-01T20:14:37.467215745Z"
+            },
+            {
+              "phase": "COMMITTED",
+              "rows": -1,
+              "state": "",
+              "at": "2026-12-01T20:14:37.478171358Z"
+            },
+            {
+              "phase": "INDEPENDENT_AFTER",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:37.480525599Z"
+            }
+          ]
+        },
+        {
+          "id": "6de45c93-5544-4f70-b95d-f8ac8239c454",
+          "scopeId": "c97c61f3-153b-4503-a1bf-7384f66f0000",
+          "completion": "COMMITTED",
+          "steps": [
+            {
+              "phase": "MAPPER_UPDATE",
+              "rows": 0,
+              "state": "",
+              "at": "2026-12-01T20:14:37.481379866Z"
+            },
+            {
+              "phase": "APPLICATION_READ",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:37.481683396Z"
+            },
+            {
+              "phase": "INDEPENDENT_BEFORE",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:37.483187165Z"
+            },
+            {
+              "phase": "COMMITTED",
+              "rows": -1,
+              "state": "",
+              "at": "2026-12-01T20:14:37.483402635Z"
+            },
+            {
+              "phase": "INDEPENDENT_AFTER",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:37.483877278Z"
+            }
+          ]
+        },
+        {
+          "id": "96321f22-5632-407d-8c4d-b5b88d7a6dce",
+          "scopeId": "af4ab91f-447c-45c0-b150-dbde970f0570",
+          "completion": "ROLLED_BACK",
+          "steps": [
+            {
+              "phase": "MAPPER_UPDATE",
+              "rows": 1,
+              "state": "",
+              "at": "2026-12-01T20:14:37.484219516Z"
+            },
+            {
+              "phase": "APPLICATION_READ",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:37.484477098Z"
+            },
+            {
+              "phase": "INDEPENDENT_BEFORE",
+              "rows": -1,
+              "state": "PENDING",
+              "at": "2026-12-01T20:14:37.489368351Z"
+            },
+            {
+              "phase": "ROLLED_BACK",
+              "rows": -1,
+              "state": "",
+              "at": "2026-12-01T20:14:37.490642700Z"
+            },
+            {
+              "phase": "INDEPENDENT_AFTER",
+              "rows": -1,
+              "state": "PENDING",
+              "at": "2026-12-01T20:14:37.492667132Z"
+            }
+          ]
+        }
+      ],
+      "isolation": "SERIALIZABLE",
+      "applicationCompletions": [
+        "COMMITTED",
+        "COMMITTED",
+        "ROLLED_BACK"
+      ],
+      "independentFinalRows": [
+        "other/1001=PENDING",
+        "training/1001=PAID",
+        "training/1002=PENDING"
+      ]
+    },
+    "omitted": {
+      "fileSha256": "6ad679a27d2b6af216100b404a9df0a2f57a6e1da5b6041b49c67a7a20af7066",
+      "recordedEvents": 12,
+      "transactions": [
+        {
+          "id": "9b4a0a2f-1e96-4039-af10-d6e73cc786d0",
+          "scopeId": "ba72444c-6068-413a-888f-8798e18faf72",
+          "completion": "MISSING_CALLBACK",
+          "steps": [
+            {
+              "phase": "MAPPER_UPDATE",
+              "rows": 1,
+              "state": "",
+              "at": "2026-12-01T20:14:39.680913695Z"
+            },
+            {
+              "phase": "APPLICATION_READ",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:39.708245015Z"
+            },
+            {
+              "phase": "INDEPENDENT_BEFORE",
+              "rows": -1,
+              "state": "PENDING",
+              "at": "2026-12-01T20:14:39.711729451Z"
+            },
+            {
+              "phase": "INDEPENDENT_AFTER",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:39.722788732Z"
+            }
+          ]
+        },
+        {
+          "id": "958929d0-2bd9-4608-bc6b-c9ac988eb437",
+          "scopeId": "ba72444c-6068-413a-888f-8798e18faf72",
+          "completion": "MISSING_CALLBACK",
+          "steps": [
+            {
+              "phase": "MAPPER_UPDATE",
+              "rows": 0,
+              "state": "",
+              "at": "2026-12-01T20:14:39.724883238Z"
+            },
+            {
+              "phase": "APPLICATION_READ",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:39.725699248Z"
+            },
+            {
+              "phase": "INDEPENDENT_BEFORE",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:39.726538302Z"
+            },
+            {
+              "phase": "INDEPENDENT_AFTER",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:39.728300585Z"
+            }
+          ]
+        },
+        {
+          "id": "b255b0b1-f397-416b-ba4d-58e79b0f528e",
+          "scopeId": "ef189623-dd25-4e3a-9c23-9c3f503d8d4e",
+          "completion": "MISSING_CALLBACK",
+          "steps": [
+            {
+              "phase": "MAPPER_UPDATE",
+              "rows": 1,
+              "state": "",
+              "at": "2026-12-01T20:14:39.728773997Z"
+            },
+            {
+              "phase": "APPLICATION_READ",
+              "rows": -1,
+              "state": "PAID",
+              "at": "2026-12-01T20:14:39.730037250Z"
+            },
+            {
+              "phase": "INDEPENDENT_BEFORE",
+              "rows": -1,
+              "state": "PENDING",
+              "at": "2026-12-01T20:14:39.730423673Z"
+            },
+            {
+              "phase": "INDEPENDENT_AFTER",
+              "rows": -1,
+              "state": "PENDING",
+              "at": "2026-12-01T20:14:39.732067911Z"
+            }
+          ]
+        }
+      ],
+      "isolation": "SERIALIZABLE",
+      "applicationCompletions": [
+        "COMMITTED",
+        "COMMITTED",
+        "ROLLED_BACK"
+      ],
+      "independentFinalRows": [
+        "other/1001=PENDING",
+        "training/1001=PAID",
+        "training/1002=PENDING"
+      ]
+    }
+  },
+  "reopened": {
+    "fileSha256": "322f13b1d0212b06a09895bf7ec5f8e0ca108e2ca0fc8601e2068462555a2994",
+    "distinctImports": 2,
+    "originalPathsAbsent": true
+  },
+  "scenario": "transaction-recording",
+  "jfrCliIndependentlyChecked": true
+}

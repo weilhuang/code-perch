@@ -143,6 +143,8 @@ final class RecordingPanel extends JPanel {
             text.append(msg("recordings.jfr", Integer.toString(r.eventTypes().size())))
                     .append("\n");
             appendReceiptMethods(text, r.eventTypes());
+            for (var event : r.eventTypes())
+                if (event.transactions() != null) appendTransactions(text, event.transactions());
             r.eventTypes().stream()
                     .filter(t -> t.observedCount() > 0)
                     .limit(200)
@@ -236,6 +238,38 @@ final class RecordingPanel extends JPanel {
             if (event.moreDefinitions()) text.append(msg("recordings.methodOverflow")).append("\n");
             text.append("\n");
         }
+    }
+
+    private static void appendTransactions(StringBuilder text, FixtureTransactions transactions) {
+        text.append(msg("recordings.tx.title")).append("\n");
+        for (var tx : transactions.items()) {
+            text.append(
+                            msg(
+                                    "recordings.tx.group",
+                                    tx.id(),
+                                    tx.scopeId() == null
+                                            ? msg("recordings.unknown")
+                                            : tx.scopeId()))
+                    .append("\n")
+                    .append(msg("recordings.tx.outcome", msg("recordings.tx." + tx.completion())))
+                    .append("\n");
+            for (var step : tx.steps()) {
+                text.append(step.at()).append(" · ").append(msg("recordings.tx." + step.phase()));
+                if (step.rows() >= 0)
+                    text.append(" · ")
+                            .append(msg("recordings.tx.rows", Integer.toString(step.rows())));
+                if (!step.state().isEmpty()) text.append(" · ").append(step.state());
+                text.append("\n");
+            }
+            text.append("\n");
+        }
+        if (transactions.ignoredEvents() > 0)
+            text.append(
+                            msg(
+                                    "recordings.tx.ignored",
+                                    Integer.toString(transactions.ignoredEvents())))
+                    .append("\n");
+        if (transactions.moreTransactions()) text.append(msg("recordings.tx.limit")).append("\n");
     }
 
     private void compare() {
