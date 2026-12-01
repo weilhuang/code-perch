@@ -20,13 +20,17 @@
 | T14 | 未执行 | 事务、批次、连接借用及异步作用域 |
 | T15 | 未执行 | 1 万文件和 30 样本；四组 JVM 性能预算 |
 | T16 | 英文深色、菜单、鼠标、键盘和导出预览有真实窗口证据 | 两主题 × 两语言全矩阵、后台修订与焦点 |
-| T17 | 未执行 | 协议重放和实际 AI 宿主分别验证 |
+| T17 | 最低版 IDEA 原生 MCP 的确定性客户端测通 capabilities、context、选区授权与撤销，详见 results/mcp | 写入、领取、长轮询、重放及实际 AI 宿主 |
 | T18 | 未执行 | 同行分支、跨线程调度与缺传播 |
 
-本阶段 realIDE 使用独立 IDEA/JBR 实例。realJVM 业务观测、realDatabase、nativeDatabaseTools、actualAIClient 尚未执行。Git 推送时 HTTPS 认证失败，远端 main 仍为 5186e049dfeebbdb3bdceb7dbe6fe7324f1f2772，已测提交和补丁供交付。
+本阶段 realIDE 使用独立 IDEA/JBR 实例。realJVM 业务观测、realDatabase、nativeDatabaseTools、actualAIClient 尚未执行。起初 Git CLI 的 HTTPS 认证失败。随后通过官方连接器将同一组已测文件树快进到 main。0.1.2 的远端提交为 f1b7201103d5c913fde6c64926a5a89fc31bcffd，文件树为 e16963b5bc73a216ef31298dad1d2deb4f5a2650。[构建、测试与工件上传](https://github.com/weilhuang/code-perch/actions/runs/46604538249)均已通过。
 
 首个纵切面已在 261.25134.95 实际通过。一次测试先在 Java 编辑器选取第 4–5 行，输入问题、固定作者解读、审阅 JSON 并导出；随后结束整个 IDE 进程并重启，点击“返回原始行”。最后再启动一份不同路径的项目，确认绑定项目根后导入，再次导航。两次均从实际编辑器复制选区，对比夹具中的方法声明与返回语句，逐行相同。导出前注入的私有哨兵及沙箱绝对路径均未出现在 JSON 中。重跑命令为 ./gradlew :verification:isolatedIdeTest -PreviewScenario=review。对应版本、ZIP 摘要、选区和源摘要见 results/selection。
 
 0.1.1 的原生 Diff 测试入口为 -PreviewScenario=diff。两侧都在项目范围内时才保存受限的私有文本快照；分享保留侧、项目相对路径、版本摘要和能从 IDE 核验的提交 OID。跨机若缺少对应快照，历史比较报告 MISSING_DIFF_VERSION。本次 T03 未验证缺少快照后的 Git 对象恢复。
 
 0.1.2 的窗口测试可用 -PreviewScenario=branch 重跑。它先导出根问题，在原项目继续追问、固定与存疑，再重启及跨项目导入此前导出的版本，两个版本独立保存。旧版记录仍能打开；旧文件缺少提交父指针时，历史列表在该处终止。每份记录最多展示最近 20 个已链接的修订。
+
+0.1.3 的开发环境为 JDK 21、Gradle 9.5.0，MCP 适配使用 Kotlin Gradle 插件 2.4.10 和 API 2.3。最低版的确定性客户端通过 IDEA 原生 Streamable HTTP 完成 initialize、tools/list、tools/call。配置及客户端均限制工具集合；用例还验证未授权、错误项目、遗漏项目、原生预览确认及撤销。8 个核心测试和 3 个订单夹具测试通过，包括 120 秒到期边界和不同项目的授权隔离。没有实际 AI 模型参与。证据见 results/mcp。
+
+IU-263.7307.353 的原生服务器在设置工具过滤和请求白名单后仍额外列出 execute_tool。该版本的 CodePerch 报告 RESTRICTED_TOOL_CATALOG_UNVERIFIED；选区分享入口禁用，context 返回 UNSUPPORTED。测试只调用两个具名 CodePerch 工具。其他宿主自带工具的配置由操作者掌握。0.1.3 的受测发行 ZIP SHA-256 为 88473013ff2876958b83b4cd6b3d862c42cbcec62a7ccde2f7864b4697128593。

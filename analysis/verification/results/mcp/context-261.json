@@ -1,0 +1,30 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "88473013ff2876958b83b4cd6b3d862c42cbcec62a7ccde2f7864b4697128593",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "mcp": {
+    "transport": "loopback Streamable HTTP",
+    "client": "deterministic fixture 1",
+    "actualAIClient": false,
+    "mcpVersion": "2025-06-18",
+    "protocolVersion": "1.0",
+    "tools": [
+      "codeperch_analysis_capabilities",
+      "codeperch_analysis_context"
+    ],
+    "scenarios": [
+      "no grant",
+      "native approval",
+      "versioned projection",
+      "missing project",
+      "wrong project",
+      "revoke"
+    ],
+    "range": [
+      4,
+      5
+    ]
+  }
+}

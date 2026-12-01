@@ -1,0 +1,13 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij.mcpServer">
+        <mcpToolset implementation="org.codeperch.analysis.idea.ReviewTools"/>
+    </extensions>
+    <actions>
+        <action id="CodePerch.Analysis.Grant" class="org.codeperch.analysis.idea.GrantSelection">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+        <action id="CodePerch.Analysis.Revoke" class="org.codeperch.analysis.idea.GrantSelection$Revoke">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

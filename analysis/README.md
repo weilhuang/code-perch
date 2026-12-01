@@ -59,3 +59,11 @@
 ```
 
 平台工具窗口及本地 SDK 接口依据 JetBrains SDK 文档。[工具窗口](https://plugins.jetbrains.com/docs/intellij/tool-windows.html) · [Gradle SDK 依赖](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html)
+
+## 选区位置授权（0.1.3）
+
+当前在 261 系列启用选区分享，实际验收 build 为 261.25134.95。在 Java 编辑器选区右键选择“向 AI 分享选区位置”。预览列出项目相对路径、行区间及文档 SHA-256。确认后，插件在该项目的内存中保留一份 120 秒授权。重新授权会替换上一份，右键“收回 AI 选区授权”可提前撤销。关闭项目即释放授权。
+
+当前 MCP 提供 codeperch_analysis_capabilities 和 codeperch_analysis_context。每次请求都需 projectPath，并与 IDEA 实际路由核对。context 只返回用户确认的位置、版本、选区 ID 及有效期；正文、笔记、运行及数据库均未进入此接口。IDEA MCP 是可选依赖，业务模块与授权数据使用 Java 21。原生挂起函数由一个 Kotlin 适配类实现。
+
+隔离验证使用原生服务器的回环端口，客户端校验原生工具目录，并仅调用上述两个 CodePerch 工具。263.7307.353 在过滤后仍列出宿主的通用路由工具。该系列的插件会报告位置分享不可用，离线编辑器审查仍可使用。-PreviewScenario=mcp 运行协议用例，-PreviewScenario=no-mcp 在禁用该可选插件的干净配置中打开窗口。测过的版本及边界见 verification/STATUS.md。

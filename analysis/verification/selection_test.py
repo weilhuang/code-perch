@@ -21,6 +21,8 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
         return result.returncode == 0 and result.stdout.strip().splitlines() == [
             "public static boolean shouldRecord(int affectedRows) {", "        return affectedRows == 1;"]
     wait_for(select_lines, 25, "Source range could not be selected")
+    if (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+        xdo("key", "ctrl+alt+shift+F9")
     xdo("key", "Menu")
     wait_for(lambda: click_text(run, xdo, "Analyze with CodePerch"), 30, "Editor context menu action missing")
     wait_for(lambda: "understand" in screen().lower(), 30, "Question dialog missing")
@@ -34,6 +36,8 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     assert (anchor["path"], anchor["fromLine"], anchor["toLine"]) == ("src/main/java/demo/ReceiptPolicy.java", 4, 5), anchor
     assert data["questions"][0]["text"] == "When should the local receipt be recorded?"
     click = lambda label: wait_for(lambda: click_text(run, xdo, label), 35, label)
+    if (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+        xdo("key", "ctrl+alt+shift+F9")
     click("Pin finding")
     wait_for(lambda: "interpretation" in screen().lower(), 20, "Pin dialog missing")
     xdo("type", "Only one updated row records a local receipt. PRIVATE_SENTINEL")
@@ -70,22 +74,23 @@ def click_text(run, xdo, label, max_x=1440):
     subprocess.run(["import", "-window", "root", str(image)], check=True)
     ocr = run / "interaction-ocr.png"
     subprocess.run(["convert", str(image), "-resize", "200%", "-colorspace", "Gray", "-negate", "-auto-level", str(ocr)], check=True)
-    data = subprocess.check_output(["tesseract", str(ocr), "stdout", "--psm", "11", "tsv"], text=True,
-                                   env={**os.environ, "OMP_THREAD_LIMIT": "1"}, stderr=subprocess.DEVNULL)
-    rows = {}
-    for item in csv.DictReader(io.StringIO(data), delimiter="\t"):
-        if not item["text"].strip():
-            continue
-        row = (item["block_num"], item["par_num"], item["line_num"])
-        rows.setdefault(row, []).append(item)
-    for words in rows.values():
-        for start, first in enumerate(words):
-            phrase = " ".join(w["text"] for w in words[start:]).lower()
-            if not phrase.startswith(label.lower()) or int(first["left"]) // 2 > max_x:
+    for candidate, scale in ((ocr, 2), (image, 1)):
+        data = subprocess.check_output(["tesseract", str(candidate), "stdout", "--psm", "11", "tsv"], text=True,
+                                       env={**os.environ, "OMP_THREAD_LIMIT": "1"}, stderr=subprocess.DEVNULL)
+        rows = {}
+        for item in csv.DictReader(io.StringIO(data), delimiter="\t"):
+            if not item["text"].strip():
                 continue
-            xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // 2),
-                str((int(first["top"]) + int(first["height"]) // 2) // 2), "click", "1")
-            return True
+            row = (item["block_num"], item["par_num"], item["line_num"])
+            rows.setdefault(row, []).append(item)
+        for words in rows.values():
+            for start, first in enumerate(words):
+                phrase = " ".join(w["text"] for w in words[start:]).lower()
+                if not phrase.startswith(label.lower()) or int(first["left"]) // scale > max_x:
+                    continue
+                xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // scale),
+                    str((int(first["top"]) + int(first["height"]) // 2) // scale), "click", "1")
+                return True
     return False
 
 def verify_navigation(run, xdo, wait_for):

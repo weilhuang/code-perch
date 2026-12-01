@@ -1,0 +1,70 @@
+package org.codeperch.analysis.idea
+
+import com.intellij.mcpserver.McpToolset
+import com.intellij.mcpserver.annotations.McpDescription
+import com.intellij.mcpserver.annotations.McpTool
+import com.intellij.mcpserver.mcpCallInfoOrNull
+import com.intellij.openapi.project.Project
+import kotlinx.serialization.json.*
+import java.nio.file.InvalidPathException
+import java.nio.file.Path
+import kotlin.coroutines.coroutineContext
+
+/** IDEA 提供真正的调用路由。客户端传入的路径只作比对，不能用来打开项目或文件。 */
+class ReviewTools : McpToolset {
+    private suspend fun routed(call: (Project) -> JsonObject): String {
+        val info = coroutineContext.mcpCallInfoOrNull
+        val project = info?.project
+        val args = info?.rawArguments
+        val path = args?.get("projectPath") as? JsonPrimitive
+        if (project == null || project.isDisposed || path?.isString != true || path.content.length > 4096 ||
+            project.basePath == null) return error("WRONG_PROJECT")
+        val matches = try {
+            val requested = Path.of(path.content)
+            requested.isAbsolute && requested.normalize() == Path.of(project.basePath!!).normalize()
+        } catch (_: InvalidPathException) { false }
+        if (!matches) return error("WRONG_PROJECT")
+        if (args.keys != setOf("projectPath")) return error("UNSUPPORTED")
+        return call(project).toString()
+    }
+
+    private fun error(code: String) = buildJsonObject { put("error", code) }.toString()
+
+    @McpTool
+    @McpDescription("Read CodePerch protocol and file versions and implemented operations for the routed project.")
+    suspend fun codeperch_analysis_capabilities(): String = routed {
+        buildJsonObject {
+            put("protocolVersion", "1.0")
+            put("schemaVersion", 1)
+            val supported = GrantSelection.supportsSelectionSharing()
+            putJsonArray("operations") {
+                add("codeperch_analysis_capabilities")
+                if (supported) add("codeperch_analysis_context")
+            }
+            putJsonArray("sources") { if (supported) add("WORKTREE_LOCATION") }
+            if (supported) put("selectionTtlSeconds", 120)
+            else put("missing", "RESTRICTED_TOOL_CATALOG_UNVERIFIED")
+        }
+    }
+
+    @McpTool
+    @McpDescription("Read only the versioned source location explicitly shared by the user in this project.")
+    suspend fun codeperch_analysis_context(): String = routed { project ->
+        if (!GrantSelection.supportsSelectionSharing()) return@routed buildJsonObject { put("error", "UNSUPPORTED") }
+        val grant = project.getService(AnalysisSession::class.java).grant.current()
+        buildJsonObject {
+            if (grant == null) {
+                put("error", "STALE_SELECTION")
+            } else {
+                val source = grant.source()
+                put("selectionId", grant.selectionId())
+                put("expiresAt", grant.expiresAt().toString())
+                put("contentBasis", "DOCUMENT_UTF8")
+                put("path", source.path())
+                put("sha256", source.sha256())
+                put("fromLine", source.fromLine())
+                put("toLine", source.toLine())
+            }
+        }
+    }
+}

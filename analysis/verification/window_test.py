@@ -25,6 +25,21 @@ with zipfile.ZipFile(archive) as package:
 project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
+if scenario in ("review", "branch") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+    # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
+    options = config / "options"
+    options.mkdir(exist_ok=True)
+    keymaps = config / "keymaps"
+    keymaps.mkdir(exist_ok=True)
+    (keymaps / "CodePerchFixture.xml").write_text('''<keymap version="1" name="CodePerchFixture" parent="$default">
+        <action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>
+    </keymap>''')
+    (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
+if scenario == "no-mcp":
+    (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\n")
+if scenario == "mcp":
+    import mcp_test
+    port = mcp_test.prepare(config)
 if scenario == "java":
     import java_test
     java_test.prepare(project)
@@ -149,6 +164,10 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "no-mcp":
+            record["disabledPlugin"] = "com.intellij.mcpServer"
+        if scenario == "mcp":
+            record["mcp"] = mcp_test.verify(sdk, project, run, env, xdo, screen, wait_for, port)
         if scenario == "java":
             record["javaSources"] = java_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "diff":

@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 
 @Service(Service.Level.PROJECT)
 public final class AnalysisSession {
+    final org.codeperch.analysis.core.SelectionGrant grant = new org.codeperch.analysis.core.SelectionGrant(java.time.Clock.systemUTC());
     private final Project project;
     private AnalysisPanel panel;
     private String selected;
