@@ -157,7 +157,7 @@ final class AnalysisPanel extends JPanel {
             button("share", () -> share(false));
             if (GrantSelection.supportsSelectionSharing() && com.intellij.openapi.actionSystem.ActionManager.getInstance()
                     .getAction("CodePerch.Analysis.Grant") != null) button("share.ai", () -> share(true));
-            if (session.shared.hasGrants()) button("share.stop", () -> { session.shared.revoke(); buttons(); });
+            if (session.shared.hasGrants()) button("share.stop", () -> { session.shared.revoke(); session.requestWaits.changed(); buttons(); });
         }
         button("import", this::importFile);
         commandScroll.setPreferredSize(new Dimension(160, Math.min(JBUI.scale(230), commands.getPreferredSize().height + 2)));
@@ -181,6 +181,7 @@ final class AnalysisPanel extends JPanel {
         String question = activeQuestion;
         String expected = request == null ? null : request.requestId();
         session.work(() -> session.store().changeRequest(item.analysisId(), item.revision(), question, expected, enqueue), saved -> {
+            session.requestWaits.changed();
             if (review == item && !project.isDisposed()) loadSelection();
         });
     }
@@ -352,6 +353,7 @@ final class AnalysisPanel extends JPanel {
                 if (choice == 0 || (offerReply && choice == 1)) {
                     try {
                         session.shared.allow(preview, choice == 1 ? selectedRequest.requestId() : null);
+                        session.requestWaits.changed();
                         buttons();
                     } catch (IOException limit) {
                         Messages.showErrorDialog(project, msg("error", "LIMIT_EXCEEDED"), title);

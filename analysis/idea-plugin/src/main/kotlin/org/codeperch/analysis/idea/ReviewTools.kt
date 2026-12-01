@@ -55,12 +55,18 @@ class ReviewTools : McpToolset {
                     add("codeperch_analysis_list")
                     add("codeperch_analysis_read")
                     add("codeperch_analysis_requests")
+                    add("codeperch_analysis_await")
                     add("codeperch_analysis_claim")
                     add("codeperch_analysis_apply")
                 }
             }
             putJsonArray("sources") { if (supported) add("WORKTREE_LOCATION") }
-            if (supported) put("selectionTtlSeconds", 120)
+            if (supported) {
+                put("selectionTtlSeconds", 120)
+                put("maxWaitMs", 30000)
+                put("maxConcurrentWaits", 4)
+                put("awaitCancellation", "SESSION_WAIT_ID")
+            }
             else put("missing", "RESTRICTED_TOOL_CATALOG_UNVERIFIED")
         }
     }
@@ -133,26 +139,59 @@ class ReviewTools : McpToolset {
     @McpDescription("List pending request identifiers from user-approved, current review snapshots in this project.")
     suspend fun codeperch_analysis_requests(analysisId: String = "", cursor: String = ""): String =
         routed(optional = setOf("analysisId", "cursor")) { project ->
-            if (!GrantSelection.supportsSelectionSharing()) return@routed buildJsonObject { put("error", "UNSUPPORTED") }
-            val session = project.getService(AnalysisSession::class.java)
-            try {
-                val page = withContext(Dispatchers.IO) { session.shared.requests(session.store(), analysisId, cursor) }
-                buildJsonObject {
-                    putJsonArray("items") {
-                        page.items().forEach { item -> addJsonObject {
-                            put("analysisId", item.analysisId())
-                            put("revision", item.revision())
-                            put("requestId", item.requestId())
-                            put("questionId", item.questionId())
-                        } }
-                    }
-                    page.nextCursor()?.let { put("nextCursor", it) }
-                }
-            } catch (failure: IOException) {
-                val code = failure.message?.takeIf { it == "STALE_CURSOR" || it == "INVALID_REQUEST" } ?: "READ_WRITE_ERROR"
-                buildJsonObject { put("error", code) }
-            }
+            requestPage(project, analysisId, cursor, null)
         }
+
+    @McpTool
+    @McpDescription("Wait up to 30000 ms for approved requests. Set a unique waitId (UUID) for explicit cancellation via cancelWaitId in the same session.")
+    suspend fun codeperch_analysis_await(analysisId: String = "", cursor: String = "", timeoutMs: Int = 30000,
+                                         waitId: String = "", cancelWaitId: String = ""): String =
+        routed(optional = setOf("analysisId", "cursor", "timeoutMs", "waitId", "cancelWaitId"), numbers = setOf("timeoutMs")) { project ->
+            if (!GrantSelection.supportsSelectionSharing()) return@routed buildJsonObject { put("error", "UNSUPPORTED") }
+            val named = if (cancelWaitId.isEmpty()) waitId else cancelWaitId
+            var key: RequestWaits.Key? = null
+            if (named.isNotEmpty()) {
+                val info = coroutineContext.mcpCallInfoOrNull!!
+                if (!named.matches(Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")))
+                    return@routed buildJsonObject { put("error", "INVALID_REQUEST") }
+                val sessionId = info.headers.entries.firstOrNull { it.key.equals("Mcp-Session-Id", ignoreCase = true) }
+                    ?.value?.singleOrNull()?.takeIf { it.length in 1..256 }
+                    ?: return@routed buildJsonObject { put("error", "UNSUPPORTED") }
+                key = RequestWaits.Key(sessionId, named)
+                if (cancelWaitId.isNotEmpty()) {
+                    if (info.rawArguments.keys != setOf("projectPath", "cancelWaitId"))
+                        return@routed buildJsonObject { put("error", "INVALID_REQUEST") }
+                    val active = project.getService(AnalysisSession::class.java).requestWaits.cancel(key)
+                    return@routed buildJsonObject { put("cancelled", active) }
+                }
+            }
+            requestPage(project, analysisId, cursor, timeoutMs, key)
+        }
+
+    private suspend fun requestPage(project: Project, analysisId: String, cursor: String, timeoutMs: Int?,
+                                    key: RequestWaits.Key? = null): JsonObject {
+        if (!GrantSelection.supportsSelectionSharing()) return buildJsonObject { put("error", "UNSUPPORTED") }
+        val session = project.getService(AnalysisSession::class.java)
+        return try {
+            val page = if (timeoutMs == null) withContext(Dispatchers.IO) {
+                session.shared.requests(session.store(), analysisId, cursor)
+            } else session.requestWaits.await(session, analysisId, cursor, timeoutMs, key)
+            buildJsonObject {
+                putJsonArray("items") {
+                    page.items().forEach { item -> addJsonObject {
+                        put("analysisId", item.analysisId())
+                        put("revision", item.revision())
+                        put("requestId", item.requestId())
+                        put("questionId", item.questionId())
+                    } }
+                }
+                page.nextCursor()?.let { put("nextCursor", it) }
+            }
+        } catch (failure: IOException) {
+            val errors = setOf("STALE_CURSOR", "INVALID_REQUEST", "BUSY", "WRONG_PROJECT", "WAIT_CANCELLED", "REQUEST_CONFLICT")
+            return buildJsonObject { put("error", failure.message?.takeIf { it in errors } ?: "READ_WRITE_ERROR") }
+        }
+    }
 
     private suspend fun changeRequest(project: Project, analysisId: String, change: (AnalysisSession) -> JsonObject): JsonObject {
         if (!GrantSelection.supportsSelectionSharing()) return buildJsonObject { put("error", "UNSUPPORTED") }

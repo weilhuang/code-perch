@@ -107,3 +107,9 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 4. 新修订、请求消费和回执通过同一原子提交点保存。即使连接中断、授权撤销或项目重开，持原租约和完整原提案可取回同一 receiptId、resultId 与 revision。同键更改载荷会产生冲突。UI 显示领取截止时刻、待重审修订和已应用的回复。授权与租约均排除在导出文件之外。
 
 保存租约和回执时使用本机提交点版本 2。旧版摘要和 0.1.6 本地队列继续可读，分享文件仍为 schema 1。
+
+## 等待本机请求（0.1.8）
+
+在已核验的 IDEA 261 沙箱中，codeperch_analysis_await 接受 projectPath、可选 analysisId、cursor 和 timeoutMs（0～30000）。它与 requests 使用同一份已授权目录和分页规则。等待期间可以继续编辑；原生确认共享后，挂起的客户端能读到该请求。每个项目最多同时等待四次，超时返回空 items，超额返回 BUSY。
+
+需要主动取消时，客户端创建随机 UUID v4 作为 waitId，在同一个 MCP 会话中另发 await，仅传 projectPath 和 cancelWaitId。原调用收到 WAIT_CANCELLED，问题保留，名额可复用。另一会话无法取消它。当前最低版的原生 MCP 标准取消通知在实测中未及时释放等待名额，故 capabilities 单列 SESSION_WAIT_ID。命名等待需要带原生会话标识的 Streamable HTTP。

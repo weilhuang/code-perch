@@ -1,16 +1,18 @@
 """从隔离回环客户端调用 IDEA 自带的 MCP，客户端仅调用显式允许的 CodePerch 工具。"""
+from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
 import re
 import socket
 import subprocess
 import time
+import uuid
 
 from selection_test import click_text, click_command, committed_review
 
 OPERATIONS = {"codeperch_analysis_capabilities", "codeperch_analysis_context", "codeperch_analysis_create",
               "codeperch_analysis_list", "codeperch_analysis_read", "codeperch_analysis_requests",
-              "codeperch_analysis_claim", "codeperch_analysis_apply"}
+              "codeperch_analysis_claim", "codeperch_analysis_apply", "codeperch_analysis_await"}
 
 
 def prepare(config):
@@ -49,7 +51,7 @@ class Client:
         if self.session:
             headers["Mcp-Session-Id"] = self.session
             headers["MCP-Protocol-Version"] = "2025-06-18"
-        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=12)
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=35)
         try:
             conn.request("POST", "/stream", json.dumps(packet), headers)
             response = conn.getresponse()
@@ -64,7 +66,7 @@ class Client:
                         break
                     if line.startswith(b"data:"):
                         data = json.loads(line[5:])
-                        if data.get("id") == self.sequence:
+                        if data.get("id") == packet["id"]:
                             return data
                 raise RuntimeError("No matching MCP response")
             return json.loads(response.read(65536))
@@ -89,6 +91,33 @@ def payload(reply):
     return json.loads(value) if isinstance(value, str) else value
 
 
+def observe_wait_limits(port, args, client, wait_for):
+    def wait_page(peer, **fields):
+        return payload(peer.call("codeperch_analysis_await", {**args, **fields}))
+
+    for bad in (-1, 30001):
+        assert wait_page(client, timeoutMs=bad) == {"error": "INVALID_REQUEST"}
+    started = time.monotonic()
+    assert wait_page(client, timeoutMs=350) == {"items": []}
+    elapsed = time.monotonic() - started
+    assert 0.32 <= elapsed < 5, elapsed
+    peers = [Client(port) for _ in range(4)]
+    for peer in peers:
+        peer.initialize()
+    with ThreadPoolExecutor(max_workers=4) as worker:
+        wait_id = str(uuid.uuid4())
+        active = worker.submit(wait_page, peers[0], timeoutMs=15000, waitId=wait_id)
+        running = [worker.submit(wait_page, peer, timeoutMs=7500) for peer in peers[1:]]
+        wait_for(lambda: wait_page(client, timeoutMs=0) == {"error": "BUSY"}, 4, "Four waits did not fill the project limit")
+        assert wait_page(client, cancelWaitId=wait_id) == {"cancelled": False}
+        assert wait_page(peers[0], cancelWaitId=wait_id) == {"cancelled": True}
+        assert active.result(timeout=3) == {"error": "WAIT_CANCELLED"}
+        assert wait_page(client, timeoutMs=0) == {"items": []}
+        assert all(f.result(timeout=9) == {"items": []} for f in running)
+    return {"timeoutObservedMs": round(elapsed * 1000), "maxWaiters": 4, "explicitCancellationReleasedSlot": True,
+            "otherSessionCancellationRejected": True}
+
+
 def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     client = Client(port)
     hello = client.initialize()
@@ -106,6 +135,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
         assert payload(client.call("codeperch_analysis_list", args)) == {"error": "UNSUPPORTED"}
         assert payload(client.call("codeperch_analysis_read", {**args, "analysisId": "fixture"})) == {"error": "UNSUPPORTED"}
         assert payload(client.call("codeperch_analysis_requests", args)) == {"error": "UNSUPPORTED"}
+        assert payload(client.call("codeperch_analysis_await", args)) == {"error": "UNSUPPORTED"}
         scope = {**args, "analysisId": "fixture", "requestId": "fixture"}
         assert payload(client.call("codeperch_analysis_claim", {**scope, "clientId": "fixture"})) == {"error": "UNSUPPORTED"}
         assert payload(client.call("codeperch_analysis_apply", {**scope, "baseRevision": 1, "leaseToken": "none",
@@ -186,6 +216,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     listing = lambda: payload(client.call("codeperch_analysis_list", args))
     read = lambda **extra: payload(client.call("codeperch_analysis_read", {**shared_args, **extra}))
     requests = lambda **extra: payload(client.call("codeperch_analysis_requests", {**args, **extra}))
+    waits = observe_wait_limits(port, args, client, wait_for)
     assert requests() == {"items": []}
     assert listing() == {"items": []}
     assert read() == {"error": "REVIEW_NOT_SHARED"}
@@ -196,13 +227,24 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     xdo("key", "Return")
     wait_for(lambda: "two minutes" in screen().lower(), 25, "Explicit review permission missing")
     assert listing() == {"items": []}
-    wait_for(lambda: click_text(run, xdo, "Allow review access"), 25, "Review permission missing")
+    observer = Client(port)
+    observer.initialize()
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        wake = worker.submit(observer.call, "codeperch_analysis_await", {**shared_args, "timeoutMs": 20000})
+        time.sleep(0.15)
+        assert not wake.done()
+        wait_for(lambda: click_text(run, xdo, "Allow review access"), 12, "Review permission missing")
+        items = payload(wake.result(timeout=5))["items"]
+        assert len(items) == 1 and items[0]["analysisId"] == receipt["analysisId"]
+        waits["wokeOnNativeApproval"] = True
     wait_for(lambda: len(listing()["items"]) == 1, 10, "Review not listed")
     assert listing()["items"][0]["analysisId"] == receipt["analysisId"]
     assert payload(client.call("codeperch_analysis_list", {**args, "cursor": "bad"})) == {"error": "STALE_CURSOR"}
     pending = json.loads(current.read_text())["requests"][0]
     identity = {"analysisId": receipt["analysisId"], "revision": 1, "questionId": "q1", "requestId": pending["requestId"]}
     assert requests() == {"items": [identity]}
+    assert items == [identity]
+    assert payload(client.call("codeperch_analysis_await", {**args, "cursor": "absent", "timeoutMs": 0})) == {"error": "STALE_CURSOR"}
     claim = lambda rid: payload(client.call("codeperch_analysis_claim", {**shared_args, "requestId": rid, "clientId": "fixture"}))
     assert claim(pending["requestId"]) == {"error": "WRITE_NOT_GRANTED"}
     assert requests(analysisId=receipt["analysisId"]) == {"items": [identity]}
@@ -267,7 +309,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
             "missing project", "wrong project", "read-only rejection", "native write approval", "create", "replay",
             "changed payload", "consumed grant", "editor focus retained", "revoke", "receipt after revoke",
             "unshared review hidden", "reviewed projection", "stale cursor", "scoped question", "review access revoked"], "range": [4, 5],
-            "created": receipt, "reply": {"receipt": ack, "citedEvidence": "e1", "readOnlyClaimRejected": True,
+            "await": waits, "created": receipt, "reply": {"receipt": ack, "citedEvidence": "e1", "readOnlyClaimRejected": True,
             "foreignEvidenceRejected": True, "editorFocusRetained": True, "replayAfterRevoke": True},
             "queue": {"approvedRequest": pending["requestId"], "replacement": new_id,
             "cancelledRequestHidden": True, "replacementNeedsApproval": True}}

@@ -1,0 +1,17 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "8166e079718f4e17bd2b25f8d5d77229db4b908da4a456c08d2db5f5b133f3c8",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "disabledPlugin": "com.intellij.mcpServer",
+  "review": [
+    "capture",
+    "pin",
+    "redacted-export",
+    "restart",
+    "original-range",
+    "rebound-import",
+    "imported-range"
+  ]
+}

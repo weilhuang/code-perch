@@ -1,0 +1,85 @@
+{
+  "realIDE": true,
+  "build": "IU-261.25134.95",
+  "zipSha256": "8166e079718f4e17bd2b25f8d5d77229db4b908da4a456c08d2db5f5b133f3c8",
+  "entry": "View > Tool Windows > CodePerch",
+  "observed": "No saved questions",
+  "mcp": {
+    "transport": "loopback Streamable HTTP",
+    "client": "deterministic fixture 1",
+    "actualAIClient": false,
+    "mcpVersion": "2025-06-18",
+    "protocolVersion": "1.0",
+    "tools": [
+      "codeperch_analysis_apply",
+      "codeperch_analysis_await",
+      "codeperch_analysis_capabilities",
+      "codeperch_analysis_claim",
+      "codeperch_analysis_context",
+      "codeperch_analysis_create",
+      "codeperch_analysis_list",
+      "codeperch_analysis_read",
+      "codeperch_analysis_requests"
+    ],
+    "scenarios": [
+      "no grant",
+      "native approval",
+      "versioned projection",
+      "missing project",
+      "wrong project",
+      "read-only rejection",
+      "native write approval",
+      "create",
+      "replay",
+      "changed payload",
+      "consumed grant",
+      "editor focus retained",
+      "revoke",
+      "receipt after revoke",
+      "unshared review hidden",
+      "reviewed projection",
+      "stale cursor",
+      "scoped question",
+      "review access revoked"
+    ],
+    "range": [
+      4,
+      5
+    ],
+    "await": {
+      "timeoutObservedMs": 361,
+      "maxWaiters": 4,
+      "explicitCancellationReleasedSlot": true,
+      "otherSessionCancellationRejected": true,
+      "wokeOnNativeApproval": true
+    },
+    "created": {
+      "analysisId": "mcp-d225ff89a4c34caf6618d2b51271111519c72fc90d1da9cbcc1b59cbac6ed46c",
+      "revision": 1
+    },
+    "reply": {
+      "receipt": {
+        "receiptId": "8cf88539-b833-4ac4-871d-da1618bfbb1b",
+        "resultId": "f-0d71d639-f588-4aa2-8145-c8575b76f4fa",
+        "revision": 2
+      },
+      "citedEvidence": "e1",
+      "readOnlyClaimRejected": true,
+      "foreignEvidenceRejected": true,
+      "editorFocusRetained": true,
+      "replayAfterRevoke": true,
+      "committedReplyRecovered": true
+    },
+    "queue": {
+      "approvedRequest": "4bab7eae-2eb0-43f9-af4c-ca8a372c0ead",
+      "replacement": "13affe7e-6d75-455d-bac9-2feaa177f317",
+      "cancelledRequestHidden": true,
+      "replacementNeedsApproval": true
+    },
+    "restart": [
+      "question restored",
+      "original lines copied",
+      "grant expired"
+    ]
+  }
+}

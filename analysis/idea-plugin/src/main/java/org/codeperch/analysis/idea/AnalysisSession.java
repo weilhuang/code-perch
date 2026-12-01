@@ -16,6 +16,7 @@ import java.util.function.Consumer;
 public final class AnalysisSession implements com.intellij.openapi.Disposable {
     final org.codeperch.analysis.core.SelectionGrant grant = new org.codeperch.analysis.core.SelectionGrant(java.time.Clock.systemUTC());
     final org.codeperch.analysis.core.SharedReviews shared = new org.codeperch.analysis.core.SharedReviews(java.time.Clock.systemUTC());
+    final RequestWaits requestWaits = new RequestWaits();
     private final Project project;
     private AnalysisPanel panel;
     private String selected;
@@ -23,6 +24,7 @@ public final class AnalysisSession implements com.intellij.openapi.Disposable {
     public AnalysisSession(Project project) { this.project = project; }
 
     @Override public void dispose() {
+        requestWaits.close();
         grant.revoke();
         shared.revoke();
     }
@@ -42,18 +44,21 @@ public final class AnalysisSession implements com.intellij.openapi.Disposable {
     }
 
     void createdInBackground(String id) {
+        requestWaits.changed();
         ApplicationManager.getApplication().invokeLater(() -> {
             if (!project.isDisposed() && panel != null) panel.addIfMissing(id);
         });
     }
 
     void changedInBackground(String id) {
+        requestWaits.changed();
         ApplicationManager.getApplication().invokeLater(() -> {
             if (!project.isDisposed() && panel != null) panel.refreshIfSelected(id);
         });
     }
 
     void select(String id) {
+        requestWaits.changed();
         selected = id;
         if (panel != null) panel.reload(id);
     }
