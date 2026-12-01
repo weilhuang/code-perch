@@ -1,12 +1,19 @@
 package org.codeperch.analysis.idea;
 
 import com.intellij.debugger.DebuggerManagerEx;
+import com.intellij.debugger.engine.JavaStackFrame;
 import com.intellij.debugger.engine.SuspendContextImpl;
 import com.intellij.debugger.engine.events.SuspendContextCommandImpl;
+import com.intellij.debugger.jdi.StackFrameProxyImpl;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
+import com.intellij.platform.debugger.impl.shared.proxy.XDebugSessionProxy;
+import com.intellij.xdebugger.XDebugSession;
+import com.intellij.xdebugger.XDebuggerManager;
+import com.intellij.xdebugger.impl.XDebugSessionImpl;
+import com.intellij.xdebugger.impl.frame.XDebuggerFramesList;
 import com.sun.jdi.*;
 import com.sun.jdi.event.ExceptionEvent;
 import java.util.ArrayList;
@@ -31,7 +38,65 @@ public final class CaptureDebugFrame extends AnAction {
         if (e.getProject() != null) capture(e.getProject());
     }
 
+    /** 帧菜单携带的 Java 帧必须与将要采集的调试上下文一致。 */
+    public static final class FromFrames extends AnAction {
+        private static StackFrameProxyImpl selected(AnActionEvent event) {
+            var project = event.getProject();
+            if (project == null) return null;
+            var debug = DebuggerManagerEx.getInstanceEx(project).getContext().getDebugProcess();
+            if (debug == null || LocalJavaLaunches.runId(debug.getProcessHandler()) == null)
+                return null;
+            var component = event.getData(PlatformCoreDataKeys.CONTEXT_COMPONENT);
+            for (var parent = component; parent != null; parent = parent.getParent()) {
+                if (parent instanceof XDebuggerFramesList list
+                        && list.getSelectedFrame() instanceof JavaStackFrame frame)
+                    return frame.getStackFrameProxy();
+            }
+            var session = event.getData(XDebugSession.DATA_KEY);
+            if (session == null) {
+                var nativeView = event.getData(XDebugSessionProxy.DEBUG_SESSION_PROXY_KEY);
+                var current = XDebuggerManager.getInstance(project).getCurrentSession();
+                if (nativeView == null
+                        || !nativeView.isSuspended()
+                        || !(current instanceof XDebugSessionImpl local)
+                        || !nativeView.getId().equals(local.getId())) return null;
+                session = local;
+            }
+            if (session == null
+                    || !session.isSuspended()
+                    || LocalJavaLaunches.runId(session.getDebugProcess().getProcessHandler())
+                            == null) return null;
+            return session.getCurrentStackFrame() instanceof JavaStackFrame frame
+                    ? frame.getStackFrameProxy()
+                    : null;
+        }
+
+        @Override
+        public @NotNull ActionUpdateThread getActionUpdateThread() {
+            return ActionUpdateThread.EDT;
+        }
+
+        @Override
+        public void update(@NotNull AnActionEvent event) {
+            event.getPresentation()
+                    .setEnabledAndVisible(event.getProject() != null && selected(event) != null);
+        }
+
+        @Override
+        public void actionPerformed(@NotNull AnActionEvent event) {
+            var project = event.getProject();
+            if (project == null) return;
+            var frame = selected(event);
+            if (frame == null) info(project, "frame.stale");
+            else capture(project, frame);
+        }
+    }
+
     static void capture(Project project) {
+        capture(project, null);
+    }
+
+    private static void capture(Project project, StackFrameProxyImpl expected) {
         var context = DebuggerManagerEx.getInstanceEx(project).getContext();
         var process = context.getDebugProcess();
         var run = process == null ? null : LocalJavaLaunches.runId(process.getProcessHandler());
@@ -41,6 +106,10 @@ public final class CaptureDebugFrame extends AnAction {
             return;
         }
         var proxy = context.getFrameProxy();
+        if (expected != null && expected != proxy) {
+            info(project, "frame.stale");
+            return;
+        }
         if (proxy == null) {
             info(project, "frame.unavailable");
             return;

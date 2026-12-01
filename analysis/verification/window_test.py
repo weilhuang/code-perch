@@ -21,7 +21,7 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-if scenario not in {"cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in {"frame-menu", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "frame", "exception-all", "exception-thread", "runtime-review",
                     "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -71,7 +71,7 @@ if scenario in ("selection-index", "selection-index-drift"):
 if scenario == "document":
     import document_test
     document_test.prepare(config)
-if scenario in ("frame", "exception-all", "exception-thread"):
+if scenario in ("frame", "frame-menu", "exception-all", "exception-thread"):
     import frame_test
     frame_policy = {"exception-all":"ALL", "exception-thread":"THREAD"}.get(scenario)
     frame_test.prepare(project, config, frame_policy)
@@ -343,8 +343,8 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             document_test.reopen(project, run, xdo, screen, wait_for)
             record["document"]["reopenedReadOnly"] = True
-        if scenario in ("frame", "exception-all", "exception-thread"):
-            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy)
+        if scenario in ("frame", "frame-menu", "exception-all", "exception-thread"):
+            record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario == "frame-menu")
             stop_ide(process)
             process = launch(project, log)
             open_window("CodePerch")

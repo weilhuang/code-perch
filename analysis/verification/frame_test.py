@@ -112,7 +112,7 @@ final class FrameProbe {
     (config / "options/keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="Frame"/></component></application>')
 
 
-def verify(project, run, xdo, screen, wait_for, policy=None):
+def verify(project, run, xdo, screen, wait_for, policy=None, frame_menu=False):
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Recording toggle missing")
     xdo("key", "shift+F9")
@@ -122,7 +122,11 @@ def verify(project, run, xdo, screen, wait_for, policy=None):
     def frames():
         return sorted((json.loads(p.read_text()) for p in base.glob("*/runs/frames/*/*.json")), key=lambda f: f["capturedAt"])
     def capture(count):
-        xdo("key", "ctrl+alt+shift+F6")
+        if frame_menu and count == 2:
+            xdo("key", "Menu")
+            wait_for(lambda: click_text(run, xdo, "Capture selected Java frame with CodePerch"), 30, "Native frame menu action missing")
+        else:
+            xdo("key", "ctrl+alt+shift+F6")
         wait_for(lambda: "integral" in screen().lower() or "registered local debug" in screen().lower(), 25, "Capture scope missing")
         xdo("key", "Return")
         wait_for(lambda: len(frames()) == count, 30, "No frame receipt")
@@ -161,6 +165,8 @@ def verify(project, run, xdo, screen, wait_for, policy=None):
         return "affectedrows = 13" in text.lower()
     wait_for(caller_locals_visible, 35, "Native debugger did not select caller locals")
     caller = capture(2)
+    if frame_menu:
+        assert len(frames()) == 2
     assert caller["method"] == "review" and caller["owner"] == "demo.LocalRunFixture" and caller["frameIndex"] == 1
     assert caller["numbers"] == {"affectedRows": 13} and caller["descriptor"] == "(I)I"
     assert caller["pauseId"] == top["pauseId"] and caller["threadId"] == top["threadId"]
@@ -197,7 +203,7 @@ def verify(project, run, xdo, screen, wait_for, policy=None):
     assert f"java.runtime.version = {runtime}" in properties
     reported = {} if not policy else {"workerAnsweredDuringPause": policy == "THREAD", "workerAnsweredByExit":True,
                                           "fixtureReturnAfterResume":2}
-    return {**reported, "targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
+    return {**reported, **({"callerEntry": "Debug > Frames > Capture selected Java frame with CodePerch"} if frame_menu else {}), "targetRuntime": runtime, "top": top, "selectedCaller": caller, "actualPid": receipt["launch"]["pid"], "afterResume": "unavailable"}
 
 
 def reopen(run, xdo, screen, wait_for, saved):

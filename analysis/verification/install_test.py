@@ -1,5 +1,6 @@
 """用空的用户插件目录，从设置中实际安装所给发行 ZIP。"""
 import hashlib
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -10,6 +11,12 @@ from selection_test import click_text
 
 def install(archive, plugins, run, xdo, screen, wait_for):
     assert list(plugins.iterdir()) == []
+    # 先核对整包，再从夹具目录选择副本，避免选择器仍指向上一次的文件夹。
+    local_archive = run / "order-review" / archive.name
+    shutil.copyfile(archive, local_archive)
+    with local_archive.open("rb") as copy, archive.open("rb") as original:
+        assert hashlib.file_digest(copy, "sha256").digest() == hashlib.file_digest(original, "sha256").digest()
+    archive = local_archive
     last_open = 0.
     def open_settings():
         nonlocal last_open
@@ -76,6 +83,9 @@ def install(archive, plugins, run, xdo, screen, wait_for):
             xdo("key", "Return")
             return False
         if "zip archives" in current and archive.stem[:16].lower() in current:
+            if click_text(run, xdo, archive.name, whole_line=True):
+                xdo("key", "Return")
+                return False
             # 新版先选中条目，再点选择器的确定。
             xdo("mousemove", "946" if unified_page else "939", "679" if unified_page else "668", "click", "1")
             return False

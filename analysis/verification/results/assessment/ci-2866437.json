@@ -1,0 +1,118 @@
+{
+  "repository": "weilhuang/code-perch",
+  "commit": "2866437b1224978b328950538b82c58c477e5fa8",
+  "tree": "0904866c890df283c970c5a11ca6f6c8085110cc",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46705618844",
+  "conclusion": "success",
+  "artifactId": 15519370444,
+  "originalFilename": "CodePerch-Analysis-0.1.28.zip",
+  "filename": "CodePerch-Analysis-0.1.28-CI-2866437.zip",
+  "bytes": 2451914,
+  "sha256": "14570f4d4b5aa5ac96f71c431d39bb0c77076f3887175d2049051d38cdde2aff",
+  "libraryId": "libfile_5ea2f8ce99b48191a39ce99f59123e7c",
+  "environment": "Debian GNU/Linux 13 x86_64, JDK 21, Gradle 9.5.0",
+  "tests": {
+    "core": 42,
+    "orderFixture": 3,
+    "telemetryFixture": 1,
+    "hostClient": 4
+  },
+  "checks": {
+    "minimumDiskInstall": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "14570f4d4b5aa5ac96f71c431d39bb0c77076f3887175d2049051d38cdde2aff",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.28.zip",
+        "bytes": 2451914,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "newerDiskInstall": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "14570f4d4b5aa5ac96f71c431d39bb0c77076f3887175d2049051d38cdde2aff",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.28-CI-2866437.zip",
+        "bytes": 2451914,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "disabledPlugin": "com.intellij.mcpServer"
+      }
+    },
+    "populatedPresentation": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "14570f4d4b5aa5ac96f71c431d39bb0c77076f3887175d2049051d38cdde2aff",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "citations": {
+        "question": "When should a payment receipt be recorded?",
+        "citation": "e1",
+        "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+        "observedAt": "2026-12-01T17:50:35.894092082Z",
+        "copiedLines": [
+          "public static boolean shouldRecord(int affectedRows) {",
+          "return affectedRows == 1;"
+        ],
+        "keyboardCollapseExpandOpen": true,
+        "reviewRevision": 2,
+        "togglePoint": [
+          1108,
+          561
+        ]
+      },
+      "narrow": {
+        "width": 1040,
+        "height": 680,
+        "keyboardExportPreview": true,
+        "publicQuestion": "When is a test receipt recorded?",
+        "publicFinding": "Only one affected row matches the fixture."
+      },
+      "appearances": [
+        {
+          "locale": "en",
+          "theme": "dark",
+          "scope": "Scope selected lines",
+          "citation": "Evidence e1",
+          "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+          "editorLuminance": 0.102
+        },
+        {
+          "locale": "en",
+          "theme": "light",
+          "scope": "Scope selected lines",
+          "citation": "Evidence e1",
+          "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+          "editorLuminance": 1.0
+        },
+        {
+          "locale": "zh-CN",
+          "theme": "light",
+          "scope": "范围 所选行",
+          "citation": "依据 e1",
+          "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+          "editorLuminance": 1.0
+        },
+        {
+          "locale": "zh-CN",
+          "theme": "dark",
+          "scope": "范围 所选行",
+          "citation": "依据 e1",
+          "sourceSha256": "2fb42bbb11f9f30e4fbf00e8247b4ea3acd5d0e9977a92209878ae08fcf02e6e",
+          "editorLuminance": 0.102
+        }
+      ]
+    }
+  }
+}

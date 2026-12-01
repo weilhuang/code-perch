@@ -10,6 +10,9 @@
         <action id="CodePerch.Analysis.DebugFrame" class="org.codeperch.analysis.idea.CaptureDebugFrame">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
         </action>
+        <action id="CodePerch.Analysis.FrameMenu" class="org.codeperch.analysis.idea.CaptureDebugFrame$FromFrames">
+            <add-to-group group-id="XDebugger.Frames.Tree.Popup" anchor="last"/>
+        </action>
         <action id="CodePerch.Analysis.Method" class="org.codeperch.analysis.idea.AnalyzeMethod">
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
         </action>

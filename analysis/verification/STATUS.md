@@ -11,7 +11,7 @@
 | T05 | 核心测试重开记录、过时写入冲突、重复导入幂等，沿提交链读取最近修订。0.1.4 两个独立 JVM 分别在创建的指针替换前后退出，核对可见性、重领授权和回执重放。两个并发核心调用只生成一条记录 | 0.1.7 已核对申请租约、提交点前后退出和回执重放；0.1.23 完成两个原生 MCP 客户端的同时领取及提交。崩溃时点由独立测试 JVM 核对 |
 | T06 | 两个干净配置通过原生“从磁盘安装”加载同一 CI 包并打开窗口；真实 IDE 导出脱敏 JSON，核心验证换项目导入、未知版本、路径边界、重复键、超限与 ID 冲突 | 0.1.27 已核对共享库锚点、Markdown 和公开 JSON；其他来源类型按各自用例验收 |
 | T07 | 在 261 / JDK 21 上由 IDEA 同时 Run、Debug 两个真实夹具 JVM，独立核对 PID、执行 ID、代次与实际退出；重开后第三次启动取得新身份 | 0.1.16 已实测五个目标 JDK 的暂停帧与同名类查询；旧事件批次、并行加载器的事件归属及 M2 探针仍待验收 |
-| T08 | JDK 21 真实 Debug：顶层缺变量表、选中调用者取得行数、恢复后拒绝再捕获，重开显示历史 | 0.1.16 已复测五个目标 JDK；0.1.24 已实测异常抛出位置与两种暂停上下文；其他事件来源待验证 |
+| T08 | JDK 21 真实 Debug：顶层缺变量表、选中调用者取得行数、恢复后拒绝再捕获，重开显示历史 | 0.1.16 已复测五个目标 JDK；0.1.24 已实测异常抛出位置与两种暂停上下文；0.1.29 已从 Debug 的 Frames 右键验证选中调用者；其他事件来源待验证 |
 | T09 | 两版安装了 0.1.15 原始 CI 包；261 从窗口导入 OTLP 和 JFR、重复导入及重开，核对真实父子 ID 和录制内 10 个事件 | 0.1.17 的订单夹具已核对本机运行身份与改字节反例；0.1.21 实测夹具丢失一个 span 批次。0.1.26 原包已区分不同构建、聚合型 JFR 和实际订单运行。没有完整性计数的缺失叶节点仍不可判定 |
 | T10 | 早期 H2 与当前 SQLite 独立连接均验证 A/B/C 影响行数 1/0/1，C 回滚；原生窗口比较了 A/B，核心测试移除行数字段后仅展示回执路径分歧 | 0.1.18 已将分歧固定到版本化问题并在重启后核对原 span；0.1.23 实测夹具 span 到对应编译输入的行；其他数据源和 M3 事务关联仍待验收 |
 | T11 | 未执行 | 可停止、受预算约束的目标观测 |
@@ -132,3 +132,7 @@ T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解�
 0.1.27 的[CI 原包验收](results/library/ci-b46c06f.json)在最低版和较新版各从磁盘安装，并于 261 复测共享库迁移、不同检出导回。
 
 0.1.28 的[真实键盘与主题测试](results/assessment/cited-presentation-local-261.json)从订单策略第 4–5 行建问题并固定发现。使用空格收起、展开，再用 Tab 和空格打开引用，编辑器复制到两行原文。在 1040×680 项目窗口，Tab 将完整的导出动作滚入视野，打开预览并复制公开问题与摘要。重开四次，核对中英 × 明暗四个组合里的依据 ID、原摘要和记录时间。复测场景为 `cited-presentation`。
+
+0.1.28 的 [CI 原包记录](results/assessment/ci-2866437.json)包含两个 IDEA 的安装方式及 261 四套语言主题、窄窗和键盘引用的复测。
+
+0.1.29 的[原生帧菜单验收](results/frames/native-entry-local-261.json)分别核对栈顶和选中的调用者。调用者从 Debug → Frames 的右键菜单采集，描述符为 (I)I，唯一允许的整数为 affectedRows=13。恢复后拒绝再次采集，重开仍可核对旧帧。拆分视图与后端会话须具有同一 ID。IDE 平台来源见[帧列表](https://github.com/JetBrains/intellij-community/blob/master/platform/xdebugger-impl/ui/src/com/intellij/xdebugger/impl/frame/XDebuggerFramesList.java)及[调试会话代理](https://github.com/JetBrains/intellij-community/blob/master/platform/xdebugger-impl/shared/src/com/intellij/platform/debugger/impl/shared/proxy/XDebugSessionProxy.kt)。
