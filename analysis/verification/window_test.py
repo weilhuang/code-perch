@@ -1,0 +1,126 @@
+"""在新的配置中从发行 ZIP 安装插件，通过原生菜单打开窗口。"""
+import csv
+import io
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import zipfile
+
+sdk, archive, output = map(lambda name: Path(name).resolve(), sys.argv[1:])
+output.mkdir(parents=True, exist_ok=True)
+run = Path(tempfile.mkdtemp(prefix="install-", dir=output))
+config = run / "config"
+plugins = config / "plugins"
+plugins.mkdir(parents=True)
+zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+with zipfile.ZipFile(archive) as package:
+    package.extractall(plugins)
+project = run / "order-review"
+shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
+properties = run / "idea.properties"
+properties.write_text("\n".join([
+    f"idea.config.path={config}", f"idea.system.path={run / 'system'}",
+    f"idea.log.path={run / 'log'}", f"idea.plugins.path={plugins}",
+    "idea.trust.all.projects=true", "idea.initially.ask.config=false",
+    "jb.consents.confirmation.enabled=false", "ide.show.tips.on.startup.default.value=false",
+]))
+env = os.environ.copy()
+env["IDEA_PROPERTIES"] = str(properties)
+env.pop("JAVA_TOOL_OPTIONS", None)
+for kind in ("CACHE", "CONFIG", "DATA", "STATE"):
+    env[f"XDG_{kind}_HOME"] = str(run / kind.lower())
+options = run / "idea.vmoptions"
+options.write_text((sdk / "bin/idea64.vmoptions").read_text() + f"\n-Duser.home={run}\n-Xmx1536m\n")
+env["IDEA_VM_OPTIONS"] = str(options)
+
+def xdo(*args):
+    return subprocess.check_output(["xdotool", *args], text=True).strip()
+
+def screen():
+    image = run / "window.png"
+    subprocess.run(["import", "-window", "root", str(image)], check=True)
+    return subprocess.check_output(["tesseract", str(image), "stdout", "--psm", "11"], stderr=subprocess.DEVNULL, text=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
+
+def wait_for(check, seconds, failure):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if process.poll() is not None:
+            raise RuntimeError(f"IDE exited with {process.returncode}")
+        if check():
+            return
+        time.sleep(1)
+    raise RuntimeError(f"{failure}: {run}")
+
+def project_window():
+    visible = screen()
+    if "Islands Theme" in visible or "Quick Tour" in visible:
+        xdo("mousemove", "720", "650", "click", "1")
+        return False
+    matches = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "order-review"], capture_output=True, text=True)
+    if matches.returncode == 0:
+        xdo("windowfocus", matches.stdout.splitlines()[-1])
+        return True
+    if "JETBRAINS USER AGREEMENT" in visible:
+        if os.getenv("CODEPERCH_ACCEPT_JB_V2") == "1" and "Version 2.0" in visible and "April 10, 2025" in visible:
+            xdo("mousemove", "462", "612", "click", "1", "mousemove", "958", "651", "click", "1")
+        return False
+    return "External Libraries" in visible and "Scratches and Consoles" in visible
+
+def menu_word(label, x_min, x_max):
+    screen()
+    menu = run / "menu.png"
+    subprocess.run(["convert", str(run / "window.png"), "-crop", "360x750+365+52", "-resize", "300%",
+                    "-colorspace", "Gray", "-negate", "-auto-level", str(menu)], check=True)
+    data = subprocess.check_output(["tesseract", str(menu), "stdout", "--psm", "11", "tsv"],
+                                   text=True, stderr=subprocess.DEVNULL, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
+    for item in csv.DictReader(io.StringIO(data), delimiter="\t"):
+        x = 365 + int(item["left"]) // 3
+        if item["text"].strip().lower() == label.lower() and x_min <= x <= x_max:
+            xdo("mousemove", str(x + int(item["width"]) // 6), str(52 + int(item["top"]) // 3 + int(item["height"]) // 6))
+            return True
+    return False
+
+with (run / "startup.txt").open("w") as log:
+    process = subprocess.Popen([sdk / "bin/idea", project], env=env, stdout=log, stderr=log, start_new_session=True)
+    try:
+        wait_for(project_window, 180, "Project window missing")
+        time.sleep(5)
+        if "Islands Theme" in screen() or "Quick Tour" in screen():
+            xdo("mousemove", "720", "650", "click", "1")
+        opened = False
+        for attempt in range(4):
+            xdo("key", "Escape", "Escape")
+            xdo("mousemove", "127", "37", "click", "1")
+            time.sleep(0.6)
+            xdo("mousemove", "184", "72")
+            time.sleep(1)
+            if menu_word("CodePerch", 250, 650):
+                xdo("click", "1")
+                time.sleep(1)
+                if "No saved questions" in screen():
+                    opened = True
+                    break
+            time.sleep(2)
+        if not opened:
+            raise RuntimeError(f"CodePerch tool window missing: {run}")
+        record = {
+            "realIDE": True, "build": (sdk / "build.txt").read_text().strip(),
+            "zipSha256": zip_digest,
+            "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
+        }
+        (run / "result.json").write_text(json.dumps(record, indent=2))
+        print(json.dumps(record), run)
+    finally:
+        if process.poll() is None:
+            os.killpg(process.pid, signal.SIGTERM)
+            try:
+                process.wait(12)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)

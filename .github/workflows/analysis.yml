@@ -1,0 +1,28 @@
+name: CodePerch Analysis
+on:
+  push:
+    branches: [main]
+    paths: ['analysis/**', '.github/workflows/analysis.yml']
+  pull_request:
+    paths: ['analysis/**', '.github/workflows/analysis.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: analysis
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :analysis-core:test :fixtures:order-review:test :idea-plugin:test :idea-plugin:buildPlugin :idea-plugin:verifyPluginStructure
+      - uses: actions/upload-artifact@v7
+        with:
+          name: codeperch-analysis
+          path: analysis/idea-plugin/build/distributions/*.zip
+          if-no-files-found: error

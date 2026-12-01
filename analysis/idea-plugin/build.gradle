@@ -1,0 +1,21 @@
+plugins {
+    id 'java'
+    id 'org.jetbrains.intellij.platform'
+}
+repositories { intellijPlatform { defaultRepositories() } }
+dependencies {
+    implementation project(':analysis-core')
+    intellijPlatform {
+        if (providers.gradleProperty('ideaHome').isPresent()) {
+            local(providers.gradleProperty('ideaHome').get())
+        } else {
+            intellijIdea('2026.1.3')
+        }
+    }
+}
+intellijPlatform {
+    projectName = 'CodePerch-Analysis'
+    pluginConfiguration {
+        ideaVersion { sinceBuild = '261.25134.95' }
+    }
+}

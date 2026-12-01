@@ -1,0 +1,19 @@
+plugins {
+    id 'org.jetbrains.intellij.platform' version '2.16.0' apply false
+}
+
+subprojects {
+    group = 'com.github.weilhuang.codeperch.analysis'
+    version = '0.1.0'
+    repositories { mavenCentral() }
+    plugins.withId('java') {
+        java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+        dependencies {
+            testImplementation platform('org.junit:junit-bom:5.12.2')
+            testImplementation 'org.junit.jupiter:junit-jupiter'
+            testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        }
+        tasks.withType(Test).configureEach { useJUnitPlatform() }
+        tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    }
+}
