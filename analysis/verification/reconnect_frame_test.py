@@ -218,19 +218,25 @@ def reopen(run, xdo, screen, wait_for, result):
     xdo("key", "ctrl+alt+shift+F9")
     for index, receipt in enumerate(reversed(result["launches"])):
         target = receipt["launch"]
-        xdo("mousemove", "1356", "185", "click", "1", "key", "Home")
-        if index:
-            xdo("key", "Down")
-        xdo("key", "Return")
         expected = [f for f in result["frames"] if f["runId"] == target["runId"]]
         connections = [c for c in result["connections"] if c["runId"] == target["runId"]]
 
         def identity_visible():
             value = copied(xdo, 1090, 310)
-            return (f'PID {target["pid"]}' in value and "Exited" in value
-                    and all(c["id"] in value for c in connections) and "Debugger disconnected" in value)
+            if (f'PID {target["pid"]}' in value and "Exited" in value
+                    and all(c["id"] in value for c in connections) and "Debugger disconnected" in value):
+                return True
+            if "Historical snapshot at" in value:
+                xdo("key", "Escape")
+                return False
+            xdo("mousemove", "1356", "185", "click", "1", "sleep", ".35", "key", "Home")
+            if index:
+                xdo("key", "Down")
+            xdo("key", "Return")
+            time.sleep(.4)
+            return False
 
-        wait_for(identity_visible, 28, "Reopened Run did not show its own process and connections")
+        wait_for(identity_visible, 40, "Reopened Run did not show its own process and connections")
         wait_for(lambda: click_text(run, xdo, "Saved frame snapshots"), 25, "Frame history action missing")
         wait_for(lambda: "historical snapshot" in screen().lower(), 25, "Frame history dialog missing")
 
@@ -245,5 +251,15 @@ def reopen(run, xdo, screen, wait_for, result):
         xdo("key", "Right", "ctrl+Home")
         screen()
         shutil.copyfile(run / "window.png", run / f'reconnect-history-{receipt["generation"]}.png')
+        # 确认对话框已关闭、原面板重新获得焦点，再操作另一个运行的选择框。
+        def returned_to_run():
+            value = copied(xdo, 1050, 350)
+            if f'PID {target["pid"]}' in value and "Exited" in value:
+                return True
+            if "Historical snapshot at" in value:
+                xdo("key", "Tab", "Return")
+            return False
+
         xdo("key", "Escape")
+        wait_for(returned_to_run, 30, "Could not return from frame history to its Run")
     result["historyVerifiedAfterRestart"] = True

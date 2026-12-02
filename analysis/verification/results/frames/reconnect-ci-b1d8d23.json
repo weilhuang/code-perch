@@ -1,0 +1,320 @@
+{
+  "version": "0.1.50",
+  "zipSha256": "8ab9a78196cb809e725e90fab82fd6b67f343d8e76f0237daf871e75f0e72bff",
+  "targetAndBuildJdk": "Temurin 21.0.13.1+2-LTS",
+  "scope": "Linux x86_64; native Run > More > Attach Debugger on the registered demo.ReconnectOrders Application, Close Debug tab > Disconnect, selected caller in Frames. The original Run owns the live OS process. JDI object IDs are scoped to the connection.",
+  "cases": [
+    {
+      "build": "IU-261.25134.95",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "entry": "View > Tool Windows > CodePerch",
+      "launches": [
+        {
+          "generation": 1,
+          "exitCode": 0,
+          "runId": "807b8214-7a0a-4575-a89a-6df5a1195345",
+          "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+          "executionId": 2,
+          "pid": 587813,
+          "processStartedAt": 1796206516840
+        },
+        {
+          "generation": 2,
+          "exitCode": 0,
+          "runId": "57c2f1c9-1bc5-40b5-ba5c-4bc15a0aa6f6",
+          "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+          "executionId": 5,
+          "pid": 587986,
+          "processStartedAt": 1796206598230
+        }
+      ],
+      "connections": [
+        {
+          "id": "e93db512-98d6-4c23-8daf-8547cc856afe",
+          "runId": "807b8214-7a0a-4575-a89a-6df5a1195345",
+          "pid": 587813,
+          "processStartedAt": 1796206516840,
+          "attachedAt": 1796206527351,
+          "endedAt": 1796206544002,
+          "end": "DETACHED"
+        },
+        {
+          "id": "4b140cd8-4b09-4bcf-a5f0-d7aa24c81300",
+          "runId": "807b8214-7a0a-4575-a89a-6df5a1195345",
+          "pid": 587813,
+          "processStartedAt": 1796206516840,
+          "attachedAt": 1796206559076,
+          "endedAt": 1796206580022,
+          "end": "OBSERVATION_ENDED"
+        },
+        {
+          "id": "7ced4c0e-c04f-44b4-b777-354bf889d997",
+          "runId": "57c2f1c9-1bc5-40b5-ba5c-4bc15a0aa6f6",
+          "pid": 587986,
+          "processStartedAt": 1796206598230,
+          "attachedAt": 1796206610351,
+          "endedAt": 1796206623624,
+          "end": "DETACHED"
+        }
+      ],
+      "selectedFrames": [
+        {
+          "id": "481d0d96-00a7-43c6-b208-4c4d18dd282d",
+          "runId": "807b8214-7a0a-4575-a89a-6df5a1195345",
+          "connectionId": "e93db512-98d6-4c23-8daf-8547cc856afe",
+          "pauseId": "7c3dedb8-eb5a-44ef-bc16-89889cef1d4f",
+          "capturedAt": 1796206541454,
+          "threadId": 1,
+          "frameIndex": 1,
+          "owner": "demo.ReconnectOrders",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "ReconnectOrders.java",
+          "line": 41,
+          "codeIndex": 1,
+          "methodState": "CURRENT",
+          "classObjectId": 32,
+          "loaderId": 1247,
+          "numbers": {
+            "affectedRows": 1
+          }
+        },
+        {
+          "id": "94c2fe77-4ea6-4ec7-9777-ec3732af747d",
+          "runId": "807b8214-7a0a-4575-a89a-6df5a1195345",
+          "connectionId": "4b140cd8-4b09-4bcf-a5f0-d7aa24c81300",
+          "pauseId": "d7dcf745-e1c9-4a34-b404-71c9f533a8c1",
+          "capturedAt": 1796206575979,
+          "threadId": 1274,
+          "frameIndex": 1,
+          "owner": "demo.ReconnectOrders",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "ReconnectOrders.java",
+          "line": 41,
+          "codeIndex": 1,
+          "methodState": "CURRENT",
+          "classObjectId": 43,
+          "loaderId": 1282,
+          "numbers": {
+            "affectedRows": 0
+          }
+        },
+        {
+          "id": "3587f26c-d8b9-4b99-ab5b-f05fbb6c2ef6",
+          "runId": "57c2f1c9-1bc5-40b5-ba5c-4bc15a0aa6f6",
+          "connectionId": "7ced4c0e-c04f-44b4-b777-354bf889d997",
+          "pauseId": "89959177-5c59-4498-9e37-11b146b36e88",
+          "capturedAt": 1796206621149,
+          "threadId": 1,
+          "frameIndex": 1,
+          "owner": "demo.ReconnectOrders",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "ReconnectOrders.java",
+          "line": 41,
+          "codeIndex": 1,
+          "methodState": "CURRENT",
+          "classObjectId": 34,
+          "loaderId": 1245,
+          "numbers": {
+            "affectedRows": 1
+          }
+        }
+      ],
+      "businessResults": [
+        [
+          "1 true",
+          "2 false",
+          "0 false"
+        ],
+        [
+          "1 true"
+        ]
+      ],
+      "cancelPreservedHistory": true,
+      "revokedConnectionRejectedAfterOptIn": true,
+      "disconnectedCaptureRejected": true,
+      "freshLaunchWithoutConnectionRejected": true,
+      "historyVerifiedAfterRestart": true,
+      "screenshotSha256": {
+        "disk-selected": "4703282ec4a4b035afb77d4e1a935d079947c77e48d5f0fb2a24811066b2f7ff",
+        "reconnect-paused": "fa714b6f848d109561dcd6df06213aea1b586eb63fdb4506bacc2ac1f9a53d3b",
+        "reconnect-history-1": "8961092a8518bc1d6cce984ea34a15e58d4214275f213c68c98daf315d2a0c17",
+        "reconnect-history-2": "80388f31be759b187bdf11be1ab2cdaf4d0025225830d7c4a3065d44e0669d5e",
+        "reconnect-revoked": "93677f49b42b3587ef868233e98c4401c362836e9c2d6336e023c06765a29425"
+      }
+    },
+    {
+      "build": "IU-263.7307.353",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "entry": "View > Tool Windows > CodePerch",
+      "launches": [
+        {
+          "generation": 1,
+          "exitCode": 0,
+          "runId": "a23dc8eb-1828-443f-9587-263fda3af70e",
+          "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+          "executionId": 2,
+          "pid": 589169,
+          "processStartedAt": 1796206765520
+        },
+        {
+          "generation": 2,
+          "exitCode": 0,
+          "runId": "e7463f10-8054-47a7-8789-c6a54a15f33a",
+          "configKey": "e76938f3e8462fd5b650a5bc42cd67cc97e343df8b2fcad9de225c51f93d0e86",
+          "executionId": 5,
+          "pid": 589396,
+          "processStartedAt": 1796206849480
+        }
+      ],
+      "connections": [
+        {
+          "id": "b51ddae5-d0f1-4290-9b92-9c694ec496ea",
+          "runId": "a23dc8eb-1828-443f-9587-263fda3af70e",
+          "pid": 589169,
+          "processStartedAt": 1796206765520,
+          "attachedAt": 1796206775719,
+          "endedAt": 1796206791902,
+          "end": "DETACHED"
+        },
+        {
+          "id": "23ab874c-5a14-4e5b-9740-fca936ecf964",
+          "runId": "a23dc8eb-1828-443f-9587-263fda3af70e",
+          "pid": 589169,
+          "processStartedAt": 1796206765520,
+          "attachedAt": 1796206805670,
+          "endedAt": 1796206830014,
+          "end": "OBSERVATION_ENDED"
+        },
+        {
+          "id": "66aa9f80-b8f6-4f63-8f7e-00bdc66a6fb0",
+          "runId": "e7463f10-8054-47a7-8789-c6a54a15f33a",
+          "pid": 589396,
+          "processStartedAt": 1796206849480,
+          "attachedAt": 1796206862524,
+          "endedAt": 1796206879169,
+          "end": "DETACHED"
+        }
+      ],
+      "selectedFrames": [
+        {
+          "id": "4dbd25c2-67c1-4c14-adae-8b8aa5a07d01",
+          "runId": "a23dc8eb-1828-443f-9587-263fda3af70e",
+          "connectionId": "b51ddae5-d0f1-4290-9b92-9c694ec496ea",
+          "pauseId": "4c670a0c-3a96-4afb-8ce4-fd38193e781c",
+          "capturedAt": 1796206789253,
+          "threadId": 1,
+          "frameIndex": 1,
+          "owner": "demo.ReconnectOrders",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "ReconnectOrders.java",
+          "line": 41,
+          "codeIndex": 1,
+          "methodState": "CURRENT",
+          "classObjectId": 34,
+          "loaderId": 1248,
+          "numbers": {
+            "affectedRows": 1
+          }
+        },
+        {
+          "id": "e2b70400-ad9b-4b4b-8db7-c0019a304c53",
+          "runId": "a23dc8eb-1828-443f-9587-263fda3af70e",
+          "connectionId": "23ab874c-5a14-4e5b-9740-fca936ecf964",
+          "pauseId": "084938d6-76f4-4611-9da7-5fc9fe464034",
+          "capturedAt": 1796206825945,
+          "threadId": 1274,
+          "frameIndex": 1,
+          "owner": "demo.ReconnectOrders",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "ReconnectOrders.java",
+          "line": 41,
+          "codeIndex": 1,
+          "methodState": "CURRENT",
+          "classObjectId": 45,
+          "loaderId": 1283,
+          "numbers": {
+            "affectedRows": 0
+          }
+        },
+        {
+          "id": "8bbf9919-1b95-4781-8992-cfed22597fd1",
+          "runId": "e7463f10-8054-47a7-8789-c6a54a15f33a",
+          "connectionId": "66aa9f80-b8f6-4f63-8f7e-00bdc66a6fb0",
+          "pauseId": "9ce3d9c7-a6e4-4c9b-8fb1-ec0a67831eb8",
+          "capturedAt": 1796206876487,
+          "threadId": 1,
+          "frameIndex": 1,
+          "owner": "demo.ReconnectOrders",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "ReconnectOrders.java",
+          "line": 41,
+          "codeIndex": 1,
+          "methodState": "CURRENT",
+          "classObjectId": 32,
+          "loaderId": 1246,
+          "numbers": {
+            "affectedRows": 1
+          }
+        }
+      ],
+      "businessResults": [
+        [
+          "1 true",
+          "2 false",
+          "0 false"
+        ],
+        [
+          "1 true"
+        ]
+      ],
+      "cancelPreservedHistory": true,
+      "revokedConnectionRejectedAfterOptIn": true,
+      "disconnectedCaptureRejected": true,
+      "freshLaunchWithoutConnectionRejected": true,
+      "historyVerifiedAfterRestart": true,
+      "screenshotSha256": {
+        "disk-selected": "f3d33360cf897e8f6d9825df868c595421c7fb9927def266f8b9572913bec595",
+        "reconnect-paused": "454a2351460d4d0b3215aa6aa3475ca43ad143351ebbd448fa81df1edeb1333b",
+        "reconnect-history-1": "202cc28d0265d31cd410343477b8e3d59ba5bb19f1bf58f18320c92a6c37d8b1",
+        "reconnect-history-2": "c0c7e121ca995febd78f69b26ce27edb8bf07a324d04250594676e2a91705156",
+        "reconnect-revoked": "89a00c5f3d968eed82ae8f9638440811b245141eac1efb6b7c2a7926b44976ff"
+      }
+    }
+  ],
+  "commit": "b1d8d235eb417f8fe9a886acb3c434c8398b8950",
+  "tree": "1b5fb31838877c0bab5c0e1ece5772776edde946",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46856882774",
+  "job": 143375623177,
+  "conclusion": "success",
+  "artifact": 15592720422,
+  "artifactSha256": "sha256:41f422a91b84756c06222618a46f69ef586ff1588f34437f46842e4f43497d2b",
+  "publishedZipSha256": "8ab9a78196cb809e725e90fab82fd6b67f343d8e76f0237daf871e75f0e72bff",
+  "differenceFromLocalPackage": [
+    {
+      "jar": "CodePerch-Analysis/lib/idea-plugin-0.1.50.jar",
+      "entry": "META-INF/MANIFEST.MF",
+      "local": "Build-OS: Linux 6.18.64 amd64",
+      "ci": "Build-OS: Linux 7.0.0-1020-azure amd64"
+    }
+  ],
+  "watchAgent": {
+    "artifact": 15591651995,
+    "artifactSha256": "sha256:5cfa26fad2b18d83a3bcebdc044978387389a3ed1c312449e3c58039cf701222",
+    "jarSha256": "4225b7854f878b076818282660e36fd22ca4684e717534ea68c17b0816f04a9b"
+  },
+  "buildManifest": {
+    "Created-By": "Gradle 9.5.0",
+    "Build-JVM": "21.0.13.1 (Eclipse Adoptium 21.0.13.1+2-LTS)",
+    "Build-Plugin-Version": "2.16.0",
+    "Platform-Version": "2026.1.3",
+    "Build-OS": "Linux 7.0.0-1020-azure amd64"
+  }
+}
