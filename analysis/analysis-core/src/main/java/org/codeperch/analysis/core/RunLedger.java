@@ -12,7 +12,8 @@ import java.util.*;
 public final class RunLedger {
     public enum Entry {
         APPLICATION,
-        NATIVE_JUNIT
+        NATIVE_JUNIT,
+        RECEIPT_WATCH
     }
 
     /** 计数来自原生测试窗口。运行器可在用例结束前中止。 */

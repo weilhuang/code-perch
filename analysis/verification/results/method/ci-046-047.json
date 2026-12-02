@@ -1,0 +1,126 @@
+[
+  {
+    "version": "0.1.46",
+    "publicCommit": "978db2f2ebe93a7c696366d5fa6370e67feb0ccd",
+    "testedSourceCommit": "680d98974a472256bb8c1c7a7899fe6a251096f5",
+    "verifiedTree": "9c5d0a570b5a75375c0e1195383ed55081af4157",
+    "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46782303076",
+    "job": 143123326266,
+    "conclusion": "success",
+    "artifactId": 15556478860,
+    "artifactSha256": "sha256:f05386c4705b178bb2ad6697fd33bf2522935a011a89fa5861f3c116240dcb53",
+    "zipSha256": "c94bddb6c8ed9b0f5f54d15d340d6cf780f8cdce1eba03b1771fa32de794f60a",
+    "manifestFieldsChangedFromLocal": [
+      "Build-OS"
+    ],
+    "installations": [
+      {
+        "build": "IU-261.25134.95",
+        "install": "Settings > Plugins > Install Plugin from Disk",
+        "toolWindow": "View > Tool Windows > CodePerch",
+        "initialUserPlugins": [],
+        "verifiedJars": 6
+      },
+      {
+        "build": "IU-263.7307.353",
+        "install": "Settings > Plugins > Install Plugin from Disk",
+        "toolWindow": "View > Tool Windows > CodePerch",
+        "initialUserPlugins": [],
+        "verifiedJars": 6
+      }
+    ],
+    "functionalRun": {
+      "build": "IU-261.25134.95",
+      "run": "69730f19-27bd-4e37-9c53-bef89852b661",
+      "pid": 554930,
+      "jfrSha256": "cea58c8c9e25169870286529e3f60553754d51e4c426e6966c347a5a4601e727",
+      "methodSteps": [
+        "554930 int 0",
+        "554930 proxy",
+        "554930 boxed 1 receiver-1",
+        "554930 long 2 receiver-1",
+        "554930 order 2",
+        "554930 proxy",
+        "554930 boxed 1 receiver-1",
+        "554930 boxed 2 receiver-1",
+        "554930 proxy",
+        "554930 boxed 2 receiver-1"
+      ],
+      "fixtureEvents": 19,
+      "reopenedWithoutRerun": true
+    }
+  },
+  {
+    "version": "0.1.47",
+    "publicCommit": "00aa880db0b33d8478c46d5b826769f62463460f",
+    "testedSourceCommit": "202f219cd75bf8443efe48e6fa9aef3b1aaddf5c",
+    "verifiedTree": "71d08c66536fefc9eeffb32c7bac8814f9075ea6",
+    "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46782963272",
+    "job": 143125594155,
+    "conclusion": "success",
+    "artifactId": 15557044146,
+    "artifactSha256": "sha256:86acfd83db5871969a000c2b24db4efeb7caecfa8eda6b9b90ed284e1fffb48c",
+    "zipSha256": "4b9dd152747ca6f8345ddd170103906c46d06d476d0cbe439ae4e864d7ad5f64",
+    "manifestFieldsChangedFromLocal": [
+      "Build-OS"
+    ],
+    "installations": [
+      {
+        "build": "IU-261.25134.95",
+        "install": "Settings > Plugins > Install Plugin from Disk",
+        "toolWindow": "View > Tool Windows > CodePerch",
+        "initialUserPlugins": [],
+        "verifiedJars": 6
+      },
+      {
+        "build": "IU-263.7307.353",
+        "install": "Settings > Plugins > Install Plugin from Disk",
+        "toolWindow": "View > Tool Windows > CodePerch",
+        "initialUserPlugins": [],
+        "verifiedJars": 6
+      }
+    ],
+    "functionalRun": {
+      "build": "IU-263.7307.353",
+      "runId": "5bb25f54-172b-4766-8b14-8200dbc5af7f",
+      "pid": 558437,
+      "jfrSha256": "401ac73afd8ce0508074a75c67dd49e5048ad1a5f5bb36d2402461351b92b770",
+      "phases": [
+        [
+          1,
+          "PREVIEW"
+        ],
+        [
+          1,
+          "STARTED"
+        ],
+        [
+          1,
+          "DEADLINE"
+        ],
+        [
+          2,
+          "PREVIEW"
+        ],
+        [
+          2,
+          "BUSY"
+        ],
+        [
+          3,
+          "PREVIEW"
+        ],
+        [
+          3,
+          "CANCELLED"
+        ]
+      ],
+      "methodCalls": [
+        "558437 1"
+      ],
+      "receiptPrefixDisplayedBeforeRevocation": true,
+      "crossConsentFragmentDiscarded": true,
+      "reopenedWithoutRerun": true
+    }
+  }
+]

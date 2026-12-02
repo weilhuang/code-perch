@@ -1,0 +1,113 @@
+{
+  "version": "0.1.48",
+  "parent": "00aa880db0b33d8478c46d5b826769f62463460f",
+  "frozenWorktree": "ff392a3194e43705a0295019753f8b182b96f9a4",
+  "zipSha256": "8a810ea073eae8e6bce5e9c5bd69255f3393f76699bf18a2c8673fbabb4fc60d",
+  "agentSha256": "4225b7854f878b076818282660e36fd22ca4684e717534ea68c17b0816f04a9b",
+  "buildJdk": "Temurin 21.0.13.1+2-LTS",
+  "gradle": "9.5.0",
+  "checks": {
+    "analysis-core": 61,
+    "fixtures/order-review": 3,
+    "fixtures/method-experiment": 7,
+    "fixtures/order-telemetry": 1,
+    "fixtures/order-transactions": 1,
+    "scopedHostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  },
+  "diskInstall": {
+    "build": "IU-263.7307.353",
+    "install": "Settings > Plugins > Install Plugin from Disk",
+    "initialUserPlugins": [],
+    "toolWindow": "View > Tool Windows > CodePerch",
+    "verifiedJars": 6
+  },
+  "nativeRun": {
+    "build": "IU-261.25134.95",
+    "toolWindow": "View > Tool Windows > CodePerch",
+    "install": "Archive extracted into a clean IDEA user plugin directory",
+    "verifiedJars": 6,
+    "runId": "8d6f317d-7a2f-4c19-92ed-7603db8e3a43",
+    "pid": 562645,
+    "orders": 7,
+    "policyCalls": 21,
+    "windows": [
+      {
+        "sha256": "af8951de631addce2907af6312200219db86ad970cd61e681e37b3ef0916dfda",
+        "count": 6,
+        "samples": 59,
+        "source": {
+          "runId": "8d6f317d-7a2f-4c19-92ed-7603db8e3a43",
+          "pid": 562645,
+          "processStartedAt": 1796173770680,
+          "windowStart": 1796173780859,
+          "windowEnd": 1796173786932,
+          "source": "JFR",
+          "mainClassSha256": "58d96c7e72e8f5a3a2a0b01d64f997ee2c8373a8f962d01596381be7008256ae",
+          "fileSha256": "af8951de631addce2907af6312200219db86ad970cd61e681e37b3ef0916dfda"
+        },
+        "durationMs": 6073
+      },
+      {
+        "sha256": "7e1adfa6d70be7af3a797942a71d0dc93d38486bc13c2c4f0f568bf1ad021d7d",
+        "count": 3,
+        "samples": 285,
+        "source": {
+          "runId": "8d6f317d-7a2f-4c19-92ed-7603db8e3a43",
+          "pid": 562645,
+          "processStartedAt": 1796173770680,
+          "windowStart": 1796173814395,
+          "windowEnd": 1796173844400,
+          "source": "JFR",
+          "mainClassSha256": "58d96c7e72e8f5a3a2a0b01d64f997ee2c8373a8f962d01596381be7008256ae",
+          "fileSha256": "7e1adfa6d70be7af3a797942a71d0dc93d38486bc13c2c4f0f568bf1ad021d7d"
+        },
+        "durationMs": 30005
+      },
+      {
+        "sha256": "f63780ff091724142dab5e0aa1aead4a1af9c7dd8c5a0f46906bb7465c406237",
+        "count": 0,
+        "samples": 33,
+        "source": {
+          "runId": "8d6f317d-7a2f-4c19-92ed-7603db8e3a43",
+          "pid": 562645,
+          "processStartedAt": 1796173770680,
+          "windowStart": 1796173871311,
+          "windowEnd": 1796173874595,
+          "source": "JFR",
+          "mainClassSha256": "58d96c7e72e8f5a3a2a0b01d64f997ee2c8373a8f962d01596381be7008256ae",
+          "fileSha256": "f63780ff091724142dab5e0aa1aead4a1af9c7dd8c5a0f46906bb7465c406237"
+        },
+        "durationMs": 3284
+      }
+    ],
+    "agentSha256": "4225b7854f878b076818282660e36fd22ca4684e717534ea68c17b0816f04a9b",
+    "target": "25.0.5.1",
+    "reopenedWithoutCallingPolicy": true,
+    "withoutStartupAgent": {
+      "runId": "fdeb3b90-cf73-45e8-ac3a-2aa4c5989969",
+      "pid": 563665,
+      "businessCalls": 3,
+      "recordings": 0,
+      "exitCode": 0
+    }
+  },
+  "separateJvmChecks": [
+    "missing startup agent",
+    "JDK 21 unsupported",
+    "duplicate startup agent without double counting",
+    "manual stop and independent native 30 s expiry",
+    "concurrent JFR fail closed",
+    "later nonoverlapping recording permitted",
+    "same fixture name in another loader refused"
+  ],
+  "scope": "One fixed order method on the isolated JDK 25 launch. Only native MethodTiming counters are requested and verified.",
+  "untested": [
+    "per-invocation entry/return/exception events",
+    "class epochs and HotSwap",
+    "four target JVM performance budgets",
+    "4 vCPU and 8 GiB measurement",
+    "native Ultimate database row-to-writer"
+  ]
+}

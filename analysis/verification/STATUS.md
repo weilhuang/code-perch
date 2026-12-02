@@ -2,7 +2,7 @@
 
 下表按用例登记。一次通过只适用于明确列出的入口与反例。构建平台与安装记录见 results/M0；实际导出的 JSON 位于 examples。最低版和较新版的窗口安装分别使用干净的 Linux 配置。
 
-M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均有实际 IDEA 验收记录。M1a 的 4 vCPU、8 GiB 参考配置仍待复测。M2 已验证自建 SQLite 的独立只读查询和 JDK 25 的文件内方法计数。M3 已验证订单夹具的事务完成、连接池借用、批处理、自动提交、物理备库回放及显式异步链接。已在固定编译的 Java 夹具中核对同行条件和共享指令。自建夹具的固定静态方法、Spring Bean 和已有实例实验已通过双版本实测。固定静态实验还核对了原生线程断点、恢复、文件回执重新授权和原件重送。主动探针、跨调试连接恢复、原生行写入者仍待验。
+M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均有实际 IDEA 验收记录。M1a 的 4 vCPU、8 GiB 参考配置仍待复测。M2 已验证自建 SQLite 的独立只读查询和 JDK 25 的文件内方法计数。M3 已验证订单夹具的事务完成、连接池借用、批处理、自动提交、物理备库回放及显式异步链接。已在固定编译的 Java 夹具中核对同行条件和共享指令。自建夹具的固定静态方法、Spring Bean 和已有实例实验已通过双版本实测。固定静态实验还核对了原生线程断点、恢复、文件回执重新授权和原件重送。自建 JDK 25 运行现已核对限时方法计数。逐次入口、返回、异常观测、跨调试连接恢复及原生行写入者待验。
 
 | 用例与需求 | 已核对的结果 | 后续范围 |
 |---|---|---|
@@ -16,7 +16,7 @@ M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均�
 | T08 · CP-09 | 从原生 Frames 选择 int 和 long 重载，分别核对 13 和 41。变量过滤、无变量表、恢复后失效、历史重开、异常位置及两种暂停上下文有实测。[int 原包](results/frames/ci-4f1ab1c.json) · [261 long 重载](results/frames/long-overload-local-261.json) · [263 原包选帧与重开](results/frames/overload-263-ci-6eaf41e.json) · [异常现场](results/frames/exception-local-261.json) · [源码位置缺项与暂停超时](results/frames/partial-location-local-261.json) · [0.1.33 原包](results/frames/ci-95cbc81.json) | 其他事件和探针传输需独立证据 |
 | T09 · CP-08/10 | 导入真 OTLP/JFR，核对父子、重复导入、身份未知、不同构建、丢失批次和仅有聚合的录制。[不同构建与聚合 JFR](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [JDK 25 方法录制与双版本原包安装](results/recordings/ci-b80c1a8.json) | 缺少完整性计数时，消失的末端 span 可能无从辨认 |
 | T10 · CP-05/10/14 | SQLite 的 A/B/C 行数为 1/0/1，C 回滚。界面比较 A/B 的行数与 A/C 的路径，能从已核验的夹具 span 返回编译输入中的调用行。[SQLite 与回滚](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [更新所属源码行](results/recordings/fixture-site-local-261.json) · [重开对照后的提交与回滚行](results/recordings/transaction-sites-ci-6eaf41e.json) | M3 事务及写入者关联 |
-| T11 · CP-11 | 本机运行详情明确显示暂不支持限时方法探针 | 启停、过期、指定加载器、重转换与性能预算 |
+| T11 · CP-11 | 自建 JDK 25 夹具的可选启动 Agent 已在最低版 IDEA 原生 Run 验证。手停、30 秒到期、空窗口的实测计数分别为 6、3、0。重开后移除启动 Agent，业务照常执行，未生成录制。[冻结时的构建与实机记录](results/method/watch-local.json) | 仅覆盖固定方法计数。逐次入口、返回、异常、指定加载器、HotSwap 与四组性能预算待验 |
 | T12 · CP-12 | 从 PSI 调用进入识别出的 JUnit 测试，用 IDEA 手动运行 0、1、2 三组输入。0.1.43 按两次启动分别保留运行器计数，重开后仍能读到前次失败。[0.1.42 测试调用点和跨目录导回](results/method/ci-44fa279.json) · [0.1.43 双版本 CI 原包](results/method/ci-b0bb8b9.json)。0.1.44 在同一测试 JVM 确认两个布尔返回，验证只共享开始、取消及确认过期。独立调用计数重开后仍为三次。[0.1.44 原包的固定夹具](results/method/ci-1d7edf9.json)。0.1.45 在本机 JVM 中延迟一次已开始的调用，核对响应超时、拒绝重叠调用、放行后继续执行、实际异常和重开计数。[双版本 CI 原包的两秒观察窗口](results/method/ci-317c094.json)。0.1.46 在两个 IDEA 中从 long 重载进入调用行，原生 Run 确认 int、long、Integer 三个签名。相同输入 2 经订单归并返回 true，直接在同一对象计算返回 false。重开后仍为六次方法体调用。[双版本本地发行包与运行证据](results/method/routes-local.json)。0.1.47 在原生线程断点读取了 `affectedRows=1`，暂停期间超时及重叠请求均未增加调用次数。F9 恢复后，跨两次授权的回执片段保持未绑定，完整重送才绑定原 JFR。重开后仍只执行了一次。[断点与回执重送实测](results/method/pause-local.json) | 实测限于自建夹具以及同一 JVM 的文件回执监听；跨调试连接恢复待验 |
 | T13 · CP-13/15/17 | 在 261 从绑定的 SQLite 读取指定租户、主键和允许列。核对无行、权限、锁超时、恢复、禁用 Database Tools；原生窗口选中同一自建数据源。[CI 原包安装与只读查询](results/database/ci-d5ff16a.json) · [CI 原包从已存证据手动查行](results/database/ci-c32e401.json) | 最低版沙箱的原生数据编辑器要求 Ultimate 订阅，行反查待验。[数据编辑器实测](results/database/native-editor-261.json) |
 | T14 · CP-13/14/15/18 | Spring/MyBatis 在同一物理连接上运行 A/B/C 三个事务。录制中分别保留三次 Mapper 回读行数、应用内读、独立连接前后读和真实完成回调。省略回调时均显示证据缺失。[Spring 事务与双版本原包安装](results/recordings/ci-bc1e5bf.json) | 两笔同键请求在写前同步，连接池复用以不同借用标识区分。[连接池 CI 原包](results/recordings/ci-024f5b0.json)。[批处理与自动提交 CI 原包](results/recordings/ci-ac47ce4.json)已核对两个批内结果及缺少模式的反例。[PostgreSQL 物理备库 CI 原包](results/recordings/ci-3113b51.json)已核对接收与回放位置；原生行写入者待验 |
@@ -166,3 +166,5 @@ T03 的 `merge-parents` 在同一个临时仓库制造两父冲突并显式解�
 0.1.42 的 CI 工件 SHA-256 为 `d49738d856a7121fde1214ce864944023a4ce5ec7e8ddb249a6fea773df1ae87`。在 261.25134.95 和 263.7307.353 的干净配置中通过 Settings → Plugins → Install Plugin from Disk 安装，两个沙箱各 6 个 JAR 均与 ZIP 中的文件一致。最低版通过 JUnit 原生入口，较新版完成选区保存、固定发现、脱敏导出、重开、原行回跳和异目录导回。[CI 构建](https://github.com/weilhuang/code-perch/actions/runs/46757744712) · [安装、测试及离线回归记录](results/method/ci-ed6bb2d.json)
 
 验收归档提交 44fa279 在另一个 Linux 内核上重建了 0.1.42。逐项核对后，包内唯一的内容差异为插件清单的 Build-OS 字段。该 ZIP 的 SHA-256 为 `cc3e3208ca0b23a0502f72ae89b9dedab4b1af7dcbb46133a9764fa68a5933b8`。它也通过了两版真实磁盘安装、最低版 JUnit 三组输入与较新版离线重开。最低版首次读取沙箱剪贴板时退出，调整验收脚本等待有效选区后用相同 ZIP 在新沙箱重跑通过。[重建包的实装与回归](results/method/ci-44fa279.json)
+
+0.1.46 和 0.1.47 已分别在远端提交 978db2f 和 00aa880 上通过 CI。两份原包均在两版 IDEA 从磁盘安装。最低版复测 0.1.46 的订单入口与 Spring 代理，较新版复测 0.1.47 的原生断点、回执重送和项目重开。[两个提交的 CI 及原包验收](results/method/ci-046-047.json)

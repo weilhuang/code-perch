@@ -140,18 +140,8 @@ public final class ReceiptExperiment {
                     Files.createFile(
                             output.resolve("manual-" + target.pid + "-" + target.start + ".jfr"));
             recording.dump(file);
-            String build = digest(entry.getResourceAsStream(entry.getSimpleName() + ".class"));
             System.out.println("Saved / 已保存 " + file.getFileName());
-            String receipt =
-                    String.format(
-                            Locale.ROOT,
-                            "CODEPERCH_FILE_V1 %d %d %d %d JFR %s %s",
-                            target.pid,
-                            target.start,
-                            started,
-                            ended,
-                            build,
-                            digest(Files.newInputStream(file)));
+            String receipt = fileReceipt(entry, file, target.pid, target.start, started, ended);
             System.out.println(receipt);
             if (stayForReceipt) {
                 for (; ; ) {
@@ -259,7 +249,7 @@ public final class ReceiptExperiment {
     }
 
     // 控制台只接受短命令。过长输入整体丢弃。
-    private static String command(BufferedReader input) throws IOException {
+    static String command(BufferedReader input) throws IOException {
         var text = new StringBuilder(24);
         boolean overflow = false;
         for (int c; (c = input.read()) != -1; ) {
@@ -270,7 +260,21 @@ public final class ReceiptExperiment {
         return null;
     }
 
-    private static Path outputDirectory() throws IOException {
+    static String fileReceipt(
+            Class<?> entry, Path file, long pid, long processStart, long started, long ended)
+            throws Exception {
+        return String.format(
+                Locale.ROOT,
+                "CODEPERCH_FILE_V1 %d %d %d %d JFR %s %s",
+                pid,
+                processStart,
+                started,
+                ended,
+                digest(entry.getResourceAsStream(entry.getSimpleName() + ".class")),
+                digest(Files.newInputStream(file)));
+    }
+
+    static Path outputDirectory() throws IOException {
         Path dir = Path.of("").toRealPath();
         for (String name : new String[] {"build", "codeperch-fixture"}) {
             dir = dir.resolve(name);

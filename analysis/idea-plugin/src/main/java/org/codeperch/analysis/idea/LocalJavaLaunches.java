@@ -64,6 +64,11 @@ public final class LocalJavaLaunches implements ExecutionListener {
         synchronized (handler) {
             if (handler.getUserData(RUN) != null) return;
             var id = UUID.randomUUID();
+            var entry = RunLedger.Entry.APPLICATION;
+            if (junit) entry = RunLedger.Entry.NATIVE_JUNIT;
+            else if (config instanceof ApplicationConfiguration app
+                    && "demo.ReceiptWatch".equals(app.getMainClassName()))
+                entry = RunLedger.Entry.RECEIPT_WATCH;
             var launch =
                     new RunLedger.Launch(
                             id,
@@ -73,7 +78,7 @@ public final class LocalJavaLaunches implements ExecutionListener {
                             env.getExecutionId(),
                             process.pid(),
                             System.currentTimeMillis(),
-                            junit ? RunLedger.Entry.NATIVE_JUNIT : RunLedger.Entry.APPLICATION);
+                            entry);
             session.start(launch);
             handler.putUserData(RUN, launch);
             if (config instanceof ApplicationConfiguration app)

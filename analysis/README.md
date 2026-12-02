@@ -291,3 +291,21 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 | `direct 2` | 直接在同一对象上将两行交给 `shouldRecord(Integer)` |
 
 目标方法计算布尔值，代理在夹具内存中记录调用次数。订单入口和直接计算共享同一个目标对象。用 `finish` 保存，再手选该 JFR，可按尝试编号并列核对输入、签名、调用入口和返回值。这个自建夹具的五个入口都在编译时确定。可用 `-PreviewScenario=route-experiment` 复测。[Spring 7.0 的编程式代理](https://docs.spring.io/spring-framework/reference/7.0/core/aop-api/prog.html)
+
+### 观察固定订单方法的调用次数
+
+在 `analysis` 目录执行 `./gradlew :fixtures:method-experiment:receiptWatchAgent`。用 IDEA 为该模块创建本机 Application，主类选 `demo.ReceiptWatch`，目标 JDK 选 25，工作目录选项目根。在 VM options 中填写 `-javaagent:` 加上 `fixtures/method-experiment/build/libs/*-watch-agent.jar` 对应的完整文件名。CI 也单独提供 `codeperch-order-watch-agent` 工件。Agent 由这个运行配置显式加载。
+
+在“本机 Java 运行”勾选记录启动和核对文件回执。从 IDEA Run 启动后，控制台接受下列操作。
+
+| 输入 | 夹具的实际行为 |
+|---|---|
+| `status` | 核对启动 Agent、JDK 能力和当前窗口 |
+| `start` | 为固定的 `demo.ReceiptPolicy.shouldRecord(int)` 启用 30 秒的 JDK 方法计数。重复输入保留已有窗口 |
+| `orders` | 运行三笔自建订单，输入行数依次为 0、1、2 |
+| `stop` | 停止并保存当前窗口 |
+| `finish` | 保存仍在进行的窗口并退出 |
+
+窗口由 JFR 的时限自动停止，下一次控制台操作会保存已到期的录制。每次启动最多保存四个窗口。在“录制文件”手选项目下的 `build/codeperch-fixture/watch-*.jfr`，核对 JVM、文件摘要、类与加载器编号、最近一次实际计数。定期返回的多份累计快照保留最新数值。读到零次也会显示零。
+
+这个适配器只请求 JDK 的 `jdk.MethodTiming`。单个窗口的文件预算为 4 MiB。保存前核对全部数据事件的类型和方法签名。缺少启动 Agent、运行时缺少事件、出现同名类歧义或录制与另一采集重叠时，控制台说明状态，订单仍可继续。入口、返回值、异常及 HotSwap 后的类代次留给有相应证据的适配器。使用 `CODEPERCH_JFR25_HOME` 指定测试 JDK 25，再用 `-PreviewScenario=watch-window` 执行原生 IDEA 复测。[OpenJDK 方法计数设计](https://openjdk.org/jeps/520) · [JFR 录制时限和文件大小](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/Recording.html)

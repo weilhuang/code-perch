@@ -1,0 +1,186 @@
+package demo;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import jdk.jfr.consumer.RecordedEvent;
+import jdk.jfr.consumer.RecordedMethod;
+import jdk.jfr.consumer.RecordingFile;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ReceiptWatchTest {
+    @TempDir Path root;
+
+    @Test
+    void missingAgentAndUnsupportedRuntimeLeaveBusinessOrdersUsable() throws Exception {
+        Path jdk = Path.of(System.getProperty("java.home"));
+        for (int attached = 0; attached < 2; attached++) {
+            Path log = root.resolve("console-" + attached);
+            var child = start(jdk, attached, "demo.ReceiptWatch", log);
+            try (var input = child.outputWriter()) {
+                send(input, "start", "orders", "finish");
+                assertTrue(child.waitFor(25, TimeUnit.SECONDS));
+                assertEquals(0, child.exitValue());
+                var output = Files.readString(log);
+                assertTrue(
+                        output.contains(
+                                attached == 0
+                                        ? "Startup agent missing"
+                                        : "JDK 25 method timing unavailable"));
+                assertTrue(output.contains("已接受 1/3"));
+                assertFalse(output.contains("CODEPERCH_FILE_V1"));
+            } finally {
+                if (child.isAlive()) child.destroyForcibly();
+            }
+        }
+    }
+
+    @Test
+    void countsOnlyTheOpenWindowsAndExpiresWithoutAnotherStart() throws Exception {
+        var jdk = target25();
+        var log = root.resolve("console");
+        var child = start(jdk, 2, "demo.ReceiptWatch", log);
+        try (var input = child.outputWriter()) {
+            send(input, "orders", "start", "start", "orders", "orders");
+            seen(log, "Already observing", 1);
+            seen(log, "已接受 1/3", 3);
+            Thread.sleep(500);
+            send(input, "stop", "orders", "start", "orders");
+            seen(log, "Counting window open", 2);
+            seen(log, "已接受 1/3", 5);
+            // 输入空闲时由 JVM 自己停止计数。随后一批真实订单应在窗口之外。
+            Thread.sleep(32500);
+            send(input, "orders", "finish");
+            assertTrue(child.waitFor(35, TimeUnit.SECONDS));
+            assertEquals(0, child.exitValue());
+            List<String> lines = Files.readAllLines(log);
+            assertEquals(6, lines.stream().filter(s -> s.startsWith("Order batch")).count());
+            assertEquals(1, lines.stream().filter(s -> s.startsWith("Window stopped")).count());
+            assertEquals(1, lines.stream().filter(s -> s.startsWith("Window expired")).count());
+            var receipts = lines.stream().filter(s -> s.startsWith("CODEPERCH_FILE_V1")).toList();
+            assertEquals(2, receipts.size());
+            try (var files = Files.list(root.resolve("build/codeperch-fixture"))) {
+                var recordings = files.sorted().toList();
+                assertEquals(2, recordings.size());
+                for (int i = 0; i < 2; i++) {
+                    var file = recordings.get(i);
+                    var receipt = receipts.get(i).split(" ");
+                    assertEquals(child.pid(), Long.parseLong(receipt[1]));
+                    String sha =
+                            HexFormat.of()
+                                    .formatHex(
+                                            MessageDigest.getInstance("SHA-256")
+                                                    .digest(Files.readAllBytes(file)));
+                    assertEquals(sha, receipt[7]);
+                    if (i == 1) {
+                        long elapsed = Long.parseLong(receipt[4]) - Long.parseLong(receipt[3]);
+                        assertTrue(
+                                elapsed >= 29000 && elapsed < 32500,
+                                "actual JFR window " + elapsed);
+                    }
+                    var events =
+                            RecordingFile.readAllEvents(file).stream()
+                                    .sorted(Comparator.comparing(RecordedEvent::getStartTime))
+                                    .toList();
+                    assertFalse(events.isEmpty());
+                    for (var event : events) {
+                        assertEquals("jdk.MethodTiming", event.getEventType().getName());
+                        RecordedMethod method = event.getValue("method");
+                        assertEquals("demo.ReceiptPolicy", method.getType().getName());
+                        assertEquals("shouldRecord", method.getName());
+                        assertEquals("(I)Z", method.getDescriptor());
+                    }
+                    assertEquals(i == 0 ? 6 : 3, events.getLast().getLong("invocations"));
+                }
+            }
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    @Test
+    void overlappingRecordingIsDeclinedAndWithdrawnWithoutWritingForeignData() throws Exception {
+        var log = root.resolve("peer");
+        var child = start(target25(), 1, "demo.ReceiptWatchPeer", log);
+        try {
+            assertTrue(child.waitFor(35, TimeUnit.SECONDS));
+            assertEquals(
+                    0,
+                    child.exitValue(),
+                    () -> {
+                        try {
+                            return Files.readString(log);
+                        } catch (IOException e) {
+                            return "peer";
+                        }
+                    });
+            assertFalse(Files.exists(root.resolve("overlap.jfr")));
+            assertFalse(Files.exists(root.resolve("ambiguous.jfr")));
+            assertTrue(Files.exists(root.resolve("independent.jfr")));
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    private static Path target25() {
+        String configured = System.getenv("CODEPERCH_JFR25_HOME");
+        Assumptions.assumeTrue(
+                configured != null, "Set CODEPERCH_JFR25_HOME to test actual JDK 25 counters");
+        return Path.of(configured);
+    }
+
+    private Process start(Path jdk, int agents, String main, Path log) throws Exception {
+        List<String> args = new ArrayList<>();
+        args.add(jdk.resolve("bin/java").toString());
+        args.add("-Xmx128m");
+        for (int i = 0; i < agents; i++)
+            args.add("-javaagent:" + System.getProperty("codeperch.watch.agent"));
+        args.add("-cp");
+        args.add(
+                System.getProperty("codeperch.experiment.classpath")
+                        + File.pathSeparator
+                        + Path.of(
+                                ReceiptWatchTest.class
+                                        .getProtectionDomain()
+                                        .getCodeSource()
+                                        .getLocation()
+                                        .toURI()));
+        args.add(main);
+        return new ProcessBuilder(args)
+                .directory(root.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(log.toFile())
+                .start();
+    }
+
+    private static void send(BufferedWriter input, String... commands) throws IOException {
+        for (String command : commands) {
+            input.write(command);
+            input.newLine();
+        }
+        input.flush();
+    }
+
+    private static void seen(Path file, String marker, int count) throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        while (System.nanoTime() < until) {
+            if (Files.isRegularFile(file)
+                    && Files.readAllLines(file).stream().filter(s -> s.contains(marker)).count()
+                            >= count) return;
+            Thread.sleep(30);
+        }
+        fail("Missing fixture observation " + marker);
+    }
+}

@@ -59,6 +59,7 @@ final class FixtureSourceListener {
         else if ("demo.ReceiptExperiment".equals(mainClass))
             relative = "demo/ReceiptExperiment.class";
         else if ("demo.ReceiptRoutes".equals(mainClass)) relative = "demo/ReceiptRoutes.class";
+        else if ("demo.ReceiptWatch".equals(mainClass)) relative = "demo/ReceiptWatch.class";
         else return;
         Object atStart = session.receiptGrant();
         var instant = handler.getProcess().info().startInstant();

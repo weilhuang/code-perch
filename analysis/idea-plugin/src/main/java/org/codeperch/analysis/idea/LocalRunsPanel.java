@@ -209,7 +209,10 @@ final class LocalRunsPanel extends JPanel {
                                                     "frame.observed",
                                                     Integer.toString(frames.size())))
                                     + "\n"
-                                    + msg("runs.probeAvailability"));
+                                    + msg(
+                                            run.entry() == RunLedger.Entry.RECEIPT_WATCH
+                                                    ? "runs.fixtureWatch"
+                                                    : "runs.probeAvailability"));
                     detail.setCaretPosition(0);
                 });
     }

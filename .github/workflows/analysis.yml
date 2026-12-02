@@ -16,6 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
+        id: observer-jdk
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -26,8 +31,15 @@ jobs:
       - run: python -m unittest discover -s clients/llm -v
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew spotlessCheck :analysis-core:test :fixtures:order-review:test :fixtures:method-experiment:test :fixtures:order-telemetry:test :fixtures:order-transactions:test :idea-plugin:test :idea-plugin:buildPlugin :idea-plugin:verifyPluginStructure
+        env:
+          CODEPERCH_JFR25_HOME: ${{ steps.observer-jdk.outputs.path }}
       - uses: actions/upload-artifact@v7
         with:
           name: codeperch-analysis
           path: analysis/idea-plugin/build/distributions/*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: codeperch-order-watch-agent
+          path: analysis/fixtures/method-experiment/build/libs/*-watch-agent.jar
           if-no-files-found: error

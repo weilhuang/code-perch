@@ -4,6 +4,18 @@ dependencies {
     implementation 'org.springframework:spring-context:7.0.11'
 }
 
+// 单独生成可选启动 Agent。它只对固定订单夹具提供 JDK 方法计数。
+def observerJar = tasks.register('receiptWatchAgent', Jar) {
+    archiveClassifier = 'watch-agent'
+    from(sourceSets.main.output) { include 'demo/ReceiptWatchAgent*.class' }
+    manifest { attributes 'Premain-Class': 'demo.ReceiptWatchAgent' }
+}
 tasks.named('test') {
-    doFirst { systemProperty 'codeperch.experiment.classpath', sourceSets.main.runtimeClasspath.asPath }
+    dependsOn observerJar
+    inputs.file(observerJar.flatMap { it.archiveFile })
+    inputs.property 'watchTestJdk', providers.environmentVariable('CODEPERCH_JFR25_HOME').orElse('')
+    doFirst {
+        systemProperty 'codeperch.experiment.classpath', sourceSets.main.runtimeClasspath.asPath
+        systemProperty 'codeperch.watch.agent', observerJar.get().archiveFile.get().asFile.absolutePath
+    }
 }
