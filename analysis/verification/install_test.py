@@ -68,6 +68,8 @@ def install(archive, plugins, run, xdo, screen, wait_for):
             return True
         if click_text(run, xdo, "order-review", min_x=420, max_x=1030, min_y=326, max_y=636, icon_prefix=True):
             xdo("key", "Right")
+        # 项目有编译输出时，ZIP 可能位于文件树可见区域的下方。
+        xdo("mousemove", "735", "565", "click", "5")
         return False
     wait_for(choose_file, 45, "Release ZIP not visible in the native project tree")
     screen()

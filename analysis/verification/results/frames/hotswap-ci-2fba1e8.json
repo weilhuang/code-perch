@@ -1,0 +1,162 @@
+{
+  "version": "0.1.49",
+  "commit": "2fba1e87e0a2863e15c1cabe5e7f203fce8c7ebf",
+  "tree": "8e9858fec0314b348f8aab2f51ca6f35a96cd66a",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46841167414",
+  "job": 143321853017,
+  "conclusion": "success",
+  "artifact": 15583588486,
+  "artifactSha256": "sha256:32a62c9f3f51fe7b8d7f3354b4a2f41a023b6d08e9a0fe0d56dc988a29535b88",
+  "zipSha256": "7857b6fe4ecf05cba52c877de128af9a1517ed3e41b7f64b4df132cb0f8591b3",
+  "differenceFromLocalPackage": [
+    {
+      "jar": "CodePerch-Analysis/lib/idea-plugin-0.1.49.jar",
+      "entry": "META-INF/MANIFEST.MF",
+      "local": "Build-OS: Linux 6.18.64 amd64",
+      "ci": "Build-OS: Linux 7.0.0-1020-azure amd64"
+    }
+  ],
+  "targetJdk": "Temurin 21.0.13.1+2-LTS",
+  "cases": [
+    {
+      "build": "IU-261.25134.95",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "entry": "View > Tool Windows > CodePerch",
+      "pid": 572349,
+      "runId": "3ab9ab4b-7506-4ab2-a23a-f4f096b3394e",
+      "thread": 1,
+      "frame": 1,
+      "classObject": 445,
+      "loader": 678,
+      "owner": "demo.HotSwapOrders",
+      "classSha256": [
+        "05f2cf5f0eb29e2a1345748a53068ef531dd584a432ae1641288c228336d616e",
+        "907da640f1c72f4e69aa9b58c4d78bd6af3543080433f910288bb3e29386d6fd"
+      ],
+      "snapshots": [
+        {
+          "id": "61d4a4c9-9ee7-4175-bbf7-4f335053f8b4",
+          "capturedAt": 1796200650076,
+          "pauseId": "93b0cf51-6334-4444-8916-226b1f43a7f6",
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "codeIndex": 1,
+          "numbers": {
+            "affectedRows": 1
+          }
+        },
+        {
+          "id": "355dcb6c-ab0a-4399-9a67-db2e8038eb79",
+          "capturedAt": 1796200665494,
+          "pauseId": "93b0cf51-6334-4444-8916-226b1f43a7f6",
+          "methodState": "OBSOLETE",
+          "method": null,
+          "descriptor": null,
+          "sourceName": null,
+          "line": -1,
+          "codeIndex": -1,
+          "numbers": {}
+        },
+        {
+          "id": "5fbf4486-16c1-41a4-a257-965d974bb0bc",
+          "capturedAt": 1796200682666,
+          "pauseId": "50dddb99-5fef-4b4c-ab0a-696d9aa80991",
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "codeIndex": 1,
+          "numbers": {
+            "affectedRows": 1
+          }
+        }
+      ],
+      "input": 1,
+      "returns": [
+        true,
+        false
+      ],
+      "historyVerifiedAfterRestart": true,
+      "screenshotSha256": {
+        "disk-selected": "7deb410edc9e55596e15d40a713dfe26d9d36f3971aac82b2e035f4e27692d2d",
+        "hotswap-obsolete": "855f8dc11bcc0092ce38577e9fa333ee692709721278d75087398da651422eb6",
+        "hotswap-history": "4f566ae8b0150e7b1cbbc82c2eafa975c911ac73d511438a4059987102f24669"
+      }
+    },
+    {
+      "build": "IU-263.7307.353",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "entry": "View > Tool Windows > CodePerch",
+      "pid": 573345,
+      "runId": "6eb05c8c-6502-4626-8c53-69dacb62da53",
+      "thread": 1,
+      "frame": 1,
+      "classObject": 445,
+      "loader": 679,
+      "owner": "demo.HotSwapOrders",
+      "classSha256": [
+        "05f2cf5f0eb29e2a1345748a53068ef531dd584a432ae1641288c228336d616e",
+        "907da640f1c72f4e69aa9b58c4d78bd6af3543080433f910288bb3e29386d6fd"
+      ],
+      "snapshots": [
+        {
+          "id": "26ac5eac-9625-4f06-8a28-33f7e734c2cb",
+          "capturedAt": 1796201002655,
+          "pauseId": "fd882873-4c12-4bf0-9a1e-b0c2c653dda5",
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "codeIndex": 1,
+          "numbers": {
+            "affectedRows": 1
+          }
+        },
+        {
+          "id": "0c46c596-ff73-4ea3-87b2-3c913cdf03ff",
+          "capturedAt": 1796201022623,
+          "pauseId": "fd882873-4c12-4bf0-9a1e-b0c2c653dda5",
+          "methodState": "OBSOLETE",
+          "method": null,
+          "descriptor": null,
+          "sourceName": null,
+          "line": -1,
+          "codeIndex": -1,
+          "numbers": {}
+        },
+        {
+          "id": "462f0df3-0a9d-4012-8cb4-e7e83114872d",
+          "capturedAt": 1796201043619,
+          "pauseId": "14f3cf16-151c-4dfe-93c9-85ec0dd2a447",
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "codeIndex": 1,
+          "numbers": {
+            "affectedRows": 1
+          }
+        }
+      ],
+      "input": 1,
+      "returns": [
+        true,
+        false
+      ],
+      "historyVerifiedAfterRestart": true,
+      "screenshotSha256": {
+        "disk-selected": "e8811fc07dace02a0efeea5070cfa9ec572c33786c40a5967a80251fcce59ad1",
+        "hotswap-obsolete": "d67ec619a647f501e5288b55fb2d1cf0797123dd7469f78a03664609b6b6eb4d",
+        "hotswap-history": "0f3840dc0540ab07a618028b090a912c115e70d76822ab21bda91f8d7e4b9a19"
+      }
+    }
+  ]
+}
