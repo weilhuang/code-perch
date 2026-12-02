@@ -342,3 +342,5 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 `-PbudgetProfile=full` 运行三轮，每组预热 120 秒、计量 300 秒。各轮轮换执行顺序。每次 JVM 启动先使用一个预热窗口，再在计量第 30、150 和 240 秒各安排一个 25 秒窗口。空闲组和无 Agent 组在相同时点运行同样的负载。遇到超预算，可用 `-PbudgetProfile=brief` 在相同负载和时长下复验三个 5 秒窗口。
 
 结果保存在 `fixtures/method-experiment/build/reports/order-budget` 的独立目录中。每组都保存预热丢弃批数、启动时间、实际进程限额、分配量、峰值驻留内存、吞吐、每批耗时分布和 p95/p99。整段运行与三个计划窗口各有统计，计划窗口吞吐包含启动和保存录制的耗时。计数和明细组另存真实 JFR，详细组逐窗核对保留和省略的入口总数。快速检查只验证测量流程。 业务线程和全 JVM 的堆分配量采用 JDK 独立估算的累计读数之差。[JDK 分配量读数](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.management/com/sun/management/ThreadMXBean.html)
+
+启动时间从创建目标 JVM 到测试 main 输出 READY，覆盖预置 Agent 的初始化。每个目标进程都有独立的 CPU 和内存限额记录。[四组实测预算、启动时间与延时分布](verification/results/method/order-budget.md)
