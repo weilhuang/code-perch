@@ -1,0 +1,596 @@
+{
+  "fixtureClasses": {
+    "OrderObservationBenchmark": "e1a59240e03d1842ee233ae27233d21fb5e43a947779f27b619012436663b986",
+    "ReceiptWatch": "7c15ff4ae97af05adbb8944ccd0a450516dc9b4dfe031600bbd580ff1333995c",
+    "ReceiptPolicy": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c"
+  },
+  "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+  "cases": [
+    {
+      "variant": "stock",
+      "jvmFlags": [
+        "-Xms256m",
+        "-Xmx256m",
+        "-XX:+UseG1GC"
+      ],
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678316,
+        "startTicks": "13274209",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "whole": {
+        "batches": 31776396,
+        "accepted": 3050534016,
+        "elapsedNs": 20000008666,
+        "ordersPerSecond": 228789952.06531376,
+        "batchP95Ns": 287,
+        "batchP99Ns": 7807
+      },
+      "scheduled": {
+        "batches": 1009633,
+        "accepted": 96924768,
+        "elapsedNs": 9114840880,
+        "ordersPerSecond": 15950596.824900359,
+        "batchP95Ns": 8447,
+        "batchP99Ns": 30719
+      },
+      "appBytes": 783666040,
+      "allThreadBytes": 783694912,
+      "windows": [
+        [
+          1,
+          259120,
+          3062583024,
+          28,
+          0,
+          0,
+          37313280
+        ],
+        [
+          2,
+          323779,
+          3045758289,
+          31,
+          0,
+          0,
+          46624176
+        ],
+        [
+          3,
+          344098,
+          3047270973,
+          31,
+          0,
+          0,
+          49550112
+        ],
+        [
+          4,
+          341756,
+          3021811618,
+          31,
+          0,
+          0,
+          49212864
+        ]
+      ],
+      "jfrSha256": [
+        "808fe3ec8d3b59a89b52d0ba02d4e4665d5b5b6341a6c95a2f0e60fa25e0681f",
+        "82bd574d1913798d1837926848af4b4d9300a77003fc51f1e03d6c11ab3cd933",
+        "a58e8fdc3cf84098ace10996750c0e0be45207f27ad01848d79578837f0344a1",
+        "124adf39e8e81abb840f917eba36c4e4ca16ffd29c804fd577491bca3d04279c"
+      ]
+    },
+    {
+      "variant": "inline",
+      "jvmFlags": [
+        "-Xms256m",
+        "-Xmx256m",
+        "-XX:+UseG1GC",
+        "-XX:CompileCommand=quiet",
+        "-XX:CompileCommand=inline,jdk.jfr.tracing.MethodTracer::timing",
+        "-XX:CompileCommand=inline,jdk.jfr.internal.tracing.PlatformTracer::addTiming"
+      ],
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678349,
+        "startTicks": "13277229",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "whole": {
+        "batches": 30674917,
+        "accepted": 2944792032,
+        "elapsedNs": 20000132982,
+        "ordersPerSecond": 220857933.89351174,
+        "batchP95Ns": 415,
+        "batchP99Ns": 7807
+      },
+      "scheduled": {
+        "batches": 991275,
+        "accepted": 95162400,
+        "elapsedNs": 9129891119,
+        "ordersPerSecond": 15634753.814636374,
+        "batchP95Ns": 9215,
+        "batchP99Ns": 30719
+      },
+      "appBytes": 3436622336,
+      "allThreadBytes": 3436651304,
+      "windows": [
+        [
+          1,
+          249070,
+          3086159016,
+          28,
+          0,
+          0,
+          35866080
+        ],
+        [
+          2,
+          344429,
+          3025579882,
+          31,
+          0,
+          0,
+          49597776
+        ],
+        [
+          3,
+          312419,
+          3066123489,
+          31,
+          0,
+          0,
+          44988336
+        ],
+        [
+          4,
+          334427,
+          3038187748,
+          31,
+          0,
+          0,
+          48157488
+        ]
+      ],
+      "jfrSha256": [
+        "0236f60996f0191df10f05741e67a51ec6024b02de05ca3d6f76e6d11193e1b3",
+        "b882248e80d93e51ea9b6a5512ee26dd7d6f7e03584180cff9e9dc6b7ce7c54a",
+        "c047361b4ce9dffef76e55c4e668a04e3c4133f6366785a65c5fcf39729b705a",
+        "02c8b214af1b213d5dda9aba1b96251c5301eaf70caf69f98593617c607473df"
+      ]
+    },
+    {
+      "variant": "inline",
+      "jvmFlags": [
+        "-Xms256m",
+        "-Xmx256m",
+        "-XX:+UseG1GC",
+        "-XX:CompileCommand=quiet",
+        "-XX:CompileCommand=inline,jdk.jfr.tracing.MethodTracer::timing",
+        "-XX:CompileCommand=inline,jdk.jfr.internal.tracing.PlatformTracer::addTiming"
+      ],
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678437,
+        "startTicks": "13280244",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "whole": {
+        "batches": 30255785,
+        "accepted": 2904555360,
+        "elapsedNs": 20000007623,
+        "ordersPerSecond": 217841568.969686,
+        "batchP95Ns": 271,
+        "batchP99Ns": 7807
+      },
+      "scheduled": {
+        "batches": 993333,
+        "accepted": 95359968,
+        "elapsedNs": 9188906319,
+        "ordersPerSecond": 15566591.608865874,
+        "batchP95Ns": 8191,
+        "batchP99Ns": 27647
+      },
+      "appBytes": 13780376,
+      "allThreadBytes": 13809152,
+      "windows": [
+        [
+          1,
+          295720,
+          3098638700,
+          27,
+          0,
+          0,
+          42583680
+        ],
+        [
+          2,
+          329232,
+          3108977473,
+          30,
+          0,
+          0,
+          47409408
+        ],
+        [
+          3,
+          327416,
+          3041852615,
+          31,
+          0,
+          0,
+          47147904
+        ],
+        [
+          4,
+          336685,
+          3038076231,
+          31,
+          0,
+          0,
+          48482640
+        ]
+      ],
+      "jfrSha256": [
+        "d25a74d860f003495e442807a0c612138e25054721f83e4bd04a535077a80194",
+        "621da42f0ebcc70eca472c942cebf360945ede9028dcea83de93870fdcbda877",
+        "9b9cfb6896b97b12dcd2921a7a74a3387eefe20905b6b19af12ad1bcdea43263",
+        "4addecd3158eb09e18197d34645e8d8c24d387bd6a20400df09d7f3768f6f7db"
+      ]
+    },
+    {
+      "variant": "stock",
+      "jvmFlags": [
+        "-Xms256m",
+        "-Xmx256m",
+        "-XX:+UseG1GC"
+      ],
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678470,
+        "startTicks": "13283263",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "whole": {
+        "batches": 31404210,
+        "accepted": 3014804160,
+        "elapsedNs": 20000008479,
+        "ordersPerSecond": 226110216.14057386,
+        "batchP95Ns": 287,
+        "batchP99Ns": 7935
+      },
+      "scheduled": {
+        "batches": 981441,
+        "accepted": 94218336,
+        "elapsedNs": 9074344070,
+        "ordersPerSecond": 15574404.376756236,
+        "batchP95Ns": 8959,
+        "batchP99Ns": 31231
+      },
+      "appBytes": 3402634984,
+      "allThreadBytes": 3402663680,
+      "windows": [
+        [
+          1,
+          225814,
+          3069588340,
+          27,
+          0,
+          0,
+          32517216
+        ],
+        [
+          2,
+          330135,
+          3028584161,
+          31,
+          0,
+          0,
+          47539440
+        ],
+        [
+          3,
+          310754,
+          3023563512,
+          30,
+          0,
+          0,
+          44748576
+        ],
+        [
+          4,
+          340552,
+          3022196397,
+          31,
+          0,
+          0,
+          49039488
+        ]
+      ],
+      "jfrSha256": [
+        "6ad54aa17e52639a4453b184c4d37b4e3b5c66689fe181276eeff7077b06c3cd",
+        "b4a63044b8c58f838ec3ed55d5a7933087789b6cc686a599cd14276f958e15a5",
+        "d2f887a386cbc85ce27c87196ec9e46ca6a4a8a9a536bb803dcfdfa5fdd1d26c",
+        "e2adb8b814d85e3af8711aeeffb66454151de5f38284627c9aff318975891cdf"
+      ]
+    }
+  ],
+  "nativeJdkMethodTimingSettings": {
+    "period": "everyChunk",
+    "filter": "",
+    "enabled": "false"
+  },
+  "baselineCommit": "6e4c92e265236530ae71ed3a2f8ee4aa1518791f",
+  "smokeWarmupSeconds": 10,
+  "smokeMeasuredSeconds": 20,
+  "plannedWindows": [
+    3,
+    3,
+    3
+  ],
+  "separateStockCompilationLog": {
+    "sha256": "5463d6da4ba77682c0aed11017bef14b3ded6554e9f4e370e00ba679527686bf",
+    "eliminatedLongNodes": [
+      {
+        "compileId": "1666",
+        "compiledMethod": "demo.OrderObservationBenchmark batch ()I",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch"
+        ]
+      },
+      {
+        "compileId": "1667",
+        "compiledMethod": "demo.OrderObservationBenchmark batch ()I",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch"
+        ]
+      },
+      {
+        "compileId": "1668",
+        "compiledMethod": "demo.OrderObservationBenchmark workUntil (JLdemo/OrderObservationBenchmark$Samples;Ldemo/OrderObservationBenchmark$Samples;)V",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch",
+          "demo.OrderObservationBenchmark::workUntil"
+        ]
+      },
+      {
+        "compileId": "1669",
+        "compiledMethod": "demo.OrderObservationBenchmark workUntil (JLdemo/OrderObservationBenchmark$Samples;Ldemo/OrderObservationBenchmark$Samples;)V",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch",
+          "demo.OrderObservationBenchmark::workUntil"
+        ]
+      },
+      {
+        "compileId": "1762",
+        "compiledMethod": "demo.OrderObservationBenchmark batch ()I",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch"
+        ]
+      },
+      {
+        "compileId": "1759",
+        "compiledMethod": "demo.ReceiptWatch review (I)Z",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review"
+        ]
+      },
+      {
+        "compileId": "1764",
+        "compiledMethod": "demo.OrderObservationBenchmark batch ()I",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch"
+        ]
+      },
+      {
+        "compileId": "1765",
+        "compiledMethod": "demo.OrderObservationBenchmark workUntil (JLdemo/OrderObservationBenchmark$Samples;Ldemo/OrderObservationBenchmark$Samples;)V",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch",
+          "demo.OrderObservationBenchmark::workUntil"
+        ]
+      },
+      {
+        "compileId": "1763",
+        "compiledMethod": "demo.ReceiptPolicy shouldRecord (I)Z",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord"
+        ]
+      },
+      {
+        "compileId": "1766",
+        "compiledMethod": "demo.OrderObservationBenchmark workUntil (JLdemo/OrderObservationBenchmark$Samples;Ldemo/OrderObservationBenchmark$Samples;)V",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch",
+          "demo.OrderObservationBenchmark::workUntil"
+        ]
+      },
+      {
+        "compileId": "1813",
+        "compiledMethod": "demo.OrderObservationBenchmark batch ()I",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch"
+        ]
+      },
+      {
+        "compileId": "1811",
+        "compiledMethod": "demo.ReceiptWatch review (I)Z",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review"
+        ]
+      },
+      {
+        "compileId": "1815",
+        "compiledMethod": "demo.OrderObservationBenchmark batch ()I",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch"
+        ]
+      },
+      {
+        "compileId": "1816",
+        "compiledMethod": "demo.OrderObservationBenchmark workUntil (JLdemo/OrderObservationBenchmark$Samples;Ldemo/OrderObservationBenchmark$Samples;)V",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch",
+          "demo.OrderObservationBenchmark::workUntil"
+        ]
+      },
+      {
+        "compileId": "1814",
+        "compiledMethod": "demo.ReceiptPolicy shouldRecord (I)Z",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord"
+        ]
+      },
+      {
+        "compileId": "1817",
+        "compiledMethod": "demo.OrderObservationBenchmark workUntil (JLdemo/OrderObservationBenchmark$Samples;Ldemo/OrderObservationBenchmark$Samples;)V",
+        "inliningStack": [
+          "java.lang.Long::valueOf",
+          "jdk.jfr.internal.tracing.PlatformTracer::addTiming",
+          "jdk.jfr.tracing.MethodTracer::timing",
+          "demo.ReceiptPolicy::shouldRecord",
+          "demo.ReceiptWatch::review",
+          "demo.OrderObservationBenchmark::batch",
+          "demo.OrderObservationBenchmark::workUntil"
+        ]
+      }
+    ],
+    "targetJdkSources": {
+      "jdk.jfr/jdk/jfr/internal/tracing/PlatformTracer.java": "91b89bd5c84112fa82d005b554ecd91fe0d6df6b45fd75aca9137ecf7ac30b50",
+      "jdk.jfr/jdk/jfr/tracing/MethodTracer.java": "dd5943d3d1eaf46ab7ae05bef9398c825e6827fa998be008daf34d6741d17ee1",
+      "jdk.jfr/jdk/jfr/internal/tracing/TimedMethod.java": "a5281369120365789cca96916b8ed89c3baa5f3b8dc4955b41dfb707f02f9e0a",
+      "jdk.jfr/jdk/jfr/events/MethodTimingEvent.java": "71840c5b018ae9c6ec13dd2bdb625a8b93c6d0593e53ae5471fb3364885de6cf"
+    }
+  }
+}

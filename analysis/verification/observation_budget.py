@@ -56,21 +56,25 @@ def numbers(path):
     return list(map(int, path.read_text().split()))
 
 
+def histogram_percentile(histogram, level):
+    buckets = sorted(histogram)
+    batches = sum(count for _, count in buckets)
+    cumulative = 0
+    for bucket, count in buckets:
+        cumulative += count
+        if 100 * cumulative >= level * batches:
+            power, offset = divmod(bucket, 32)
+            return 2**power + (offset+1) * 2**max(0, power-5) - 1
+    raise ValueError("Empty latency histogram")
+
+
 def samples(folder, scope):
     batches, accepted, elapsed = numbers(folder / (scope + ".tsv"))
     histogram = [tuple(map(int, line.split())) for line in (folder/(scope+"-hist.tsv")).read_text().splitlines()]
     assert sum(count for _, count in histogram) == batches and accepted == batches * 96 and elapsed > 0
-    def percentile(level):
-        cumulative = 0
-        for bucket, count in histogram:
-            cumulative += count
-            if 100 * cumulative >= level * batches:
-                power, offset = divmod(bucket, 32)
-                return 2**power + (offset+1) * 2**max(0, power-5) - 1
-        raise ValueError("Empty latency histogram")
     return {"batches": batches, "accepted": accepted, "elapsedNs": elapsed,
             "ordersPerSecond": batches * ORDERS * 1e9 / elapsed,
-            "batchP95Ns": percentile(95), "batchP99Ns": percentile(99), "histogram": histogram}
+            "batchP95Ns": histogram_percentile(histogram, 95), "batchP99Ns": histogram_percentile(histogram, 99), "histogram": histogram}
 
 
 def read_signal(child, word, timeout):
@@ -78,15 +82,27 @@ def read_signal(child, word, timeout):
         raise RuntimeError("Fixture benchmark did not signal " + word)
 
 
-def run_fixture(java, agent, folder, mode, profile, measurement, *, phase_costs=False):
+def run_fixture(java, agent, folder, mode, profile, measurement, *, phase_costs=False, bucket_mode=None):
     folder.mkdir()
     args = [str(java), "-Xms256m", "-Xmx256m", "-XX:+UseG1GC"]
+    if bucket_mode not in (None, "stock", "separate-policy"):
+        raise ValueError("Unexpected fixed-order diagnostic")
+    if bucket_mode == "separate-policy":
+        if mode not in ("idle", "count"):
+            raise ValueError("Use the isolated policy compiler experiment only with its own fixture")
+        # 只调整本次自建 JVM 的编译边界，录制仍来自 JDK 原生计时事件。
+        args.extend(["-XX:CompileCommand=quiet",
+                     "-XX:CompileCommand=dontinline,demo.ReceiptPolicy::shouldRecord",
+                     "-XX:CompileCommand=inline,jdk.jfr.tracing.MethodTracer::timing",
+                     "-XX:CompileCommand=inline,jdk.jfr.internal.tracing.PlatformTracer::addTiming"])
     if mode != "baseline":
         args.append("-javaagent:" + str(agent))
     args.extend(["-cp", os.pathsep.join(map(str, CLASSES))])
-    if phase_costs:
+    if phase_costs or bucket_mode:
         assert profile == "smoke"
         args.extend(["demo.OrderWindowCosts", mode])
+        if bucket_mode:
+            args.append("bins")
     else:
         args.extend(["demo.OrderObservationBenchmark", mode, profile])
     with (folder/"fixture.log").open("w") as log:

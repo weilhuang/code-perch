@@ -1,0 +1,3048 @@
+{
+  "warmupSeconds": 10,
+  "plannedWindowSeconds": 25,
+  "binSeconds": 5,
+  "beforeSeconds": 5,
+  "afterSeconds": 5,
+  "resources": {
+    "cpuQuota": "400000 100000",
+    "effectiveCpuCount": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "referenceLimitsMatch": false,
+    "pid": 678774,
+    "startTicks": "13300858",
+    "membership": "0::/",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "namespaces": {
+      "cgroup": "cgroup:[4026532284]",
+      "mnt": "mnt:[4026533790]"
+    },
+    "cgroupMountRoot": "/"
+  },
+  "compiledInputs": {
+    "classDirectories": 3,
+    "classes": 36,
+    "classpathSha256": "f94093d14faf48bdae32cfff982b5b82caf5401725e581805a6279f6160dc7d5",
+    "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+    "latestInputCtimeNs": "1796240972078420797"
+  },
+  "fixtureClasses": {
+    "OrderObservationBenchmark": "e1a59240e03d1842ee233ae27233d21fb5e43a947779f27b619012436663b986",
+    "ReceiptWatch": "7c15ff4ae97af05adbb8944ccd0a450516dc9b4dfe031600bbd580ff1333995c",
+    "ReceiptPolicy": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c"
+  },
+  "jvmRelease": "25.0.5.1+2-LTS",
+  "heapBytes": 268435456,
+  "cases": [
+    {
+      "round": 1,
+      "mode": "baseline",
+      "variant": "stock",
+      "pid": 678775,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678775,
+        "startTicks": "13300864",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 38.033802,
+      "peakRssKiB": 52752,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 5000590886,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 10246869,
+          "ordersPerSecond": 295074956.0679018,
+          "p95Ns": 383,
+          "p99Ns": 591,
+          "appBytesPerOrder": 9.759078602449197e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4963867422,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10797856,
+          "ordersPerSecond": 313241900.2789394,
+          "p95Ns": 383,
+          "p99Ns": 575,
+          "appBytesPerOrder": 6.17406517244411e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4994080939,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10573336,
+          "ordersPerSecond": 304872989.16402286,
+          "p95Ns": 375,
+          "p99Ns": 623,
+          "appBytesPerOrder": 6.30516864939e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4994060837,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10386602,
+          "ordersPerSecond": 299489881.44455,
+          "p95Ns": 375,
+          "p99Ns": 591,
+          "appBytesPerOrder": 6.418525198776911e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4991129562,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10560301,
+          "ordersPerSecond": 304677192.82980216,
+          "p95Ns": 375,
+          "p99Ns": 495,
+          "appBytesPerOrder": 6.312951370104571e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4997309187,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10893471,
+          "ordersPerSecond": 313900894.521538,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 6.119873699270569e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 24989921187,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 53211566,
+          "ordersPerSecond": 306622235.6870052,
+          "p95Ns": 375,
+          "p99Ns": 559,
+          "appBytesPerOrder": 1.7186113259662382e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5002164151,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10953652,
+          "ordersPerSecond": 315328693.8183888,
+          "p95Ns": 375,
+          "p99Ns": 703,
+          "appBytesPerOrder": 6.086250199172538e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35008191033,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 74412087,
+          "ordersPerSecond": 306080954.53716326,
+          "p95Ns": 383,
+          "p99Ns": 591,
+          "appBytesPerOrder": 1.543506709542437e-05
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "44be2b73b6642a403bdcd3234f89b6e57e94ab3d7f38710969212cb89d8d8f71"
+    },
+    {
+      "round": 1,
+      "mode": "idle",
+      "variant": "stock",
+      "pid": 678880,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678880,
+        "startTicks": "13305379",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 72.0513,
+      "peakRssKiB": 55372,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 5000056783,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 18620858,
+          "ordersPerSecond": 536274620.14364886,
+          "p95Ns": 203,
+          "p99Ns": 203,
+          "appBytesPerOrder": 5.3703218186831134e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4983068010,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 17171074,
+          "ordersPerSecond": 496207286.5628017,
+          "p95Ns": 211,
+          "p99Ns": 295,
+          "appBytesPerOrder": 3.882498361294504e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999831922,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 18377953,
+          "ordersPerSecond": 529302839.2325225,
+          "p95Ns": 203,
+          "p99Ns": 251,
+          "appBytesPerOrder": 3.6275349418222294e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999742005,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 18414262,
+          "ordersPerSecond": 530358111.54819775,
+          "p95Ns": 203,
+          "p99Ns": 243,
+          "appBytesPerOrder": 3.620382216059849e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999833562,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 17518145,
+          "ordersPerSecond": 504539370.9047629,
+          "p95Ns": 203,
+          "p99Ns": 203,
+          "appBytesPerOrder": 3.805577968824135e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999966996,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 17982365,
+          "ordersPerSecond": 517895530.5248179,
+          "p95Ns": 203,
+          "p99Ns": 251,
+          "appBytesPerOrder": 3.70733586303396e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 24998130114,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 89463799,
+          "ordersPerSecond": 515350028.0721037,
+          "p95Ns": 211,
+          "p99Ns": 243,
+          "appBytesPerOrder": 1.0222011698832508e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000018272,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 17885322,
+          "ordersPerSecond": 515095391.2354023,
+          "p95Ns": 203,
+          "p99Ns": 271,
+          "appBytesPerOrder": 3.727451295909946e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35000593083,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 125969979,
+          "ordersPerSecond": 518267702.8638852,
+          "p95Ns": 211,
+          "p99Ns": 243,
+          "appBytesPerOrder": 9.11769268101216e-06
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "17ff493e449d07335184152643bc8d214de61a466cacf22e491778c7b40d5472"
+    },
+    {
+      "round": 1,
+      "mode": "count",
+      "variant": "stock",
+      "pid": 678903,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678903,
+        "startTicks": "13309894",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 90.840701,
+      "peakRssKiB": 240152,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4999976206,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 14043224,
+          "ordersPerSecond": 404446775.8813171,
+          "p95Ns": 287,
+          "p99Ns": 351,
+          "appBytesPerOrder": 7.120871959316465e-08
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 10940713,
+          "appBytes": 65864,
+          "allBytes": 65960,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4988705512,
+          "appBytes": 625479432,
+          "allBytes": 625488312,
+          "batches": 541687,
+          "ordersPerSecond": 15635905.509429077,
+          "p95Ns": 18943,
+          "p99Ns": 27135,
+          "appBytesPerOrder": 8.018666068535273
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999891196,
+          "appBytes": 660450912,
+          "allBytes": 660460032,
+          "batches": 573308,
+          "ordersPerSecond": 16511629.706271712,
+          "p95Ns": 8447,
+          "p99Ns": 26111,
+          "appBytesPerOrder": 8.000001162842079
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999664466,
+          "appBytes": 670830432,
+          "allBytes": 670839552,
+          "batches": 582318,
+          "ordersPerSecond": 16771883.907459002,
+          "p95Ns": 8063,
+          "p99Ns": 25599,
+          "appBytesPerOrder": 8.000001144849836
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999882833,
+          "appBytes": 685853664,
+          "allBytes": 685862784,
+          "batches": 595359,
+          "ordersPerSecond": 17146741.0064407,
+          "p95Ns": 8063,
+          "p99Ns": 24063,
+          "appBytesPerOrder": 8.000001119772552
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999744794,
+          "appBytes": 689488224,
+          "allBytes": 689497408,
+          "batches": 598514,
+          "ordersPerSecond": 17238083.052444696,
+          "p95Ns": 7807,
+          "p99Ns": 22527,
+          "appBytesPerOrder": 8.000001113869795
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 8679204,
+          "appBytes": 72384,
+          "allBytes": 72528,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 20077660,
+          "appBytes": 3712792,
+          "allBytes": 3715112,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 125276,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25028905104,
+          "appBytes": 3336039136,
+          "allBytes": 3336089304,
+          "batches": 2891186,
+          "ordersPerSecond": 16633999.061088134,
+          "p95Ns": 8191,
+          "p99Ns": 25599,
+          "appBytesPerOrder": 8.012953315505971
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000166706,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14476500,
+          "ordersPerSecond": 416909299.7436554,
+          "p95Ns": 271,
+          "p99Ns": 391,
+          "appBytesPerOrder": 4.605164692202305e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35029606303,
+          "appBytes": 3336072760,
+          "allBytes": 3336122928,
+          "batches": 31410910,
+          "ordersPerSecond": 129124232.82395346,
+          "p95Ns": 7807,
+          "p99Ns": 7935,
+          "appBytesPerOrder": 0.7375517597052885
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 28,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 43904592,
+          "jfrSha256": "a5f54439f627dc31afdce6a45bceb4b3c99497434a51e5e7af212d4d09174e50",
+          "fileBytes": 121664
+        },
+        {
+          "window": 2,
+          "events": 251,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 416330784,
+          "jfrSha256": "45849a3789134bd416d0bd33ec4edef9dc0c59cba925deb7904d5580d0cb1a0c",
+          "fileBytes": 128988
+        }
+      ],
+      "histogramsSha256": "8781bd67630c8bd55642f93ad9c7ab9d27804a5cad1b747d3ac13d7f5067baf2"
+    },
+    {
+      "round": 1,
+      "mode": "count",
+      "variant": "separate-policy",
+      "pid": 678954,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 678954,
+        "startTicks": "13314417",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 51.861495,
+      "peakRssKiB": 113744,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 5001321789,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 10611380,
+          "ordersPerSecond": 305526975.5609001,
+          "p95Ns": 383,
+          "p99Ns": 391,
+          "appBytesPerOrder": 9.423844966441688e-08
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 83579808,
+          "appBytes": 65864,
+          "allBytes": 65960,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4903694560,
+          "appBytes": 1794840,
+          "allBytes": 1805728,
+          "batches": 592750,
+          "ordersPerSecond": 17406467.502331547,
+          "p95Ns": 7807,
+          "p99Ns": 20991,
+          "appBytesPerOrder": 0.021027695768311542
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4998951938,
+          "appBytes": 96,
+          "allBytes": 9216,
+          "batches": 605902,
+          "ordersPerSecond": 17453636.098551344,
+          "p95Ns": 7807,
+          "p99Ns": 19967,
+          "appBytesPerOrder": 1.1002879453552995e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999088442,
+          "appBytes": 96,
+          "allBytes": 9216,
+          "batches": 596389,
+          "ordersPerSecond": 17179135.15561684,
+          "p95Ns": 7807,
+          "p99Ns": 25599,
+          "appBytesPerOrder": 1.1178386366392853e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999753301,
+          "appBytes": 96,
+          "allBytes": 9216,
+          "batches": 613250,
+          "ordersPerSecond": 17662471.46280948,
+          "p95Ns": 7807,
+          "p99Ns": 20479,
+          "appBytesPerOrder": 1.087104226117679e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999823463,
+          "appBytes": 96,
+          "allBytes": 9280,
+          "batches": 606854,
+          "ordersPerSecond": 17478012.303171594,
+          "p95Ns": 7807,
+          "p99Ns": 20991,
+          "appBytesPerOrder": 1.0985618726525107e-06
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 23647865,
+          "appBytes": 72384,
+          "allBytes": 72528,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 42544668,
+          "appBytes": 3711176,
+          "allBytes": 3711752,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 157824,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25053987982,
+          "appBytes": 5730088,
+          "allBytes": 5778336,
+          "batches": 3015145,
+          "ordersPerSecond": 17329811.13872716,
+          "p95Ns": 7807,
+          "p99Ns": 20991,
+          "appBytesPerOrder": 0.01319746737811209
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000027509,
+          "appBytes": 96,
+          "allBytes": 2200,
+          "batches": 10684598,
+          "ordersPerSecond": 307714729.4151017,
+          "p95Ns": 383,
+          "p99Ns": 383,
+          "appBytesPerOrder": 6.239510992052922e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35066738979,
+          "appBytes": 5763712,
+          "allBytes": 5814064,
+          "batches": 24311123,
+          "ordersPerSecond": 99832542.57250677,
+          "p95Ns": 7807,
+          "p99Ns": 7807,
+          "appBytesPerOrder": 0.0016463977323374892
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 28,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 44930016,
+          "jfrSha256": "0dd330ce6d8bbb0e6104a84b868f87512895f52c59e99c561063a93c20706b58",
+          "fileBytes": 121659
+        },
+        {
+          "window": 2,
+          "events": 250,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 434180880,
+          "jfrSha256": "bdd009df9f19571c5de8fafb730b47db5ef21f78c0ea710b3c729f757ba50e09",
+          "fileBytes": 128833
+        }
+      ],
+      "histogramsSha256": "ec899e4d83eda65add8ee79b360bea29fe35ecc04df47b62e79b80b9750db5be"
+    },
+    {
+      "round": 1,
+      "mode": "idle",
+      "variant": "separate-policy",
+      "pid": 679003,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679003,
+        "startTicks": "13318939",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 64.011562,
+      "peakRssKiB": 54956,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 5000278799,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 10506894,
+          "ordersPerSecond": 302581675.30630124,
+          "p95Ns": 383,
+          "p99Ns": 463,
+          "appBytesPerOrder": 9.517560565472537e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4980018790,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10733167,
+          "ordersPerSecond": 310355465.14474094,
+          "p95Ns": 375,
+          "p99Ns": 471,
+          "appBytesPerOrder": 6.21127637971781e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4997792504,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10808396,
+          "ordersPerSecond": 311419296.1701237,
+          "p95Ns": 375,
+          "p99Ns": 527,
+          "appBytesPerOrder": 6.168044422749376e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 5001674746,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10747641,
+          "ordersPerSecond": 309428417.998934,
+          "p95Ns": 375,
+          "p99Ns": 559,
+          "appBytesPerOrder": 6.202911566051255e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4991249055,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10876336,
+          "ordersPerSecond": 313787664.5187765,
+          "p95Ns": 375,
+          "p99Ns": 383,
+          "appBytesPerOrder": 6.129515184770557e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4998114999,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10688133,
+          "ordersPerSecond": 307934321.70086807,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 6.237447332164248e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 24996382744,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 53853673,
+          "ordersPerSecond": 310242045.476018,
+          "p95Ns": 375,
+          "p99Ns": 495,
+          "appBytesPerOrder": 1.6981200149523693e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5001066738,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10843193,
+          "ordersPerSecond": 312217347.57821584,
+          "p95Ns": 375,
+          "p99Ns": 543,
+          "appBytesPerOrder": 6.148250489193236e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35003722748,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 75203760,
+          "ordersPerSecond": 309376848.7987111,
+          "p95Ns": 383,
+          "p99Ns": 503,
+          "appBytesPerOrder": 1.527258152458807e-05
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "07bddc772a1ebff607143d6b5f24017f6a6a4d62bd8d6afe7ceed3494723605e"
+    },
+    {
+      "round": 1,
+      "mode": "detail",
+      "variant": "stock",
+      "pid": 679100,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679100,
+        "startTicks": "13323453",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 64.158066,
+      "peakRssKiB": 100856,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4999971212,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 14336802,
+          "ordersPerSecond": 412902274.9261381,
+          "p95Ns": 271,
+          "p99Ns": 271,
+          "appBytesPerOrder": 6.975056222440681e-08
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 4234123,
+          "appBytes": 27616,
+          "allBytes": 29344,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4995300172,
+          "appBytes": 4472,
+          "allBytes": 4872,
+          "batches": 938876,
+          "ordersPerSecond": 27065069.03385345,
+          "p95Ns": 4863,
+          "p99Ns": 15871,
+          "appBytesPerOrder": 3.3077377156893514e-05
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 5003063909,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 952881,
+          "ordersPerSecond": 27426166.544297885,
+          "p95Ns": 4863,
+          "p99Ns": 7935,
+          "appBytesPerOrder": 6.996326578729838e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4993206607,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 973925,
+          "ordersPerSecond": 28087201.4795842,
+          "p95Ns": 4863,
+          "p99Ns": 7039,
+          "appBytesPerOrder": 6.845154058748535e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4998611540,
+          "appBytes": 96,
+          "allBytes": 4208,
+          "batches": 963863,
+          "ordersPerSecond": 27766965.06406257,
+          "p95Ns": 4863,
+          "p99Ns": 7423,
+          "appBytesPerOrder": 6.916612284802578e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999235946,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 978122,
+          "ordersPerSecond": 28174218.924933296,
+          "p95Ns": 4863,
+          "p99Ns": 7167,
+          "appBytesPerOrder": 6.815782352985279e-07
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 12166696,
+          "appBytes": 18744,
+          "allBytes": 18744,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 47034005,
+          "appBytes": 3561696,
+          "allBytes": 3563912,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 330280,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25060017154,
+          "appBytes": 3698344,
+          "allBytes": 3708088,
+          "batches": 4807667,
+          "ordersPerSecond": 27625840.945982616,
+          "p95Ns": 4863,
+          "p99Ns": 7551,
+          "appBytesPerOrder": 0.0053420805651565395
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5002410569,
+          "appBytes": 96,
+          "allBytes": 128,
+          "batches": 13948348,
+          "ordersPerSecond": 401518844.6240467,
+          "p95Ns": 271,
+          "p99Ns": 455,
+          "appBytesPerOrder": 4.779538527907869e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35064100279,
+          "appBytes": 3731968,
+          "allBytes": 3741744,
+          "batches": 33092817,
+          "ordersPerSecond": 135904403.93686622,
+          "p95Ns": 4863,
+          "p99Ns": 4863,
+          "appBytesPerOrder": 0.0007831441017682008
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 42,
+          "entries": 20,
+          "omitted": 97794412,
+          "nativeCount": 0,
+          "jfrSha256": "977740a1c9c3ba5727e23cf314df16e78d64a58d39fd919bd0cb7a6f68a8f6df",
+          "fileBytes": 123667
+        },
+        {
+          "window": 2,
+          "events": 42,
+          "entries": 20,
+          "omitted": 923072044,
+          "nativeCount": 0,
+          "jfrSha256": "de9e1bcc955dca275f2cd2b5950bbf16d87c0c798634f1ef6af2977160f88ef1",
+          "fileBytes": 125800
+        }
+      ],
+      "histogramsSha256": "f8c2e6d05aaf62c9b7fec4d2c4e41dab8ed01b39d92ed2cf148316b30622c1fb"
+    },
+    {
+      "round": 2,
+      "mode": "idle",
+      "variant": "stock",
+      "pid": 679134,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679134,
+        "startTicks": "13327979",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 74.362534,
+      "peakRssKiB": 54832,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4997629851,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 10605173,
+          "ordersPerSecond": 305573833.50318074,
+          "p95Ns": 383,
+          "p99Ns": 503,
+          "appBytesPerOrder": 9.429360558286036e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4982704502,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11147764,
+          "ordersPerSecond": 322170021.3921295,
+          "p95Ns": 383,
+          "p99Ns": 383,
+          "appBytesPerOrder": 5.980272516234346e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999832585,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11101573,
+          "ordersPerSecond": 319736008.1207599,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 6.005155005211124e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 5000243159,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10674365,
+          "ordersPerSecond": 307406762.2558193,
+          "p95Ns": 375,
+          "p99Ns": 575,
+          "appBytesPerOrder": 6.245492510951861e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4998701033,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11137738,
+          "ordersPerSecond": 320850209.16673017,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 5.985655854596926e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999821470,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10913576,
+          "ordersPerSecond": 314322211.98890126,
+          "p95Ns": 375,
+          "p99Ns": 383,
+          "appBytesPerOrder": 6.108599662170005e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 24999022124,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 54975016,
+          "ordersPerSecond": 316668478.66020954,
+          "p95Ns": 375,
+          "p99Ns": 391,
+          "appBytesPerOrder": 1.6634829174037893e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 4999897748,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10949037,
+          "ordersPerSecond": 315338714.402845,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 6.088815543016858e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35000421095,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 76529226,
+          "ordersPerSecond": 314859313.0947872,
+          "p95Ns": 383,
+          "p99Ns": 391,
+          "appBytesPerOrder": 1.500806444266868e-05
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "1d7093dfb87d53ed3907d83d30f604f84650394c3ec48e4f202bdd4f3b58c69b"
+    },
+    {
+      "round": 2,
+      "mode": "count",
+      "variant": "stock",
+      "pid": 679182,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679182,
+        "startTicks": "13332493",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 64.301793,
+      "peakRssKiB": 243856,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4999956832,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 14188392,
+          "ordersPerSecond": 408629217.54121256,
+          "p95Ns": 287,
+          "p99Ns": 447,
+          "appBytesPerOrder": 7.048015025240352e-08
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 10874739,
+          "appBytes": 65864,
+          "allBytes": 65960,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4988786092,
+          "appBytes": 626740128,
+          "allBytes": 626749008,
+          "batches": 542842,
+          "ordersPerSecond": 15668991.726334374,
+          "p95Ns": 17919,
+          "p99Ns": 27135,
+          "appBytesPerOrder": 8.017732599909365
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999807802,
+          "appBytes": 696204384,
+          "allBytes": 696213504,
+          "batches": 604344,
+          "ordersPerSecond": 17405776.27107755,
+          "p95Ns": 7807,
+          "p99Ns": 20991,
+          "appBytesPerOrder": 8.00000110312449
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999854016,
+          "appBytes": 687467616,
+          "allBytes": 687476736,
+          "batches": 596760,
+          "ordersPerSecond": 17187189.810943473,
+          "p95Ns": 7807,
+          "p99Ns": 21503,
+          "appBytesPerOrder": 8.000001117143688
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999884186,
+          "appBytes": 686375520,
+          "allBytes": 686384640,
+          "batches": 595812,
+          "ordersPerSecond": 17159783.068623263,
+          "p95Ns": 7807,
+          "p99Ns": 20991,
+          "appBytesPerOrder": 8.000001118921181
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999870719,
+          "appBytes": 696500448,
+          "allBytes": 696509632,
+          "batches": 604601,
+          "ordersPerSecond": 17412959.032951348,
+          "p95Ns": 7807,
+          "p99Ns": 20991,
+          "appBytesPerOrder": 8.000001102655581
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 11868130,
+          "appBytes": 72384,
+          "allBytes": 72528,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 22867581,
+          "appBytes": 3712624,
+          "allBytes": 3714704,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 485610,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25035268603,
+          "appBytes": 3397224400,
+          "allBytes": 3397274328,
+          "batches": 2944359,
+          "ordersPerSecond": 16935616.019282218,
+          "p95Ns": 7935,
+          "p99Ns": 22527,
+          "appBytesPerOrder": 8.012554213365663
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000039341,
+          "appBytes": 96,
+          "allBytes": 336,
+          "batches": 14566835,
+          "ordersPerSecond": 419521547.120563,
+          "p95Ns": 271,
+          "p99Ns": 351,
+          "appBytesPerOrder": 4.576606151347679e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35035641714,
+          "appBytes": 3397258024,
+          "allBytes": 3397308192,
+          "batches": 31699586,
+          "ordersPerSecond": 130288476.55374788,
+          "p95Ns": 7807,
+          "p99Ns": 7807,
+          "appBytesPerOrder": 0.7442390449866163
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 27,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 45326304,
+          "jfrSha256": "04763181857460754bd6ac2f06209a27dfc8172f0434f38a22f40dc938d5e9ef",
+          "fileBytes": 121643
+        },
+        {
+          "window": 2,
+          "events": 251,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 423987696,
+          "jfrSha256": "4a7ada24f05d0d25629f29ce18a1d4c71d85983ff6bbbac203ea0d1c24a30661",
+          "fileBytes": 129011
+        }
+      ],
+      "histogramsSha256": "8ab95a46c950e4d6de27fc6a8e7cb6ec702c69eb0ab1fb0374fec522b3ba1c9e"
+    },
+    {
+      "round": 2,
+      "mode": "count",
+      "variant": "separate-policy",
+      "pid": 679214,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679214,
+        "startTicks": "13337013",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 69.322134,
+      "peakRssKiB": 113652,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4998729456,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 9211143,
+          "ordersPerSecond": 265348345.74972045,
+          "p95Ns": 455,
+          "p99Ns": 591,
+          "appBytesPerOrder": 1.085641597356593e-07
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 51409423,
+          "appBytes": 65864,
+          "allBytes": 65960,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4944848574,
+          "appBytes": 1405800,
+          "allBytes": 1416864,
+          "batches": 563998,
+          "ordersPerSecond": 16424307.192546196,
+          "p95Ns": 7935,
+          "p99Ns": 28159,
+          "appBytesPerOrder": 0.017309458544179236
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 5000074625,
+          "appBytes": 96,
+          "allBytes": 9216,
+          "batches": 596019,
+          "ordersPerSecond": 17165091.01101666,
+          "p95Ns": 8447,
+          "p99Ns": 21503,
+          "appBytesPerOrder": 1.118532574744541e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999637540,
+          "appBytes": 96,
+          "allBytes": 9040,
+          "batches": 588999,
+          "ordersPerSecond": 16964400.983356085,
+          "p95Ns": 7807,
+          "p99Ns": 24575,
+          "appBytesPerOrder": 1.13186383451698e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999841217,
+          "appBytes": 96,
+          "allBytes": 9216,
+          "batches": 587236,
+          "ordersPerSecond": 16912933.897276603,
+          "p95Ns": 7807,
+          "p99Ns": 22527,
+          "appBytesPerOrder": 1.1352619162767041e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999785367,
+          "appBytes": 96,
+          "allBytes": 9280,
+          "batches": 591303,
+          "ordersPerSecond": 17030257.4510495,
+          "p95Ns": 7807,
+          "p99Ns": 26111,
+          "appBytesPerOrder": 1.1274535503230436e-06
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 10558377,
+          "appBytes": 72384,
+          "allBytes": 72528,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 27260947,
+          "appBytes": 3711344,
+          "allBytes": 3713664,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 132046,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25034763860,
+          "appBytes": 5341216,
+          "allBytes": 5391208,
+          "batches": 2927555,
+          "ordersPerSecond": 16839300.836129397,
+          "p95Ns": 7807,
+          "p99Ns": 25087,
+          "appBytesPerOrder": 0.012669882471133003
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000199514,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 9142302,
+          "ordersPerSecond": 263287791.67990616,
+          "p95Ns": 455,
+          "p99Ns": 815,
+          "appBytesPerOrder": 7.292109434436388e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35038476684,
+          "appBytes": 5374840,
+          "allBytes": 5424832,
+          "batches": 21281000,
+          "ordersPerSecond": 87459966.58580078,
+          "p95Ns": 7807,
+          "p99Ns": 7807,
+          "appBytesPerOrder": 0.0017539249930819875
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 28,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 44720928,
+          "jfrSha256": "658a1a64a38225b452ab10fbecd9a73ab49974f3357727c79f7c8bfe35180c89",
+          "fileBytes": 121663
+        },
+        {
+          "window": 2,
+          "events": 250,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 421567920,
+          "jfrSha256": "b47c412eaa1331e1add3706df0fa0fb9d93f5d39383d64ae5d18c50733ea9d6d",
+          "fileBytes": 128825
+        }
+      ],
+      "histogramsSha256": "2dc32b09203dc494638c606bc7aa246d79b5be2dfb436c9091a4295506f57b9e"
+    },
+    {
+      "round": 2,
+      "mode": "idle",
+      "variant": "separate-policy",
+      "pid": 679301,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679301,
+        "startTicks": "13341533",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 52.605026,
+      "peakRssKiB": 54808,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4999504172,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 10648645,
+          "ordersPerSecond": 306711391.2191371,
+          "p95Ns": 383,
+          "p99Ns": 575,
+          "appBytesPerOrder": 9.390866161845004e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4997343252,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11144476,
+          "ordersPerSecond": 321131541.91634464,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 5.98203690031426e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4998664799,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11038004,
+          "ordersPerSecond": 317979428.4901799,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 6.039739310355991e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4997395206,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10869063,
+          "ordersPerSecond": 313192174.61945915,
+          "p95Ns": 375,
+          "p99Ns": 639,
+          "appBytesPerOrder": 6.13361673096077e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4997444666,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10943912,
+          "ordersPerSecond": 315345828.38340527,
+          "p95Ns": 375,
+          "p99Ns": 495,
+          "appBytesPerOrder": 6.09166691642501e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4998305175,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10589409,
+          "ordersPerSecond": 305078390.0964991,
+          "p95Ns": 375,
+          "p99Ns": 487,
+          "appBytesPerOrder": 6.295598429210419e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25002986462,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 54584864,
+          "ordersPerSecond": 314371262.3268468,
+          "p95Ns": 375,
+          "p99Ns": 527,
+          "appBytesPerOrder": 1.675372865269024e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000029387,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11114684,
+          "ordersPerSecond": 320101017.83827776,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 5.998071260205568e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35005035894,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 76348193,
+          "ordersPerSecond": 314073090.0917156,
+          "p95Ns": 383,
+          "p99Ns": 511,
+          "appBytesPerOrder": 1.5043650811166619e-05
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "f304bbd89f4396b6930ff4f659ff3e6c4e26f149fb54a40448bf9bdda658a181"
+    },
+    {
+      "round": 2,
+      "mode": "detail",
+      "variant": "stock",
+      "pid": 679348,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679348,
+        "startTicks": "13346046",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 58.714274,
+      "peakRssKiB": 102616,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4999976477,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 15187729,
+          "ordersPerSecond": 437408653.03274906,
+          "p95Ns": 263,
+          "p99Ns": 463,
+          "appBytesPerOrder": 6.584262861155872e-08
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 5143572,
+          "appBytes": 27592,
+          "allBytes": 29584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4994199596,
+          "appBytes": 4472,
+          "allBytes": 4728,
+          "batches": 953625,
+          "ordersPerSecond": 27496297.927296538,
+          "p95Ns": 4863,
+          "p99Ns": 7807,
+          "appBytesPerOrder": 3.256579426457523e-05
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999764817,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 991548,
+          "ordersPerSecond": 28557925.66772646,
+          "p95Ns": 4863,
+          "p99Ns": 5375,
+          "appBytesPerOrder": 6.723493634868576e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999803103,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 978170,
+          "ordersPerSecond": 28172405.4124217,
+          "p95Ns": 4863,
+          "p99Ns": 7423,
+          "appBytesPerOrder": 6.815447894196987e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999823975,
+          "appBytes": 96,
+          "allBytes": 3976,
+          "batches": 954134,
+          "ordersPerSecond": 27480026.634337664,
+          "p95Ns": 4863,
+          "p99Ns": 7807,
+          "appBytesPerOrder": 6.987138773659325e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999825631,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 944915,
+          "ordersPerSecond": 27214501.073067524,
+          "p95Ns": 4863,
+          "p99Ns": 15615,
+          "appBytesPerOrder": 7.055308325792973e-07
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 3729814,
+          "appBytes": 18744,
+          "allBytes": 18744,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 21066325,
+          "appBytes": 3561416,
+          "allBytes": 3563520,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 120730,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25024932412,
+          "appBytes": 3698040,
+          "allBytes": 3707440,
+          "batches": 4822392,
+          "ordersPerSecond": 27749303.637160208,
+          "p95Ns": 4863,
+          "p99Ns": 7551,
+          "appBytesPerOrder": 0.005325330942265442
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 4994272282,
+          "appBytes": 96,
+          "allBytes": 128,
+          "batches": 14481024,
+          "ordersPerSecond": 417531792.0722048,
+          "p95Ns": 263,
+          "p99Ns": 527,
+          "appBytesPerOrder": 4.6037259980141366e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35025303430,
+          "appBytes": 3731664,
+          "allBytes": 3741096,
+          "batches": 34491145,
+          "ordersPerSecond": 141803907.27881268,
+          "p95Ns": 4863,
+          "p99Ns": 4863,
+          "appBytesPerOrder": 0.0007513329387393005
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 42,
+          "entries": 20,
+          "omitted": 100945708,
+          "nativeCount": 0,
+          "jfrSha256": "b6535debab6c577b3cebd2870cab1f9b545da23accc0a4b885c0b0248fdace2f",
+          "fileBytes": 123667
+        },
+        {
+          "window": 2,
+          "events": 42,
+          "entries": 20,
+          "omitted": 925899244,
+          "nativeCount": 0,
+          "jfrSha256": "18dfc737769c9de1ab5df9eaafeef42c0be54a4e08da5238c305e91e1835dba9",
+          "fileBytes": 125799
+        }
+      ],
+      "histogramsSha256": "4129d8f47dfce739ccb5ed44ccf1822f7a70277f4d2b776582ebc36060316ef4"
+    },
+    {
+      "round": 2,
+      "mode": "baseline",
+      "variant": "stock",
+      "pid": 679392,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679392,
+        "startTicks": "13350561",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 24.171541,
+      "peakRssKiB": 52648,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 5001786137,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 16903070,
+          "ordersPerSecond": 486634576.7953813,
+          "p95Ns": 203,
+          "p99Ns": 287,
+          "appBytesPerOrder": 5.91608506620395e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4981084533,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 16175968,
+          "ordersPerSecond": 467636992.8211375,
+          "p95Ns": 231,
+          "p99Ns": 351,
+          "appBytesPerOrder": 4.121340167504453e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4998009892,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 17206074,
+          "ordersPerSecond": 495732243.34066606,
+          "p95Ns": 203,
+          "p99Ns": 287,
+          "appBytesPerOrder": 3.874600717552805e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999789965,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 17474876,
+          "ordersPerSecond": 503297570.8210575,
+          "p95Ns": 203,
+          "p99Ns": 287,
+          "appBytesPerOrder": 3.815000842733686e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999788890,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 18223244,
+          "ordersPerSecond": 524851587.48372674,
+          "p95Ns": 203,
+          "p99Ns": 203,
+          "appBytesPerOrder": 3.658331451121802e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999815669,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 16812200,
+          "ordersPerSecond": 484209210.95361286,
+          "p95Ns": 223,
+          "p99Ns": 327,
+          "appBytesPerOrder": 3.965374351165622e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 24994418955,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 85892362,
+          "ordersPerSecond": 494850476.43108934,
+          "p95Ns": 203,
+          "p99Ns": 327,
+          "appBytesPerOrder": 1.0647046823558072e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000669532,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 17013684,
+          "ordersPerSecond": 489928494.63902545,
+          "p95Ns": 203,
+          "p99Ns": 295,
+          "appBytesPerOrder": 3.9184145342458854e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35001892518,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 119809116,
+          "ordersPerSecond": 492902282.2159619,
+          "p95Ns": 203,
+          "p99Ns": 311,
+          "appBytesPerOrder": 9.58654561440513e-06
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "a6f0fd60d2bd5317a86183cb4388eb8e9aab1a69c664e2af40f965baba452c3a"
+    },
+    {
+      "round": 3,
+      "mode": "count",
+      "variant": "stock",
+      "pid": 679429,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679429,
+        "startTicks": "13355072",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 69.729543,
+      "peakRssKiB": 237800,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4997334973,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 12821147,
+          "ordersPerSecond": 369445950.2865108,
+          "p95Ns": 271,
+          "p99Ns": 415,
+          "appBytesPerOrder": 7.79961418428476e-08
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 100517222,
+          "appBytes": 65864,
+          "allBytes": 65960,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4898167790,
+          "appBytes": 1804197984,
+          "allBytes": 1804206688,
+          "batches": 522048,
+          "ordersPerSecond": 15347557.540490054,
+          "p95Ns": 9471,
+          "p99Ns": 31231,
+          "appBytesPerOrder": 24.00000127702178
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999860998,
+          "appBytes": 2011557984,
+          "allBytes": 2011567104,
+          "batches": 582048,
+          "ordersPerSecond": 16763448.43057175,
+          "p95Ns": 8063,
+          "p99Ns": 23039,
+          "appBytesPerOrder": 24.000001145380907
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999934696,
+          "appBytes": 1975162848,
+          "allBytes": 1975171968,
+          "batches": 571517,
+          "ordersPerSecond": 16459904.579521732,
+          "p95Ns": 9215,
+          "p99Ns": 26623,
+          "appBytesPerOrder": 24.000001166486154
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999797564,
+          "appBytes": 2066729568,
+          "allBytes": 2066738688,
+          "batches": 598012,
+          "ordersPerSecond": 17223442.928978555,
+          "p95Ns": 7935,
+          "p99Ns": 20479,
+          "appBytesPerOrder": 24.00000111480483
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999879554,
+          "appBytes": 1880503008,
+          "allBytes": 1880511984,
+          "batches": 544127,
+          "ordersPerSecond": 15671235.107516753,
+          "p95Ns": 9983,
+          "p99Ns": 36863,
+          "appBytesPerOrder": 24.000001225204166
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 16592178,
+          "appBytes": 72384,
+          "allBytes": 72528,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 24947164,
+          "appBytes": 3711456,
+          "allBytes": 3713536,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 396449,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25041235979,
+          "appBytes": 9742086528,
+          "allBytes": 9742136072,
+          "batches": 2817752,
+          "ordersPerSecond": 16203524.791678574,
+          "p95Ns": 8959,
+          "p99Ns": 26623,
+          "appBytesPerOrder": 24.009699457818385
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000119721,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14168919,
+          "ordersPerSecond": 408055096.64715487,
+          "p95Ns": 271,
+          "p99Ns": 311,
+          "appBytesPerOrder": 4.705134291943278e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35042706823,
+          "appBytes": 9742120152,
+          "allBytes": 9742169696,
+          "batches": 29807818,
+          "ordersPerSecond": 122488420.02076067,
+          "p95Ns": 7935,
+          "p99Ns": 8063,
+          "appBytesPerOrder": 2.2696599988186543
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 27,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 27076032,
+          "jfrSha256": "4e5e1d35bcf37766d23bf966e9d44de3732476b3e1faabd15beffdeeec94cdde",
+          "fileBytes": 121749
+        },
+        {
+          "window": 2,
+          "events": 249,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 405756288,
+          "jfrSha256": "c9d9ddb83b84800fd90230431e49d917ecd2fcd0a92586b89327a902719df18a",
+          "fileBytes": 128879
+        }
+      ],
+      "histogramsSha256": "fa2cd4320b72c43512b881cd7fe1623a67182b1f54cecfd71dc6b7e88e5be2eb"
+    },
+    {
+      "round": 3,
+      "mode": "count",
+      "variant": "separate-policy",
+      "pid": 679488,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679488,
+        "startTicks": "13359593",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 62.609825,
+      "peakRssKiB": 112052,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4998058262,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 8926785,
+          "ordersPerSecond": 257191287.61928785,
+          "p95Ns": 455,
+          "p99Ns": 703,
+          "appBytesPerOrder": 1.1202241344448197e-07
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 41509472,
+          "appBytes": 65864,
+          "allBytes": 67576,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4956003119,
+          "appBytes": 1321896,
+          "allBytes": 1331344,
+          "batches": 596965,
+          "ordersPerSecond": 17345219.10820452,
+          "p95Ns": 7807,
+          "p99Ns": 22015,
+          "appBytesPerOrder": 0.015377506777337588
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999768197,
+          "appBytes": 96,
+          "allBytes": 9216,
+          "batches": 607411,
+          "ordersPerSecond": 17494247.84382659,
+          "p95Ns": 7807,
+          "p99Ns": 20991,
+          "appBytesPerOrder": 1.0975544839765276e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999879742,
+          "appBytes": 96,
+          "allBytes": 9216,
+          "batches": 582836,
+          "ordersPerSecond": 16786080.532094527,
+          "p95Ns": 7807,
+          "p99Ns": 22015,
+          "appBytesPerOrder": 1.1438323416306932e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999836855,
+          "appBytes": 96,
+          "allBytes": 9040,
+          "batches": 595912,
+          "ordersPerSecond": 17162825.605836693,
+          "p95Ns": 7807,
+          "p99Ns": 22527,
+          "appBytesPerOrder": 1.118733414777126e-06
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999909255,
+          "appBytes": 96,
+          "allBytes": 9608,
+          "batches": 566390,
+          "ordersPerSecond": 16312328.052441824,
+          "p95Ns": 7935,
+          "p99Ns": 28671,
+          "appBytesPerOrder": 1.1770452632755992e-06
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 10575525,
+          "appBytes": 72384,
+          "allBytes": 72528,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 39725168,
+          "appBytes": 3711552,
+          "allBytes": 3713872,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 123252,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25048691484,
+          "appBytes": 5257520,
+          "allBytes": 5307840,
+          "batches": 2949514,
+          "ordersPerSecond": 16956175.785521522,
+          "p95Ns": 7807,
+          "p99Ns": 23039,
+          "appBytesPerOrder": 0.012378498815586418
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000036857,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 9123410,
+          "ordersPerSecond": 262752271.14790845,
+          "p95Ns": 455,
+          "p99Ns": 751,
+          "appBytesPerOrder": 7.307209329260295e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35050890876,
+          "appBytes": 5291144,
+          "allBytes": 5341464,
+          "batches": 20999709,
+          "ordersPerSecond": 86273359.11939861,
+          "p95Ns": 7807,
+          "p99Ns": 7807,
+          "appBytesPerOrder": 0.0017497411776303926
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 28,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 45185616,
+          "jfrSha256": "d83fb8f56e8a2744af8312094ef0f9b9464f8e1b947bdf0538e33797c351ff36",
+          "fileBytes": 121645
+        },
+        {
+          "window": 2,
+          "events": 250,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 424730016,
+          "jfrSha256": "ba079227e84bf6392f8f3865b615c4c752e03d1ef5886fad451743a4ff341fe4",
+          "fileBytes": 128795
+        }
+      ],
+      "histogramsSha256": "886218fc8fe3714c6410fa4bdba97808168a63a158b09ddc7bca5d36500cdb58"
+    },
+    {
+      "round": 3,
+      "mode": "idle",
+      "variant": "separate-policy",
+      "pid": 679529,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679529,
+        "startTicks": "13364113",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 58.017309,
+      "peakRssKiB": 54752,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 5001472232,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 7524963,
+          "ordersPerSecond": 216655141.07366937,
+          "p95Ns": 575,
+          "p99Ns": 783,
+          "appBytesPerOrder": 1.3289101886613927e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4981302222,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 7601356,
+          "ordersPerSecond": 219740785.6856592,
+          "p95Ns": 559,
+          "p99Ns": 783,
+          "appBytesPerOrder": 8.770365006804927e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4997506787,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 7694073,
+          "ordersPerSecond": 221699851.39031687,
+          "p95Ns": 559,
+          "p99Ns": 559,
+          "appBytesPerOrder": 8.664678209664331e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999602708,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 7390039,
+          "ordersPerSecond": 212850035.9232944,
+          "p95Ns": 559,
+          "p99Ns": 895,
+          "appBytesPerOrder": 9.021152211330233e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999708814,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 7898268,
+          "ordersPerSecond": 227483366.39430538,
+          "p95Ns": 559,
+          "p99Ns": 559,
+          "appBytesPerOrder": 8.440669101968516e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999757334,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 7638987,
+          "ordersPerSecond": 220013503.55937093,
+          "p95Ns": 559,
+          "p99Ns": 831,
+          "appBytesPerOrder": 8.727160638794996e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 24996309011,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 38222723,
+          "ordersPerSecond": 220195394.03108877,
+          "p95Ns": 559,
+          "p99Ns": 767,
+          "appBytesPerOrder": 2.3925558626474623e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 4999856800,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 7501405,
+          "ordersPerSecond": 216046651.57610115,
+          "p95Ns": 559,
+          "p99Ns": 847,
+          "appBytesPerOrder": 8.887224015589968e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35000533999,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 53249091,
+          "ordersPerSecond": 219078631.89227566,
+          "p95Ns": 575,
+          "p99Ns": 783,
+          "appBytesPerOrder": 2.1569486614439214e-05
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "9810339bbeb5ac1bd008fa8e433bc562eb37c8c98c76eea531e1b6547445f27c"
+    },
+    {
+      "round": 3,
+      "mode": "detail",
+      "variant": "stock",
+      "pid": 679560,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679560,
+        "startTicks": "13368625",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 57.427939,
+      "peakRssKiB": 102428,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4999851658,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 17500647,
+          "ordersPerSecond": 504033587.4700865,
+          "p95Ns": 223,
+          "p99Ns": 223,
+          "appBytesPerOrder": 5.714074456790083e-08
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 3350236,
+          "appBytes": 27584,
+          "allBytes": 27888,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4996184804,
+          "appBytes": 4472,
+          "allBytes": 6768,
+          "batches": 971544,
+          "ordersPerSecond": 28001833.696782526,
+          "p95Ns": 4863,
+          "p99Ns": 7167,
+          "appBytesPerOrder": 3.196515603570765e-05
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 5000221195,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 972872,
+          "ordersPerSecond": 28017474.134961743,
+          "p95Ns": 4863,
+          "p99Ns": 7295,
+          "appBytesPerOrder": 6.852562995611619e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4998714607,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 981838,
+          "ordersPerSecond": 28284205.66399421,
+          "p95Ns": 4863,
+          "p99Ns": 6783,
+          "appBytesPerOrder": 6.789986399657242e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999855508,
+          "appBytes": 96,
+          "allBytes": 4208,
+          "batches": 979833,
+          "ordersPerSecond": 28220005.91301888,
+          "p95Ns": 4863,
+          "p99Ns": 7039,
+          "appBytesPerOrder": 6.803880525218754e-07
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999790029,
+          "appBytes": 96,
+          "allBytes": 416,
+          "batches": 955742,
+          "ordersPerSecond": 27526525.554419436,
+          "p95Ns": 4863,
+          "p99Ns": 7679,
+          "appBytesPerOrder": 6.975383175236274e-07
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 3095502,
+          "appBytes": 18744,
+          "allBytes": 18744,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 25981468,
+          "appBytes": 3561568,
+          "allBytes": 3563784,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 166226,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25029281524,
+          "appBytes": 3698184,
+          "allBytes": 3708072,
+          "batches": 4861829,
+          "ordersPerSecond": 27971373.262500048,
+          "p95Ns": 4863,
+          "p99Ns": 7295,
+          "appBytesPerOrder": 0.005282339904042971
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000034781,
+          "appBytes": 96,
+          "allBytes": 128,
+          "batches": 16813304,
+          "ordersPerSecond": 484219786.8703186,
+          "p95Ns": 223,
+          "p99Ns": 367,
+          "appBytesPerOrder": 3.9651139756151834e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35029703467,
+          "appBytes": 3731808,
+          "allBytes": 3741728,
+          "batches": 39175780,
+          "ordersPerSecond": 161043678.9827365,
+          "p95Ns": 4863,
+          "p99Ns": 4863,
+          "appBytesPerOrder": 0.0006615141634278458
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 42,
+          "entries": 20,
+          "omitted": 93340396,
+          "nativeCount": 0,
+          "jfrSha256": "9a3a424ca2967bf1ba904b57bcd4492aaa9584d761a165c8a4d0fbd4fd33532c",
+          "fileBytes": 123597
+        },
+        {
+          "window": 2,
+          "events": 42,
+          "entries": 20,
+          "omitted": 933471148,
+          "nativeCount": 0,
+          "jfrSha256": "0eeab89d60ac9a31e4ecee9a638fe80589a9c1c8fac0ecd29f9accb9a1d696db",
+          "fileBytes": 125800
+        }
+      ],
+      "histogramsSha256": "fba063fd57b74989fa18ec42565e48d750b984e583b8cc0c3bd51301094b873e"
+    },
+    {
+      "round": 3,
+      "mode": "baseline",
+      "variant": "stock",
+      "pid": 679603,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679603,
+        "startTicks": "13373143",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 31.492525,
+      "peakRssKiB": 52492,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 5000692376,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 14525332,
+          "ordersPerSecond": 418271641.35080963,
+          "p95Ns": 271,
+          "p99Ns": 351,
+          "appBytesPerOrder": 6.884524222923097e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4985478771,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14206461,
+          "ordersPerSecond": 410337798.6282473,
+          "p95Ns": 287,
+          "p99Ns": 311,
+          "appBytesPerOrder": 4.6927005020227536e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999796314,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14478350,
+          "ordersPerSecond": 416993467.14626986,
+          "p95Ns": 271,
+          "p99Ns": 327,
+          "appBytesPerOrder": 4.604576258114127e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999821344,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14595946,
+          "ordersPerSecond": 420378265.41987735,
+          "p95Ns": 271,
+          "p99Ns": 287,
+          "appBytesPerOrder": 4.5674783029936306e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999874101,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14509337,
+          "ordersPerSecond": 417879427.7204141,
+          "p95Ns": 271,
+          "p99Ns": 287,
+          "appBytesPerOrder": 4.594742452164883e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 5000559939,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14112595,
+          "ordersPerSecond": 406397224.4689056,
+          "p95Ns": 271,
+          "p99Ns": 431,
+          "appBytesPerOrder": 4.7239126940627624e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 24998460102,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 71902689,
+          "ordersPerSecond": 414185000.7461712,
+          "p95Ns": 287,
+          "p99Ns": 351,
+          "appBytesPerOrder": 1.271857857777753e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000069927,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 14222003,
+          "ordersPerSecond": 409587958.1485701,
+          "p95Ns": 271,
+          "p99Ns": 287,
+          "appBytesPerOrder": 4.6875722545317045e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35002465662,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 100650024,
+          "ordersPerSecond": 414073785.42863065,
+          "p95Ns": 287,
+          "p99Ns": 343,
+          "appBytesPerOrder": 1.1411378854271864e-05
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "fe28091ae0fcd90492cd4c78941f38c7ec70a447565422416f47e9198b55cdef"
+    },
+    {
+      "round": 3,
+      "mode": "idle",
+      "variant": "stock",
+      "pid": 679652,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 679652,
+        "startTicks": "13377654",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533790]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 75.450891,
+      "peakRssKiB": 55012,
+      "phases": [
+        {
+          "window": 2,
+          "phase": "before",
+          "nanos": 4999736791,
+          "appBytes": 144,
+          "allBytes": 144,
+          "batches": 10283582,
+          "ordersPerSecond": 296182753.19325703,
+          "p95Ns": 383,
+          "p99Ns": 575,
+          "appBytesPerOrder": 9.724238110806138e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-1",
+          "nanos": 4994478842,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11159920,
+          "ordersPerSecond": 321760994.65794873,
+          "p95Ns": 383,
+          "p99Ns": 383,
+          "appBytesPerOrder": 5.973758473776395e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-2",
+          "nanos": 4999803511,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10833996,
+          "ordersPerSecond": 312031346.945466,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 6.153469750834934e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-3",
+          "nanos": 4999818576,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10946104,
+          "ordersPerSecond": 315259234.3182654,
+          "p95Ns": 375,
+          "p99Ns": 375,
+          "appBytesPerOrder": 6.090447036376292e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-4",
+          "nanos": 4999818761,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10875201,
+          "ordersPerSecond": 313217142.23232824,
+          "p95Ns": 375,
+          "p99Ns": 471,
+          "appBytesPerOrder": 6.130154897060447e-08
+        },
+        {
+          "window": 2,
+          "phase": "bin-5",
+          "nanos": 4999834454,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10549606,
+          "ordersPerSecond": 303838712.6567051,
+          "p95Ns": 375,
+          "p99Ns": 543,
+          "appBytesPerOrder": 6.319351326169591e-08
+        },
+        {
+          "window": 2,
+          "phase": "scheduled",
+          "nanos": 25000122829,
+          "appBytes": 131688,
+          "allBytes": 131688,
+          "batches": 54364827,
+          "ordersPerSecond": 313139865.01374084,
+          "p95Ns": 375,
+          "p99Ns": 383,
+          "appBytesPerOrder": 1.6821537940330427e-05
+        },
+        {
+          "window": 2,
+          "phase": "after",
+          "nanos": 5000002713,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10459726,
+          "ordersPerSecond": 301239945.34720564,
+          "p95Ns": 375,
+          "p99Ns": 575,
+          "appBytesPerOrder": 6.373653255034278e-08
+        },
+        {
+          "window": 2,
+          "phase": "whole",
+          "nanos": 35000613993,
+          "appBytes": 165392,
+          "allBytes": 165392,
+          "batches": 75108135,
+          "ordersPerSecond": 309010905.98476577,
+          "p95Ns": 383,
+          "p99Ns": 463,
+          "appBytesPerOrder": 1.5292026030942662e-05
+        }
+      ],
+      "windows": [],
+      "histogramsSha256": "7b3de64512ddc8268522b4040141e7f2d66a860f74d6eb9bca94146dc4352ec5"
+    }
+  ],
+  "baselineCommit": "6e4c92e265236530ae71ed3a2f8ee4aa1518791f",
+  "pluginVersion": "0.1.53",
+  "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+  "histograms": "count-bins-053-histograms.jsonl",
+  "histogramsSha256": "03ace0f94a9b63f1ee5189914658207dbe62caa27f9b4fb8d0113d7007a3383b",
+  "rawArchiveSha256": "c838112dcfb346d6f9452697a377ab2503511c625733f1ca4addbb2500186e02",
+  "scope": "自建订单 JVM，各轮单独运行。每个进程计量期仅有一个连续 25 秒计划窗口，窗口内报告五个 5 秒桶。"
+}

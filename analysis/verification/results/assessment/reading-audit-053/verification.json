@@ -1,0 +1,161 @@
+{
+  "version": "0.1.53",
+  "sourceCommit": "6e4c92e265236530ae71ed3a2f8ee4aa1518791f",
+  "workflowRun": 46948996094,
+  "pluginArtifactId": 15643497883,
+  "pluginZipSha256": "2596625e2495d5bad173735fe88a28d466ed2a08b014b1ac6ae91fd33a83781b",
+  "builds": [
+    {
+      "ideaBuild": "IU-261.25134.95",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "originalProcess": {
+        "pid": 679707,
+        "startTicks": "13382271",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "reopenedProcess": {
+        "pid": 680382,
+        "startTicks": "13392063",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "b4df1296053cc30a652720078ea0c1cfeb651697ac57b960aa4887bb6e0fc901",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "readingAudit": {
+        "question": "同一个订单在重试时会多次经过这段判断。请沿着更新行数为零、一和二的三条路径逐行说明，什么时候生成支付回执，什么时候直接返回？如果事务稍后回滚，当前源码能证明什么，还需要哪条运行记录才能确认最终结果？请保留各层缩进和原始行号，方便下一位审查人回到同一段逻辑。",
+        "selectedJava": "    public static boolean shouldRecord(int affectedRows) {\n        if (affectedRows == 1) {\n            return true;\n        }\n        return false;\n    }",
+        "fromLine": 4,
+        "toLine": 9,
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "reopenedLocale": "zh-CN",
+        "reopenedTheme": "light",
+        "screens": [
+          {
+            "file": "01-selected-code.png",
+            "sha256": "e897c26ddb9b6471eac538ce16d5851d381cbe254fc421a89cb0a9f74d89da75",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-wide-review.png",
+            "sha256": "37f2371aeff3e9df5ce96175b8b10b95cf1ebf87aea8f245ef5a245eb8906d6c",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "03-narrow-question.png",
+            "sha256": "7c0bf25b0e84a0165abd491460b17cec0495dbfda451cbdf0cbbacc34ba609e2",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "04-narrow-code.png",
+            "sha256": "6110ae0ad477034c6e060220ffbe216186cd36586e4cc8dc23a964f51cb60ba9",
+            "width": 1040,
+            "height": 680
+          }
+        ]
+      }
+    },
+    {
+      "ideaBuild": "IU-263.7307.353",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "originalProcess": {
+        "pid": 682366,
+        "startTicks": "13418901",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "reopenedProcess": {
+        "pid": 683088,
+        "startTicks": "13427543",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "b4df1296053cc30a652720078ea0c1cfeb651697ac57b960aa4887bb6e0fc901",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "readingAudit": {
+        "question": "同一个订单在重试时会多次经过这段判断。请沿着更新行数为零、一和二的三条路径逐行说明，什么时候生成支付回执，什么时候直接返回？如果事务稍后回滚，当前源码能证明什么，还需要哪条运行记录才能确认最终结果？请保留各层缩进和原始行号，方便下一位审查人回到同一段逻辑。",
+        "selectedJava": "    public static boolean shouldRecord(int affectedRows) {\n        if (affectedRows == 1) {\n            return true;\n        }\n        return false;\n    }",
+        "fromLine": 4,
+        "toLine": 9,
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "reopenedLocale": "zh-CN",
+        "reopenedTheme": "light",
+        "screens": [
+          {
+            "file": "01-selected-code.png",
+            "sha256": "ccb0fb4047d275e42dec630777e7a7d57bccabb56f2e4846c39c37eb3132989e",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-wide-review.png",
+            "sha256": "10242e9ad9cdfc2f6a88456823dd43cb268189819ad40127f67c76f22b6f0986",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "03-narrow-question.png",
+            "sha256": "f230c8ddca156e23ba9fb9c60d078896e8d8b134773bd4f0b7b48fac927adbd5",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "04-narrow-code.png",
+            "sha256": "ffd0a49446b83b0969f349d54cde59563f724c849ff34ef616e20915c8449821",
+            "width": 1040,
+            "height": 680
+          }
+        ]
+      }
+    }
+  ],
+  "publishedImages": [
+    {
+      "file": "01-selected-code.png",
+      "build": "IU-261.25134.95",
+      "sourceImage": "01-selected-code.png",
+      "sha256": "e897c26ddb9b6471eac538ce16d5851d381cbe254fc421a89cb0a9f74d89da75"
+    },
+    {
+      "file": "02-wide-review.png",
+      "build": "IU-261.25134.95",
+      "sourceImage": "02-wide-review.png",
+      "sha256": "37f2371aeff3e9df5ce96175b8b10b95cf1ebf87aea8f245ef5a245eb8906d6c"
+    },
+    {
+      "file": "03-narrow-question.png",
+      "build": "IU-261.25134.95",
+      "sourceImage": "03-narrow-question.png",
+      "sha256": "7c0bf25b0e84a0165abd491460b17cec0495dbfda451cbdf0cbbacc34ba609e2"
+    },
+    {
+      "file": "04-narrow-code.png",
+      "build": "IU-261.25134.95",
+      "sourceImage": "04-narrow-code.png",
+      "sha256": "6110ae0ad477034c6e060220ffbe216186cd36586e4cc8dc23a964f51cb60ba9"
+    },
+    {
+      "file": "05-newer-notification.png",
+      "build": "IU-263.7307.353",
+      "sourceImage": "03-narrow-question.png",
+      "sha256": "f230c8ddca156e23ba9fb9c60d078896e8d8b134773bd4f0b7b48fac927adbd5"
+    }
+  ]
+}

@@ -23,12 +23,12 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-disk_install = scenario in ("disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
+disk_install = scenario in ("reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
 if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -48,6 +48,9 @@ if scenario in ("review", "branch", "no-mcp", "method", "route-experiment", "rec
         <action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>
     </keymap>''')
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
+if scenario == "reading-audit":
+    import reading_audit
+    reading_audit.prepare(project, config)
 if scenario in {"citation-details", "cited-presentation"}:
     import citation_test
     citation_test.prepare(config)
@@ -438,6 +441,21 @@ with (run / "startup.txt").open("w") as log:
             record["database"] = database_test.verify(order_database, run, xdo, screen, wait_for, scenario == "database-unavailable")
         if scenario == "selection-performance":
             record["performance"] = selection_performance_test.verify(sdk, project, run, env, xdo, screen, wait_for,process)
+        if scenario == "reading-audit":
+            import measurement_resources, presentation_test
+            record["resources"] = measurement_resources.pair_limits(sdk, run, process)
+            selected, digest = reading_audit.select_and_ask(sdk, project, run, env, xdo, screen, wait_for)
+            wide = reading_audit.read_layout(run, xdo, wait_for)
+            stop_ide(process)
+            presentation_test.configure(config, "zh-CN", "light")
+            process = launch(project, log)
+            wait_for(project_window, 150, "Localized fixture project did not reopen")
+            narrow = reading_audit.read_layout(run, xdo, wait_for, narrow=True)
+            record["reopenedResources"] = measurement_resources.pair_limits(sdk, run, process)
+            record["readingAudit"] = {"question": reading_audit.QUESTION, "selectedJava": reading_audit.CODE,
+                                      "fromLine": 4, "toLine": 9, "sourceSha256": digest,
+                                      "reopenedLocale": "zh-CN", "reopenedTheme": "light",
+                                      "screens": [selected, *wide, *narrow]}
         if scenario in {"citation-details", "cited-presentation"}:
             record["citations"] = citation_test.verify(sdk, project, run, env, xdo, screen, wait_for)
         if scenario == "cited-presentation":
