@@ -23,17 +23,18 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-if scenario != "disk":
+disk_install = scenario in ("disk", "frame-hotswap")
+if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
 project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
-if scenario == "disk":
+if disk_install:
     # 启动前备好一份短名副本，原生选择器能从项目目录直接选到它。
     shutil.copyfile(archive, project / "Perch.zip")
     assert hashlib.sha256((project / "Perch.zip").read_bytes()).hexdigest() == zip_digest
@@ -84,6 +85,9 @@ if scenario in ("selection-index", "selection-index-drift"):
 if scenario == "document":
     import document_test
     document_test.prepare(config)
+if scenario == "frame-hotswap":
+    import hotswap_frame_test
+    hotswap_frame_test.prepare(project, config)
 if scenario in frame_scenarios:
     import frame_test
     frame_policies = {"exception-all":"ALL", "exception-thread":"THREAD", "exception-file-only":"THREAD",
@@ -312,7 +316,7 @@ def stop_ide(instance):
 with (run / "startup.txt").open("w") as log:
     process = launch(project, log)
     try:
-        if scenario == "disk":
+        if disk_install:
             import install_test
             wait_for(project_window, 180, "Project window missing")
             time.sleep(5)
@@ -323,6 +327,8 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if disk_install:
+            record["installMethod"] = "Settings > Plugins > Install Plugin from Disk"
         if scenario == "watch-window":
             record["watchWindow"] = watch_window_test.verify(project, run, xdo, screen, wait_for)
             stop_ide(process)
@@ -478,6 +484,12 @@ with (run / "startup.txt").open("w") as log:
             open_window("Return to original lines")
             document_test.reopen(project, run, xdo, screen, wait_for)
             record["document"]["reopenedReadOnly"] = True
+        if scenario == "frame-hotswap":
+            record["hotSwap"] = hotswap_frame_test.verify(project, run, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            hotswap_frame_test.reopen(run, xdo, screen, wait_for, record["hotSwap"])
         if scenario in frame_scenarios:
             record["frame"] = frame_test.verify(project, run, xdo, screen, wait_for, frame_policy, frame_menu=scenario in ("frame-menu", "frame-overload"), long_overload=scenario == "frame-overload", switch_loader=scenario == "frame-loaders", debug_info=debug_info)
             stop_ide(process)

@@ -77,10 +77,10 @@ final class LocalRunsPanel extends JPanel {
                                     Instant.ofEpochMilli(f.capturedAt()).toString(),
                                     f.pauseId().toString()))
                     .append("\n")
-                    .append(f.owner())
-                    .append('.')
-                    .append(f.method())
-                    .append(f.descriptor())
+                    .append(f.owner());
+            if (f.method() != null) out.append('.').append(f.method()).append(f.descriptor());
+            out.append("\n")
+                    .append(msg("frame.methodState." + f.methodState()))
                     .append("\n")
                     .append(
                             msg(

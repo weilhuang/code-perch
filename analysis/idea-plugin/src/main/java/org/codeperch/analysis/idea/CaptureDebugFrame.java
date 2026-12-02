@@ -145,34 +145,12 @@ public final class CaptureDebugFrame extends AnAction {
                                     Location location = frame.location();
                                     var owner = location.declaringType();
                                     var loader = owner.classLoader();
-                                    String source = null;
-                                    try {
-                                        source = location.sourceName();
-                                    } catch (AbsentInformationException missing) {
-                                        /* 保留方法位置。 */
-                                    }
-                                    if (source != null
-                                            && (source.contains("/")
-                                                    || source.contains("\\")
-                                                    || source.length() > 256)) source = null;
+                                    var method = location.method();
+                                    var state = methodState(method);
+                                    boolean obsolete = state == FrameSnapshot.MethodState.OBSOLETE;
                                     var values = new LinkedHashMap<String, Long>();
-                                    String status;
-                                    try {
-                                        for (String name : FrameSnapshot.ROW_COUNTS) {
-                                            var local = frame.visibleVariableByName(name);
-                                            if (local == null
-                                                    || !java.util.Set.of("B", "S", "I", "J")
-                                                            .contains(local.signature())) continue;
-                                            if (frame.getValue(local) instanceof PrimitiveValue v)
-                                                values.put(local.name(), v.longValue());
-                                        }
-                                        status =
-                                                values.isEmpty()
-                                                        ? "NO_ALLOWED_LOCALS"
-                                                        : "AVAILABLE";
-                                    } catch (AbsentInformationException missing) {
-                                        status = "NO_VARIABLE_TABLE";
-                                    }
+                                    String status =
+                                            obsolete ? "OBSOLETE_METHOD" : readRows(frame, values);
                                     String exception = null;
                                     FrameSnapshot.ExceptionSite exceptionSite = null;
                                     String suspendPolicy = null;
@@ -184,13 +162,17 @@ public final class CaptureDebugFrame extends AnAction {
                                                     && ex.thread().equals(frame.thread())) {
                                                 exception = ex.exception().referenceType().name();
                                                 var eventLocation = ex.location();
+                                                var eventMethod = eventLocation.method();
+                                                if (methodState(eventMethod)
+                                                        == FrameSnapshot.MethodState.OBSOLETE)
+                                                    break;
                                                 var type = eventLocation.declaringType();
                                                 var eventLoader = type.classLoader();
                                                 exceptionSite =
                                                         new FrameSnapshot.ExceptionSite(
                                                                 type.name(),
-                                                                eventLocation.method().name(),
-                                                                eventLocation.method().signature(),
+                                                                eventMethod.name(),
+                                                                eventMethod.signature(),
                                                                 type.classObject().uniqueID(),
                                                                 eventLoader == null
                                                                         ? 0
@@ -209,20 +191,21 @@ public final class CaptureDebugFrame extends AnAction {
                                                     frame.thread().uniqueID(),
                                                     proxy.getFrameIndex(),
                                                     owner.name(),
-                                                    location.method().name(),
-                                                    location.method().signature(),
+                                                    obsolete ? null : method.name(),
+                                                    obsolete ? null : method.signature(),
                                                     owner.classObject().uniqueID(),
                                                     loader == null ? 0 : loader.uniqueID(),
-                                                    location.codeIndex(),
-                                                    source,
-                                                    location.lineNumber(),
+                                                    obsolete ? -1 : location.codeIndex(),
+                                                    obsolete ? null : sourceName(location),
+                                                    obsolete ? -1 : location.lineNumber(),
                                                     status,
                                                     values,
                                                     exception,
                                                     definitions(owner),
                                                     suspendPolicy,
                                                     policyName(current.getSuspendPolicy()),
-                                                    exceptionSite);
+                                                    exceptionSite,
+                                                    state);
                                     session.saveFrame(saved);
                                 } catch (com.intellij.debugger.engine.evaluation.EvaluateException
                                         | InvalidStackFrameException
@@ -237,6 +220,42 @@ public final class CaptureDebugFrame extends AnAction {
                                 info(project, "frame.stale");
                             }
                         });
+    }
+
+    private static FrameSnapshot.MethodState methodState(Method method) {
+        try {
+            return method.isObsolete()
+                    ? FrameSnapshot.MethodState.OBSOLETE
+                    : FrameSnapshot.MethodState.CURRENT;
+        } catch (UnsupportedOperationException unavailable) {
+            return FrameSnapshot.MethodState.UNKNOWN;
+        }
+    }
+
+    private static String readRows(StackFrame frame, java.util.Map<String, Long> values) {
+        try {
+            for (String name : FrameSnapshot.ROW_COUNTS) {
+                var local = frame.visibleVariableByName(name);
+                if (local != null
+                        && java.util.Set.of("B", "S", "I", "J").contains(local.signature())
+                        && frame.getValue(local) instanceof PrimitiveValue value)
+                    values.put(name, value.longValue());
+            }
+            return values.isEmpty() ? "NO_ALLOWED_LOCALS" : "AVAILABLE";
+        } catch (AbsentInformationException missing) {
+            return "NO_VARIABLE_TABLE";
+        }
+    }
+
+    private static String sourceName(Location location) {
+        try {
+            var source = location.sourceName();
+            return source.contains("/") || source.contains("\\") || source.length() > 256
+                    ? null
+                    : source;
+        } catch (AbsentInformationException missing) {
+            return null;
+        }
     }
 
     private static String policyName(int policy) {

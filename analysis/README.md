@@ -180,6 +180,8 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 
 在本机 Debug 的异常断点处，选中帧并保存快照。历史详情分别显示所选帧和 JDI 异常事件的方法、行与字节码位置。JDI 事件的暂停策略、IDEA 暂停上下文分别列出。只保存异常类型和允许的整数变量，恢复执行后仍可查看快照。
 
+在已登记的本机 Debug 启动中，从原生 Frames 选中 Java 帧并采集。历史快照显示 JDI 采集时报告的方法状态。HotSwap 后仍在执行旧方法的帧保留线程、栈深、类与加载器身份；重新调用后可另存当前方法的快照。旧快照缺少此字段时显示版本未知。用 `-PreviewScenario=frame-hotswap` 复测。[JDI 方法过时状态](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/Method.html#isObsolete()) · [IDEA 原生 HotSwap](https://support.jetbrains.com/hc/en-us/articles/40251995302034-HotSwap-in-IntelliJ-IDEA)
+
 可用 `-PreviewScenario=selection-index` 和 `-PreviewScenario=selection-index-drift` 复测索引恢复。测试仅在夹具的临时 IDEA 配置中启用内部索引动作，核对编辑器复制内容、声明和问题修订。
 
 原生 Java Diff 问题可用“查看已保存行中的调用”按原侧的文本查找声明。候选项显示当前调用模块和可解析的库版本。该操作只读取保存范围、打开使用者选定的声明。运行 `-PreviewScenario=reviewed-calls` 可复验修改当前重载后返回历史调用的过程。

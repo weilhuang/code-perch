@@ -47,7 +47,8 @@ class FrameSnapshotTest {
                         "definitions",
                         "eventSuspendPolicy",
                         "contextSuspendPolicy",
-                        "exceptionSite"));
+                        "exceptionSite",
+                        "methodState"));
         assertEquals(old, ReviewFile.JSON.treeToValue(data, FrameSnapshot.class));
         var item = new FrameSnapshot.Definition(5, 1, true);
         assertThrows(
@@ -56,6 +57,34 @@ class FrameSnapshotTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new FrameSnapshot.Definitions(0, List.of(item)));
+    }
+
+    @Test
+    void obsoleteFramesCannotBorrowCurrentSourceOrLocals() throws Exception {
+        var row =
+                (com.fasterxml.jackson.databind.node.ObjectNode)
+                        ReviewFile.JSON.valueToTree(
+                                frame(
+                                        UUID.randomUUID(),
+                                        UUID.randomUUID(),
+                                        Map.of("affectedRows", 1L)));
+        row.put("methodState", "OBSOLETE");
+        assertThrows(
+                com.fasterxml.jackson.core.JsonProcessingException.class,
+                () -> ReviewFile.JSON.treeToValue(row, FrameSnapshot.class));
+        for (var name : List.of("method", "descriptor", "sourceName")) row.putNull(name);
+        row.put("line", -1).put("codeIndex", -1).put("localsStatus", "OBSOLETE_METHOD");
+        row.putObject("numbers");
+        var saved = ReviewFile.JSON.treeToValue(row, FrameSnapshot.class);
+        assertEquals(FrameSnapshot.MethodState.OBSOLETE, saved.methodState());
+        assertEquals(
+                saved,
+                ReviewFile.JSON.readValue(
+                        ReviewFile.JSON.writeValueAsBytes(saved), FrameSnapshot.class));
+        row.put("line", 3);
+        assertThrows(
+                com.fasterxml.jackson.core.JsonProcessingException.class,
+                () -> ReviewFile.JSON.treeToValue(row, FrameSnapshot.class));
     }
 
     private FrameSnapshot frame(UUID run, UUID id, Map<String, Long> fields) {
@@ -76,6 +105,7 @@ class FrameSnapshotTest {
                 3,
                 "AVAILABLE",
                 fields,
+                null,
                 null,
                 null,
                 null,

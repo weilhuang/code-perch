@@ -1,0 +1,168 @@
+{
+  "version": "0.1.49",
+  "zipSha256": "2ff0a8aa5eea297cbf5ec8425d9f04ba8a7416e6de090279160d2d457bdc91a5",
+  "gradle": "9.5.0",
+  "buildAndTargetJdk": "Temurin 21.0.13.1+2-LTS",
+  "scope": "User-selected JDI frame in a registered local Debug launch. The obsolete flag is scoped to the instant of capture.",
+  "checks": {
+    "analysisCore": 62,
+    "fixtureTests": 12,
+    "hostClientTests": 4,
+    "measurementTest": 1,
+    "spotlessCheck": "passed",
+    "verifyPluginStructure": "passed"
+  },
+  "runs": [
+    {
+      "ide": "IU-261.25134.95",
+      "installation": "ZIP extracted into the empty sandbox plugin directory",
+      "installedJarsCompared": 6,
+      "entry": "View > Tool Windows > CodePerch",
+      "debuggerAction": "Run > Debugging Actions > Reload Changed Classes",
+      "pid": 568525,
+      "run": "5fa2fed0-ba05-4a26-bbcd-4d57d76efbbf",
+      "classObject": 445,
+      "loader": 678,
+      "thread": 1,
+      "frameIndex": 1,
+      "owner": "demo.HotSwapOrders",
+      "classSha256": [
+        "05f2cf5f0eb29e2a1345748a53068ef531dd584a432ae1641288c228336d616e",
+        "907da640f1c72f4e69aa9b58c4d78bd6af3543080433f910288bb3e29386d6fd"
+      ],
+      "frames": [
+        {
+          "id": "a9a24bd0-367d-4933-9096-f929070bc96a",
+          "pauseId": "e97128b8-4f1f-4c07-8bea-9aa628d15aff",
+          "capturedAt": 1796198925363,
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "codeIndex": 1,
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "localsStatus": "AVAILABLE",
+          "numbers": {
+            "affectedRows": 1
+          }
+        },
+        {
+          "id": "8334c15a-4cf3-4b22-b0ac-77198f5a1e06",
+          "pauseId": "e97128b8-4f1f-4c07-8bea-9aa628d15aff",
+          "capturedAt": 1796198943947,
+          "methodState": "OBSOLETE",
+          "method": null,
+          "descriptor": null,
+          "codeIndex": -1,
+          "sourceName": null,
+          "line": -1,
+          "localsStatus": "OBSOLETE_METHOD",
+          "numbers": {}
+        },
+        {
+          "id": "74b17860-24e3-498d-a434-4ec064281d2a",
+          "pauseId": "3670a316-c90a-4ed5-9a88-0cd3eefc2cb4",
+          "capturedAt": 1796198962018,
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "codeIndex": 1,
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "localsStatus": "AVAILABLE",
+          "numbers": {
+            "affectedRows": 1
+          }
+        }
+      ],
+      "businessReturnsForInputOne": [
+        true,
+        false
+      ],
+      "historyVerifiedAfterRestart": true,
+      "screenshotsSha256": {
+        "hotswap-history": "3735871224f92e32156fd0668f6677ad764dc812a80aafe38103d2a31489dc82"
+      }
+    },
+    {
+      "ide": "IU-263.7307.353",
+      "installation": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "entry": "View > Tool Windows > CodePerch",
+      "debuggerAction": "Run > Debugging Actions > Reload Changed Classes",
+      "pid": 569713,
+      "run": "7d87baa4-1fce-4850-8339-a0c901d536c4",
+      "classObject": 444,
+      "loader": 679,
+      "thread": 1,
+      "frameIndex": 1,
+      "owner": "demo.HotSwapOrders",
+      "classSha256": [
+        "05f2cf5f0eb29e2a1345748a53068ef531dd584a432ae1641288c228336d616e",
+        "907da640f1c72f4e69aa9b58c4d78bd6af3543080433f910288bb3e29386d6fd"
+      ],
+      "frames": [
+        {
+          "id": "d8a8525c-413b-4f29-b0b7-9eca850e558a",
+          "pauseId": "9ca8877d-37a6-4a97-923d-45f6637de053",
+          "capturedAt": 1796199221236,
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "codeIndex": 1,
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "localsStatus": "AVAILABLE",
+          "numbers": {
+            "affectedRows": 1
+          }
+        },
+        {
+          "id": "202b957d-c856-4dec-b150-6f9f3656a4af",
+          "pauseId": "9ca8877d-37a6-4a97-923d-45f6637de053",
+          "capturedAt": 1796199239995,
+          "methodState": "OBSOLETE",
+          "method": null,
+          "descriptor": null,
+          "codeIndex": -1,
+          "sourceName": null,
+          "line": -1,
+          "localsStatus": "OBSOLETE_METHOD",
+          "numbers": {}
+        },
+        {
+          "id": "ad1c8c62-4ce1-463a-a53f-f382d2adb44d",
+          "pauseId": "fb7d9e83-4784-41f3-81a1-097af6f197c8",
+          "capturedAt": 1796199261583,
+          "methodState": "CURRENT",
+          "method": "review",
+          "descriptor": "(I)Z",
+          "codeIndex": 1,
+          "sourceName": "HotSwapOrders.java",
+          "line": 17,
+          "localsStatus": "AVAILABLE",
+          "numbers": {
+            "affectedRows": 1
+          }
+        }
+      ],
+      "businessReturnsForInputOne": [
+        true,
+        false
+      ],
+      "historyVerifiedAfterRestart": true,
+      "screenshotsSha256": {
+        "hotswap-history": "9329b223d8949bed8a55173e3f8d2c9ebbf9caa7042e99cc3a60c087091ea859",
+        "hotswap-obsolete": "c3bbccb58cedcead7d0f0d87035bb814341bfddfeac8411b1183d2914b65e53c",
+        "disk-selected": "17ec600fb2b6bfa7727e74d73dec78385aba5423ca749ba7cceefcaa7259708d"
+      }
+    }
+  ],
+  "pending": [
+    "agent class epochs and per-call attribution",
+    "debugger reconnection",
+    "four target JVM performance budgets",
+    "4 vCPU / 8 GiB editor measurement",
+    "native Database row-to-writer"
+  ]
+}

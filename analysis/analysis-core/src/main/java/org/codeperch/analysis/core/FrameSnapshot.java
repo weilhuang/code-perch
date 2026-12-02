@@ -27,7 +27,15 @@ public record FrameSnapshot(
         Definitions definitions,
         String eventSuspendPolicy,
         String contextSuspendPolicy,
-        ExceptionSite exceptionSite) {
+        ExceptionSite exceptionSite,
+        MethodState methodState) {
+    /** 只表示 JDI 在采集此帧时报告的方法状态。旧快照没有这项观测。 */
+    public enum MethodState {
+        CURRENT,
+        OBSOLETE,
+        UNKNOWN
+    }
+
     /** JDI 报告的异常事件位置；与用户选中的调用方帧分别保存。 */
     public record ExceptionSite(
             String owner,
@@ -69,6 +77,22 @@ public record FrameSnapshot(
     public static final Set<String> ROW_COUNTS = Set.of("affected", "affectedRows", "rowsAffected");
 
     public FrameSnapshot {
+        if (methodState == null) methodState = MethodState.UNKNOWN;
+        boolean obsolete = methodState == MethodState.OBSOLETE;
+        if (obsolete) {
+            if (method != null
+                    || descriptor != null
+                    || sourceName != null
+                    || line != -1
+                    || codeIndex != -1
+                    || !"OBSOLETE_METHOD".equals(localsStatus))
+                throw new IllegalArgumentException("INVALID_OBSOLETE_FRAME");
+        } else if (!symbol(method)
+                || !symbol(descriptor)
+                || !Set.of("AVAILABLE", "NO_ALLOWED_LOCALS", "NO_VARIABLE_TABLE")
+                        .contains(localsStatus)) {
+            throw new IllegalArgumentException("INVALID_FRAME");
+        }
         if (id == null
                 || runId == null
                 || pauseId == null
@@ -76,8 +100,6 @@ public record FrameSnapshot(
                 || threadId < 0
                 || frameIndex < 0
                 || !symbol(owner)
-                || !symbol(method)
-                || !symbol(descriptor)
                 || classObjectId < 0
                 || loaderId < 0
                 || codeIndex < -1
@@ -86,9 +108,7 @@ public record FrameSnapshot(
                         && (!symbol(sourceName)
                                 || sourceName.contains("/")
                                 || sourceName.contains("\\")))
-                || (exceptionType != null && !symbol(exceptionType))
-                || !Set.of("AVAILABLE", "NO_ALLOWED_LOCALS", "NO_VARIABLE_TABLE")
-                        .contains(localsStatus))
+                || (exceptionType != null && !symbol(exceptionType)))
             throw new IllegalArgumentException("INVALID_FRAME");
         if (eventSuspendPolicy != null
                         && !Set.of("ALL", "EVENT_THREAD", "NONE").contains(eventSuspendPolicy)
