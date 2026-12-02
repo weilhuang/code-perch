@@ -23,12 +23,12 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-disk_install = scenario in ("reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
+disk_install = scenario in ("probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
 if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -48,6 +48,9 @@ if scenario in ("review", "branch", "no-mcp", "method", "route-experiment", "rec
         <action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>
     </keymap>''')
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchFixture"/></component></application>')
+if scenario == "probe-hotswap":
+    import probe_hotswap_test
+    probe_hashes = probe_hotswap_test.prepare(project, config, run)
 if scenario == "reading-audit":
     import reading_audit
     reading_audit.prepare(project, config)
@@ -441,6 +444,12 @@ with (run / "startup.txt").open("w") as log:
             record["database"] = database_test.verify(order_database, run, xdo, screen, wait_for, scenario == "database-unavailable")
         if scenario == "selection-performance":
             record["performance"] = selection_performance_test.verify(sdk, project, run, env, xdo, screen, wait_for,process)
+        if scenario == "probe-hotswap":
+            record["probeHotSwap"] = probe_hotswap_test.verify(project, run, xdo, screen, wait_for, probe_hashes)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            probe_hotswap_test.reopen(run, xdo, wait_for, record["probeHotSwap"])
         if scenario == "reading-audit":
             import measurement_resources, presentation_test
             record["resources"] = measurement_resources.pair_limits(sdk, run, process)

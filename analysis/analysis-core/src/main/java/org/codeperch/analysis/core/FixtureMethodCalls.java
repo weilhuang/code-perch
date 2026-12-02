@@ -1,5 +1,6 @@
 package org.codeperch.analysis.core;
 
+import java.time.Instant;
 import java.util.*;
 import jdk.jfr.consumer.RecordedClass;
 import jdk.jfr.consumer.RecordedEvent;
@@ -15,9 +16,20 @@ public record FixtureMethodCalls(
         String end,
         long omittedEntries,
         boolean incomplete,
-        List<Call> calls) {
+        List<Call> calls,
+        @com.fasterxml.jackson.annotation.JsonInclude(
+                        com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                Reload reload) {
     public static final String EVENT = "codeperch.OrderMethodBoundary";
     static final int LIMIT = 20;
+
+    /** 同一文件中的一次 JVM 类重定义，以及第一个经方法体标记核对的新版调用。 */
+    public record Reload(int newEpoch, long redefinitionId, int firstNewCall) {
+        public Reload {
+            if (newEpoch <= 0 || redefinitionId < 0 || firstNewCall < 2 || firstNewCall > LIMIT)
+                throw new IllegalArgumentException("INVALID_ORDER_RELOAD");
+        }
+    }
 
     public enum Outcome {
         RETURN,
@@ -55,7 +67,8 @@ public record FixtureMethodCalls(
 
     public FixtureMethodCalls {
         calls = List.copyOf(calls);
-        if (calls.size() > LIMIT
+        if (reload != null && (incomplete || reload.firstNewCall() > calls.size())
+                || calls.size() > LIMIT
                 || loaderId != null && loaderId < 0
                 || omittedEntries < 0
                 || (incomplete
@@ -79,17 +92,66 @@ public record FixtureMethodCalls(
     }
 
     private static FixtureMethodCalls unknown() {
-        return new FixtureMethodCalls(null, null, null, null, null, 0, true, List.of());
+        return new FixtureMethodCalls(null, null, null, null, null, 0, true, List.of(), null);
     }
 
     private record Edge(
-            String phase, int id, int parent, long thread, long offsetNanos, long omittedEntries) {}
+            String phase,
+            int id,
+            int parent,
+            long thread,
+            long offsetNanos,
+            long omittedEntries,
+            Integer probeEpoch) {}
 
     static final class Collector {
         private final Map<Integer, Edge> edges = new HashMap<>();
         private UUID window, connection;
         private Long classId, loaderId;
         private boolean invalid;
+
+        private final Map<Integer, Instant> at = new HashMap<>();
+        private RecordedEvent redefinition;
+        private boolean ambiguousReload;
+
+        void redefined(RecordedEvent event) {
+            if (redefinition != null) ambiguousReload = true;
+            else redefinition = event;
+        }
+
+        // 文件外的类 ID、源码或旧投影都不能补充本次代次证明。
+        private Reload verifiedReload(List<Call> calls) {
+            if (ambiguousReload || redefinition == null || calls.size() < 2) return null;
+            try {
+                if (!(redefinition.getValue("redefinedClass") instanceof RecordedClass target)
+                        || !"demo.ReceiptWatch".equals(target.getName())
+                        || target.getId() != classId
+                        || target.getClassLoader() == null
+                        || loaderId == null
+                        || target.getClassLoader().getId() != loaderId) return null;
+                int epoch = redefinition.getInt("classModificationCount");
+                long id = redefinition.getLong("redefinitionId");
+                if (epoch <= 0 || id < 0) return null;
+                Instant change = redefinition.getStartTime();
+                int firstNew = 0;
+                for (var call : calls) {
+                    int n = call.entrySequence();
+                    int side = at.get(n).compareTo(change);
+                    var label = edges.get(n).probeEpoch;
+                    if (side == 0
+                            || label == null
+                            || label != (side < 0 ? epoch - 1 : epoch)
+                            || firstNew != 0 && side < 0) return null;
+                    if (call.terminalSequence() != null
+                            && !label.equals(edges.get(call.terminalSequence()).probeEpoch))
+                        return null;
+                    if (firstNew == 0 && side > 0) firstNew = call.id();
+                }
+                return firstNew > 1 ? new Reload(epoch, id, firstNew) : null;
+            } catch (IllegalArgumentException | ClassCastException malformed) {
+                return null;
+            }
+        }
 
         void accept(RecordedEvent event) {
             if (invalid) return;
@@ -155,7 +217,9 @@ public record FixtureMethodCalls(
                                 event.getInt("parent"),
                                 thread == null ? 0 : thread.getJavaThreadId(),
                                 event.getLong("offsetNanos"),
-                                event.getLong("omittedEntries"));
+                                event.getLong("omittedEntries"),
+                                event.hasField("probeEpoch") ? event.getInt("probeEpoch") : null);
+                if (at.putIfAbsent(sequence, event.getStartTime()) != null) ambiguousReload = true;
                 var prior = edges.putIfAbsent(sequence, edge);
                 if (prior != null && !prior.equals(edge)) invalid = true;
             } catch (IllegalArgumentException | ClassCastException malformed) {
@@ -238,7 +302,8 @@ public record FixtureMethodCalls(
                     last.phase,
                     last.omittedEntries,
                     false,
-                    calls);
+                    calls,
+                    verifiedReload(calls));
         }
     }
 }

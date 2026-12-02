@@ -37,7 +37,8 @@ public final class ReceiptWatch {
                             + "call-batch, hold and release run fixed orders. receipt resends the last saved receipt. "
                             + "/ trace 观察固定方法，最多 20 次。call-batch 执行订单，hold 和 release 控制一笔等候订单，receipt 重发回执。");
             System.out.println(
-                    "prepare-link prepares this fixture for a connected window / prepare-link 准备连接专用观察");
+                    "trace-reload observes a manual reload of ReceiptWatch / trace-reload 核对固定类的一次手动重载。\n"
+                            + "prepare-link prepares this fixture for a connected window / prepare-link 准备连接专用观察");
             while (true) {
                 System.out.println(
                         "Observer commands / 夹具命令 · start 开启 · orders 三笔订单 · status 状态 · stop 停止 · finish 退出");
@@ -50,8 +51,9 @@ public final class ReceiptWatch {
                 }
                 switch (command) {
                     case "prepare-link" -> prepareLink();
-                    case "start" -> start(false);
-                    case "trace" -> start(true);
+                    case "start" -> start(false, false);
+                    case "trace" -> start(true, false);
+                    case "trace-reload" -> start(true, true);
                     case "call-batch" -> callBatch();
                     case "hold" -> hold();
                     case "release" -> releaseHeld();
@@ -163,7 +165,7 @@ public final class ReceiptWatch {
         if (active != null && active.expired()) save();
     }
 
-    private synchronized void start(boolean perCall) {
+    private synchronized void start(boolean perCall, boolean observeReload) {
         if (active != null) {
             System.out.println("Already observing / 同一窗口已开启");
             return;
@@ -173,7 +175,10 @@ public final class ReceiptWatch {
             return;
         }
         try {
-            active = ReceiptWatchAgent.Window.start(perCall);
+            active =
+                    observeReload
+                            ? ReceiptWatchAgent.Window.startReload()
+                            : ReceiptWatchAgent.Window.start(perCall);
             windows++;
             System.out.println(
                     (perCall
@@ -233,7 +238,8 @@ public final class ReceiptWatch {
 
     /** 只有这个固定方法有源码探针。业务异常继续向原调用方传播。 */
     static boolean review(int step) {
-        var ticket = ReceiptCallJournal.enter();
+        // 标记写在执行中的方法体里，旧栈帧在热替换后仍携带原标记。
+        var ticket = ReceiptCallJournal.enter(0);
         boolean returned = false;
         try {
             if (step < 0) throw new IllegalArgumentException();

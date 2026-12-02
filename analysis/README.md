@@ -4,7 +4,7 @@
 
 ## 工程与数据流
 
-从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.53 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
+从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.54 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
 
 | 边界 | 输入与处理 | 生命周期与失败行为 |
 |---|---|---|
@@ -354,3 +354,5 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 ### 与测试覆盖率 Agent 一起运行
 
 复测场景为 `coverage-window`、`coverage-window-duplicate`。Gradle 只为这两个场景解析 JaCoCo 0.8.14 的启动 Agent 和命令行工具。覆盖范围固定为自建的 ReceiptWatch 和 ReceiptPolicy，退出时写本机文件。测试从原生 Run 的实际进程核对启动参数，使用官方 CLI 将覆盖记录与两份 class 文件配对，并单独核对三个 CodePerch 观察窗口及重开记录。CodePerch 仍将录制中无法证明的类代次显示为未知。[JaCoCo 文件模式](https://www.jacoco.org/jacoco/trunk/doc/agent.html) · [两版 IDEA 的实测记录](verification/results/method/coverage-ci-b79d483.json)
+
+固定订单 Debug 中可在控制台输入 `trace-reload`，在已有 30 秒逐次窗口内核对一次协作类重载。录制页仅在同一 JFR 中的 JDK 重定义、类与加载器、调用前后的方法体标记均匹配时显示探针代次。手动重载由 IDEA 完成。旧文件的代次继续显示未知。

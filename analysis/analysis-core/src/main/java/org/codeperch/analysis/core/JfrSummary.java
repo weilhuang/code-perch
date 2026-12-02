@@ -79,6 +79,22 @@ final class JfrSummary {
             var branchType = types.get(FixtureBranches.EVENT);
             var branchEvidence =
                     branchType == null ? null : new FixtureBranches.Collector(declared);
+            var orderCalls = new FixtureMethodCalls.Collector();
+            boolean uniqueReload =
+                    declared.stream()
+                                            .filter(
+                                                    t ->
+                                                            "jdk.ClassRedefinition"
+                                                                    .equals(t.getName()))
+                                            .count()
+                                    == 1
+                            && declared.stream()
+                                            .filter(
+                                                    t ->
+                                                            FixtureMethodCalls.EVENT.equals(
+                                                                    t.getName()))
+                                            .count()
+                                    == 1;
             int total = 0;
             while (recording.hasMoreEvents()) {
                 if (++total > 250000) throw new IOException("JFR_EVENT_LIMIT");
@@ -93,9 +109,10 @@ final class JfrSummary {
                         count.transactions = new FixtureTransactions.Collector();
                     count.transactions.accept(event);
                 }
+                if (uniqueReload && "jdk.ClassRedefinition".equals(event.getEventType().getName()))
+                    orderCalls.redefined(event);
                 if (FixtureMethodCalls.EVENT.equals(event.getEventType().getName())) {
-                    if (count.methodCalls == null)
-                        count.methodCalls = new FixtureMethodCalls.Collector();
+                    count.methodCalls = orderCalls;
                     count.methodCalls.accept(event);
                 }
                 if (FixtureExperiments.EVENT.equals(event.getEventType().getName())) {

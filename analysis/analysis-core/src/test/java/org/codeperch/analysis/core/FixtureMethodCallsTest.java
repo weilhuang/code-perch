@@ -109,6 +109,28 @@ class FixtureMethodCallsTest {
     }
 
     @Test
+    void historicalWindowKeepsItsUnknownEpochWhenReopened() throws Exception {
+        var old = read("old-definition", List.of(open, entry, returned, stop));
+        assertNull(old.reload());
+        var json = ReviewFile.JSON.writeValueAsString(old);
+        assertFalse(json.contains("reload"));
+        assertEquals(old, ReviewFile.JSON.readValue(json, FixtureMethodCalls.class));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        new FixtureMethodCalls(
+                                old.window(),
+                                old.connection(),
+                                old.classId(),
+                                old.loaderId(),
+                                old.end(),
+                                old.omittedEntries(),
+                                false,
+                                old.calls(),
+                                new FixtureMethodCalls.Reload(1, 1, 2)));
+    }
+
+    @Test
     void rejectsMixedWindowsDefinitionsAndBackwardsMonotonicTime() throws Exception {
         var rows = List.of(open, entry, returned, stop);
         var otherWindow = UUID.randomUUID().toString();

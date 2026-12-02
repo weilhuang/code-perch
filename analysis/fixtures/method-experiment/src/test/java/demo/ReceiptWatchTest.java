@@ -147,6 +147,37 @@ class ReceiptWatchTest {
     }
 
     @Test
+    void registeringTheJfrBoundaryDoesNotIdentifyABusinessReload() throws Exception {
+        var log = root.resolve("reload-window");
+        var child = start(target25(), 1, "demo.ReceiptWatch", log);
+        try (var input = child.outputWriter()) {
+            send(input, "trace-reload", "call-batch", "stop", "finish");
+            assertTrue(child.waitFor(30, TimeUnit.SECONDS));
+            assertEquals(0, child.exitValue(), Files.readString(log));
+            try (var files = Files.list(root.resolve("build/codeperch-fixture"))) {
+                var events = RecordingFile.readAllEvents(files.findFirst().orElseThrow());
+                assertEquals(10, events.size());
+                assertTrue(
+                        events.stream()
+                                .allMatch(
+                                        e ->
+                                                ReceiptCallJournal.EVENT.equals(
+                                                        e.getEventType().getName())));
+                assertEquals(
+                        4,
+                        events.stream()
+                                .filter(
+                                        e ->
+                                                "ENTER".equals(e.getString("phase"))
+                                                        && e.getInt("probeEpoch") == 0)
+                                .count());
+            }
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    @Test
     void cooperativeCallsAreBoundedAndOldExitsStayInTheirOwnWindow() throws Exception {
         Path log = root.resolve("per-call-console");
         var child = start(target25(), 2, "demo.ReceiptWatch", log);

@@ -96,8 +96,26 @@ public final class ReceiptWatchAgent {
         }
 
         static Window start(boolean perCall, ReceiptWindowLease lease) {
+            return start(perCall, lease, false);
+        }
+
+        static Window startReload() {
+            return start(true, null, true);
+        }
+
+        private static Window start(
+                boolean perCall, ReceiptWindowLease lease, boolean observeReload) {
             String reason = unavailable(perCall);
             if (reason != null) throw new Unavailable(reason);
+            if (observeReload
+                    && FlightRecorder.getFlightRecorder().getEventTypes().stream()
+                            .noneMatch(
+                                    t ->
+                                            "jdk.ClassRedefinition".equals(t.getName())
+                                                    && t.getField("classModificationCount") != null
+                                                    && t.getField("redefinitionId") != null
+                                                    && t.getField("redefinedClass") != null))
+                throw new Unavailable("Class redefinition evidence unavailable / 本机缺少类重定义证据");
             var window = new Window(perCall, lease);
             try {
                 FlightRecorder.addListener(window);
@@ -124,6 +142,9 @@ public final class ReceiptWatchAgent {
                     if (lease != null && !lease.live())
                         throw new Unavailable("Connection grant ended / 连接许可已结束");
                     window.calls.open();
+                    // 第一个 OPEN 会触发 JFR 对事件类自身的注册。此后才接受业务类的重定义证据。
+                    if (observeReload)
+                        window.recording.enable("jdk.ClassRedefinition").withoutStackTrace();
                     CompletableFuture.delayedExecutor(WINDOW.toMillis(), TimeUnit.MILLISECONDS)
                             .execute(window::expireCalls);
                 }
@@ -189,10 +210,20 @@ public final class ReceiptWatchAgent {
                 if (Files.size(temp) > 4L * 1024 * 1024) return false;
                 // 其他录制或同名类的事件均不能进入本窗口的文件回执。
                 Long definition = null;
+                Long reloadedDefinition = null;
                 try (var file = new RecordingFile(temp)) {
                     while (file.hasMoreEvents()) {
                         var event = file.readEvent();
                         if (calls != null) {
+                            if ("jdk.ClassRedefinition".equals(event.getEventType().getName())) {
+                                if (reloadedDefinition != null
+                                        || !(event.getValue("redefinedClass")
+                                                instanceof RecordedClass target)
+                                        || !ReceiptWatch.class.getName().equals(target.getName())
+                                        || event.getStackTrace() != null) return false;
+                                reloadedDefinition = target.getId();
+                                continue;
+                            }
                             if (event.getEventType().getId()
                                             != jdk.jfr.EventType.getEventType(
                                                             ReceiptCallJournal.Boundary.class)
@@ -224,7 +255,10 @@ public final class ReceiptWatchAgent {
                         || !uniqueFixtureDefinition(
                                 calls == null ? ReceiptPolicy.class : ReceiptWatch.class))
                     return false;
-                if (calls != null && definition == null) return false;
+                if (calls != null
+                        && (definition == null
+                                || reloadedDefinition != null
+                                        && !reloadedDefinition.equals(definition))) return false;
                 Files.move(temp, destination);
                 return true;
             } finally {

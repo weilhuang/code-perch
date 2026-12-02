@@ -10,7 +10,9 @@ from selection_test import committed_review
 
 QUESTION = ('同一个订单在重试时会多次经过这段判断。请沿着更新行数为零、一和二的三条路径逐行说明，'
             '什么时候生成支付回执，什么时候直接返回？如果事务稍后回滚，当前源码能证明什么，'
-            '还需要哪条运行记录才能确认最终结果？请保留各层缩进和原始行号，方便下一位审查人回到同一段逻辑。')
+            '还需要哪条运行记录才能确认最终结果？请保留各层缩进和原始行号，方便下一位审查人回到同一段逻辑。'
+            ' When a retry reaches this branch, which observation distinguishes an accepted receipt '
+            'from a transaction that later rolls back? Keep the original indentation and line range.')
 CODE = '''    public static boolean shouldRecord(int affectedRows) {
         if (affectedRows == 1) {
             return true;

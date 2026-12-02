@@ -20,6 +20,7 @@ final class ReceiptCallJournal {
     static final class Boundary extends Event {
         String window;
         String connection;
+        int probeEpoch;
         int sequence;
         String phase;
         int invocation;
@@ -31,7 +32,12 @@ final class ReceiptCallJournal {
         String descriptor;
     }
 
-    record Ticket(ReceiptCallJournal window, int invocation, int parent, Ticket previous) {}
+    record Ticket(
+            ReceiptCallJournal window,
+            int invocation,
+            int parent,
+            Ticket previous,
+            int probeEpoch) {}
 
     private final String id;
     private final ReceiptWindowLease lease;
@@ -61,7 +67,7 @@ final class ReceiptCallJournal {
 
     synchronized void open() {
         began = System.nanoTime();
-        emit("OPEN", 0, 0);
+        emit("OPEN", 0, 0, -1);
         active = this;
     }
 
@@ -70,6 +76,10 @@ final class ReceiptCallJournal {
     }
 
     static Ticket enter() {
+        return enter(-1); // 兼容旧夹具。旧入口没有方法体标记。
+    }
+
+    static Ticket enter(int probeEpoch) {
         var window = active;
         if (window == null) return null;
         if (window.tailOwner == Thread.currentThread()) {
@@ -79,10 +89,10 @@ final class ReceiptCallJournal {
             }
             return null;
         }
-        return window.admit();
+        return window.admit(probeEpoch);
     }
 
-    private synchronized Ticket admit() {
+    private synchronized Ticket admit(int probeEpoch) {
         if (active != this || sealed || due() || lostLink()) return null;
         if (count == LIMIT) {
             if (omittedEntries < Long.MAX_VALUE) omittedEntries++;
@@ -90,8 +100,8 @@ final class ReceiptCallJournal {
         }
         Ticket previous = current.get();
         int parent = previous != null && previous.window == this ? previous.invocation : 0;
-        var ticket = new Ticket(this, ++count, parent, previous);
-        emit("ENTER", ticket.invocation, parent);
+        var ticket = new Ticket(this, ++count, parent, previous, probeEpoch);
+        emit("ENTER", ticket.invocation, parent, probeEpoch);
         current.set(ticket);
         if (count == LIMIT && lease == null) tailOwner = Thread.currentThread();
         return ticket;
@@ -104,7 +114,11 @@ final class ReceiptCallJournal {
         var window = ticket.window;
         synchronized (window) {
             if (active == window && !window.sealed && !window.due() && !window.lostLink())
-                window.emit(returned ? "RETURN" : "THROW", ticket.invocation, ticket.parent);
+                window.emit(
+                        returned ? "RETURN" : "THROW",
+                        ticket.invocation,
+                        ticket.parent,
+                        ticket.probeEpoch);
         }
     }
 
@@ -113,7 +127,7 @@ final class ReceiptCallJournal {
             expired = due();
             sealed = true;
             if (active == this) active = null;
-            emit(lostLink() ? "LINK_ENDED" : expired ? "EXPIRE" : "STOP", 0, 0);
+            emit(lostLink() ? "LINK_ENDED" : expired ? "EXPIRE" : "STOP", 0, 0, -1);
         }
         return expired;
     }
@@ -128,11 +142,12 @@ final class ReceiptCallJournal {
         return owner > Long.MAX_VALUE - omittedEntries ? Long.MAX_VALUE : owner + omittedEntries;
     }
 
-    private void emit(String phase, int invocation, int parent) {
+    private void emit(String phase, int invocation, int parent, int probeEpoch) {
         var event = new Boundary();
         event.window = id;
         event.connection = lease == null ? null : lease.connection.toString();
         event.sequence = sequence++;
+        event.probeEpoch = probeEpoch;
         event.phase = phase;
         event.invocation = invocation;
         event.parent = parent;

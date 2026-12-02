@@ -468,12 +468,24 @@ final class RecordingPanel extends JPanel {
                 .append("\n")
                 .append(
                         msg(
-                                "recordings.calls.definition",
+                                facts.reload() == null
+                                        ? "recordings.calls.definition"
+                                        : "recordings.calls.class",
                                 facts.classId().toString(),
                                 facts.loaderId() == null
                                         ? msg("frame.unknown")
                                         : facts.loaderId().toString()))
                 .append("\n");
+        if (facts.reload() != null) {
+            var reload = facts.reload();
+            text.append(
+                            msg(
+                                    "recordings.calls.reload",
+                                    Long.toString(reload.redefinitionId()),
+                                    Integer.toString(reload.newEpoch() - 1),
+                                    Integer.toString(reload.newEpoch())))
+                    .append("\n");
+        }
         if (facts.connection() != null) {
             var link = windowLink;
             if (link == null)
@@ -493,6 +505,12 @@ final class RecordingPanel extends JPanel {
         }
         if (facts.calls().isEmpty()) text.append(msg("recordings.calls.empty")).append("\n");
         for (var call : facts.calls()) {
+            if (facts.reload() != null) {
+                int epoch =
+                        facts.reload().newEpoch()
+                                - (call.id() < facts.reload().firstNewCall() ? 1 : 0);
+                text.append(msg("recordings.calls.epoch", Integer.toString(epoch))).append(" · ");
+            }
             text.append(
                             msg(
                                     "recordings.calls.row",
