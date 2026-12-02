@@ -1,0 +1,46 @@
+{
+  "ide": "IU-263.7307.353",
+  "version": "0.1.52",
+  "ciArchiveCommit": "a7085784e7f45e57efbd53d1b3a371e651a5d600",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46886791191",
+  "pluginZipSha256": "c5c086f8049739bb46007f7315d437e8c5c83e6f7b0f5e84a25a9d33145e7916",
+  "install": "Settings > Plugins > Install Plugin from Disk",
+  "installedJarsVerified": 6,
+  "host": "Reused the existing 263 acceptance profile with an independent synthetic SQLite project.",
+  "driver": "org.sqlite.JDBC 3.54.1.0",
+  "fixtureAccess": "SQLite mode=ro",
+  "fixtureSha256Before": "99aff42dee34c1ef1c05994c80fbb218c4497c1fbfd30f2adb96fbe3f35bdba9",
+  "fixtureSha256After": "99aff42dee34c1ef1c05994c80fbb218c4497c1fbfd30f2adb96fbe3f35bdba9",
+  "fixtureRowsFromIndependentRead": [
+    [
+      "other",
+      1001,
+      "PENDING"
+    ],
+    [
+      "training",
+      1001,
+      "PAID"
+    ],
+    [
+      "training",
+      1002,
+      "PENDING"
+    ]
+  ],
+  "nativeMenu": "View > Tool Windows",
+  "nativeDatabaseEntryVisible": false,
+  "nativeTableOpened": false,
+  "rowSelectionVerified": false,
+  "pluginEntry": "View > Tool Windows > CodePerch > Test database",
+  "pluginStatus": "Database Tools is unavailable in this IDE.",
+  "observedStartupDependencyChain": [
+    "plugin 'JetBrains Ultimate' (com.intellij.modules.ultimate, 263.7307.353) is marked disabled",
+    "dependent module intellij.database.cli excluded",
+    "dependent plugin 'Database Tools and SQL' (com.intellij.database, 263.7307.353) excluded",
+    "dependent <depends> config 'codeperch-database.xml' of plugin com.github.weilhuang.codeperch.analysis"
+  ],
+  "outcome": "The active IDE profile excluded Database Tools and the optional CodePerch database integration. Native row selection and writer lookup were unavailable.",
+  "menuScreenshotSha256": "ae5628d36b1d69559c2c9a94d9a5da88edc63f4e3c83d09113d30ece8d0b39d5",
+  "pluginScreenshotSha256": "4ed409e51782ffe4f203ed2af4bd3f91e9b363cb96b39d710acb9e562fc0e3b3"
+}
