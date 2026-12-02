@@ -161,6 +161,10 @@ final class FixtureSourceListener {
         }
     }
 
+    String mainDigest() throws IOException {
+        return classDigest(outputClass, projectRoot);
+    }
+
     static String classDigest(Path file, Path projectRoot) throws IOException {
         Path actual = file.toRealPath();
         if (!actual.startsWith(projectRoot.toRealPath()) || !Files.isRegularFile(actual))

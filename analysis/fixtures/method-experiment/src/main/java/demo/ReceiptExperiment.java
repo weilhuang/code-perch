@@ -250,11 +250,15 @@ public final class ReceiptExperiment {
 
     // 控制台只接受短命令。过长输入整体丢弃。
     static String command(BufferedReader input) throws IOException {
-        var text = new StringBuilder(24);
+        return command(input, 24);
+    }
+
+    static String command(BufferedReader input, int limit) throws IOException {
+        var text = new StringBuilder(limit);
         boolean overflow = false;
         for (int c; (c = input.read()) != -1; ) {
             if (c == '\n') return overflow ? "" : text.toString().strip();
-            if (text.length() == 24) overflow = true;
+            if (text.length() == limit) overflow = true;
             else text.append((char) c);
         }
         return null;
@@ -289,7 +293,7 @@ public final class ReceiptExperiment {
         return dir;
     }
 
-    private static String digest(InputStream input) throws Exception {
+    static String digest(InputStream input) throws Exception {
         if (input == null) throw new IOException("Missing fixture class");
         var digest = MessageDigest.getInstance("SHA-256");
         try (var stream = new DigestInputStream(input, digest)) {

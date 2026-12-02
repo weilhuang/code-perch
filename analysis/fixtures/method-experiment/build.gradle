@@ -7,7 +7,7 @@ dependencies {
 // 单独生成可选启动 Agent。它只对固定订单夹具提供 JDK 方法计数。
 def observerJar = tasks.register('receiptWatchAgent', Jar) {
     archiveClassifier = 'watch-agent'
-    from(sourceSets.main.output) { include 'demo/ReceiptWatchAgent*.class', 'demo/ReceiptCallJournal*.class' }
+    from(sourceSets.main.output) { include 'demo/ReceiptWatchAgent*.class', 'demo/ReceiptCallJournal*.class', 'demo/ReceiptWindowLease*.class' }
     manifest { attributes 'Premain-Class': 'demo.ReceiptWatchAgent' }
 }
 tasks.named('test') {
@@ -17,5 +17,16 @@ tasks.named('test') {
     doFirst {
         systemProperty 'codeperch.experiment.classpath', sourceSets.main.runtimeClasspath.asPath
         systemProperty 'codeperch.watch.agent', observerJar.get().archiveFile.get().asFile.absolutePath
+    }
+}
+
+tasks.register('measureOrderBudget', Exec) {
+    dependsOn tasks.named('testClasses'), observerJar
+    doFirst {
+        if (!providers.environmentVariable('CODEPERCH_JFR25_HOME').isPresent())
+            throw new GradleException('Set CODEPERCH_JFR25_HOME to a local JDK 25.')
+        commandLine 'python3', '-u', rootProject.file('verification/observation_budget.py'),
+            providers.gradleProperty('budgetProfile').orElse('smoke').get(),
+            observerJar.get().archiveFile.get().asFile
     }
 }

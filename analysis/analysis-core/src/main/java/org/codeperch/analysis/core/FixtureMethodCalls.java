@@ -7,6 +7,9 @@ import jdk.jfr.consumer.RecordedEvent;
 /** 单个合成订单窗口的文件内投影。JFR 的物理读取顺序可能跨线程交错。 */
 public record FixtureMethodCalls(
         UUID window,
+        @com.fasterxml.jackson.annotation.JsonInclude(
+                        com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                UUID connection,
         Long classId,
         Long loaderId,
         String end,
@@ -57,6 +60,7 @@ public record FixtureMethodCalls(
                 || omittedEntries < 0
                 || (incomplete
                         ? window != null
+                                || connection != null
                                 || classId != null
                                 || loaderId != null
                                 || end != null
@@ -65,7 +69,9 @@ public record FixtureMethodCalls(
                         : window == null
                                 || classId == null
                                 || classId <= 0
-                                || !("STOP".equals(end) || "EXPIRE".equals(end))
+                                || !("STOP".equals(end)
+                                        || "EXPIRE".equals(end)
+                                        || connection != null && "LINK_ENDED".equals(end))
                                 || omittedEntries > 0 && calls.size() != LIMIT))
             throw new IllegalArgumentException("INVALID_ORDER_CALL_WINDOW");
         for (int i = 0; i < calls.size(); i++)
@@ -73,7 +79,7 @@ public record FixtureMethodCalls(
     }
 
     private static FixtureMethodCalls unknown() {
-        return new FixtureMethodCalls(null, null, null, null, 0, true, List.of());
+        return new FixtureMethodCalls(null, null, null, null, null, 0, true, List.of());
     }
 
     private record Edge(
@@ -81,7 +87,7 @@ public record FixtureMethodCalls(
 
     static final class Collector {
         private final Map<Integer, Edge> edges = new HashMap<>();
-        private UUID window;
+        private UUID window, connection;
         private Long classId, loaderId;
         private boolean invalid;
 
@@ -94,6 +100,13 @@ public record FixtureMethodCalls(
                     return;
                 }
                 UUID incoming = UUID.fromString(value);
+                String reported =
+                        event.hasField("connection") ? event.getString("connection") : null;
+                UUID binding = reported == null ? null : UUID.fromString(reported);
+                if (binding != null && !binding.toString().equals(reported)) {
+                    invalid = true;
+                    return;
+                }
                 if (!incoming.toString().equals(value)
                         || !(event.getValue("target") instanceof RecordedClass type)
                         || !"demo.ReceiptWatch".equals(type.getName())
@@ -107,9 +120,11 @@ public record FixtureMethodCalls(
                 Long observedLoader = loader == null ? null : loader.getId();
                 if (window == null) {
                     window = incoming;
+                    connection = binding;
                     classId = type.getId();
                     loaderId = observedLoader;
                 } else if (!window.equals(incoming)
+                        || !Objects.equals(connection, binding)
                         || classId != type.getId()
                         || !Objects.equals(loaderId, observedLoader)) {
                     invalid = true;
@@ -121,7 +136,14 @@ public record FixtureMethodCalls(
                 if (sequence < 0
                         || sequence > 2 * LIMIT + 1
                         || phase == null
-                        || !Set.of("OPEN", "ENTER", "RETURN", "THROW", "STOP", "EXPIRE")
+                        || !Set.of(
+                                        "OPEN",
+                                        "ENTER",
+                                        "RETURN",
+                                        "THROW",
+                                        "STOP",
+                                        "EXPIRE",
+                                        "LINK_ENDED")
                                 .contains(phase)) {
                     invalid = true;
                     return;
@@ -155,7 +177,9 @@ public record FixtureMethodCalls(
                     || last.id != 0
                     || last.parent != 0
                     || last.omittedEntries < 0
-                    || !Set.of("STOP", "EXPIRE").contains(last.phase)) return unknown();
+                    || ("LINK_ENDED".equals(last.phase) && connection == null)
+                    || !Set.of("STOP", "EXPIRE", "LINK_ENDED").contains(last.phase))
+                return unknown();
             var calls = new ArrayList<Call>();
             var tops = new HashMap<Long, Integer>();
             long priorOffset = 0;
@@ -207,7 +231,14 @@ public record FixtureMethodCalls(
             if (last.offsetNanos < priorOffset || last.omittedEntries > 0 && calls.size() != LIMIT)
                 return unknown();
             return new FixtureMethodCalls(
-                    window, classId, loaderId, last.phase, last.omittedEntries, false, calls);
+                    window,
+                    connection,
+                    classId,
+                    loaderId,
+                    last.phase,
+                    last.omittedEntries,
+                    false,
+                    calls);
         }
     }
 }

@@ -29,12 +29,14 @@ final class RecordingPanel extends JPanel {
     private RuntimeRecording.SpanLink focused;
     private RuntimeRecording current;
     private long generation;
+    private RunLedger.DebugLink windowLink;
     private List<RecordingSource> origins = List.of();
     private Map<RuntimeRecording.SpanLink, RuntimeRecording.Span> linkedSpans = Map.of();
 
     private record Loaded(
             RuntimeRecording recording,
             List<RecordingSource> origins,
+            RunLedger.DebugLink windowLink,
             Map<RuntimeRecording.SpanLink, RuntimeRecording.Span> linkedSpans) {}
 
     private record LinkChoice(RuntimeRecording.SpanLink link, String operation) {
@@ -107,10 +109,19 @@ final class RecordingPanel extends JPanel {
                 if (targets.contains(identity)) found.put(identity, span);
             }
         }
-        return new Loaded(
-                recording,
-                new RunLedger(Path.of(PathManager.getConfigPath()), session.root()).sources(id),
-                Map.copyOf(found));
+        var ledger = new RunLedger(Path.of(PathManager.getConfigPath()), session.root());
+        var sources = ledger.sources(id);
+        RunLedger.DebugLink link = null;
+        if (sources.size() == 1) {
+            for (var event : recording.eventTypes()) {
+                var calls = event.methodCalls();
+                if (calls != null && calls.connection() != null)
+                    link =
+                            ledger.windowConnection(
+                                    sources.getFirst().runId(), calls.window(), calls.connection());
+            }
+        }
+        return new Loaded(recording, sources, link, Map.copyOf(found));
     }
 
     private static String identity(List<RecordingSource> origins) {
@@ -150,6 +161,7 @@ final class RecordingPanel extends JPanel {
     private void load() {
         long token = ++generation;
         current = null;
+        windowLink = null;
         origins = List.of();
         focused = null;
         linkedSpans = Map.of();
@@ -163,6 +175,7 @@ final class RecordingPanel extends JPanel {
                     if (token != generation) return;
                     var recording = loaded.recording();
                     current = recording;
+                    windowLink = loaded.windowLink();
                     origins = loaded.origins();
                     linkedSpans = loaded.linkedSpans();
                     traces.setModel(new DefaultComboBoxModel<>(traces(recording)));
@@ -441,7 +454,7 @@ final class RecordingPanel extends JPanel {
         }
     }
 
-    private static void appendMethodCalls(StringBuilder text, FixtureMethodCalls facts) {
+    private void appendMethodCalls(StringBuilder text, FixtureMethodCalls facts) {
         text.append(msg("recordings.calls.title")).append("\n");
         if (facts.incomplete()) {
             text.append(msg("recordings.calls.incomplete")).append("\n");
@@ -461,6 +474,23 @@ final class RecordingPanel extends JPanel {
                                         ? msg("frame.unknown")
                                         : facts.loaderId().toString()))
                 .append("\n");
+        if (facts.connection() != null) {
+            var link = windowLink;
+            if (link == null)
+                text.append(msg("recordings.calls.unverified", facts.connection().toString()));
+            else
+                text.append(
+                        msg(
+                                "recordings.calls.connected",
+                                link.id().toString(),
+                                link.end() == null
+                                        ? msg("runs.debugEndUnknown")
+                                        : msg(
+                                                "runs.debugEnd." + link.end(),
+                                                java.time.Instant.ofEpochMilli(link.endedAt())
+                                                        .toString())));
+            text.append("\n");
+        }
         if (facts.calls().isEmpty()) text.append(msg("recordings.calls.empty")).append("\n");
         for (var call : facts.calls()) {
             text.append(

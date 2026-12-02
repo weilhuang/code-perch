@@ -138,7 +138,7 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 
 从尚未保存的 Java 选区或方法提问时，插件在本机保留捕获时的文档文本，并用 UTF-8 摘要标识这一版。即使工作区文件后来改写，“返回原始行”也会打开独立的只读快照并选中原行。分享的是问题、来源位置与摘要，快照全文仅在本机保留。跨项目导回后，只有目标项目存在同一快照或当前文档摘要吻合时才跳转。
 
-万文件项目的选区性能可用 `-PreviewScenario=selection-performance` 复测。夹具先生成 10,000 个 Java 源文件并等待 IDE 输出 Java 索引完成统计，再热身 6 次、计量 30 次。第一段从快捷键到问题框文字绘出；第二段从确认输入到工具窗口绘出新问题及来源摘要。每次都核对编辑器选区，结果保留 30 组毫秒样本、实际 CPU 和内存限额。`referenceLimitsMatch` 只在实测为 4 vCPU、8 GiB 时成立。在此配置上超出延迟预算会使测试失败。
+万文件项目的选区性能可用 `-PreviewScenario=selection-performance` 复测。夹具先生成 10,000 个 Java 源文件并等待 IDE 输出 Java 索引完成统计，再热身 6 次、计量 30 次。第一段从快捷键到问题框文字绘出；第二段从确认输入到工具窗口绘出新问题及来源摘要。每次都核对编辑器选区，结果保留 30 组毫秒样本、实际 CPU 和内存限额。`referenceLimitsMatch` 要求测量脚本与本次 IDEA 启动日志所指的真实 JVM 均具备 4 vCPU、8 GiB 有效限额。采样前后核对 cgroup 层级、挂载命名空间、CPU 亲和性和 JBR 身份。在此配置上超出延迟预算会使测试失败。
 
 ## 本机 Java 启动回执（0.1.13）
 
@@ -314,6 +314,8 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 | `start` | 为固定的 `demo.ReceiptPolicy.shouldRecord(int)` 启用 30 秒的 JDK 方法计数。重复输入保留已有窗口 |
 | `orders` | 运行三笔自建订单，输入行数依次为 0、1、2 |
 | `trace` | 开启 `demo.ReceiptWatch.review(I)Z` 的 30 秒逐次窗口，最多保留 20 次调用明细 |
+| `prepare-link` | 为本次本机 Run 准备连接许可，保留 PID、启动时间及夹具类摘要 |
+| `linked <窗口编号>` | 使用用户从“本机 Java 运行”复制的一次性命令，开启随该调试连接结束的逐次窗口 |
 | `call-batch` | 执行一批含递归、正常返回和预期业务异常的固定订单 |
 | `hold`、`release` | 在另一个线程开始并放行一笔固定订单，可跨过停止点核对退出归属 |
 | `receipt` | 重发最近一次已保存文件的回执 |
@@ -328,3 +330,15 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 逐次模式使用自建夹具内的固定源码探针和单独的启动 Agent。执行 `trace`、`call-batch` 和 `stop` 后，在“录制文件”选取 `build/codeperch-fixture/calls-*.jfr`。窗口显示调用与父调用编号、线程、进入和退出的序号、相对窗口起点的单调时钟读数，以及正常返回或异常退出。停止时仍在运行的调用显示“未观察到退出”。到期前从未进入显示空窗口。达到 20 次明细预算后只累计省略的入口数。文件仅记录这些边界元数据。类和加载器编号限于本文件，HotSwap 类代次显示未知。[JFR 自定义事件](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/Event.html) · [JFR 类身份](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/consumer/RecordedClass.html)
 
 导入时按窗口及产生序号配对。相同回执、相同文件和相同序号的相同边界可重送。缺序、相互矛盾的退出、签名或加载器变化会把窗口标为不完整。为核对断开与重连，从该夹具的原生 Run 窗口连接调试器，在 Debug 页签选择 Disconnect 后重新连接仍在运行的夹具。用 `CODEPERCH_JFR25_HOME=/path/to/jdk25 ./gradlew -PideaHome=/path/to/idea -PreviewScenario=method-calls :verification:isolatedIdeTest` 在独立 Linux 沙箱从磁盘安装 ZIP 并复测。
+
+在 Linux 的自建订单项目中，执行 `prepare-link` 后，从原生 Run 窗口为同一个本机 JVM 连接调试器。在“本机 Java 运行”选中这次 Run，点击“复制连接观察命令”，将命令粘贴到原运行控制台。现在可以输入 `hold` 和 `call-batch`，再从 Debug 窗口点击 Disconnect。夹具自动封存绑定的窗口，随后输入 `release` 可以放行原订单。再次连接后可手动申请新窗口。独立开启的 `trace` 和 `start` 由原 Run 管理，可继续采集至手动停止或到期。
+
+连接许可依赖本机支持 POSIX 文件锁的文件系统、IDE 与该夹具共享的私有临时目录，以及可核实的构建、进程和调试会话。缺少任一项，界面会显示许可不可用。打开“录制文件”导入本次 JFR，可以核对窗口、原连接及封存原因。用 `-PreviewScenario=linked-window` 重跑本机验收。[JetBrains 本机文件路由](https://github.com/JetBrains/intellij-community/blob/master/platform/core-nio-fs/src/com/intellij/platform/core/nio/fs/MultiRoutingFileSystemProvider.java) · [Java 文件锁语义](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/FileLock.html)
+
+### 复测目标 JVM 的四组预算
+
+在 `analysis` 目录设置 `CODEPERCH_JFR25_HOME` 为测试 JDK 25，执行 `./gradlew -PbudgetProfile=smoke :fixtures:method-experiment:measureOrderBudget`。快速检查依次启动四个独立 JVM，分别是无 Agent、空闲启动 Agent、JDK 方法计数和最多 20 次明细的源码观察。每批按顺序重复调用 `review(0)`、`review(1)`、`review(2)`。第三种输入会递归调用 `review(1)`。每批 144 笔外层订单有 96 笔被接受，产生 192 次方法入口。各组使用同一组类文件和 256 MiB 固定堆。
+
+`-PbudgetProfile=full` 运行三轮，每组预热 120 秒、计量 300 秒。各轮轮换执行顺序。每次 JVM 启动先使用一个预热窗口，再在计量第 30、150 和 240 秒各安排一个 25 秒窗口。空闲组和无 Agent 组在相同时点运行同样的负载。遇到超预算，可用 `-PbudgetProfile=brief` 在相同负载和时长下复验三个 5 秒窗口。
+
+结果保存在 `fixtures/method-experiment/build/reports/order-budget` 的独立目录中。每组都保存预热丢弃批数、启动时间、实际进程限额、分配量、峰值驻留内存、吞吐、每批耗时分布和 p95/p99。整段运行与三个计划窗口各有统计，计划窗口吞吐包含启动和保存录制的耗时。计数和明细组另存真实 JFR，详细组逐窗核对保留和省略的入口总数。快速检查只验证测量流程。 业务线程和全 JVM 的堆分配量采用 JDK 独立估算的累计读数之差。[JDK 分配量读数](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.management/com/sun/management/ThreadMXBean.html)

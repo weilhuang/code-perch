@@ -163,7 +163,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for):
     stored, = store.glob("*/imports/JFR-" + digest + ".json")
     document = json.loads(stored.read_bytes())
     facts, = (t["experiments"] for t in document["eventTypes"] if t.get("experiments"))
-    assert document["schema"] in (10, 11) and not facts["incomplete"]
+    assert document["schema"] in (10, 11, 12) and not facts["incomplete"]
     assert [a["route"] for a in facts["attempts"]] == [r[1] for r in CASES]
     report["attempts"] = facts["attempts"]
     return report

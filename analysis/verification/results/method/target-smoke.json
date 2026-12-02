@@ -1,0 +1,799 @@
+{
+  "version": "0.1.52",
+  "scope": "Protocol smoke check with one short run per mode. No formal budget determination.",
+  "profile": "smoke",
+  "agentSha256": "bac1652f2b87ef80a72eb5909be1923370b440ceba31c74421af75813dfddfaa",
+  "process": {
+    "cpuQuota": "400000 100000",
+    "effectiveCpuCount": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "referenceLimitsMatch": false,
+    "pid": 620840,
+    "startTicks": "10700531",
+    "membership": "0::/",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "namespaces": {
+      "cgroup": "cgroup:[4026532284]",
+      "mnt": "mnt:[4026533731]"
+    },
+    "cgroupMountRoot": "/"
+  },
+  "batchOrders": 144,
+  "acceptedPerBatch": 96,
+  "reviewEntriesPerBatch": 192,
+  "fixtureClasses": {
+    "OrderObservationBenchmark": "e1a59240e03d1842ee233ae27233d21fb5e43a947779f27b619012436663b986",
+    "ReceiptWatch": "7c15ff4ae97af05adbb8944ccd0a450516dc9b4dfe031600bbd580ff1333995c",
+    "ReceiptPolicy": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c"
+  },
+  "warmupSeconds": 10,
+  "measureSeconds": 20,
+  "scheduledWindowSeconds": 3,
+  "windowStartsAsFractionOfMeasurement": [
+    0.1,
+    0.5,
+    0.8
+  ],
+  "rounds": [
+    {
+      "baseline": {
+        "mode": "baseline",
+        "jvm": "25.0.5.1+2-LTS",
+        "heapBytes": 268435456,
+        "pid": 620843,
+        "resources": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 620843,
+          "startTicks": "10700538",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533731]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "startupMs": 55.78977,
+        "peakRssKiB": 49764,
+        "whole": {
+          "batches": 56201028,
+          "accepted": 5395298688,
+          "elapsedNs": 20000087557,
+          "ordersPerSecond": 404645630.1221282,
+          "batchP95Ns": 287,
+          "batchP99Ns": 383,
+          "occupiedHistogramBuckets": 404
+        },
+        "scheduled": {
+          "batches": 24850309,
+          "accepted": 2385629664,
+          "elapsedNs": 9002813173,
+          "ordersPerSecond": 397480701.55803955,
+          "batchP95Ns": 287,
+          "batchP99Ns": 391,
+          "occupiedHistogramBuckets": 381
+        },
+        "applicationThreadAllocatedBytes": 152,
+        "jvmThreadsAllocatedBytes": 376,
+        "allocatedBytesPerOrder": 4.64602019577135e-08,
+        "warmupBatchesDiscarded": 28215462,
+        "warmupNs": 10000005753,
+        "intervals": [
+          {
+            "window": 1,
+            "warmup": true,
+            "batches": 8242360,
+            "elapsedNs": 2999895956,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1186899840,
+            "lastCountGap": null
+          },
+          {
+            "window": 2,
+            "warmup": false,
+            "batches": 7945343,
+            "elapsedNs": 3000039278,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1144129392,
+            "lastCountGap": null
+          },
+          {
+            "window": 3,
+            "warmup": false,
+            "batches": 8385975,
+            "elapsedNs": 2999989243,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1207580400,
+            "lastCountGap": null
+          },
+          {
+            "window": 4,
+            "warmup": false,
+            "batches": 8518991,
+            "elapsedNs": 3002784652,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1226734704,
+            "lastCountGap": null
+          }
+        ]
+      },
+      "idle": {
+        "mode": "idle",
+        "jvm": "25.0.5.1+2-LTS",
+        "heapBytes": 268435456,
+        "pid": 620878,
+        "resources": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 620878,
+          "startTicks": "10703549",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533731]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "startupMs": 67.038251,
+        "peakRssKiB": 53584,
+        "whole": {
+          "batches": 72314586,
+          "accepted": 6942200256,
+          "elapsedNs": 20000007290,
+          "ordersPerSecond": 520664829.41766965,
+          "batchP95Ns": 203,
+          "batchP99Ns": 287,
+          "occupiedHistogramBuckets": 413
+        },
+        "scheduled": {
+          "batches": 32566993,
+          "accepted": 3126431328,
+          "elapsedNs": 8997365001,
+          "ordersPerSecond": 521224490.89025235,
+          "batchP95Ns": 203,
+          "batchP99Ns": 287,
+          "occupiedHistogramBuckets": 363
+        },
+        "applicationThreadAllocatedBytes": 152,
+        "jvmThreadsAllocatedBytes": 376,
+        "allocatedBytesPerOrder": 3.610766866744022e-08,
+        "warmupBatchesDiscarded": 36035113,
+        "warmupNs": 10000072127,
+        "intervals": [
+          {
+            "window": 1,
+            "warmup": true,
+            "batches": 10917562,
+            "elapsedNs": 2995852881,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1572128928,
+            "lastCountGap": null
+          },
+          {
+            "window": 2,
+            "warmup": false,
+            "batches": 10586817,
+            "elapsedNs": 2997233298,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1524501648,
+            "lastCountGap": null
+          },
+          {
+            "window": 3,
+            "warmup": false,
+            "batches": 10950275,
+            "elapsedNs": 3000145712,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1576839600,
+            "lastCountGap": null
+          },
+          {
+            "window": 4,
+            "warmup": false,
+            "batches": 11029901,
+            "elapsedNs": 2999985991,
+            "events": 0,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 1588305744,
+            "lastCountGap": null
+          }
+        ]
+      },
+      "count": {
+        "mode": "count",
+        "jvm": "25.0.5.1+2-LTS",
+        "heapBytes": 268435456,
+        "pid": 620902,
+        "resources": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 620902,
+          "startTicks": "10706562",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533731]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "startupMs": 68.987856,
+        "peakRssKiB": 238544,
+        "whole": {
+          "batches": 29102272,
+          "accepted": 2793818112,
+          "elapsedNs": 20000007002,
+          "ordersPerSecond": 209536285.0413466,
+          "batchP95Ns": 431,
+          "batchP99Ns": 7807,
+          "occupiedHistogramBuckets": 433
+        },
+        "scheduled": {
+          "batches": 1001289,
+          "accepted": 96123744,
+          "elapsedNs": 9062137353,
+          "ordersPerSecond": 15910773.626959834,
+          "batchP95Ns": 8191,
+          "batchP99Ns": 28159,
+          "occupiedHistogramBuckets": 272
+        },
+        "applicationThreadAllocatedBytes": 3471172336,
+        "jvmThreadsAllocatedBytes": 3471201304,
+        "allocatedBytesPerOrder": 0.8283052474772798,
+        "warmupBatchesDiscarded": 18845928,
+        "warmupNs": 10000006081,
+        "intervals": [
+          {
+            "window": 1,
+            "warmup": true,
+            "batches": 267371,
+            "elapsedNs": 3067679686,
+            "events": 27,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 37521928,
+            "expectedShouldRecordCalls": 38501424,
+            "lastCountGap": 979496,
+            "jfrSha256": "3bba88af7d58e0423525ddfd0df65d73ca962de5cd5c6d1f08488b90d5d5882f",
+            "fileBytes": 121772
+          },
+          {
+            "window": 2,
+            "warmup": false,
+            "batches": 342694,
+            "elapsedNs": 3020720478,
+            "events": 30,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 48151412,
+            "expectedShouldRecordCalls": 49347936,
+            "lastCountGap": 1196524,
+            "jfrSha256": "e985873005aff1c1459af47701ba275a4ca572cefbec45fad0ffecf59f7f715a",
+            "fileBytes": 121792
+          },
+          {
+            "window": 3,
+            "warmup": false,
+            "batches": 310497,
+            "elapsedNs": 3023069977,
+            "events": 30,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 43619902,
+            "expectedShouldRecordCalls": 44711568,
+            "lastCountGap": 1091666,
+            "jfrSha256": "5279710fc765c0e854e8de2b62203909486994687b994e42841d8c1aa9dddf59",
+            "fileBytes": 121822
+          },
+          {
+            "window": 4,
+            "warmup": false,
+            "batches": 348098,
+            "elapsedNs": 3018346898,
+            "events": 30,
+            "retained": 0,
+            "omitted": 0,
+            "nativeCount": 48937939,
+            "expectedShouldRecordCalls": 50126112,
+            "lastCountGap": 1188173,
+            "jfrSha256": "07c803d4a1a603a10a4106a3115c2fc26f5d42fb1bf65f39eb99c891bdc35c83",
+            "fileBytes": 121823
+          }
+        ]
+      },
+      "detail": {
+        "mode": "detail",
+        "jvm": "25.0.5.1+2-LTS",
+        "heapBytes": 268435456,
+        "pid": 620935,
+        "resources": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 620935,
+          "startTicks": "10709578",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533731]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "startupMs": 66.550588,
+        "peakRssKiB": 116012,
+        "whole": {
+          "batches": 37124390,
+          "accepted": 3563941440,
+          "elapsedNs": 20000005969,
+          "ordersPerSecond": 267295528.2256496,
+          "batchP95Ns": 343,
+          "batchP99Ns": 5759,
+          "occupiedHistogramBuckets": 435
+        },
+        "scheduled": {
+          "batches": 1446349,
+          "accepted": 138849504,
+          "elapsedNs": 9112852500,
+          "ordersPerSecond": 22855001.32916669,
+          "batchP95Ns": 5759,
+          "batchP99Ns": 16895,
+          "occupiedHistogramBuckets": 264
+        },
+        "applicationThreadAllocatedBytes": 10511232,
+        "jvmThreadsAllocatedBytes": 10524032,
+        "allocatedBytesPerOrder": 0.0019686129672583322,
+        "warmupBatchesDiscarded": 23971304,
+        "warmupNs": 10000197147,
+        "intervals": [
+          {
+            "window": 1,
+            "warmup": true,
+            "batches": 419556,
+            "elapsedNs": 3124825537,
+            "events": 42,
+            "retained": 20,
+            "omitted": 80554732,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 60416064,
+            "lastCountGap": null,
+            "jfrSha256": "0764526c7726730e3499b381a5472bf8aac1c4266527d257591e82381349fae3",
+            "fileBytes": 123668
+          },
+          {
+            "window": 2,
+            "warmup": false,
+            "batches": 467273,
+            "elapsedNs": 3078769394,
+            "events": 42,
+            "retained": 20,
+            "omitted": 89716396,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 67287312,
+            "lastCountGap": null,
+            "jfrSha256": "21fa5ba7e305b81e8e9c972b0ce5ac4e1cf39ba010b806ee23178f1a7c9ec27c",
+            "fileBytes": 123558
+          },
+          {
+            "window": 3,
+            "warmup": false,
+            "batches": 489969,
+            "elapsedNs": 3023923073,
+            "events": 42,
+            "retained": 20,
+            "omitted": 94074028,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 70555536,
+            "lastCountGap": null,
+            "jfrSha256": "0f0d64c119b564446a6e01009401d50d3a56b156891868cd2660cb3e04c66fd7",
+            "fileBytes": 123558
+          },
+          {
+            "window": 4,
+            "warmup": false,
+            "batches": 489107,
+            "elapsedNs": 3010160033,
+            "events": 42,
+            "retained": 20,
+            "omitted": 93908524,
+            "nativeCount": 0,
+            "expectedShouldRecordCalls": 70431408,
+            "lastCountGap": null,
+            "jfrSha256": "a4f807139976cb0f6b9f5e25f0a973103fd06ea647bcc4f052c46e2a9eba7f6c",
+            "fileBytes": 123668
+          }
+        ]
+      }
+    }
+  ],
+  "groups": {
+    "baseline": {
+      "startupMs": {
+        "median": 55.78977,
+        "min": 55.78977,
+        "max": 55.78977
+      },
+      "peakRssKiB": {
+        "median": 49764,
+        "min": 49764,
+        "max": 49764
+      },
+      "applicationThreadAllocatedBytes": {
+        "median": 152,
+        "min": 152,
+        "max": 152
+      },
+      "jvmThreadsAllocatedBytes": {
+        "median": 376,
+        "min": 376,
+        "max": 376
+      },
+      "allocatedBytesPerOrder": {
+        "median": 4.64602019577135e-08,
+        "min": 4.64602019577135e-08,
+        "max": 4.64602019577135e-08
+      },
+      "whole": {
+        "ordersPerSecond": {
+          "median": 404645630.1221282,
+          "min": 404645630.1221282,
+          "max": 404645630.1221282
+        },
+        "batchP95Ns": {
+          "median": 287,
+          "min": 287,
+          "max": 287
+        },
+        "batchP99Ns": {
+          "median": 383,
+          "min": 383,
+          "max": 383
+        },
+        "throughputLossPercent": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "p95IncreasePercent": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "scheduled": {
+        "ordersPerSecond": {
+          "median": 397480701.55803955,
+          "min": 397480701.55803955,
+          "max": 397480701.55803955
+        },
+        "batchP95Ns": {
+          "median": 287,
+          "min": 287,
+          "max": 287
+        },
+        "batchP99Ns": {
+          "median": 391,
+          "min": 391,
+          "max": 391
+        },
+        "throughputLossPercent": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "p95IncreasePercent": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "idle": {
+      "startupMs": {
+        "median": 67.038251,
+        "min": 67.038251,
+        "max": 67.038251
+      },
+      "peakRssKiB": {
+        "median": 53584,
+        "min": 53584,
+        "max": 53584
+      },
+      "applicationThreadAllocatedBytes": {
+        "median": 152,
+        "min": 152,
+        "max": 152
+      },
+      "jvmThreadsAllocatedBytes": {
+        "median": 376,
+        "min": 376,
+        "max": 376
+      },
+      "allocatedBytesPerOrder": {
+        "median": 3.610766866744022e-08,
+        "min": 3.610766866744022e-08,
+        "max": 3.610766866744022e-08
+      },
+      "whole": {
+        "ordersPerSecond": {
+          "median": 520664829.41766965,
+          "min": 520664829.41766965,
+          "max": 520664829.41766965
+        },
+        "batchP95Ns": {
+          "median": 203,
+          "min": 203,
+          "max": 203
+        },
+        "batchP99Ns": {
+          "median": 287,
+          "min": 287,
+          "max": 287
+        },
+        "throughputLossPercent": {
+          "median": -28.671803340746592,
+          "min": -28.671803340746592,
+          "max": -28.671803340746592
+        },
+        "p95IncreasePercent": {
+          "median": -29.268292682926834,
+          "min": -29.268292682926834,
+          "max": -29.268292682926834
+        }
+      },
+      "scheduled": {
+        "ordersPerSecond": {
+          "median": 521224490.89025235,
+          "min": 521224490.89025235,
+          "max": 521224490.89025235
+        },
+        "batchP95Ns": {
+          "median": 203,
+          "min": 203,
+          "max": 203
+        },
+        "batchP99Ns": {
+          "median": 287,
+          "min": 287,
+          "max": 287
+        },
+        "throughputLossPercent": {
+          "median": -31.132024485003562,
+          "min": -31.132024485003562,
+          "max": -31.132024485003562
+        },
+        "p95IncreasePercent": {
+          "median": -29.268292682926834,
+          "min": -29.268292682926834,
+          "max": -29.268292682926834
+        }
+      }
+    },
+    "count": {
+      "startupMs": {
+        "median": 68.987856,
+        "min": 68.987856,
+        "max": 68.987856
+      },
+      "peakRssKiB": {
+        "median": 238544,
+        "min": 238544,
+        "max": 238544
+      },
+      "applicationThreadAllocatedBytes": {
+        "median": 3471172336,
+        "min": 3471172336,
+        "max": 3471172336
+      },
+      "jvmThreadsAllocatedBytes": {
+        "median": 3471201304,
+        "min": 3471201304,
+        "max": 3471201304
+      },
+      "allocatedBytesPerOrder": {
+        "median": 0.8283052474772798,
+        "min": 0.8283052474772798,
+        "max": 0.8283052474772798
+      },
+      "whole": {
+        "ordersPerSecond": {
+          "median": 209536285.0413466,
+          "min": 209536285.0413466,
+          "max": 209536285.0413466
+        },
+        "batchP95Ns": {
+          "median": 431,
+          "min": 431,
+          "max": 431
+        },
+        "batchP99Ns": {
+          "median": 7807,
+          "min": 7807,
+          "max": 7807
+        },
+        "throughputLossPercent": {
+          "median": 48.21733649314207,
+          "min": 48.21733649314207,
+          "max": 48.21733649314207
+        },
+        "p95IncreasePercent": {
+          "median": 50.17421602787457,
+          "min": 50.17421602787457,
+          "max": 50.17421602787457
+        }
+      },
+      "scheduled": {
+        "ordersPerSecond": {
+          "median": 15910773.626959834,
+          "min": 15910773.626959834,
+          "max": 15910773.626959834
+        },
+        "batchP95Ns": {
+          "median": 8191,
+          "min": 8191,
+          "max": 8191
+        },
+        "batchP99Ns": {
+          "median": 28159,
+          "min": 28159,
+          "max": 28159
+        },
+        "throughputLossPercent": {
+          "median": 95.99709531441577,
+          "min": 95.99709531441577,
+          "max": 95.99709531441577
+        },
+        "p95IncreasePercent": {
+          "median": 2754.0069686411152,
+          "min": 2754.0069686411152,
+          "max": 2754.0069686411152
+        }
+      }
+    },
+    "detail": {
+      "startupMs": {
+        "median": 66.550588,
+        "min": 66.550588,
+        "max": 66.550588
+      },
+      "peakRssKiB": {
+        "median": 116012,
+        "min": 116012,
+        "max": 116012
+      },
+      "applicationThreadAllocatedBytes": {
+        "median": 10511232,
+        "min": 10511232,
+        "max": 10511232
+      },
+      "jvmThreadsAllocatedBytes": {
+        "median": 10524032,
+        "min": 10524032,
+        "max": 10524032
+      },
+      "allocatedBytesPerOrder": {
+        "median": 0.0019686129672583322,
+        "min": 0.0019686129672583322,
+        "max": 0.0019686129672583322
+      },
+      "whole": {
+        "ordersPerSecond": {
+          "median": 267295528.2256496,
+          "min": 267295528.2256496,
+          "max": 267295528.2256496
+        },
+        "batchP95Ns": {
+          "median": 343,
+          "min": 343,
+          "max": 343
+        },
+        "batchP99Ns": {
+          "median": 5759,
+          "min": 5759,
+          "max": 5759
+        },
+        "throughputLossPercent": {
+          "median": 33.943305369447394,
+          "min": 33.943305369447394,
+          "max": 33.943305369447394
+        },
+        "p95IncreasePercent": {
+          "median": 19.512195121951216,
+          "min": 19.512195121951216,
+          "max": 19.512195121951216
+        }
+      },
+      "scheduled": {
+        "ordersPerSecond": {
+          "median": 22855001.32916669,
+          "min": 22855001.32916669,
+          "max": 22855001.32916669
+        },
+        "batchP95Ns": {
+          "median": 5759,
+          "min": 5759,
+          "max": 5759
+        },
+        "batchP99Ns": {
+          "median": 16895,
+          "min": 16895,
+          "max": 16895
+        },
+        "throughputLossPercent": {
+          "median": 94.25003497287291,
+          "min": 94.25003497287291,
+          "max": 94.25003497287291
+        },
+        "p95IncreasePercent": {
+          "median": 1906.6202090592335,
+          "min": 1906.6202090592335,
+          "max": 1906.6202090592335
+        }
+      }
+    }
+  },
+  "fullProtocol": false,
+  "rawHistogramReportSha256": "bfa72a7b9d981e13e67d8f6b825d9ae0cfe3c6cf8e4b5b2944aafa38b82feb61"
+}

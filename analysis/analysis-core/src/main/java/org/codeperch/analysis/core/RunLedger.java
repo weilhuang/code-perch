@@ -59,7 +59,10 @@ public final class RunLedger {
                     || module.chars().anyMatch(Character::isISOControl)
                     || !Set.of("Run", "Debug").contains(executor)
                     || entry == Entry.NATIVE_JUNIT && !"Run".equals(executor)
-                    || (entry == Entry.RECONNECT_ORDERS) != (processStartedAt != null)
+                    || entry == Entry.RECONNECT_ORDERS && processStartedAt == null
+                    || processStartedAt != null
+                            && entry != Entry.RECONNECT_ORDERS
+                            && entry != Entry.RECEIPT_WATCH
                     || processStartedAt != null
                             && (processStartedAt <= 0 || !"Run".equals(executor))
                     || executionId <= 0
@@ -179,7 +182,9 @@ public final class RunLedger {
         locked(
                 () -> {
                     var run = read(directory.resolve(link.runId + ".json"));
-                    if (run.launch.entry != Entry.RECONNECT_ORDERS
+                    if ((run.launch.entry != Entry.RECONNECT_ORDERS
+                                    && run.launch.entry != Entry.RECEIPT_WATCH)
+                            || run.launch.processStartedAt == null
                             || run.launch.pid != link.pid
                             || run.launch.processStartedAt != link.processStartedAt
                             || run.launch.startedAt > link.attachedAt)
@@ -199,6 +204,53 @@ public final class RunLedger {
                     atomicWrite(folder, path, ReviewFile.JSON.writeValueAsBytes(link));
                     return null;
                 });
+    }
+
+    public boolean hasWindowCapacity(UUID runId) throws IOException {
+        var dir = directory.resolve("connections").resolve(runId.toString()).resolve("windows");
+        if (!Files.isDirectory(dir)) return true;
+        try (var grants = Files.list(dir)) {
+            return grants.limit(4).count() < 4;
+        }
+    }
+
+    public void recordWindow(DebugLink link, UUID window) throws IOException {
+        locked(
+                () -> {
+                    var receipt = read(directory.resolve(link.runId + ".json"));
+                    if (receipt.endedAt != null
+                            || receipt.launch.entry != Entry.RECEIPT_WATCH
+                            || link.end != null) throw new IOException("UNBOUND_WINDOW");
+                    var folder = directory.resolve("connections").resolve(link.runId.toString());
+                    if (!link.equals(readLink(folder.resolve(link.id + ".json"), link.runId)))
+                        throw new IOException("UNBOUND_WINDOW");
+                    var windows = folder.resolve("windows");
+                    Files.createDirectories(windows);
+                    var p = windows.resolve(window + ".grant");
+                    byte[] data =
+                            link.id.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+                    if (Files.exists(p)) {
+                        if (!Objects.equals(windowConnection(link.runId, window, link.id), link))
+                            throw new IOException("WINDOW_CONFLICT");
+                    } else {
+                        if (!hasWindowCapacity(link.runId)) throw new IOException("WINDOW_LIMIT");
+                        atomicWrite(windows, p, data);
+                    }
+                    return null;
+                });
+    }
+
+    public DebugLink windowConnection(UUID run, UUID window, UUID connection) throws IOException {
+        var folder = directory.resolve("connections").resolve(run.toString());
+        var grant = folder.resolve("windows").resolve(window + ".grant");
+        if (!Files.isRegularFile(grant)) return null;
+        try (var input = Files.newInputStream(grant)) {
+            if (!Arrays.equals(
+                    input.readNBytes(37),
+                    connection.toString().getBytes(java.nio.charset.StandardCharsets.US_ASCII)))
+                return null;
+        }
+        return readLink(folder.resolve(connection + ".json"), run);
     }
 
     private DebugLink readLink(Path path, UUID runId) throws IOException {

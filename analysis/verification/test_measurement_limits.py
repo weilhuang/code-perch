@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from selection_performance_test import cgroup_limits
+from measurement_resources import cgroup_limits, paired_limits
 
 
 class MeasurementLimitsTest(unittest.TestCase):
@@ -26,3 +26,13 @@ class MeasurementLimitsTest(unittest.TestCase):
             self.assertFalse(actual["referenceLimitsMatch"])
             (root / "memory.max").write_text("max")
             self.assertIsNone(cgroup_limits(root, membership, 8)["memoryLimitBytes"])
+
+    def test_reference_requires_both_actual_processes(self):
+        script = {"effectiveCpuCount": 4, "memoryLimitBytes": 8 * 1024**3, "referenceLimitsMatch": True,
+                  "membership": "0::/fixture", "namespaces": {"mnt": "m", "cgroup": "g"}}
+        idea = {**script, "memoryLimitBytes": 16 * 1024**3, "referenceLimitsMatch": False}
+        self.assertFalse(paired_limits(script, idea)["referenceLimitsMatch"])
+        self.assertIsNone(paired_limits(script, idea)["memoryLimitBytes"])
+        self.assertEqual(paired_limits(script, idea)["effectiveCpuCount"], 4)
+        self.assertFalse(paired_limits(script, {**script, "namespaces": {}})["referenceLimitsMatch"])
+        self.assertTrue(paired_limits(script, script)["referenceLimitsMatch"])

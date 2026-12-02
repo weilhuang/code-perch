@@ -11,6 +11,71 @@ class RunLedgerTest {
     @TempDir Path temp;
 
     @Test
+    void bindsAWindowOnlyToItsOriginalLiveWatchConnection() throws Exception {
+        Path project = Files.createDirectory(temp.resolve("orders"));
+        var ledger = new RunLedger(temp, project);
+        var run =
+                new RunLedger.Launch(
+                        UUID.randomUUID(),
+                        SourceAnchor.digest("fixture"),
+                        "orders",
+                        "Run",
+                        1,
+                        200,
+                        120,
+                        RunLedger.Entry.RECEIPT_WATCH,
+                        100L);
+        ledger.start(run);
+        var link =
+                new RunLedger.DebugLink(UUID.randomUUID(), run.runId(), 200, 100, 130, null, null);
+        ledger.recordLink(link);
+        var window = UUID.randomUUID();
+        var fingerprint = SourceAnchor.digest("local class");
+        Path directory =
+                Files.createDirectories(project.resolve("build/codeperch-fixture/link-200-100"));
+        Files.setPosixFilePermissions(
+                directory, java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+        Files.writeString(directory.resolve("identity"), fingerprint);
+        assertThrows(
+                java.io.IOException.class,
+                () ->
+                        FixtureWindowPermit.issue(
+                                project, link, window, SourceAnchor.digest("wrong")));
+        try (var permit = FixtureWindowPermit.issue(project, link, window, fingerprint)) {
+            ledger.recordWindow(link, window);
+            assertEquals(link, ledger.windowConnection(run.runId(), window, link.id()));
+            assertNull(ledger.windowConnection(run.runId(), window, UUID.randomUUID()));
+            assertNull(ledger.windowConnection(UUID.randomUUID(), window, link.id()));
+        }
+        var movedId = UUID.randomUUID();
+        var original = Path.of("/tmp", "codeperch-order-" + movedId);
+        var moved = original.resolveSibling(original.getFileName() + "-moved");
+        try (var permit = FixtureWindowPermit.issue(project, link, movedId, fingerprint)) {
+            Files.move(original, moved);
+            Files.createSymbolicLink(original, temp);
+            Files.writeString(temp.resolve("permit"), "keep");
+        }
+        assertEquals("keep", Files.readString(temp.resolve("permit")));
+        assertTrue(Files.isSymbolicLink(original));
+        Files.delete(original);
+        Files.delete(moved);
+        var closed = link.close(190, RunLedger.ConnectionEnd.DETACHED);
+        ledger.recordLink(closed);
+        assertEquals(closed, ledger.windowConnection(run.runId(), window, link.id()));
+        assertThrows(java.io.IOException.class, () -> ledger.recordWindow(link, UUID.randomUUID()));
+        assertThrows(
+                java.io.IOException.class,
+                () -> FixtureWindowPermit.issue(project, closed, UUID.randomUUID(), fingerprint));
+        Files.delete(directory.resolve("identity"));
+        Files.createSymbolicLink(
+                directory.resolve("identity"),
+                Files.writeString(temp.resolve("other-build"), fingerprint));
+        assertThrows(
+                java.io.IOException.class,
+                () -> FixtureWindowPermit.issue(project, link, UUID.randomUUID(), fingerprint));
+    }
+
+    @Test
     void keepsOnlyTestSummariesFromTheMatchingExecutionAcrossProcessExit() throws Exception {
         var ledger = new RunLedger(temp, Files.createDirectory(temp.resolve("project")));
         var key = SourceAnchor.digest("native");

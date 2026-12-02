@@ -1,0 +1,187 @@
+{
+  "version": "0.1.52",
+  "build": "IU-261.25134.95",
+  "zipSha256": "919cb7840ed250aaf96f4a356ec1229f5b453ef78d48f7d1014a9694385af3eb",
+  "entry": "View > Tool Windows > CodePerch",
+  "scope": "Static UI timing in an indexed Java fixture. Linux cgroup v2 with 16 GiB effective for both processes. Reference 8 GiB run pending.",
+  "measurement": {
+    "index": {
+      "javaFiles": 10001,
+      "indexStart": "2026-12-02T12:38:27.105186385Z",
+      "indexEnd": "2026-12-02T12:38:31.421387349Z"
+    },
+    "warmups": 6,
+    "samples": [
+      {
+        "feedbackMs": 63.2,
+        "contextMs": 78.3
+      },
+      {
+        "feedbackMs": 43.94,
+        "contextMs": 67.83
+      },
+      {
+        "feedbackMs": 57.42,
+        "contextMs": 66.06
+      },
+      {
+        "feedbackMs": 58.43,
+        "contextMs": 76.15
+      },
+      {
+        "feedbackMs": 80.54,
+        "contextMs": 89.22
+      },
+      {
+        "feedbackMs": 45.84,
+        "contextMs": 119.9
+      },
+      {
+        "feedbackMs": 41.89,
+        "contextMs": 65.1
+      },
+      {
+        "feedbackMs": 56.17,
+        "contextMs": 87.38
+      },
+      {
+        "feedbackMs": 41.06,
+        "contextMs": 68.02
+      },
+      {
+        "feedbackMs": 42.72,
+        "contextMs": 73.44
+      },
+      {
+        "feedbackMs": 83.84,
+        "contextMs": 88.33
+      },
+      {
+        "feedbackMs": 60.28,
+        "contextMs": 74.46
+      },
+      {
+        "feedbackMs": 71.02,
+        "contextMs": 79.74
+      },
+      {
+        "feedbackMs": 38.22,
+        "contextMs": 87.01
+      },
+      {
+        "feedbackMs": 36.11,
+        "contextMs": 77.66
+      },
+      {
+        "feedbackMs": 49.74,
+        "contextMs": 69.49
+      },
+      {
+        "feedbackMs": 52.19,
+        "contextMs": 80.04
+      },
+      {
+        "feedbackMs": 161.88,
+        "contextMs": 89.89
+      },
+      {
+        "feedbackMs": 44.87,
+        "contextMs": 74.73
+      },
+      {
+        "feedbackMs": 34.26,
+        "contextMs": 68.37
+      },
+      {
+        "feedbackMs": 41.87,
+        "contextMs": 85.66
+      },
+      {
+        "feedbackMs": 210.74,
+        "contextMs": 118.9
+      },
+      {
+        "feedbackMs": 24.26,
+        "contextMs": 82.6
+      },
+      {
+        "feedbackMs": 48.41,
+        "contextMs": 76.47
+      },
+      {
+        "feedbackMs": 40.66,
+        "contextMs": 63.7
+      },
+      {
+        "feedbackMs": 28.04,
+        "contextMs": 69.63
+      },
+      {
+        "feedbackMs": 42.21,
+        "contextMs": 105.86
+      },
+      {
+        "feedbackMs": 46.36,
+        "contextMs": 89.96
+      },
+      {
+        "feedbackMs": 29.57,
+        "contextMs": 76.27
+      },
+      {
+        "feedbackMs": 68.29,
+        "contextMs": 81.25
+      }
+    ],
+    "discarded": 0,
+    "feedbackP95Ms": 161.88,
+    "contextP95Ms": 118.9,
+    "metStaticBudget": true,
+    "measurementProcess": {
+      "cpuQuota": "400000 100000",
+      "effectiveCpuCount": 4.0,
+      "memoryLimitBytes": 17179869184,
+      "referenceLimitsMatch": false,
+      "pid": 621010,
+      "startTicks": "10712626",
+      "membership": "0::/",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "namespaces": {
+        "cgroup": "cgroup:[4026532284]",
+        "mnt": "mnt:[4026533731]"
+      },
+      "cgroupMountRoot": "/"
+    },
+    "ideaJvm": {
+      "cpuQuota": "400000 100000",
+      "effectiveCpuCount": 4.0,
+      "memoryLimitBytes": 17179869184,
+      "referenceLimitsMatch": false,
+      "pid": 621011,
+      "startTicks": "10712707",
+      "membership": "0::/",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "namespaces": {
+        "cgroup": "cgroup:[4026532284]",
+        "mnt": "mnt:[4026533731]"
+      },
+      "cgroupMountRoot": "/"
+    },
+    "effectiveCpuCount": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "referenceLimitsMatch": false,
+    "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+  }
+}

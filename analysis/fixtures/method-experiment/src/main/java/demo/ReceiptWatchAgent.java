@@ -33,7 +33,7 @@ public final class ReceiptWatchAgent {
         return unavailable(false);
     }
 
-    private static String unavailable(boolean calls) {
+    static String unavailable(boolean calls) {
         if (startup == null) return "Startup agent missing / 未预置启动 Agent";
         if (Runtime.version().feature() != 25 || !FlightRecorder.isAvailable())
             return "JDK 25 method timing unavailable / 此 JVM 不支持本夹具方法计数";
@@ -79,8 +79,8 @@ public final class ReceiptWatchAgent {
 
         private final ReceiptCallJournal calls;
 
-        private Window(boolean perCall) {
-            calls = perCall ? new ReceiptCallJournal() : null;
+        private Window(boolean perCall, ReceiptWindowLease lease) {
+            calls = perCall ? new ReceiptCallJournal(lease) : null;
         }
 
         boolean perCall() {
@@ -92,9 +92,13 @@ public final class ReceiptWatchAgent {
         }
 
         static Window start(boolean perCall) {
+            return start(perCall, null);
+        }
+
+        static Window start(boolean perCall, ReceiptWindowLease lease) {
             String reason = unavailable(perCall);
             if (reason != null) throw new Unavailable(reason);
-            var window = new Window(perCall);
+            var window = new Window(perCall, lease);
             try {
                 FlightRecorder.addListener(window);
                 for (var other : FlightRecorder.getFlightRecorder().getRecordings())
@@ -117,6 +121,8 @@ public final class ReceiptWatchAgent {
                 }
                 window.recording.start();
                 if (perCall) {
+                    if (lease != null && !lease.live())
+                        throw new Unavailable("Connection grant ended / 连接许可已结束");
                     window.calls.open();
                     CompletableFuture.delayedExecutor(WINDOW.toMillis(), TimeUnit.MILLISECONDS)
                             .execute(window::expireCalls);
@@ -141,7 +147,8 @@ public final class ReceiptWatchAgent {
         }
 
         boolean expired() {
-            return recording.getState() == RecordingState.STOPPED || calls != null && calls.due();
+            return recording.getState() == RecordingState.STOPPED
+                    || calls != null && (calls.due() || calls.lostLink());
         }
 
         private synchronized void expireCalls() {

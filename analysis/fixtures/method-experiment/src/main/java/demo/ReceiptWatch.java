@@ -12,9 +12,12 @@ public final class ReceiptWatch {
     private final long pid = ProcessHandle.current().pid();
     private final long processStart =
             ProcessHandle.current().info().startInstant().orElseThrow().toEpochMilli();
-    private ReceiptWatchAgent.Window active;
+    private volatile ReceiptWatchAgent.Window active;
+    private ReceiptWindowLease bound;
+    private Path leaseDirectory;
+    private final java.util.Set<java.util.UUID> used = new java.util.HashSet<>();
     private int windows;
-    private String lastReceipt;
+    private volatile String lastReceipt;
     private static volatile CountDownLatch release;
     private Thread worker;
 
@@ -33,13 +36,20 @@ public final class ReceiptWatch {
                     "trace opens a 30 s window on demo.ReceiptWatch.review(I)Z (20 calls). "
                             + "call-batch, hold and release run fixed orders. receipt resends the last saved receipt. "
                             + "/ trace 观察固定方法，最多 20 次。call-batch 执行订单，hold 和 release 控制一笔等候订单，receipt 重发回执。");
+            System.out.println(
+                    "prepare-link prepares this fixture for a connected window / prepare-link 准备连接专用观察");
             while (true) {
                 System.out.println(
                         "Observer commands / 夹具命令 · start 开启 · orders 三笔订单 · status 状态 · stop 停止 · finish 退出");
-                String command = ReceiptExperiment.command(input);
-                if (active != null && active.expired()) save();
+                String command = ReceiptExperiment.command(input, 48);
+                saveEnded();
                 if (command == null || "finish".equals(command)) break;
+                if (command.startsWith("linked ")) {
+                    startLinked(command.substring(7));
+                    continue;
+                }
                 switch (command) {
+                    case "prepare-link" -> prepareLink();
                     case "start" -> start(false);
                     case "trace" -> start(true);
                     case "call-batch" -> callBatch();
@@ -50,32 +60,110 @@ public final class ReceiptWatch {
                         else System.out.println("No saved receipt / 尚无已保存回执");
                     }
                     case "stop" -> {
-                        if (active != null) save();
-                        else System.out.println("No active window / 当前没有观察窗口");
+                        if (!save()) System.out.println("No active window / 当前没有观察窗口");
                     }
                     case "orders" -> orders();
                     case "status" -> {
-                        String reason = active == null ? ReceiptWatchAgent.unavailable() : null;
+                        var current = active;
+                        String reason = current == null ? ReceiptWatchAgent.unavailable() : null;
                         if (reason != null) System.out.println(reason);
                         else
                             System.out.println(
-                                    active == null
+                                    current == null
                                             ? "No active window / 当前没有观察窗口"
-                                            : active.perCall()
+                                            : current.perCall()
                                                     ? "Per-call window open / 逐次观察窗口已开启"
                                                     : "Counting window open / 计数窗口已开启");
                     }
                     default -> System.out.println("Unknown fixture command / 无此夹具命令");
                 }
             }
-            if (active != null) save();
+            save();
         } finally {
-            if (active != null) active.close();
+            synchronized (this) {
+                if (active != null) active.close();
+                if (bound != null) bound.close();
+            }
             releaseHeld();
         }
     }
 
-    private void start(boolean perCall) {
+    private void prepareLink() {
+        try {
+            if (ReceiptWatchAgent.unavailable(true) != null && leaseDirectory == null)
+                throw new java.io.IOException();
+            if (leaseDirectory == null)
+                leaseDirectory = ReceiptWindowLease.prepare(pid, processStart);
+            System.out.println("Connected window directory ready / 已准备连接观察目录");
+        } catch (Exception unavailable) {
+            System.out.println("Connection authorization unavailable / 无法准备连接许可");
+        }
+    }
+
+    private synchronized void startLinked(String token) {
+        if (active != null || windows == 4) {
+            System.out.println("Window busy or limit reached / 窗口忙或数量已达上限");
+            return;
+        }
+        try {
+            var id = java.util.UUID.fromString(token);
+            if (used.contains(id)) throw new java.io.IOException();
+            var permit = ReceiptWindowLease.open(leaseDirectory, token, pid, processStart);
+            try {
+                var window = ReceiptWatchAgent.Window.start(true, permit);
+                active = window;
+                bound = permit;
+                used.add(id);
+                windows++;
+                Thread.ofPlatform()
+                        .daemon()
+                        .name("fixture-window-end")
+                        .start(() -> awaitEnd(window));
+                System.out.println("Connected window open / 连接观察窗口已开启");
+            } catch (RuntimeException failed) {
+                permit.close();
+                throw failed;
+            }
+        } catch (java.io.IOException
+                | IllegalArgumentException
+                | IllegalStateException unavailable) {
+            String reason = String.valueOf(unavailable.getMessage());
+            String detail =
+                    switch (reason) {
+                        case "Permit absent" -> "missing file / 缺少许可文件";
+                        case "Ended permit" -> "lock released / 许可锁已释放";
+                        case "Unbound permit", "Unbound connection" -> "identity mismatch / 运行身份不符";
+                        default ->
+                                unavailable instanceof ReceiptWatchAgent.Unavailable
+                                        ? reason
+                                        : "unverified or used / 未核实或已使用";
+                    };
+            System.out.println("Connection grant unavailable or used / 连接许可不可用 · " + detail);
+        }
+    }
+
+    private void awaitEnd(ReceiptWatchAgent.Window window) {
+        try {
+            while (active == window) {
+                synchronized (this) {
+                    if (active != window) return;
+                    if (window.expired()) {
+                        save();
+                        return;
+                    }
+                }
+                Thread.sleep(40);
+            }
+        } catch (Exception stopped) {
+            System.out.println("Connected window save unavailable / 无法保存连接观察窗口");
+        }
+    }
+
+    private synchronized void saveEnded() throws Exception {
+        if (active != null && active.expired()) save();
+    }
+
+    private synchronized void start(boolean perCall) {
         if (active != null) {
             System.out.println("Already observing / 同一窗口已开启");
             return;
@@ -99,10 +187,14 @@ public final class ReceiptWatch {
         }
     }
 
-    private void save() throws Exception {
+    private synchronized boolean save() throws Exception {
         var window = active;
+        if (window == null) return false;
+        var permit = bound;
+        bound = null;
         active = null;
-        try (window) {
+        try (permit;
+                window) {
             boolean expired = window.stop();
             Path path =
                     ReceiptExperiment.outputDirectory()
@@ -116,10 +208,12 @@ public final class ReceiptWatch {
                                             + ".jfr");
             if (!window.save(path)) {
                 System.out.println("Window could not be isolated / 无法独立核对此窗口");
-                return;
+                return true;
             }
             System.out.println(
-                    (expired ? "Window expired / 计数已到期" : "Window stopped / 计数已停止")
+                    (permit != null && !permit.live()
+                                    ? "Connection grant ended / 连接许可已结束"
+                                    : expired ? "Window expired / 计数已到期" : "Window stopped / 计数已停止")
                             + " · "
                             + path.getFileName());
             lastReceipt =
@@ -134,6 +228,7 @@ public final class ReceiptWatch {
         } catch (java.io.IOException failure) {
             System.out.println("Recording could not be saved / 无法保存录制文件");
         }
+        return true;
     }
 
     /** 只有这个固定方法有源码探针。业务异常继续向原调用方传播。 */

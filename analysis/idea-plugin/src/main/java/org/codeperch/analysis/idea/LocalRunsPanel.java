@@ -7,6 +7,7 @@ import com.intellij.util.ui.JBUI;
 import java.awt.*;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import javax.swing.*;
 import org.codeperch.analysis.core.RunLedger;
 
@@ -14,6 +15,7 @@ final class LocalRunsPanel extends JPanel {
     private final LocalRunSession session;
     private long displayTicket;
     private final JComboBox<String> runs = new JComboBox<>();
+    private final JButton connected = new JButton(msg("runs.copyWindow"));
     private final JTextArea detail = new JTextArea();
     private List<RunLedger.Receipt> history = List.of();
 
@@ -46,6 +48,31 @@ final class LocalRunsPanel extends JPanel {
         detail.setWrapStyleWord(true);
         add(new JBScrollPane(detail), BorderLayout.CENTER);
         var commands = new JPanel(new GridLayout(0, 1, 2, 2));
+        connected.setVisible(false);
+        connected.addActionListener(
+                e -> {
+                    int i = runs.getSelectedIndex();
+                    if (i < 0 || i >= history.size()) return;
+                    UUID run = history.get(i).launch().runId();
+                    session.prepareWindow(
+                            run,
+                            command -> {
+                                if (!run.toString().equals(runs.getSelectedItem())) return;
+                                if (command != null)
+                                    com.intellij.openapi.ide.CopyPasteManager.getInstance()
+                                            .setContents(
+                                                    new java.awt.datatransfer.StringSelection(
+                                                            command));
+                                com.intellij.openapi.ui.Messages.showInfoMessage(
+                                        project,
+                                        msg(
+                                                command == null
+                                                        ? "runs.noWindowPermit"
+                                                        : "runs.pasteWindow"),
+                                        msg("runs.copyWindow"));
+                            });
+                });
+        commands.add(connected);
         var capture = new JButton(msg("frame.capture"));
         capture.addActionListener(e -> CaptureDebugFrame.capture(project));
         commands.add(capture);
@@ -171,6 +198,11 @@ final class LocalRunsPanel extends JPanel {
     private void showSelection() {
         long ticket = ++displayTicket;
         int i = runs.getSelectedIndex();
+        connected.setVisible(
+                i >= 0
+                        && i < history.size()
+                        && history.get(i).launch().entry() == RunLedger.Entry.RECEIPT_WATCH
+                        && history.get(i).endedAt() == null);
         if (i < 0 || i >= history.size()) {
             detail.setText(msg("runs.empty"));
             return;

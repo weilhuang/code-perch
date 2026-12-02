@@ -88,7 +88,7 @@ def verify(run, xdo, screen, wait_for, results):
         projection = json.loads(path.read_bytes())
         event, = [e for e in projection["eventTypes"] if e.get("branches")]
         facts = event["branches"]
-        assert projection["schema"] in (7, 8, 9, 10, 11) and event["observedCount"] == 5 and not facts["more"] and facts["ignored"] == 0
+        assert projection["schema"] in (7, 8, 9, 10, 11, 12) and event["observedCount"] == 5 and not facts["more"] and facts["ignored"] == 0
         assert len({(h["classId"], h["loaderId"]) for h in facts["hits"]}) == 1
         for hit, raw in zip(facts["hits"], truth["frames"], strict=True):
             assert all(hit[k] == raw[k] for k in ("method", "descriptor", "bci", "line"))

@@ -10,6 +10,7 @@ import time
 from PIL import ImageGrab
 
 from selection_test import committed_review
+from measurement_resources import pair_limits
 
 QUESTIONS = ("Amber selection timing", "Silver selection timing")
 
@@ -83,39 +84,8 @@ def until_painted(template, started):
     raise AssertionError("Timed visible text did not appear")
 
 
-def cgroup_limits(root=Path("/sys/fs/cgroup"), membership=Path("/proc/self/cgroup"), cpu_count=None):
-    # systemd scope 的限制可能位于叶节点。父组有更严的上限时也要计入。
-    group = next((line[3:] for line in membership.read_text().splitlines() if line.startswith("0::")), None)
-    cpu_count = len(os.sched_getaffinity(0)) if cpu_count is None else cpu_count
-    unknown = {"cpuQuota":None, "effectiveCpuCount":None, "memoryLimitBytes":None, "referenceLimitsMatch":False}
-    if group is None or ".." in Path(group).parts:
-        return unknown
-    folder = root / group.lstrip("/")
-    if not folder.is_dir():
-        return unknown
-    quotas, memory = [], []
-    for scope in (folder, *folder.parents):
-        cpu = scope / "cpu.max"
-        if cpu.is_file():
-            fields = cpu.read_text().split()
-            if fields[0] != "max":
-                quotas.append((int(fields[0]) / int(fields[1]), " ".join(fields)))
-        mem = scope / "memory.max"
-        if mem.is_file():
-            value = mem.read_text().strip()
-            if value != "max":
-                memory.append(int(value))
-        if scope == root:
-            break
-    quota, raw = min(quotas, default=(cpu_count, None))
-    effective = min(quota, cpu_count)
-    limit = min(memory, default=None)
-    return {"cpuQuota":raw, "effectiveCpuCount":effective, "memoryLimitBytes":limit,
-            "referenceLimitsMatch":effective == 4 and limit == 8 * 1024**3}
-
-
-def verify(sdk, project, run, env, xdo, screen, wait_for):
-    environment_limits = cgroup_limits()
+def verify(sdk, project, run, env, xdo, screen, wait_for, launcher):
+    environment_limits = pair_limits(sdk, run, launcher)
     wait_for(lambda: indexed(run), 300, "IDE did not report 10,000 indexed Java files")
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
@@ -162,7 +132,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for):
     assert all(doc["anchors"][0]["fromLine"] == doc["anchors"][0]["toLine"] == 5 for doc in stored)
     def p95(key):
         return sorted(x[key] for x in samples)[math.ceil(.95 * len(samples)) - 1]
-    assert environment_limits == cgroup_limits(), "CPU or memory limits changed during measurement"
+    assert environment_limits == pair_limits(sdk, run, launcher), "CPU or memory limits changed during measurement"
     return {"index": indexed(run), "warmups": 6, "samples": samples, "discarded": 0,
             "feedbackP95Ms": p95("feedbackMs"), "contextP95Ms": p95("contextMs"),
             "metStaticBudget": p95("feedbackMs") <= 200 and p95("contextMs") <= 1000,

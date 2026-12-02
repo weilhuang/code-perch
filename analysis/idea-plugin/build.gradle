@@ -4,7 +4,10 @@ plugins {
     id 'org.jetbrains.intellij.platform'
 }
 repositories { intellijPlatform { defaultRepositories() } }
+def platformSdk = extensions.getByName('intellijPlatform')
 dependencies {
+    // 此类由 IDEA 的启动类路径提供，不复制到插件发行包。
+    compileOnly files(providers.provider { platformSdk.platformPath.resolve('lib/nio-fs.jar').toFile() })
     implementation project(':analysis-core')
     implementation 'org.xerial:sqlite-jdbc:3.54.1.0'
     intellijPlatform {

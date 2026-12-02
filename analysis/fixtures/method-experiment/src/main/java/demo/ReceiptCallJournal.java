@@ -18,6 +18,7 @@ final class ReceiptCallJournal {
     @StackTrace(false)
     static final class Boundary extends Event {
         String window;
+        String connection;
         int sequence;
         String phase;
         int invocation;
@@ -31,7 +32,18 @@ final class ReceiptCallJournal {
 
     record Ticket(ReceiptCallJournal window, int invocation, int parent, Ticket previous) {}
 
-    private final String id = UUID.randomUUID().toString();
+    private final String id;
+    private final ReceiptWindowLease lease;
+
+    ReceiptCallJournal(ReceiptWindowLease lease) {
+        this.lease = lease;
+        this.id = (lease == null ? UUID.randomUUID() : lease.window).toString();
+    }
+
+    boolean lostLink() {
+        return lease != null && !lease.live();
+    }
+
     private long began;
     private int sequence;
     private int count;
@@ -59,7 +71,7 @@ final class ReceiptCallJournal {
     }
 
     private synchronized Ticket admit() {
-        if (active != this || sealed || due()) return null;
+        if (active != this || sealed || due() || lostLink()) return null;
         if (count == LIMIT) {
             if (omittedEntries < Long.MAX_VALUE) omittedEntries++;
             return null;
@@ -78,7 +90,7 @@ final class ReceiptCallJournal {
         else current.set(ticket.previous);
         var window = ticket.window;
         synchronized (window) {
-            if (active == window && !window.sealed && !window.due())
+            if (active == window && !window.sealed && !window.due() && !window.lostLink())
                 window.emit(returned ? "RETURN" : "THROW", ticket.invocation, ticket.parent);
         }
     }
@@ -88,7 +100,7 @@ final class ReceiptCallJournal {
             expired = due();
             sealed = true;
             if (active == this) active = null;
-            emit(expired ? "EXPIRE" : "STOP", 0, 0);
+            emit(lostLink() ? "LINK_ENDED" : expired ? "EXPIRE" : "STOP", 0, 0);
         }
         return expired;
     }
@@ -101,11 +113,15 @@ final class ReceiptCallJournal {
     private void emit(String phase, int invocation, int parent) {
         var event = new Boundary();
         event.window = id;
+        event.connection = lease == null ? null : lease.connection.toString();
         event.sequence = sequence++;
         event.phase = phase;
         event.invocation = invocation;
         event.parent = parent;
-        event.omittedEntries = phase.equals("STOP") || phase.equals("EXPIRE") ? omittedEntries : 0;
+        event.omittedEntries =
+                phase.equals("STOP") || phase.equals("EXPIRE") || phase.equals("LINK_ENDED")
+                        ? omittedEntries
+                        : 0;
         event.offsetNanos = phase.equals("OPEN") ? 0 : System.nanoTime() - began;
         event.target = ReceiptWatch.class;
         event.method = "review";

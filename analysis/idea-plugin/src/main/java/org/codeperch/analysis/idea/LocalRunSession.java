@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
+import org.codeperch.analysis.core.FixtureWindowPermit;
 import org.codeperch.analysis.core.RunLedger;
 
 @Service(Service.Level.PROJECT)
@@ -30,6 +31,21 @@ public final class LocalRunSession implements Disposable {
     private final Map<DebuggerSession, Original> candidates = new java.util.IdentityHashMap<>();
     private final Map<DebuggerSession, RunLedger.DebugLink> connections =
             new java.util.IdentityHashMap<>();
+    private final Map<UUID, List<FixtureWindowPermit>> windowPermits = new HashMap<>();
+
+    private void revokePermits(UUID connection) {
+        var permits = windowPermits.remove(connection);
+        if (permits == null) return;
+        for (var permit : permits) {
+            try {
+                permit.close();
+            } catch (IOException failure) {
+                com.intellij.openapi.diagnostic.Logger.getInstance(LocalRunSession.class)
+                        .warn("Could not close local fixture window permit", failure);
+            }
+        }
+    }
+
     private Object frameGrant;
     private volatile boolean observing;
     private boolean fixtureSources;
@@ -76,6 +92,8 @@ public final class LocalRunSession implements Disposable {
         boolean enabled = observing && fixtureSources;
         if (enabled == (receiptGrant != null)) return;
         receiptGrant = enabled ? new Object() : null;
+        if (!enabled)
+            for (var connection : List.copyOf(windowPermits.keySet())) revokePermits(connection);
         for (var fixture : fixtureRuns.values()) fixture.listen(receiptGrant, false);
     }
 
@@ -171,6 +189,7 @@ public final class LocalRunSession implements Disposable {
         candidates.remove(debugger);
         var link = connections.remove(debugger);
         if (link != null) {
+            revokePermits(link.id());
             var closed = link.close(System.currentTimeMillis(), reason);
             change(store -> store.recordLink(closed));
         }
@@ -178,6 +197,106 @@ public final class LocalRunSession implements Disposable {
 
     private void closeAllConnections(RunLedger.ConnectionEnd reason) {
         for (var debugger : List.copyOf(candidates.keySet())) closeDebugger(debugger, reason);
+    }
+
+    // 只传递 IDEA 已路由到本机的路径，保留 JDK 的安全目录句柄。
+    private static Path fixtureLocalPath(Path root) throws IOException {
+        if (root.getFileSystem().provider()
+                instanceof
+                com.intellij.platform.core.nio.fs.MultiRoutingFileSystemProvider routing) {
+            var local = routing.toDelegatePath(root);
+            if (local.getFileSystem().provider() != routing.myLocalProvider)
+                throw new IOException("LOCAL_LOCK_UNSUPPORTED");
+            return local;
+        }
+        return root;
+    }
+
+    private record WatchTarget(
+            DebuggerSession debugger,
+            RunLedger.DebugLink link,
+            FixtureSourceListener fixture,
+            Object grant) {}
+
+    private synchronized WatchTarget watchTarget(UUID runId) {
+        if (receiptGrant == null) return null;
+        var fixture = fixtureRuns.get(runId);
+        if (fixture == null) return null;
+        WatchTarget matched = null;
+        for (var entry : connections.entrySet()) {
+            if (!entry.getValue().runId().equals(runId)) continue;
+            var debugger = entry.getKey();
+            var original = candidates.get(debugger);
+            if (matched != null
+                    || original == null
+                    || original.launch.entry() != RunLedger.Entry.RECEIPT_WATCH
+                    || !original.live()
+                    || !debugger.getProcess().isAttached()
+                    || debugger.getProcess().isDetaching()) return null;
+            matched = new WatchTarget(debugger, entry.getValue(), fixture, receiptGrant);
+        }
+        return matched;
+    }
+
+    synchronized void prepareWindow(UUID runId, Consumer<String> result) {
+        WatchTarget target = watchTarget(runId);
+        String base = project.getBasePath();
+        if (target == null || base == null || worker.isShutdown()) {
+            result.accept(null);
+            return;
+        }
+        worker.execute(
+                () -> {
+                    String command = null;
+                    var id = UUID.randomUUID();
+                    var root = Path.of(base);
+                    var link = target.link;
+                    FixtureWindowPermit permit = null;
+                    try {
+                        // 随机编号发布给用户前再核对同一连接，旧请求不能改绑到新连接。
+                        var store = new RunLedger(Path.of(PathManager.getConfigPath()), root);
+                        if (target.equals(watchTarget(runId)) && store.hasWindowCapacity(runId)) {
+                            permit =
+                                    FixtureWindowPermit.issue(
+                                            fixtureLocalPath(root),
+                                            link,
+                                            id,
+                                            target.fixture.mainDigest());
+                            store.recordWindow(link, id);
+                            synchronized (this) {
+                                if (target.equals(watchTarget(runId))) {
+                                    windowPermits
+                                            .computeIfAbsent(
+                                                    link.id(),
+                                                    ignored -> new java.util.ArrayList<>())
+                                            .add(permit);
+                                    permit = null;
+                                    command = "linked " + id;
+                                }
+                            }
+                        }
+                    } catch (IOException
+                            | IllegalArgumentException
+                            | UnsupportedOperationException unavailable) {
+                        // 缺少夹具目录、构建身份、文件锁或活动连接，均不给出命令。
+                    } finally {
+                        if (permit != null)
+                            try {
+                                permit.close();
+                            } catch (IOException ignored) {
+                            }
+                    }
+                    String answer = command;
+                    ApplicationManager.getApplication()
+                            .invokeLater(
+                                    () -> {
+                                        if (!project.isDisposed())
+                                            result.accept(
+                                                    target.equals(watchTarget(runId))
+                                                            ? answer
+                                                            : null);
+                                    });
+                });
     }
 
     record FrameTarget(UUID runId, UUID connectionId, DebuggerSession debugger, Object grant) {}
@@ -191,7 +310,10 @@ public final class LocalRunSession implements Disposable {
         var debugger = process.getSession();
         var link = connections.get(debugger);
         var source = candidates.get(debugger);
-        if (link == null || source == null || !source.live()) return null;
+        if (link == null
+                || source == null
+                || source.launch.entry() != RunLedger.Entry.RECONNECT_ORDERS
+                || !source.live()) return null;
         return new FrameTarget(link.runId(), link.id(), debugger, frameGrant);
     }
 

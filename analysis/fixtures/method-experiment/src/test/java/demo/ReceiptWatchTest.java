@@ -221,6 +221,87 @@ class ReceiptWatchTest {
         }
     }
 
+    @Test
+    void releasingOneFilePermitSealsItsWindowBeforeFurtherConsoleInput() throws Exception {
+        var log = root.resolve("linked");
+        var child = start(target25(), 1, "demo.ReceiptWatch", log);
+        try (var input = child.outputWriter()) {
+            send(input, "prepare-link");
+            seen(log, "Connected window directory ready", 1);
+            var out = root.resolve("build/codeperch-fixture");
+            var dir =
+                    out.resolve(
+                            "link-"
+                                    + child.pid()
+                                    + "-"
+                                    + child.info().startInstant().orElseThrow().toEpochMilli());
+            assertTrue(Files.isRegularFile(dir.resolve("identity")));
+            var window = java.util.UUID.randomUUID();
+            var connection = java.util.UUID.randomUUID();
+            var data =
+                    "CPW1 "
+                            + java.util.UUID.randomUUID()
+                            + " "
+                            + connection
+                            + " "
+                            + child.pid()
+                            + " "
+                            + child.info().startInstant().orElseThrow().toEpochMilli()
+                            + " "
+                            + window;
+            var permitDir =
+                    Files.createDirectory(
+                            Path.of("/tmp", "codeperch-order-" + window),
+                            java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                                    java.nio.file.attribute.PosixFilePermissions.fromString(
+                                            "rwx------")));
+            var file =
+                    Files.writeString(
+                            permitDir.resolve("permit"),
+                            data,
+                            java.nio.file.StandardOpenOption.CREATE_NEW);
+            try (var owner =
+                            java.nio.channels.FileChannel.open(
+                                    file, java.nio.file.StandardOpenOption.WRITE);
+                    var lock = owner.lock(0, 1, false)) {
+                send(input, "linked " + window, "hold");
+                seen(log, "Held order entered", 1);
+                send(input, "call-batch");
+                seen(log, "Order outcomes", 1);
+            }
+            Files.delete(file);
+            Files.delete(permitDir);
+            seen(log, "Connection grant ended", 1);
+            send(input, "linked " + window, "release", "trace", "call-batch", "stop", "finish");
+            assertTrue(child.waitFor(25, TimeUnit.SECONDS));
+            assertEquals(0, child.exitValue());
+            assertTrue(Files.readString(log).contains("Connection grant unavailable or used"));
+            try (var files = Files.list(out)) {
+                var raw = files.filter(path -> path.toString().endsWith(".jfr")).sorted().toList();
+                assertEquals(2, raw.size());
+                var one = RecordingFile.readAllEvents(raw.getFirst());
+                var seal =
+                        one.stream()
+                                .max(Comparator.comparingInt(e -> e.getInt("sequence")))
+                                .orElseThrow();
+                assertEquals("LINK_ENDED", seal.getString("phase"));
+                assertTrue(
+                        one.stream()
+                                .allMatch(
+                                        e ->
+                                                connection
+                                                        .toString()
+                                                        .equals(e.getString("connection"))));
+                var two = RecordingFile.readAllEvents(raw.getLast());
+                assertTrue(two.stream().allMatch(e -> e.getString("connection") == null));
+                assertEquals(
+                        4, two.stream().filter(e -> "ENTER".equals(e.getString("phase"))).count());
+            }
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
     private static Path target25() {
         String configured = System.getenv("CODEPERCH_JFR25_HOME");
         Assumptions.assumeTrue(
