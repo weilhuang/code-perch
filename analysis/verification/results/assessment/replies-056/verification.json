@@ -1,0 +1,229 @@
+{
+  "baseCommit": "c1fc3162e4204d31ffe318a01e5daf33307eafc8",
+  "version": "0.1.56",
+  "installMethod": "Settings > Plugins > Install Plugin from Disk",
+  "source": "local synthetic order-review, ReceiptPolicy.java lines 4–9",
+  "transport": "local mock finding in a public CodePerch JSON file imported through the UI after explicit root binding",
+  "runs": [
+    {
+      "phase": "baseline",
+      "build": "IU-261.25134.95",
+      "zipSha256": "5e17e513e9b999cec231baffa6f1249d52ead1ac6200554eeb8803d481a8ea6e",
+      "checks": {
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "mockTransport": "local public JSON import",
+        "sourceRange": [
+          4,
+          9
+        ],
+        "historyRevision": 2,
+        "revision": 3,
+        "reopenedLocale": "zh-CN",
+        "sourceNavigation": "click"
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.55.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.55.jar": "61710383bef66ceb621f45cb643aa692ba879fa8b960e95d22f3fdc303228787",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "screens": [
+        {
+          "file": "261-before.png",
+          "sha256": "358301b9cc75f6ad7386d2ed672847e748cb0565591d800f66a329e8c584e1f0",
+          "size": [
+            1400,
+            860
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "history",
+      "build": "IU-261.25134.95",
+      "zipSha256": "44514c151b73311e9ab6d3e9c5fce3aed4faf093fecdb99df4126f2d4303dd8f",
+      "checks": {
+        "originalClipboardSha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+        "largeReply": {
+          "acceptedCharacters": 4096,
+          "rejectedCharacters": 4097,
+          "formattedBlocks": 32,
+          "lastBlockCopied": 32,
+          "overflowLiteral": true,
+          "unclosedFenceLiteral": true
+        },
+        "wideClipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "changedSource": "SOURCE_DRIFT",
+        "historyClipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "mockTransport": "local public JSON import",
+        "sourceRange": [
+          4,
+          9
+        ],
+        "historyRevision": 2,
+        "revision": 3,
+        "reopenedLocale": "zh-CN",
+        "sourceRangeVerifiedInEditor": true,
+        "sourceNavigation": "keyboard",
+        "narrowClipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "missingSource": "MISSING_SOURCE"
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.56.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.56.jar": "60746f5363b11722944f2068d3b48be75165c068954a770e439b397e4cd17bd0",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "screens": [
+        {
+          "file": "261-answer.png",
+          "sha256": "6d7245aa453dfa963a7c70ce3defe36531e2506191c399a93931364907c092dd",
+          "size": [
+            1400,
+            860
+          ]
+        },
+        {
+          "file": "261-drift.png",
+          "sha256": "df05d69db5f56321f8fc94d3401292cc72805e2a6d2b9639572de3a4319157c4",
+          "size": [
+            1400,
+            860
+          ]
+        },
+        {
+          "file": "261-history.png",
+          "sha256": "5545a6957a21aa5a04b37361217d48064209b42f0a775a8300acfab28be04b2f",
+          "size": [
+            1400,
+            860
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "baseline",
+      "build": "IU-263.7307.353",
+      "zipSha256": "5e17e513e9b999cec231baffa6f1249d52ead1ac6200554eeb8803d481a8ea6e",
+      "checks": {
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "mockTransport": "local public JSON import",
+        "sourceRange": [
+          4,
+          9
+        ],
+        "historyRevision": 2,
+        "revision": 3,
+        "reopenedLocale": "zh-CN",
+        "sourceNavigation": "click"
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.55.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.55.jar": "61710383bef66ceb621f45cb643aa692ba879fa8b960e95d22f3fdc303228787",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "screens": [
+        {
+          "file": "263-before-narrow.png",
+          "sha256": "eee3aa0b1f6f5620056b584f2b35484e35cf083a0c0811928cc078de86670d2e",
+          "size": [
+            1040,
+            680
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "history",
+      "build": "IU-263.7307.353",
+      "zipSha256": "44514c151b73311e9ab6d3e9c5fce3aed4faf093fecdb99df4126f2d4303dd8f",
+      "checks": {
+        "originalClipboardSha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+        "largeReply": {
+          "acceptedCharacters": 4096,
+          "rejectedCharacters": 4097,
+          "formattedBlocks": 32,
+          "lastBlockCopied": 32,
+          "overflowLiteral": true,
+          "unclosedFenceLiteral": true
+        },
+        "wideClipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "changedSource": "SOURCE_DRIFT",
+        "historyClipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "mockTransport": "local public JSON import",
+        "sourceRange": [
+          4,
+          9
+        ],
+        "historyRevision": 2,
+        "revision": 3,
+        "reopenedLocale": "zh-CN",
+        "sourceRangeVerifiedInEditor": true,
+        "sourceNavigation": "keyboard",
+        "narrowClipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "missingSource": "MISSING_SOURCE"
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.56.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.56.jar": "60746f5363b11722944f2068d3b48be75165c068954a770e439b397e4cd17bd0",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "screens": [
+        {
+          "file": "263-copy.png",
+          "sha256": "c80b04238c1da4dc8ebe224d0fe30d5be1f3a5a57cdd797c2091706dc10cd766",
+          "size": [
+            1400,
+            860
+          ]
+        },
+        {
+          "file": "263-reopened.png",
+          "sha256": "9673ba1520e92226a62eeb9d6d7192ef3d2858179f77f68af79d29517ea9c39e",
+          "size": [
+            1040,
+            680
+          ]
+        },
+        {
+          "file": "263-missing.png",
+          "sha256": "541de8210ee5d39707c9bb1b1eb9ea6ecd47ecb1e5d340e6a808badfc2836530",
+          "size": [
+            1040,
+            680
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -23,12 +23,13 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+reply_audit = scenario in {"reply-audit", "reply-baseline"}
+if not reply_audit and scenario not in frame_scenarios and scenario not in {"probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-disk_install = scenario in ("branch", "cited-presentation", "probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
+disk_install = reply_audit or scenario in ("branch", "cited-presentation", "probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
 if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -51,7 +52,7 @@ if scenario in ("review", "branch", "no-mcp", "method", "route-experiment", "rec
 if scenario == "probe-hotswap":
     import probe_hotswap_test
     probe_hashes = probe_hotswap_test.prepare(project, config, run)
-if scenario == "reading-audit":
+if scenario == "reading-audit" or reply_audit:
     import reading_audit
     reading_audit.prepare(project, config)
 if scenario in {"citation-details", "cited-presentation"}:
@@ -214,7 +215,7 @@ properties = run / "idea.properties"
 properties.write_text("\n".join([
     f"idea.config.path={config}", f"idea.system.path={run / 'system'}",
     f"idea.log.path={run / 'log'}", f"idea.plugins.path={plugins}",
-    "idea.trust.all.projects=true", "idea.initially.ask.config=false",
+    *([] if reply_audit else ["idea.trust.all.projects=true"]), "idea.initially.ask.config=false",
     "jb.consents.confirmation.enabled=false", "ide.show.tips.on.startup.default.value=false",
 ]))
 if scenario in ("selection-index", "selection-index-drift"):
@@ -251,6 +252,10 @@ def project_window():
     visible = screen()
     if "Islands Theme" in visible or "Quick Tour" in visible:
         xdo("mousemove", "720", "650", "click", "1")
+        return False
+    if reply_audit and "preview in safe mode" in visible.lower() and "order-review" in visible.lower():
+        # 两版 1440×900 实拍中的单项目按钮。父目录的信任选项保持默认未选。
+        xdo("mousemove", "675", "518", "click", "1")
         return False
     matches = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "order-review"], capture_output=True, text=True)
     if matches.returncode == 0:
@@ -342,6 +347,10 @@ with (run / "startup.txt").open("w") as log:
         if disk_install:
             import install_test
             wait_for(project_window, 180, "Project window missing")
+            if reply_audit:
+                # 项目标题可能先于单项目信任提示出现，待真实工程树加载后再打开设置。
+                wait_for(lambda: project_window() and "external libraries" in screen().lower(),
+                         150, "Synthetic project tree did not open")
             time.sleep(5)
             install_test.install(archive, plugins, run, xdo, screen, wait_for)
         open_window("No saved questions")
@@ -450,6 +459,15 @@ with (run / "startup.txt").open("w") as log:
             process = launch(project, log)
             open_window("CodePerch")
             probe_hotswap_test.reopen(run, xdo, wait_for, record["probeHotSwap"])
+        if reply_audit:
+            import reply_audit_test as replies
+            import presentation_test
+            record["replyReading"] = replies.review(sdk, project, run, env, xdo, screen, wait_for, scenario)
+            stop_ide(process)
+            presentation_test.configure(config, "zh-CN", "light")
+            process = launch(project, log)
+            wait_for(project_window, 150, "Chinese fixture window missing")
+            replies.reopen(project, run, xdo, screen, wait_for, record["replyReading"], scenario)
         if scenario == "reading-audit":
             import measurement_resources, presentation_test
             record["resources"] = measurement_resources.pair_limits(sdk, run, process)

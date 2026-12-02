@@ -84,6 +84,15 @@ public final class AnalysisSession implements com.intellij.openapi.Disposable {
     }
 
     <T> void work(Callable<T> operation, Consumer<T> callback) {
+        work(
+                operation,
+                callback,
+                key ->
+                        Messages.showErrorDialog(
+                                project, AnalysisWindow.msg("error", key), "CodePerch"));
+    }
+
+    <T> void work(Callable<T> operation, Consumer<T> callback, Consumer<String> onError) {
         AppExecutorUtil.getAppExecutorService()
                 .execute(
                         () -> {
@@ -104,11 +113,7 @@ public final class AnalysisSession implements com.intellij.openapi.Disposable {
                                 ApplicationManager.getApplication()
                                         .invokeLater(
                                                 () -> {
-                                                    if (!project.isDisposed())
-                                                        Messages.showErrorDialog(
-                                                                project,
-                                                                AnalysisWindow.msg("error", key),
-                                                                "CodePerch");
+                                                    if (!project.isDisposed()) onError.accept(key);
                                                 });
                             }
                         });
