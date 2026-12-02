@@ -27,7 +27,7 @@ def visible(xdo, fact, run_id):
             and ("Debugger connection grant ended" in body) == (fact["projection"]["end"] == "LINK_ENDED"))
 
 
-def verify(project, run, xdo, screen, wait_for):
+def verify(project, run, xdo, screen, wait_for, at_launch=None):
     enable_fixture_receipts(run, xdo, wait_for)
     xdo("key", "shift+F10")
     store = run / "config/codeperch-analysis/projects"
@@ -44,6 +44,8 @@ def verify(project, run, xdo, screen, wait_for):
     launch = json.loads(launch_file.read_text())["launch"]
     run_id, pid = launch["runId"], launch["pid"]
     assert (launch["entry"], launch["executor"]) == ("RECEIPT_WATCH", "Run") and launch["processStartedAt"] > 0
+    if at_launch is not None:
+        at_launch(launch)
     folder = project/"build/codeperch-fixture"
 
     def send(*commands):

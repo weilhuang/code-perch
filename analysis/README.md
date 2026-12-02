@@ -348,3 +348,7 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 ### 调试器重连期间的方法实验
 
 复测场景为 `reconnect-experiment`。用户在固定订单夹具中确认一次调用，观察超时后断开并重新连接原生调试器。等待期间的重复输入和繁忙请求没有增加方法体计数。手动放行原调用、取消另一个预览后，用户再次确认才执行第二次。两次连接、10 条 JFR 阶段事件、方法体日志和重开结果分别核对。[最低版与较新版验收记录](verification/results/method/experiment-reconnect-ci-a708578.json)
+
+### 与测试覆盖率 Agent 一起运行
+
+复测场景为 `coverage-window`、`coverage-window-duplicate`。Gradle 只为这两个场景解析 JaCoCo 0.8.14 的启动 Agent 和命令行工具。覆盖范围固定为自建的 ReceiptWatch 和 ReceiptPolicy，退出时写本机文件。测试从原生 Run 的实际进程核对启动参数，使用官方 CLI 将覆盖记录与两份 class 文件配对，并单独核对三个 CodePerch 观察窗口及重开记录。CodePerch 仍将录制中无法证明的类代次显示为未知。[JaCoCo 文件模式](https://www.jacoco.org/jacoco/trunk/doc/agent.html) · [两版 IDEA 的实测记录](verification/results/method/coverage-ci-b79d483.json)

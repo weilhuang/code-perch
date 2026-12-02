@@ -222,6 +222,7 @@ class ReceiptWatchTest {
     }
 
     @Test
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     void releasingOneFilePermitSealsItsWindowBeforeFurtherConsoleInput() throws Exception {
         var log = root.resolve("linked");
         var child = start(target25(), 1, "demo.ReceiptWatch", log);

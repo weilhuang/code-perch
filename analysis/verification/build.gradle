@@ -1,3 +1,12 @@
+configurations {
+    fixtureCoverageAgent { canBeConsumed = false; transitive = false }
+    fixtureCoverageCli { canBeConsumed = false; transitive = false }
+}
+dependencies {
+    fixtureCoverageAgent 'org.jacoco:org.jacoco.agent:0.8.14:runtime'
+    fixtureCoverageCli 'org.jacoco:org.jacoco.cli:0.8.14:nodeps'
+}
+
 tasks.register('isolatedIdeTest', Exec) {
     dependsOn ':idea-plugin:buildPlugin'
     def sdk = providers.gradleProperty('testIdeaHome').orElse(providers.gradleProperty('ideaHome')).orElse(providers.environmentVariable('CODEPERCH_IDEA_HOME'))
@@ -5,10 +14,14 @@ tasks.register('isolatedIdeTest', Exec) {
     def needsTelemetry = scenario.get() in ['branch-recording', 'async-timing', 'async-links', 'receipt-replay', 'update-to-database', 'fixture-database', 'comparison-sites', 'recording-coverage', 'recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site', 'missing-counts']
     if (needsTelemetry) dependsOn ':fixtures:order-telemetry:classes', ':fixtures:order-review:jar'
     if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported', 'boundary-recording', 'replica-recording']) dependsOn ':fixtures:order-transactions:classes'
-    def needsWatchAgent = scenario.get() in ['watch-window', 'method-calls', 'linked-window']
+    def needsWatchAgent = scenario.get() in ['watch-window', 'method-calls', 'linked-window', 'coverage-window', 'coverage-window-duplicate']
     if (needsWatchAgent) dependsOn ':fixtures:method-experiment:receiptWatchAgent'
     if (scenario.get() == 'route-experiment') dependsOn ':fixtures:method-experiment:classes'
     doFirst {
+        if (scenario.get() in ['coverage-window', 'coverage-window-duplicate']) {
+            environment 'CODEPERCH_COVERAGE_AGENT', configurations.fixtureCoverageAgent.singleFile
+            environment 'CODEPERCH_COVERAGE_CLI', configurations.fixtureCoverageCli.singleFile
+        }
         if (needsWatchAgent) environment 'CODEPERCH_WATCH_AGENT', project(':fixtures:method-experiment').tasks.named('receiptWatchAgent').get().archiveFile.get().asFile.absolutePath
         if (scenario.get() == 'route-experiment') environment 'CODEPERCH_EXPERIMENT_CP', project(':fixtures:method-experiment').sourceSets.main.runtimeClasspath.asPath
         if (scenario.get() in ['test-caller', 'test-run-results']) environment 'CODEPERCH_JUNIT_CP', project(':fixtures:order-review').configurations.testRuntimeClasspath.asPath

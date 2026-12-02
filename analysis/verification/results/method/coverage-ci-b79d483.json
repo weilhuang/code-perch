@@ -1,0 +1,158 @@
+{
+  "version": "0.1.52",
+  "commit": "b79d483ac659569cd079ed4b49ed1f4594fa90b7",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46902659912",
+  "zipSha256": "c5c086f8049739bb46007f7315d437e8c5c83e6f7b0f5e84a25a9d33145e7916",
+  "watchAgentSha256": "bac1652f2b87ef80a72eb5909be1923370b440ceba31c74421af75813dfddfaa",
+  "scope": "Real JDK 25 order fixture on Linux. File-only JaCoCo coverage of two fixture classes. The linked-window test separately checks original JFR records, 3 native debugger connections, business results and reopened history. Runtime class generation remains unknown.",
+  "cases": [
+    {
+      "build": "IU-261.25134.95",
+      "entry": "View > Tool Windows > CodePerch",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "runId": "f7773cc6-f3ea-40d8-b517-91caf00d1a10",
+      "pid": 644211,
+      "exitCode": 0,
+      "coverage": {
+        "version": "0.8.14",
+        "agentSha256": "3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face",
+        "cliSha256": "811c7f8c6b358c5d68a8973cfa867f6892be7a671b697a4b13c4b447e6daf75c",
+        "checkedLiveStartupArguments": true,
+        "watchAgentEntries": 1,
+        "session": "orders-1a10626a-987d-4e4f-9cfd-8a774d598a89",
+        "coverageStart": 1796228427359,
+        "coverageDump": 1796228515969,
+        "runEnded": 1796228516287,
+        "executionFileSha256": "11436827370a88b0663ded40c2ef6f5df8e4074822fff2ef28713b38a52bcb14",
+        "xmlSha256": "c037aaac2655876621a8aa1a16e19f842c101a03851893784c6a2b5f7623ee0c",
+        "classes": {
+          "demo/ReceiptWatch": {
+            "id": "d28886f1150e8ec2",
+            "hitProbes": 131,
+            "totalProbes": 253,
+            "classFileSha256": "97f5fc90be1dc00760eae23d9f678ebb1aa2f3e7a1a5ca0c2153202281ceb6ad",
+            "method": "review",
+            "descriptor": "(I)Z",
+            "coveredInstructions": 45
+          },
+          "demo/ReceiptPolicy": {
+            "id": "48817b7dc5076e54",
+            "hitProbes": 3,
+            "totalProbes": 4,
+            "classFileSha256": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c",
+            "method": "shouldRecord",
+            "descriptor": "(I)Z",
+            "coveredInstructions": 7
+          }
+        }
+      },
+      "windows": [
+        {
+          "sha256": "f35585cfaad0b87acc86e7e8fdb98ddd7918336a1630c0b7e3377d2ddbd2f615",
+          "calls": 5,
+          "rawEvents": 11,
+          "end": "LINK_ENDED",
+          "window": "71143b75-8303-4978-890f-6467cd29db10",
+          "connection": "f294a6ef-c476-4a40-b9a7-c29f5686564c"
+        },
+        {
+          "sha256": "30ab4e598828f47cc0a9144635334e51f32b11958d0aab3934461705f8cd3463",
+          "calls": 8,
+          "rawEvents": 18,
+          "end": "STOP",
+          "window": "7acdcf01-070f-4e89-bc57-e667896948a1",
+          "connection": null
+        },
+        {
+          "sha256": "8c2e3bd185c77d471978af51604a4c0882f778dc3d1fbe604ffd840f86e7836d",
+          "calls": 4,
+          "rawEvents": 10,
+          "end": "STOP",
+          "window": "2451edb1-6808-4eb9-ada0-50ffede4c9a5",
+          "connection": "41e05ff6-ec32-4309-bf33-3590ec108b42"
+        }
+      ],
+      "explicitDebuggerConnections": 3,
+      "orderBatches": 7,
+      "uniqueRecordings": 3,
+      "receiptMessages": 5,
+      "verifiedAfterRestart": true,
+      "screenshotSha256": "5987caa2951253cb643d6037d735eebe8646248b92dae9702a492336037dbecd"
+    },
+    {
+      "build": "IU-263.7307.353",
+      "entry": "View > Tool Windows > CodePerch",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "runId": "e5d05115-873f-4fa3-b814-5c4453f0616e",
+      "pid": 646458,
+      "exitCode": 0,
+      "coverage": {
+        "version": "0.8.14",
+        "agentSha256": "3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face",
+        "cliSha256": "811c7f8c6b358c5d68a8973cfa867f6892be7a671b697a4b13c4b447e6daf75c",
+        "checkedLiveStartupArguments": true,
+        "watchAgentEntries": 2,
+        "session": "orders-3d0a402f-2161-4ff5-ad2c-f57357a50937",
+        "coverageStart": 1796228716021,
+        "coverageDump": 1796228812187,
+        "runEnded": 1796228812510,
+        "executionFileSha256": "33235b9557cc095befe4f9aff0c385152b35a29597c94b8ff838e3df3f8019b3",
+        "xmlSha256": "f05cdfdbdd2b307f6dd6b9327fbfc915602b003cff8fcefcb49e6fb8bfc20bf5",
+        "classes": {
+          "demo/ReceiptWatch": {
+            "id": "d28886f1150e8ec2",
+            "hitProbes": 131,
+            "totalProbes": 253,
+            "classFileSha256": "97f5fc90be1dc00760eae23d9f678ebb1aa2f3e7a1a5ca0c2153202281ceb6ad",
+            "method": "review",
+            "descriptor": "(I)Z",
+            "coveredInstructions": 45
+          },
+          "demo/ReceiptPolicy": {
+            "id": "48817b7dc5076e54",
+            "hitProbes": 3,
+            "totalProbes": 4,
+            "classFileSha256": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c",
+            "method": "shouldRecord",
+            "descriptor": "(I)Z",
+            "coveredInstructions": 7
+          }
+        }
+      },
+      "windows": [
+        {
+          "sha256": "9c68f217f433a705d40e16133271fa358fc855729e12f88c230e3defb416e8c0",
+          "calls": 5,
+          "rawEvents": 11,
+          "end": "LINK_ENDED",
+          "window": "593a5777-5240-446e-ba27-36703046f2ae",
+          "connection": "0112932d-3aad-44d9-ab2a-8e4c6cadae1f"
+        },
+        {
+          "sha256": "aa5e149953a71b5f8fe4ea0dd71eb4bf8757621b1a9ec4d889f079ebe7ea2f0b",
+          "calls": 8,
+          "rawEvents": 18,
+          "end": "STOP",
+          "window": "9294822b-2508-4c0d-b632-1dcefb53a4ea",
+          "connection": null
+        },
+        {
+          "sha256": "57c5d29e7e1f17a7a1ab2abddbcc3285e942bb944e20979b2f624315448f2577",
+          "calls": 4,
+          "rawEvents": 10,
+          "end": "STOP",
+          "window": "f2415b12-9c0d-4d9f-8c52-6d4a8218e9d4",
+          "connection": "b6539016-ddd0-4fb8-bb16-ce5e61e7d6d0"
+        }
+      ],
+      "explicitDebuggerConnections": 3,
+      "orderBatches": 7,
+      "uniqueRecordings": 3,
+      "receiptMessages": 5,
+      "verifiedAfterRestart": true,
+      "screenshotSha256": "d9f25dc8fc9d5e77a5267bed560c3d989165e07f5e0da8c7dbd0f018244334ed"
+    }
+  ]
+}

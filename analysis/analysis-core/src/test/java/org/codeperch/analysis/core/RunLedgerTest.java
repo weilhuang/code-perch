@@ -30,6 +30,50 @@ class RunLedgerTest {
                 new RunLedger.DebugLink(UUID.randomUUID(), run.runId(), 200, 100, 130, null, null);
         ledger.recordLink(link);
         var window = UUID.randomUUID();
+        ledger.recordWindow(link, window);
+        assertEquals(link, ledger.windowConnection(run.runId(), window, link.id()));
+        assertNull(ledger.windowConnection(run.runId(), window, UUID.randomUUID()));
+        assertNull(ledger.windowConnection(UUID.randomUUID(), window, link.id()));
+        var closed = link.close(190, RunLedger.ConnectionEnd.DETACHED);
+        ledger.recordLink(closed);
+        assertEquals(closed, ledger.windowConnection(run.runId(), window, link.id()));
+        assertThrows(java.io.IOException.class, () -> ledger.recordWindow(link, UUID.randomUUID()));
+    }
+
+    @Test
+    void declinesAFileSystemWithoutLocalPermitSemantics() throws Exception {
+        var uri = java.net.URI.create("jar:" + temp.resolve("fixture.zip").toUri());
+        try (var fs = FileSystems.newFileSystem(uri, java.util.Map.of("create", "true"))) {
+            var project = Files.createDirectory(fs.getPath("/orders"));
+            var link =
+                    new RunLedger.DebugLink(
+                            UUID.randomUUID(), UUID.randomUUID(), 200, 100, 130, null, null);
+            var denied =
+                    assertThrows(
+                            java.io.IOException.class,
+                            () ->
+                                    FixtureWindowPermit.issue(
+                                            project,
+                                            link,
+                                            UUID.randomUUID(),
+                                            SourceAnchor.digest("local class")));
+            assertEquals("LOCAL_LOCK_UNSUPPORTED", denied.getMessage());
+        }
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
+    void reclaimsOnlyTheVerifiedLocalFixturePermit() throws Exception {
+        var supported = java.util.Set.of("overlay", "ext4", "xfs", "btrfs", "tmpfs");
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+                supported.contains(Files.getFileStore(temp).type())
+                        && supported.contains(Files.getFileStore(Path.of("/tmp")).type()),
+                "Requires a supported local Linux file store");
+        Path project = Files.createDirectory(temp.resolve("orders"));
+        var link =
+                new RunLedger.DebugLink(
+                        UUID.randomUUID(), UUID.randomUUID(), 200, 100, 130, null, null);
+        var window = UUID.randomUUID();
         var fingerprint = SourceAnchor.digest("local class");
         Path directory =
                 Files.createDirectories(project.resolve("build/codeperch-fixture/link-200-100"));
@@ -41,12 +85,13 @@ class RunLedgerTest {
                 () ->
                         FixtureWindowPermit.issue(
                                 project, link, window, SourceAnchor.digest("wrong")));
+        var issuedDirectory = Path.of("/tmp", "codeperch-order-" + window);
         try (var permit = FixtureWindowPermit.issue(project, link, window, fingerprint)) {
-            ledger.recordWindow(link, window);
-            assertEquals(link, ledger.windowConnection(run.runId(), window, link.id()));
-            assertNull(ledger.windowConnection(run.runId(), window, UUID.randomUUID()));
-            assertNull(ledger.windowConnection(UUID.randomUUID(), window, link.id()));
+            assertTrue(
+                    Files.isRegularFile(
+                            issuedDirectory.resolve("permit"), LinkOption.NOFOLLOW_LINKS));
         }
+        assertFalse(Files.exists(issuedDirectory, LinkOption.NOFOLLOW_LINKS));
         var movedId = UUID.randomUUID();
         var original = Path.of("/tmp", "codeperch-order-" + movedId);
         var moved = original.resolveSibling(original.getFileName() + "-moved");
@@ -60,9 +105,6 @@ class RunLedgerTest {
         Files.delete(original);
         Files.delete(moved);
         var closed = link.close(190, RunLedger.ConnectionEnd.DETACHED);
-        ledger.recordLink(closed);
-        assertEquals(closed, ledger.windowConnection(run.runId(), window, link.id()));
-        assertThrows(java.io.IOException.class, () -> ledger.recordWindow(link, UUID.randomUUID()));
         assertThrows(
                 java.io.IOException.class,
                 () -> FixtureWindowPermit.issue(project, closed, UUID.randomUUID(), fingerprint));
