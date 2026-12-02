@@ -1,0 +1,807 @@
+{
+  "version": "0.1.53",
+  "buildJdk": "Temurin 21.0.13.1+2-LTS",
+  "gradle": "9.5.0",
+  "sourceWorkflow": {
+    "commit": "c06fa9ec68bd3c6dc1d2318f65ae9c48cc8d5470",
+    "tree": "c23cd98d4249a1f1abd30b2dcf43bad1c719a983",
+    "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46933054763",
+    "job": 143647075851,
+    "conclusion": "success",
+    "artifact": 15635920461,
+    "artifactSha256": "sha256:3f1952dbcb120967d173685d2bf3d8d8d70f63b665dee5add5d9bbfc61b1ca43",
+    "publishedZipSha256": "915c279ea3c68ec24697ea070b678ae945c2b9464d85ad01c2d32be3290e18a1",
+    "differenceFromLocalPackage": [
+      {
+        "jar": "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar",
+        "entry": "META-INF/MANIFEST.MF",
+        "local": "Build-OS: Linux 6.18.64 amd64",
+        "ci": "Build-OS: Linux 7.0.0-1020-azure amd64"
+      }
+    ],
+    "watchAgent": {
+      "artifact": 15635320661,
+      "artifactSha256": "sha256:740d0fe15da77d360124d9164c18ec4960544222ef5a24792bb7e2c977e5a34c",
+      "jarSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825"
+    }
+  },
+  "nativeInstalls": [
+    {
+      "sourceCommit": "c06fa9ec68bd3c6dc1d2318f65ae9c48cc8d5470",
+      "build": "IU-261.25134.95",
+      "runtime": "25.0.3+9-b329.124, amd64 (JetBrains s.r.o.)",
+      "scenario": "method-calls",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "pluginSha256": "915c279ea3c68ec24697ea070b678ae945c2b9464d85ad01c2d32be3290e18a1",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "1d9aec2124ef9268659484d772eb27b44e6d8515acd96446592cfaaf1da5d7e3",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+      "beforeRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 660541,
+          "startTicks": "12914537",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 660564,
+          "startTicks": "12914661",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "afterRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 660541,
+          "startTicks": "12914537",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 661833,
+          "startTicks": "12941841",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "windows": [
+        {
+          "fileSha256": "26e9e0cf506f39e8a96a6c187efed0453d2d173a270a625844ec422b900bd5d5",
+          "window": "c8724f42-7442-475e-8819-3d4765bdd802",
+          "end": "STOP",
+          "classId": 1258,
+          "loaderId": 2,
+          "boundaryEvents": 11,
+          "retained": 5,
+          "omitted": 0,
+          "outcomes": [
+            "EXIT_UNOBSERVED",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW"
+          ]
+        },
+        {
+          "fileSha256": "ee0d28ef68562919878c9713c5389b2e15c9f3546637f3a1d6c5b1c54ff4d982",
+          "window": "b4d6dc62-41f3-43e7-9d69-c2dd583e5302",
+          "end": "STOP",
+          "classId": 1258,
+          "loaderId": 2,
+          "boundaryEvents": 10,
+          "retained": 4,
+          "omitted": 0,
+          "outcomes": [
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW"
+          ]
+        },
+        {
+          "fileSha256": "bcf45cafd1a4669219a99605702ff7e50666c61aeb562598832b0559d6fa4d48",
+          "window": "4f797263-1e42-4cb7-bb31-43a3bcde982b",
+          "end": "EXPIRE",
+          "classId": 1258,
+          "loaderId": 2,
+          "boundaryEvents": 2,
+          "retained": 0,
+          "omitted": 0,
+          "outcomes": []
+        },
+        {
+          "fileSha256": "63121e6dd7bb1db1f5c7095e89680314bb5f5189f11e9631ce7e2fa933d8d687",
+          "window": "266691af-384a-4834-8f54-61c38bcec49f",
+          "end": "STOP",
+          "classId": 1258,
+          "loaderId": 2,
+          "boundaryEvents": 42,
+          "retained": 20,
+          "omitted": 16,
+          "outcomes": [
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW"
+          ]
+        }
+      ],
+      "screenSha256": {
+        "CodePerch-0.1.53-min-method-calls-disk-selected.png": "b34def07b61eb8e443eec96f7f4fae01b25d7b81bc13c4bc58e1c96b9113f33a",
+        "CodePerch-0.1.53-min-method-calls-method-calls-1.png": "b83c89157b78f716de3db611c79034efd6cd4759f722d0b2579fb89996833173",
+        "CodePerch-0.1.53-min-method-calls-method-calls-2.png": "da7a7033ce3c604bcbc862f6511c0441e49abfeeb97a7f38ea9f9ca52af2486e"
+      },
+      "runId": "99fc4450-dd40-408a-9003-a007ff4fec1e",
+      "pid": 661130,
+      "nativeConnections": 2,
+      "nativeDisconnects": 2,
+      "reimportDeduplicated": true,
+      "exitCode": 0,
+      "completedOrderBatches": 14,
+      "receiptMessages": 6,
+      "uniqueReceiptMessages": 4,
+      "fixtureSourceSha256": "48634bf962b4e43f1bbfb5a9e8c3cc01a41d932f5574a6816c0ec149e4153487",
+      "allWindowsVerifiedAfterRestart": true
+    },
+    {
+      "sourceCommit": "c06fa9ec68bd3c6dc1d2318f65ae9c48cc8d5470",
+      "build": "IU-261.25134.95",
+      "runtime": "25.0.3+9-b329.124, amd64 (JetBrains s.r.o.)",
+      "scenario": "watch-window",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "pluginSha256": "915c279ea3c68ec24697ea070b678ae945c2b9464d85ad01c2d32be3290e18a1",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "1d9aec2124ef9268659484d772eb27b44e6d8515acd96446592cfaaf1da5d7e3",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+      "beforeRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 662285,
+          "startTicks": "12945532",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 662308,
+          "startTicks": "12945627",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "afterRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 662285,
+          "startTicks": "12945532",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 663387,
+          "startTicks": "12967733",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "windows": [
+        {
+          "sha256": "b854e8914a625c02f2390fe736981b79f5fd50ba65f53cd45307a85531a8752c",
+          "count": 6,
+          "samples": 62,
+          "durationMs": 6190
+        },
+        {
+          "sha256": "279bdd47b60a2ccd73d7de0bbee7265acc57f1e394060722defc299d813613cc",
+          "count": 3,
+          "samples": 299,
+          "durationMs": 30001
+        },
+        {
+          "sha256": "915daff3bebc6fd756400a5b35302868c185675ac723f11915e53eb97cc70a71",
+          "count": 0,
+          "samples": 34,
+          "durationMs": 3273
+        }
+      ],
+      "screenSha256": {
+        "CodePerch-0.1.53-min-watch-window-disk-selected.png": "bcdd2c3dde0507b9f4367bd85bed7290fc1a006fdc292e02d07503c5b9540ebd",
+        "CodePerch-0.1.53-min-watch-window-watch-zero.png": "ba66c4e35d53f99497c9816f9abe953f32355d35d4c19bb59c0c8b1e0d3603bf"
+      },
+      "runId": "aba253f4-426b-45e1-9714-3d7d0e1d8562",
+      "pid": 662846,
+      "orders": 7,
+      "policyCalls": 21,
+      "target": "25.0.5.1",
+      "reopenedWithoutCallingPolicy": true,
+      "withoutStartupAgent": {
+        "runId": "5756a273-f4eb-4c22-a307-b1c5a8c9de45",
+        "pid": 663797,
+        "businessCalls": 3,
+        "recordings": 0,
+        "exitCode": 0
+      }
+    },
+    {
+      "sourceCommit": "c06fa9ec68bd3c6dc1d2318f65ae9c48cc8d5470",
+      "build": "IU-263.7307.353",
+      "runtime": "25.0.4.1+1-b635.79, amd64 (JetBrains s.r.o.)",
+      "scenario": "method-calls",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "pluginSha256": "915c279ea3c68ec24697ea070b678ae945c2b9464d85ad01c2d32be3290e18a1",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "1d9aec2124ef9268659484d772eb27b44e6d8515acd96446592cfaaf1da5d7e3",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+      "beforeRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 663872,
+          "startTicks": "12973955",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 663896,
+          "startTicks": "12974053",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "afterRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 663872,
+          "startTicks": "12973955",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 665104,
+          "startTicks": "13000871",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "windows": [
+        {
+          "fileSha256": "07b0ef827a6a287b4d3a8a27157d0504995d984413d533faf7bff37fe40d977c",
+          "window": "0d67561a-76e6-41d6-b1d3-aa568e7e5fc8",
+          "end": "STOP",
+          "classId": 1330,
+          "loaderId": 2,
+          "boundaryEvents": 11,
+          "retained": 5,
+          "omitted": 0,
+          "outcomes": [
+            "EXIT_UNOBSERVED",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW"
+          ]
+        },
+        {
+          "fileSha256": "ad7db9f0dd712311f03f7252ff46d20321cbf213334f4d9655fe39a9eff595ef",
+          "window": "2e344f65-400f-4c22-a7ec-8f2178baeb7c",
+          "end": "STOP",
+          "classId": 1330,
+          "loaderId": 2,
+          "boundaryEvents": 10,
+          "retained": 4,
+          "omitted": 0,
+          "outcomes": [
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW"
+          ]
+        },
+        {
+          "fileSha256": "322076d889ec91cfd2dc538fa9be0cca9f2d960c12eea5abdba32771576df95f",
+          "window": "a07fbbdc-8c1f-41dc-b577-cfb692c1c95f",
+          "end": "EXPIRE",
+          "classId": 1330,
+          "loaderId": 2,
+          "boundaryEvents": 2,
+          "retained": 0,
+          "omitted": 0,
+          "outcomes": []
+        },
+        {
+          "fileSha256": "93147ae4b1535c037967e85a25d9b7df80c84ff1a173cd9b066b5f0f5c31086e",
+          "window": "41d3a1c7-e025-4818-b397-514109bacf98",
+          "end": "STOP",
+          "classId": 1330,
+          "loaderId": 2,
+          "boundaryEvents": 42,
+          "retained": 20,
+          "omitted": 16,
+          "outcomes": [
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW",
+            "RETURN",
+            "RETURN",
+            "RETURN",
+            "THROW"
+          ]
+        }
+      ],
+      "screenSha256": {
+        "CodePerch-0.1.53-new-method-calls-disk-selected.png": "a692e536d2cbca508bf26d86860b81afbc24524c6bff3cb9cb63cfdf654c3ab6",
+        "CodePerch-0.1.53-new-method-calls-method-calls-1.png": "36f529d28c5e2158ebc3138c28043af554cf0cd2a5f2656a1d999146ab045824",
+        "CodePerch-0.1.53-new-method-calls-method-calls-2.png": "1040c92d83cd677888738b72a95a05ea472ef94eea8afc8113f04b5b7732ef60"
+      },
+      "runId": "97ab9b8f-5f25-4dfe-8bae-18f950c1f0f7",
+      "pid": 664421,
+      "nativeConnections": 2,
+      "nativeDisconnects": 2,
+      "reimportDeduplicated": true,
+      "exitCode": 0,
+      "completedOrderBatches": 14,
+      "receiptMessages": 6,
+      "uniqueReceiptMessages": 4,
+      "fixtureSourceSha256": "48634bf962b4e43f1bbfb5a9e8c3cc01a41d932f5574a6816c0ec149e4153487",
+      "allWindowsVerifiedAfterRestart": true
+    },
+    {
+      "sourceCommit": "c06fa9ec68bd3c6dc1d2318f65ae9c48cc8d5470",
+      "build": "IU-263.7307.353",
+      "runtime": "25.0.4.1+1-b635.79, amd64 (JetBrains s.r.o.)",
+      "scenario": "watch-window",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "pluginSha256": "915c279ea3c68ec24697ea070b678ae945c2b9464d85ad01c2d32be3290e18a1",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "1d9aec2124ef9268659484d772eb27b44e6d8515acd96446592cfaaf1da5d7e3",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+      "beforeRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 665652,
+          "startTicks": "13004876",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 665675,
+          "startTicks": "13004968",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "afterRestart": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 665652,
+          "startTicks": "13004876",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 666714,
+          "startTicks": "13025935",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533766]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "windows": [
+        {
+          "sha256": "5edf6c3ddf3eea7f14a812946c5a17fd52a3f7cf5efb824c0a2f62f2e6cf4d35",
+          "count": 6,
+          "samples": 63,
+          "durationMs": 6252
+        },
+        {
+          "sha256": "78f0e7d3972fe49867ef1f53e860b7678be482568193b3e51c933a0c7975ea5d",
+          "count": 3,
+          "samples": 299,
+          "durationMs": 30001
+        },
+        {
+          "sha256": "71f7e21a4ea3e23520d6316139a2d48151f06ee57d63f94f059b2d4f98ffa6c1",
+          "count": 0,
+          "samples": 35,
+          "durationMs": 3395
+        }
+      ],
+      "screenSha256": {
+        "CodePerch-0.1.53-new-watch-window-disk-selected.png": "23c9eef8cbdbab4e53b103b8ff5ca49196df47ebe0e69474069dd5825be5da2c",
+        "CodePerch-0.1.53-new-watch-window-watch-zero.png": "d59efa68865594d2e534615e195cffbe5d6f567d27941196d777f1822bcf9669"
+      },
+      "runId": "262961a9-9943-49a6-907b-1ef4fc463ff9",
+      "pid": 666198,
+      "orders": 7,
+      "policyCalls": 21,
+      "target": "25.0.5.1",
+      "reopenedWithoutCallingPolicy": true,
+      "withoutStartupAgent": {
+        "runId": "7aa2973e-9ebc-4881-9332-63c428b7bc60",
+        "pid": 667256,
+        "businessCalls": 3,
+        "recordings": 0,
+        "exitCode": 0
+      }
+    }
+  ],
+  "consumerComparison": {
+    "from": "2dbdfc17528b5eead4bf6c342d23e80a9db3d531",
+    "to": "c06fa9ec68bd3c6dc1d2318f65ae9c48cc8d5470",
+    "libraries": {
+      "analysis-core-VERSION.jar": {
+        "byteIdentical": true,
+        "previousJarSha256": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "currentJarSha256": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8"
+      },
+      "idea-plugin-VERSION.jar": {
+        "beforeClassCount": 83,
+        "afterClassCount": 83,
+        "changedClassCount": 0,
+        "classSetsEqual": true,
+        "previousJarSha256": "341a9d554ea1ada143d3248a1adc72f511cb4016759ea25418024e3bc6c1beff",
+        "previousClassSetSha256": "2cfcba65a3de10e86dd40600e8d2bd9f5e83398e9b6824404f5b4582d8e9d068",
+        "currentJarSha256": "1d9aec2124ef9268659484d772eb27b44e6d8515acd96446592cfaaf1da5d7e3",
+        "currentClassSetSha256": "2cfcba65a3de10e86dd40600e8d2bd9f5e83398e9b6824404f5b4582d8e9d068"
+      },
+      "jackson-annotations-2.18.6.jar": {
+        "byteIdentical": true,
+        "previousJarSha256": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "currentJarSha256": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662"
+      },
+      "jackson-core-2.18.6.jar": {
+        "byteIdentical": true,
+        "previousJarSha256": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "currentJarSha256": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6"
+      },
+      "jackson-databind-2.18.6.jar": {
+        "byteIdentical": true,
+        "previousJarSha256": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "currentJarSha256": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e"
+      },
+      "sqlite-jdbc-3.54.1.0.jar": {
+        "byteIdentical": true,
+        "previousJarSha256": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639",
+        "currentJarSha256": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      }
+    }
+  },
+  "verification": {
+    "localJavaTests": {
+      "analysis-core": 68,
+      "fixtures/order-review": 3,
+      "fixtures/method-experiment": 11,
+      "fixtures/order-telemetry": 1,
+      "fixtures/order-transactions": 1,
+      "idea-plugin": 0
+    },
+    "javaTotal": 84,
+    "javaFailures": 0,
+    "javaSkipped": 0,
+    "pythonResourceTests": 3,
+    "pythonClientTests": 4,
+    "spotlessCheck": "passed",
+    "verifyPluginStructure": "passed",
+    "saturatedLinkedRegression": "父测试释放真实 POSIX 许可锁前完成 24 次调用，释放后再执行 37 次，随后显式封存。JFR 记录 LINK_ENDED、20 个保留入口和 4 次省略。"
+  }
+}

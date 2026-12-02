@@ -18,14 +18,14 @@ public final class ReceiptWatchSaturation {
             if (!ReceiptWatch.review(value)) throw new AssertionError("Order rejected");
     }
 
-    private static long recorded(Path path) throws Exception {
+    private static long recorded(Path path, String terminal) throws Exception {
         var events =
                 RecordingFile.readAllEvents(path).stream()
                         .sorted(Comparator.comparingInt(e -> e.getInt("sequence")))
                         .toList();
         if (events.size() != 42
                 || !events.getFirst().getString("phase").equals("OPEN")
-                || !events.getLast().getString("phase").equals("STOP")
+                || !events.getLast().getString("phase").equals(terminal)
                 || events.stream().filter(e -> "ENTER".equals(e.getString("phase"))).count() != 20
                 || events.stream().filter(e -> "RETURN".equals(e.getString("phase"))).count() != 20)
             throw new AssertionError("Lost retained boundaries");
@@ -52,7 +52,7 @@ public final class ReceiptWatchSaturation {
             for (var future : futures) future.get(15, TimeUnit.SECONDS);
             window.stop();
             orders(1, 270);
-            if (!window.save(first) || recorded(first) != 20 + 4 * 8192 * 2)
+            if (!window.save(first) || recorded(first, "STOP") != 20 + 4 * 8192 * 2)
                 throw new AssertionError("Incorrect saturated count");
         }
         var second = Path.of("race.jfr").toAbsolutePath();
@@ -83,9 +83,32 @@ public final class ReceiptWatchSaturation {
             }
             producer.get(10, TimeUnit.SECONDS);
             if (!window.save(second)) throw new AssertionError("Missing sealed file");
-            long captured = recorded(second);
+            long captured = recorded(second, "STOP");
             if (captured < before || captured > after)
                 throw new AssertionError("Seal boundary count " + captured);
+        }
+    }
+
+    /** 由父测试持有文件许可，特意在下一次显式 stop 前执行断线后的订单。 */
+    public static final class Connected {
+        public static void main(String[] args) throws Exception {
+            var process = ProcessHandle.current();
+            long start = process.info().startInstant().orElseThrow().toEpochMilli();
+            var dir = ReceiptWindowLease.prepare(process.pid(), start);
+            System.out.println("Ready for fixture grant");
+            try (var input = new java.io.BufferedReader(new java.io.InputStreamReader(System.in));
+                    var lease =
+                            ReceiptWindowLease.open(dir, input.readLine(), process.pid(), start);
+                    var window = ReceiptWatchAgent.Window.start(true, lease)) {
+                orders(1, 24);
+                System.out.println("24 orders completed");
+                if (!"resume".equals(input.readLine())) throw new AssertionError("Missing resume");
+                orders(1, 37);
+                window.stop();
+                var file = Path.of("linked-cap.jfr").toAbsolutePath();
+                if (!window.save(file) || recorded(file, "LINK_ENDED") != 24)
+                    throw new AssertionError("Counted an order after the capped grant ended");
+            }
         }
     }
 }

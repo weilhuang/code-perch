@@ -1,0 +1,135 @@
+{
+  "measurementProcess": {
+    "cpuQuota": "400000 100000",
+    "effectiveCpuCount": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "referenceLimitsMatch": false,
+    "pid": 660322,
+    "startTicks": "12908364",
+    "membership": "0::/",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "namespaces": {
+      "cgroup": "cgroup:[4026532284]",
+      "mnt": "mnt:[4026533766]"
+    },
+    "cgroupMountRoot": "/"
+  },
+  "fixtureClasses": {
+    "OrderObservationBenchmark": "e1a59240e03d1842ee233ae27233d21fb5e43a947779f27b619012436663b986",
+    "ReceiptWatch": "7c15ff4ae97af05adbb8944ccd0a450516dc9b4dfe031600bbd580ff1333995c",
+    "ReceiptPolicy": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c"
+  },
+  "delaySeconds": 5,
+  "recordingSeconds": 20,
+  "samplesPerSecondSetting": 30,
+  "cases": {
+    "allocationOnly": {
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 660323,
+        "startTicks": "12908371",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533766]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "jfrSha256": "cdadc1ff6b3ff5142b2aa383cf4e7b2c46111c59d6ecf176612ee9fe95766a95",
+      "fileBytes": 122433,
+      "applicationBytesIn20sMeasurement": 152,
+      "allThreadBytesIn20sMeasurement": 1099920,
+      "wholeProcessCalls": 12335227056,
+      "lastNativeSnapshot": 0,
+      "nativeSnapshots": 0,
+      "allocationSamples": {
+        "mainLongInFixedTiming": {
+          "samples": 0,
+          "weightBytes": 0
+        },
+        "otherMainLong": {
+          "samples": 0,
+          "weightBytes": 0
+        },
+        "otherMain": {
+          "samples": 0,
+          "weightBytes": 0
+        },
+        "otherThreads": {
+          "samples": 0,
+          "weightBytes": 0
+        }
+      }
+    },
+    "allocationAndTiming": {
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 660426,
+        "startTicks": "12911437",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533766]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "jfrSha256": "10a644d960dab7a58d6f04c49a4fc8ff064b11fcbed7786b7e24d1da36e39d77",
+      "fileBytes": 152381,
+      "applicationBytesIn20sMeasurement": 6105839792,
+      "allThreadBytesIn20sMeasurement": 6107000528,
+      "wholeProcessCalls": 3977155728,
+      "lastNativeSnapshot": 328127241,
+      "nativeSnapshots": 198,
+      "allocationSamples": {
+        "mainLongInFixedTiming": {
+          "samples": 586,
+          "weightBytes": 7916310608
+        },
+        "otherMainLong": {
+          "samples": 0,
+          "weightBytes": 0
+        },
+        "otherMain": {
+          "samples": 0,
+          "weightBytes": 0
+        },
+        "otherThreads": {
+          "samples": 7,
+          "weightBytes": 5384576
+        }
+      }
+    }
+  },
+  "runtime": "Azul Zulu 25.0.5.1+2-LTS",
+  "runtimeSourceEntrySha256": {
+    "jdk.jfr/jdk/jfr/tracing/MethodTracer.java": "dd5943d3d1eaf46ab7ae05bef9398c825e6827fa998be008daf34d6741d17ee1",
+    "jdk.jfr/jdk/jfr/internal/tracing/PlatformTracer.java": "91b89bd5c84112fa82d005b554ecd91fe0d6df6b45fd75aca9137ecf7ac30b50"
+  },
+  "samplePackageSha256": "9f82d9e5de490571a5a7b7a5d9475eff0b2cb75a7b1d4edf33960c024b0d287c"
+}

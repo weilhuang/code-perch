@@ -256,39 +256,16 @@ class ReceiptWatchTest {
             assertTrue(Files.isRegularFile(dir.resolve("identity")));
             var window = java.util.UUID.randomUUID();
             var connection = java.util.UUID.randomUUID();
-            var data =
-                    "CPW1 "
-                            + java.util.UUID.randomUUID()
-                            + " "
-                            + connection
-                            + " "
-                            + child.pid()
-                            + " "
-                            + child.info().startInstant().orElseThrow().toEpochMilli()
-                            + " "
-                            + window;
-            var permitDir =
-                    Files.createDirectory(
-                            Path.of("/tmp", "codeperch-order-" + window),
-                            java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
-                                    java.nio.file.attribute.PosixFilePermissions.fromString(
-                                            "rwx------")));
-            var file =
-                    Files.writeString(
-                            permitDir.resolve("permit"),
-                            data,
-                            java.nio.file.StandardOpenOption.CREATE_NEW);
-            try (var owner =
-                            java.nio.channels.FileChannel.open(
-                                    file, java.nio.file.StandardOpenOption.WRITE);
-                    var lock = owner.lock(0, 1, false)) {
-                send(input, "linked " + window, "hold");
-                seen(log, "Held order entered", 1);
-                send(input, "call-batch");
-                seen(log, "Order outcomes", 1);
-            }
-            Files.delete(file);
-            Files.delete(permitDir);
+            withPermit(
+                    child,
+                    window,
+                    connection,
+                    () -> {
+                        send(input, "linked " + window, "hold");
+                        seen(log, "Held order entered", 1);
+                        send(input, "call-batch");
+                        seen(log, "Order outcomes", 1);
+                    });
             seen(log, "Connection grant ended", 1);
             send(input, "linked " + window, "release", "trace", "call-batch", "stop", "finish");
             assertTrue(child.waitFor(25, TimeUnit.SECONDS));
@@ -317,6 +294,67 @@ class ReceiptWatchTest {
             }
         } finally {
             if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
+    void saturatedLinkedWindowChecksPermissionBeforeTheNextOmission() throws Exception {
+        var log = root.resolve("linked-cap");
+        var child = start(target25(), 1, "demo.ReceiptWatchSaturation$Connected", log);
+        try (var input = child.outputWriter()) {
+            seen(log, "Ready for fixture grant", 1);
+            var window = java.util.UUID.randomUUID();
+            withPermit(
+                    child,
+                    window,
+                    java.util.UUID.randomUUID(),
+                    () -> {
+                        send(input, window.toString());
+                        seen(log, "24 orders completed", 1);
+                    });
+            send(input, "resume");
+            assertTrue(child.waitFor(30, TimeUnit.SECONDS));
+            assertEquals(0, child.exitValue(), Files.readString(log));
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    @FunctionalInterface
+    private interface GrantedWork {
+        void run() throws Exception;
+    }
+
+    private static void withPermit(
+            Process child, java.util.UUID window, java.util.UUID connection, GrantedWork action)
+            throws Exception {
+        var data =
+                "CPW1 %s %s %d %d %s"
+                        .formatted(
+                                java.util.UUID.randomUUID(),
+                                connection,
+                                child.pid(),
+                                child.info().startInstant().orElseThrow().toEpochMilli(),
+                                window);
+        var dir =
+                Files.createDirectory(
+                        Path.of("/tmp", "codeperch-order-" + window),
+                        java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                                java.nio.file.attribute.PosixFilePermissions.fromString(
+                                        "rwx------")));
+        var file = dir.resolve("permit");
+        try {
+            Files.writeString(file, data, java.nio.file.StandardOpenOption.CREATE_NEW);
+            try (var owner =
+                            java.nio.channels.FileChannel.open(
+                                    file, java.nio.file.StandardOpenOption.WRITE);
+                    var lock = owner.lock(0, 1, false)) {
+                action.run();
+            }
+        } finally {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
         }
     }
 
