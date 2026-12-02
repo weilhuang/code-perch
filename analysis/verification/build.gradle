@@ -5,10 +5,11 @@ tasks.register('isolatedIdeTest', Exec) {
     def needsTelemetry = scenario.get() in ['branch-recording', 'async-timing', 'async-links', 'receipt-replay', 'update-to-database', 'fixture-database', 'comparison-sites', 'recording-coverage', 'recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site', 'missing-counts']
     if (needsTelemetry) dependsOn ':fixtures:order-telemetry:classes', ':fixtures:order-review:jar'
     if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported', 'boundary-recording', 'replica-recording']) dependsOn ':fixtures:order-transactions:classes'
-    if (scenario.get() == 'watch-window') dependsOn ':fixtures:method-experiment:receiptWatchAgent'
+    def needsWatchAgent = scenario.get() in ['watch-window', 'method-calls']
+    if (needsWatchAgent) dependsOn ':fixtures:method-experiment:receiptWatchAgent'
     if (scenario.get() == 'route-experiment') dependsOn ':fixtures:method-experiment:classes'
     doFirst {
-        if (scenario.get() == 'watch-window') environment 'CODEPERCH_WATCH_AGENT', project(':fixtures:method-experiment').tasks.named('receiptWatchAgent').get().archiveFile.get().asFile.absolutePath
+        if (needsWatchAgent) environment 'CODEPERCH_WATCH_AGENT', project(':fixtures:method-experiment').tasks.named('receiptWatchAgent').get().archiveFile.get().asFile.absolutePath
         if (scenario.get() == 'route-experiment') environment 'CODEPERCH_EXPERIMENT_CP', project(':fixtures:method-experiment').sourceSets.main.runtimeClasspath.asPath
         if (scenario.get() in ['test-caller', 'test-run-results']) environment 'CODEPERCH_JUNIT_CP', project(':fixtures:order-review').configurations.testRuntimeClasspath.asPath
         if (needsTelemetry) environment 'CODEPERCH_TELEMETRY_CP', project(':fixtures:order-telemetry').sourceSets.main.runtimeClasspath.asPath

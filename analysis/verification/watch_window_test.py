@@ -15,7 +15,7 @@ from recording_test import copied
 from selection_test import click_text, open_tool_tab
 
 
-def prepare(project, config):
+def prepare(project, config, audit_policy=True):
     java = project / "src/main/java/demo"
     fixture = Path(__file__).resolve().parents[1] / "fixtures/method-experiment/src/main/java/demo"
     for name in ("ReceiptExperiment.java", "ReceiptWatch.java"):
@@ -27,7 +27,8 @@ def prepare(project, config):
     policy = java / "ReceiptPolicy.java"
     anchor = "return affectedRows == 1;"
     assert policy.read_text().count(anchor) == 1
-    policy.write_text(policy.read_text().replace(anchor, '''try {
+    if audit_policy:
+        policy.write_text(policy.read_text().replace(anchor, '''try {
             java.nio.file.Files.writeString(java.nio.file.Path.of("method-calls.txt"), ProcessHandle.current().pid() + " " + affectedRows + "\\n",
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
         } catch (java.io.IOException failed) { throw new java.io.UncheckedIOException(failed); }

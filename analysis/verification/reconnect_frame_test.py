@@ -12,6 +12,45 @@ from recording_test import copied
 from selection_test import click_text
 
 
+def configure_pid_attach(config):
+    (config / "options/debugger.xml").write_text('<application><component name="DebuggerSettings">'
+        '<option name="ALWAYS_DEBUG" value="true"/></component></application>')
+    (config / "options/ide.general.xml").write_text('<application><component name="Registry">'
+        '<entry key="execution.java.always.debug" value="true"/><entry key="debugger.attach.to.process.action" value="true"/>'
+        '</component></application>')
+
+
+def attach_from_run(run, xdo, wait_for):
+    # 默认 1440×900 沙箱中，Run 控制台的 More 菜单包含此运行自己的附加操作。
+    xdo("mousemove", "184", "625", "click", "1")
+    wait_for(lambda: click_text(run, xdo, "Attach Debugger", min_y=560, max_x=420, icon_prefix=True),
+             20, "Run > More > Attach Debugger missing")
+
+
+def disconnect_fixture(run, xdo, screen, wait_for, pid):
+    # 点当前 Debug 页签的关闭图标，并在 IDEA 对话框明确选择 Disconnect。
+    # 独立的 Run 页签一直保留。
+    xdo("mousemove", "228", "593", "click", "1")
+    def confirms_disconnect():
+        text = " ".join(screen().lower().split())
+        if str(pid) not in text or "terminate the process" not in text:
+            return False
+        # 高亮按钮在整窗 OCR 中可能消失，点击前单独核对蓝色按钮的文字。
+        button = run / "native-disconnect-button.png"
+        subprocess.run(["convert", str(run / "window.png"), "-crop", "130x36+700+482",
+                        "+repage", "-resize", "400%", "-colorspace", "Gray", "-negate",
+                        "-auto-level", str(button)], check=True)
+        label = subprocess.check_output(["tesseract", str(button), "stdout", "--psm", "7"],
+                                       text=True, stderr=subprocess.DEVNULL)
+        if "disconnect" not in label.lower():
+            return click_text(run, xdo, "Disconnect", min_x=465, max_x=960,
+                              min_y=350, max_y=655)
+        xdo("mousemove", "768", "501", "click", "1")
+        return True
+
+    wait_for(confirms_disconnect, 22, f'Native Disconnect button missing for fixture PID {pid}')
+
+
 def prepare(project, config):
     source = project / "src/main/java/demo/ReconnectOrders.java"
     fixture = Path(__file__).resolve().parents[1] / "fixtures/method-experiment/src/main/java/demo/ReconnectOrders.java"
@@ -21,11 +60,7 @@ def prepare(project, config):
     subprocess.run(["javac", "--release", "21", "-g", "-d", classes, source], check=True)
     local_run_test.configure_application(project, config, "demo.ReconnectOrders")
     frame_test.configure_frame_keymap(config)
-    (config / "options/debugger.xml").write_text('<application><component name="DebuggerSettings">'
-        '<option name="ALWAYS_DEBUG" value="true"/></component></application>')
-    (config / "options/ide.general.xml").write_text('<application><component name="Registry">'
-        '<entry key="execution.java.always.debug" value="true"/><entry key="debugger.attach.to.process.action" value="true"/>'
-        '</component></application>')
+    configure_pid_attach(config)
     workspace = project / ".idea/workspace.xml"
     doc = ET.parse(workspace)
     manager = ET.SubElement(doc.getroot(), "component", name="XDebuggerManager")
@@ -80,38 +115,12 @@ def verify(project, run, xdo, screen, wait_for):
     def attach(target):
         original_run_window()
         count = len(links())
-        # 默认 1440×900 沙箱中，Run 控制台的 More 菜单包含此运行自己的附加操作。
-        xdo("mousemove", "184", "625", "click", "1")
-        wait_for(lambda: click_text(run, xdo, "Attach Debugger", min_y=560, max_x=420, icon_prefix=True),
-                 20, "Run > More > Attach Debugger missing")
+        attach_from_run(run, xdo, wait_for)
         wait_for(lambda: len(links()) == count + 1, 30, "Native per-PID debugger connection missing")
         entry = links()[-1]
         assert all(entry[k] == target[k] for k in ("runId", "pid", "processStartedAt"))
         assert entry["endedAt"] is None
         return entry
-
-    def disconnect(target):
-        # 点当前 Debug 页签的关闭图标，并在 IDEA 对话框明确选择 Disconnect。
-        # 独立的 Run 页签一直保留。
-        xdo("mousemove", "228", "593", "click", "1")
-        def confirms_disconnect():
-            text = visible_words()
-            if str(target["pid"]) not in text or "terminate the process" not in text:
-                return False
-            # 高亮按钮在整窗 OCR 中可能消失，点击前单独核对蓝色按钮的文字。
-            button = run / "native-disconnect-button.png"
-            subprocess.run(["convert", str(run / "window.png"), "-crop", "130x36+700+482",
-                            "+repage", "-resize", "400%", "-colorspace", "Gray", "-negate",
-                            "-auto-level", str(button)], check=True)
-            label = subprocess.check_output(["tesseract", str(button), "stdout", "--psm", "7"],
-                                           text=True, stderr=subprocess.DEVNULL)
-            if "disconnect" not in label.lower():
-                return click_text(run, xdo, "Disconnect", min_x=465, max_x=960,
-                                  min_y=350, max_y=655)
-            xdo("mousemove", "768", "501", "click", "1")
-            return True
-
-        wait_for(confirms_disconnect, 22, f'Native Disconnect button missing for fixture PID {target["pid"]}')
 
     def select_caller():
         wait_for(lambda: frame_test.select_review_caller(run, xdo), 45, "Debug > Frames caller missing")
@@ -165,7 +174,7 @@ def verify(project, run, xdo, screen, wait_for):
     one = attach(first)
     (orders / "order-1").touch()
     before = capture(one, 1)
-    disconnect(first)
+    disconnect_fixture(run, xdo, screen, wait_for, first["pid"])
     wait_for(lambda: links()[0]["end"] == "DETACHED", 25, "Actual debugger detach missing")
     order_result(orders, 1, "1 true")
     (orders / "order-2").touch()
@@ -185,7 +194,7 @@ def verify(project, run, xdo, screen, wait_for):
     rejected("no current approval", "reconnect-revoked.png")
     screen()
     shutil.copyfile(run / "window.png", run / "reconnect-paused.png")
-    disconnect(first)
+    disconnect_fixture(run, xdo, screen, wait_for, first["pid"])
     order_result(orders, 3, "0 false")
     finish(orders, 1)
     old_frames, old_links = frames(), links()
@@ -201,7 +210,7 @@ def verify(project, run, xdo, screen, wait_for):
     (new_orders / "order-1").touch()
     fresh = capture(three, 1)
     assert fresh["pauseId"] not in {before["pauseId"], after["pauseId"]}
-    disconnect(second)
+    disconnect_fixture(run, xdo, screen, wait_for, second["pid"])
     order_result(new_orders, 1, "1 true")
     finish(new_orders, 2)
     assert frames()[:-1] == old_frames and links()[:-1] == old_links

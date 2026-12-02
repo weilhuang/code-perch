@@ -7,10 +7,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import jdk.jfr.FlightRecorder;
 import jdk.jfr.FlightRecorderListener;
 import jdk.jfr.Recording;
 import jdk.jfr.RecordingState;
+import jdk.jfr.consumer.RecordedClass;
 import jdk.jfr.consumer.RecordedMethod;
 import jdk.jfr.consumer.RecordingFile;
 
@@ -27,17 +30,21 @@ public final class ReceiptWatchAgent {
     }
 
     static String unavailable() {
+        return unavailable(false);
+    }
+
+    private static String unavailable(boolean calls) {
         if (startup == null) return "Startup agent missing / 未预置启动 Agent";
         if (Runtime.version().feature() != 25 || !FlightRecorder.isAvailable())
             return "JDK 25 method timing unavailable / 此 JVM 不支持本夹具方法计数";
         var recorder = FlightRecorder.getFlightRecorder();
         if (recorder.getEventTypes().stream().noneMatch(e -> METHOD_TIMING.equals(e.getName())))
             return "Method timing event unavailable / 缺少方法计数事件";
-        Class<?> target = ReceiptPolicy.class;
-        if (!uniqueFixtureDefinition()) return "Ambiguous fixture definition / 无法确定唯一夹具类定义";
+        Class<?> target = calls ? ReceiptWatch.class : ReceiptPolicy.class;
+        if (!uniqueFixtureDefinition(target)) return "Ambiguous fixture definition / 无法确定唯一夹具类定义";
         var methods =
                 Arrays.stream(target.getDeclaredMethods())
-                        .filter(m -> m.getName().equals("shouldRecord"))
+                        .filter(m -> m.getName().equals(calls ? "review" : "shouldRecord"))
                         .toList();
         if (methods.size() != 1
                 || methods.getFirst().getReturnType() != boolean.class
@@ -54,8 +61,7 @@ public final class ReceiptWatchAgent {
         return null;
     }
 
-    private static boolean uniqueFixtureDefinition() {
-        Class<?> target = ReceiptPolicy.class;
+    private static boolean uniqueFixtureDefinition(Class<?> target) {
         return target.getClassLoader() == ClassLoader.getSystemClassLoader()
                 && Arrays.stream(startup.getAllLoadedClasses())
                         .noneMatch(c -> c != target && c.getName().equals(target.getName()));
@@ -71,26 +77,50 @@ public final class ReceiptWatchAgent {
         private final Recording recording = new Recording();
         private volatile boolean overlap;
 
-        private Window() {}
+        private final ReceiptCallJournal calls;
+
+        private Window(boolean perCall) {
+            calls = perCall ? new ReceiptCallJournal() : null;
+        }
+
+        boolean perCall() {
+            return calls != null;
+        }
 
         static Window start() {
-            String reason = unavailable();
+            return start(false);
+        }
+
+        static Window start(boolean perCall) {
+            String reason = unavailable(perCall);
             if (reason != null) throw new Unavailable(reason);
-            var window = new Window();
+            var window = new Window(perCall);
             try {
                 FlightRecorder.addListener(window);
                 for (var other : FlightRecorder.getFlightRecorder().getRecordings())
                     window.recordingStateChanged(other);
                 if (window.overlap)
                     throw new Unavailable("Another recording is active / 同一 JVM 存在其他录制");
-                window.recording.setName("CodePerch order method count");
+                window.recording.setName(
+                        perCall ? "CodePerch fixed order calls" : "CodePerch order method count");
                 window.recording.setMaxSize(4L * 1024 * 1024);
-                window.recording.setDuration(WINDOW);
-                window.recording
-                        .enable(METHOD_TIMING)
-                        .with("filter", "demo.ReceiptPolicy::shouldRecord")
-                        .withPeriod(Duration.ofMillis(100));
+                if (perCall) {
+                    // 硬截止由每次入口和退出检查。额外五秒仅用于落下结束标志。
+                    window.recording.setDuration(WINDOW.plusSeconds(5));
+                    window.recording.enable(ReceiptCallJournal.Boundary.class).withoutStackTrace();
+                } else {
+                    window.recording.setDuration(WINDOW);
+                    window.recording
+                            .enable(METHOD_TIMING)
+                            .with("filter", "demo.ReceiptPolicy::shouldRecord")
+                            .withPeriod(Duration.ofMillis(100));
+                }
                 window.recording.start();
+                if (perCall) {
+                    window.calls.open();
+                    CompletableFuture.delayedExecutor(WINDOW.toMillis(), TimeUnit.MILLISECONDS)
+                            .execute(window::expireCalls);
+                }
                 return window;
             } catch (RuntimeException failed) {
                 window.close();
@@ -104,21 +134,26 @@ public final class ReceiptWatchAgent {
                     || (changed.getState() != RecordingState.RUNNING
                             && changed.getState() != RecordingState.DELAYED)) return;
             // 已到期或已停止的窗口可以在稍后出现另一录制时正常保存。
-            if (expired()
+            if (recording.getState() == RecordingState.STOPPED
                     && changed.getStartTime() != null
                     && !changed.getStartTime().isBefore(recording.getStopTime())) return;
             overlap = true;
         }
 
         boolean expired() {
-            return recording.getState() == RecordingState.STOPPED;
+            return recording.getState() == RecordingState.STOPPED || calls != null && calls.due();
         }
 
-        boolean stop() {
-            if (expired()) return true;
+        private synchronized void expireCalls() {
+            if (recording.getState() == RecordingState.RUNNING && calls.due()) stop();
+        }
+
+        synchronized boolean stop() {
+            if (recording.getState() == RecordingState.STOPPED) return true;
+            boolean expired = calls != null && calls.seal();
             try {
                 recording.stop();
-                return false;
+                return expired;
             } catch (IllegalStateException concurrentExpiry) {
                 if (!expired()) throw concurrentExpiry;
                 return true;
@@ -144,6 +179,24 @@ public final class ReceiptWatchAgent {
                 try (var file = new RecordingFile(temp)) {
                     while (file.hasMoreEvents()) {
                         var event = file.readEvent();
+                        if (calls != null) {
+                            if (event.getEventType().getId()
+                                            != jdk.jfr.EventType.getEventType(
+                                                            ReceiptCallJournal.Boundary.class)
+                                                    .getId()
+                                    || !ReceiptCallJournal.EVENT.equals(
+                                            event.getEventType().getName())
+                                    || !calls.id().equals(event.getString("window"))
+                                    || !"review".equals(event.getString("method"))
+                                    || !"(I)Z".equals(event.getString("descriptor"))
+                                    || !(event.getValue("target") instanceof RecordedClass type)
+                                    || !ReceiptWatch.class.getName().equals(type.getName())
+                                    || event.getStackTrace() != null
+                                    || definition != null && definition != type.getId())
+                                return false;
+                            definition = type.getId();
+                            continue;
+                        }
                         if (!METHOD_TIMING.equals(event.getEventType().getName())
                                 || !(event.getValue("method") instanceof RecordedMethod method)
                                 || !"demo.ReceiptPolicy".equals(method.getType().getName())
@@ -154,7 +207,11 @@ public final class ReceiptWatchAgent {
                         definition = observed;
                     }
                 }
-                if (overlap || !uniqueFixtureDefinition()) return false;
+                if (overlap
+                        || !uniqueFixtureDefinition(
+                                calls == null ? ReceiptPolicy.class : ReceiptWatch.class))
+                    return false;
+                if (calls != null && definition == null) return false;
                 Files.move(temp, destination);
                 return true;
             } finally {
@@ -163,7 +220,8 @@ public final class ReceiptWatchAgent {
         }
 
         @Override
-        public void close() {
+        public synchronized void close() {
+            if (calls != null) calls.disarm();
             FlightRecorder.removeListener(this);
             recording.close();
         }

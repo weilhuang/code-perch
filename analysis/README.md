@@ -302,7 +302,7 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 
 目标方法计算布尔值，代理在夹具内存中记录调用次数。订单入口和直接计算共享同一个目标对象。用 `finish` 保存，再手选该 JFR，可按尝试编号并列核对输入、签名、调用入口和返回值。这个自建夹具的五个入口都在编译时确定。可用 `-PreviewScenario=route-experiment` 复测。[Spring 7.0 的编程式代理](https://docs.spring.io/spring-framework/reference/7.0/core/aop-api/prog.html)
 
-### 观察固定订单方法的调用次数
+### 在本机订单夹具中观察方法
 
 在 `analysis` 目录执行 `./gradlew :fixtures:method-experiment:receiptWatchAgent`。用 IDEA 为该模块创建本机 Application，主类选 `demo.ReceiptWatch`，目标 JDK 选 25，工作目录选项目根。在 VM options 中填写 `-javaagent:` 加上 `fixtures/method-experiment/build/libs/*-watch-agent.jar` 对应的完整文件名。CI 也单独提供 `codeperch-order-watch-agent` 工件。Agent 由这个运行配置显式加载。
 
@@ -313,9 +313,18 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 | `status` | 核对启动 Agent、JDK 能力和当前窗口 |
 | `start` | 为固定的 `demo.ReceiptPolicy.shouldRecord(int)` 启用 30 秒的 JDK 方法计数。重复输入保留已有窗口 |
 | `orders` | 运行三笔自建订单，输入行数依次为 0、1、2 |
+| `trace` | 开启 `demo.ReceiptWatch.review(I)Z` 的 30 秒逐次窗口，最多保留 20 次调用明细 |
+| `call-batch` | 执行一批含递归、正常返回和预期业务异常的固定订单 |
+| `hold`、`release` | 在另一个线程开始并放行一笔固定订单，可跨过停止点核对退出归属 |
+| `receipt` | 重发最近一次已保存文件的回执 |
 | `stop` | 停止并保存当前窗口 |
 | `finish` | 保存仍在进行的窗口并退出 |
 
 窗口由 JFR 的时限自动停止，下一次控制台操作会保存已到期的录制。每次启动最多保存四个窗口。在“录制文件”手选项目下的 `build/codeperch-fixture/watch-*.jfr`，核对 JVM、文件摘要、类与加载器编号、最近一次实际计数。定期返回的多份累计快照保留最新数值。读到零次也会显示零。
 
-这个适配器只请求 JDK 的 `jdk.MethodTiming`。单个窗口的文件预算为 4 MiB。保存前核对全部数据事件的类型和方法签名。缺少启动 Agent、运行时缺少事件、出现同名类歧义或录制与另一采集重叠时，控制台说明状态，订单仍可继续。入口、返回值、异常及 HotSwap 后的类代次留给有相应证据的适配器。使用 `CODEPERCH_JFR25_HOME` 指定测试 JDK 25，再用 `-PreviewScenario=watch-window` 执行原生 IDEA 复测。[OpenJDK 方法计数设计](https://openjdk.org/jeps/520) · [JFR 录制时限和文件大小](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/Recording.html)
+计数模式使用 JDK 的 `jdk.MethodTiming`。单个窗口的文件预算为 4 MiB。保存前核对全部数据事件的类型和方法签名。缺少启动 Agent、运行时缺少事件、出现同名类歧义或录制与另一采集重叠时，控制台说明状态，订单仍可继续。使用 `CODEPERCH_JFR25_HOME` 指定测试 JDK 25，再用 `-PreviewScenario=watch-window` 执行原生 IDEA 复测。[OpenJDK 方法计数设计](https://openjdk.org/jeps/520) · [JFR 录制时限和文件大小](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/Recording.html)
+
+
+逐次模式使用自建夹具内的固定源码探针和单独的启动 Agent。执行 `trace`、`call-batch` 和 `stop` 后，在“录制文件”选取 `build/codeperch-fixture/calls-*.jfr`。窗口显示调用与父调用编号、线程、进入和退出的序号、相对窗口起点的单调时钟读数，以及正常返回或异常退出。停止时仍在运行的调用显示“未观察到退出”。到期前从未进入显示空窗口。达到 20 次明细预算后只累计省略的入口数。文件仅记录这些边界元数据。类和加载器编号限于本文件，HotSwap 类代次显示未知。[JFR 自定义事件](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/Event.html) · [JFR 类身份](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.jfr/jdk/jfr/consumer/RecordedClass.html)
+
+导入时按窗口及产生序号配对。相同回执、相同文件和相同序号的相同边界可重送。缺序、相互矛盾的退出、签名或加载器变化会把窗口标为不完整。为核对断开与重连，从该夹具的原生 Run 窗口连接调试器，在 Debug 页签选择 Disconnect 后重新连接仍在运行的夹具。用 `CODEPERCH_JFR25_HOME=/path/to/jdk25 ./gradlew -PideaHome=/path/to/idea -PreviewScenario=method-calls :verification:isolatedIdeTest` 在独立 Linux 沙箱从磁盘安装 ZIP 并复测。

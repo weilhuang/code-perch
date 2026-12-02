@@ -194,6 +194,7 @@ final class RecordingPanel extends JPanel {
                     .append("\n");
             appendReceiptMethods(text, r.eventTypes());
             for (var event : r.eventTypes()) {
+                if (event.methodCalls() != null) appendMethodCalls(text, event.methodCalls());
                 if (event.transactions() != null) appendTransactions(text, event.transactions());
                 if (event.replicaReads() != null) appendReplicaReads(text, event.replicaReads());
                 if (event.experiments() != null)
@@ -438,6 +439,50 @@ final class RecordingPanel extends JPanel {
             if (event.moreDefinitions()) text.append(msg("recordings.methodOverflow")).append("\n");
             text.append("\n");
         }
+    }
+
+    private static void appendMethodCalls(StringBuilder text, FixtureMethodCalls facts) {
+        text.append(msg("recordings.calls.title")).append("\n");
+        if (facts.incomplete()) {
+            text.append(msg("recordings.calls.incomplete")).append("\n");
+            return;
+        }
+        text.append(
+                        msg(
+                                "recordings.calls.window",
+                                facts.window().toString(),
+                                msg("recordings.calls." + facts.end())))
+                .append("\n")
+                .append(
+                        msg(
+                                "recordings.calls.definition",
+                                facts.classId().toString(),
+                                facts.loaderId() == null
+                                        ? msg("frame.unknown")
+                                        : facts.loaderId().toString()))
+                .append("\n");
+        if (facts.calls().isEmpty()) text.append(msg("recordings.calls.empty")).append("\n");
+        for (var call : facts.calls()) {
+            text.append(
+                            msg(
+                                    "recordings.calls.row",
+                                    Integer.toString(call.id()),
+                                    Integer.toString(call.parent()),
+                                    Long.toString(call.thread()),
+                                    Integer.toString(call.entrySequence()),
+                                    msg("recordings.calls." + call.outcome()),
+                                    call.terminalSequence() == null
+                                            ? msg("frame.unknown")
+                                            : call.terminalSequence().toString(),
+                                    Long.toString(call.entryOffsetNanos()),
+                                    call.terminalOffsetNanos() == null
+                                            ? msg("frame.unknown")
+                                            : call.terminalOffsetNanos().toString()))
+                    .append("\n");
+        }
+        if (facts.omittedEntries() > 0)
+            text.append(msg("recordings.calls.limited", Long.toString(facts.omittedEntries())))
+                    .append("\n");
     }
 
     private static void appendTransactions(StringBuilder text, FixtureTransactions transactions) {

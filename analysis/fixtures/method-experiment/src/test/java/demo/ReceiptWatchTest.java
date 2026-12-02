@@ -134,6 +134,93 @@ class ReceiptWatchTest {
         }
     }
 
+    @Test
+    void cooperativeCallsAreBoundedAndOldExitsStayInTheirOwnWindow() throws Exception {
+        Path log = root.resolve("per-call-console");
+        var child = start(target25(), 2, "demo.ReceiptWatch", log);
+        try (var input = child.outputWriter()) {
+            send(input, "call-batch", "trace", "trace", "hold");
+            seen(log, "Held order entered", 1);
+            send(
+                    input,
+                    "call-batch",
+                    "stop",
+                    "trace",
+                    "call-batch",
+                    "release",
+                    "stop",
+                    "receipt",
+                    "receipt",
+                    "trace");
+            seen(log, "Per-call window open", 3);
+            Thread.sleep(32000);
+            send(input, "call-batch", "trace");
+            for (int i = 0; i < 9; i++) send(input, "call-batch");
+            send(input, "stop", "trace", "finish");
+            assertTrue(child.waitFor(35, TimeUnit.SECONDS));
+            var output = Files.readAllLines(log);
+            assertEquals(0, child.exitValue(), () -> String.join("\n", output));
+            assertEquals(13, output.stream().filter(s -> s.startsWith("Order outcomes")).count());
+            assertTrue(output.stream().anyMatch(s -> s.startsWith("Four windows used")));
+            assertTrue(output.stream().anyMatch(s -> s.startsWith("Held order finished")));
+            var receipts = output.stream().filter(s -> s.startsWith("CODEPERCH_FILE_V1")).toList();
+            assertEquals(6, receipts.size());
+            assertEquals(4, receipts.stream().distinct().count());
+            var ids = new java.util.HashSet<String>();
+            var dir = root.resolve("build/codeperch-fixture");
+            try (var files = Files.list(dir)) {
+                var saved = files.sorted().toList();
+                assertEquals(4, saved.size());
+                for (int i = 0; i < 4; i++) {
+                    var events =
+                            RecordingFile.readAllEvents(saved.get(i)).stream()
+                                    .sorted(Comparator.comparingInt(e -> e.getInt("sequence")))
+                                    .toList();
+                    assertTrue(ids.add(events.getFirst().getString("window")));
+                    for (int n = 0; n < events.size(); n++) {
+                        var e = events.get(n);
+                        assertEquals("codeperch.OrderMethodBoundary", e.getEventType().getName());
+                        assertEquals(n, e.getInt("sequence"));
+                        assertEquals(events.getFirst().getString("window"), e.getString("window"));
+                        assertEquals("demo.ReceiptWatch", e.getClass("target").getName());
+                        assertNotNull(e.getClass("target").getClassLoader());
+                        assertNull(e.getStackTrace());
+                        assertFalse(
+                                e.hasField("arguments")
+                                        || e.hasField("result")
+                                        || e.hasField("exception"));
+                    }
+                    var phases = events.stream().map(e -> e.getString("phase")).toList();
+                    if (i == 0) {
+                        assertEquals(
+                                List.of(
+                                        "OPEN", "ENTER", "ENTER", "ENTER", "RETURN", "RETURN",
+                                        "ENTER", "RETURN", "ENTER", "THROW", "STOP"),
+                                phases);
+                        assertNotEquals(
+                                events.get(1).getThread().getJavaThreadId(),
+                                events.get(2).getThread().getJavaThreadId());
+                        assertEquals(2, events.get(3).getInt("parent"));
+                    } else if (i == 1) {
+                        assertEquals(
+                                List.of(
+                                        "OPEN", "ENTER", "ENTER", "RETURN", "RETURN", "ENTER",
+                                        "RETURN", "ENTER", "THROW", "STOP"),
+                                phases);
+                        assertEquals(1, events.get(1).getInt("invocation"));
+                    } else if (i == 2) assertEquals(List.of("OPEN", "EXPIRE"), phases);
+                    else {
+                        assertEquals(20, phases.stream().filter("ENTER"::equals).count());
+                        assertEquals(42, events.size());
+                        assertEquals(16, events.getLast().getLong("omittedEntries"));
+                    }
+                }
+            }
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
     private static Path target25() {
         String configured = System.getenv("CODEPERCH_JFR25_HOME");
         Assumptions.assumeTrue(

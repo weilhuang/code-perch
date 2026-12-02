@@ -146,7 +146,8 @@ public record RuntimeRecording(
                     FixtureTransactions transactions,
             @JsonInclude(JsonInclude.Include.NON_NULL) ReplicaReads replicaReads,
             @JsonInclude(JsonInclude.Include.NON_NULL) FixtureBranches branches,
-            @JsonInclude(JsonInclude.Include.NON_NULL) FixtureExperiments experiments) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) FixtureExperiments experiments,
+            @JsonInclude(JsonInclude.Include.NON_NULL) FixtureMethodCalls methodCalls) {
         public EventType {
             receiptMethod = receiptMethod == null ? List.of() : List.copyOf(receiptMethod);
             moreDefinitions = Boolean.TRUE.equals(moreDefinitions);
@@ -154,6 +155,8 @@ public record RuntimeRecording(
                 throw new IllegalArgumentException("INVALID_FIXTURE_TX_EVENT");
             if (replicaReads != null && !ReplicaReads.EVENT.equals(name))
                 throw new IllegalArgumentException("INVALID_REPLICA_EVENT");
+            if (methodCalls != null && !FixtureMethodCalls.EVENT.equals(name))
+                throw new IllegalArgumentException("INVALID_CALL_EVENT");
             if (experiments != null && !FixtureExperiments.EVENT.equals(name))
                 throw new IllegalArgumentException("INVALID_EXPERIMENT_EVENT");
             if (branches != null && !FixtureBranches.EVENT.equals(name))
@@ -185,6 +188,7 @@ public record RuntimeRecording(
                     transactions,
                     replicaReads,
                     branches,
+                    null,
                     null);
         }
     }

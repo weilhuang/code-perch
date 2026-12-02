@@ -18,6 +18,7 @@ final class JfrSummary {
         ReplicaReads.Collector replica;
         FixtureBranches branches;
         FixtureExperiments.Collector experiments;
+        FixtureMethodCalls.Collector methodCalls;
     }
 
     private record Definition(long classId, Long loaderId) {}
@@ -92,6 +93,11 @@ final class JfrSummary {
                         count.transactions = new FixtureTransactions.Collector();
                     count.transactions.accept(event);
                 }
+                if (FixtureMethodCalls.EVENT.equals(event.getEventType().getName())) {
+                    if (count.methodCalls == null)
+                        count.methodCalls = new FixtureMethodCalls.Collector();
+                    count.methodCalls.accept(event);
+                }
                 if (FixtureExperiments.EVENT.equals(event.getEventType().getName())) {
                     if (count.experiments == null)
                         count.experiments = new FixtureExperiments.Collector();
@@ -130,7 +136,10 @@ final class JfrSummary {
                                         e.getValue().branches,
                                         e.getValue().experiments == null
                                                 ? null
-                                                : e.getValue().experiments.snapshot()))
+                                                : e.getValue().experiments.snapshot(),
+                                        e.getValue().methodCalls == null
+                                                ? null
+                                                : e.getValue().methodCalls.snapshot()))
                 .toList();
     }
 }

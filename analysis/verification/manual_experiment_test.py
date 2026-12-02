@@ -184,7 +184,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for):
     projection = json.loads(stored.read_bytes())
     event, = (t for t in projection["eventTypes"] if t["name"] == "codeperch.fixture.ReceiptExperiment")
     assert "PRIVATE_METHOD_FAILURE_SENTINEL" not in stored.read_text()
-    assert projection["schema"] == 10 and not event["experiments"]["incomplete"]
+    assert projection["schema"] in (10, 11) and not event["experiments"]["incomplete"]
     return {"run":proc["runId"], "pid":proc["pid"], "jfrSha256":digest, "attempts":event["experiments"]["attempts"],
             "methodCalls":calls, "fixtureEvents":len(events), "delayedCallContinued":True, "observationDeadlineSeconds":2, "fixtureScope":"static demo.ReceiptPolicy.shouldRecord(I)Z"}
 

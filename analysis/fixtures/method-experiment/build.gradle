@@ -7,7 +7,7 @@ dependencies {
 // 单独生成可选启动 Agent。它只对固定订单夹具提供 JDK 方法计数。
 def observerJar = tasks.register('receiptWatchAgent', Jar) {
     archiveClassifier = 'watch-agent'
-    from(sourceSets.main.output) { include 'demo/ReceiptWatchAgent*.class' }
+    from(sourceSets.main.output) { include 'demo/ReceiptWatchAgent*.class', 'demo/ReceiptCallJournal*.class' }
     manifest { attributes 'Premain-Class': 'demo.ReceiptWatchAgent' }
 }
 tasks.named('test') {
