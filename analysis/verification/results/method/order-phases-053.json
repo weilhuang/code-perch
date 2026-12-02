@@ -1,0 +1,816 @@
+{
+  "compiledInputs": {
+    "classDirectories": 3,
+    "classes": 34,
+    "classpathSha256": "72a54d3ab803a108cd0b97e40a19f990c623f8d8caec80bc65b9199c8b0a0d72",
+    "agentSha256": "930f280a5933cccf45ce76e83dc61c895a6caa5448f7118bbf2c1bc171454825",
+    "latestInputCtimeNs": "1796231684078994821"
+  },
+  "process": {
+    "cpuQuota": "400000 100000",
+    "effectiveCpuCount": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "referenceLimitsMatch": false,
+    "pid": 656533,
+    "startTicks": "12384703",
+    "membership": "0::/",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "namespaces": {
+      "cgroup": "cgroup:[4026532284]",
+      "mnt": "mnt:[4026533766]"
+    },
+    "cgroupMountRoot": "/"
+  },
+  "cases": {
+    "baseline": {
+      "pid": 656536,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 656536,
+        "startTicks": "12384710",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533766]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 42.806598,
+      "peakRssKiB": 52056,
+      "phases": [
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3326759179,
+          "appBytes": 580648,
+          "allBytes": 580512,
+          "batches": 12181176
+        },
+        {
+          "window": 1,
+          "phase": "work",
+          "nanos": 2990539864,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10455088
+        },
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3666332977,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11418829
+        },
+        {
+          "window": 2,
+          "phase": "idle",
+          "nanos": 2000112640,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 6841541
+        },
+        {
+          "window": 2,
+          "phase": "work",
+          "nanos": 3001384918,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11178121
+        },
+        {
+          "window": 3,
+          "phase": "idle",
+          "nanos": 4997681487,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 18304240
+        },
+        {
+          "window": 3,
+          "phase": "work",
+          "nanos": 2999873966,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10888990
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 3001866593,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10706667
+        },
+        {
+          "window": 4,
+          "phase": "work",
+          "nanos": 2997164028,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10601412
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 999734170,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 3556840
+        }
+      ],
+      "windows": []
+    },
+    "idle": {
+      "pid": 656567,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 656567,
+        "startTicks": "12387722",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533766]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 83.954186,
+      "peakRssKiB": 54592,
+      "phases": [
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3330707441,
+          "appBytes": 573808,
+          "allBytes": 573672,
+          "batches": 11524935
+        },
+        {
+          "window": 1,
+          "phase": "work",
+          "nanos": 2996391383,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 11049088
+        },
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3666638621,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 13263942
+        },
+        {
+          "window": 2,
+          "phase": "idle",
+          "nanos": 2000051433,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 7007563
+        },
+        {
+          "window": 2,
+          "phase": "work",
+          "nanos": 2999961380,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10993975
+        },
+        {
+          "window": 3,
+          "phase": "idle",
+          "nanos": 4999965637,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 18701269
+        },
+        {
+          "window": 3,
+          "phase": "work",
+          "nanos": 2999960021,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10945219
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 2999963751,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10491360
+        },
+        {
+          "window": 4,
+          "phase": "work",
+          "nanos": 2999847273,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 10632372
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 999957534,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 3631434
+        }
+      ],
+      "windows": []
+    },
+    "count": {
+      "pid": 656587,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 656587,
+        "startTicks": "12390735",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533766]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 73.243708,
+      "peakRssKiB": 240912,
+      "phases": [
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3329604045,
+          "appBytes": 573808,
+          "allBytes": 573672,
+          "batches": 11565476
+        },
+        {
+          "window": 1,
+          "phase": "open",
+          "nanos": 353279588,
+          "appBytes": 14170384,
+          "allBytes": 14266016,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "work",
+          "nanos": 2644844958,
+          "appBytes": 1910640,
+          "allBytes": 1918216,
+          "batches": 294501
+        },
+        {
+          "window": 1,
+          "phase": "stop",
+          "nanos": 10734860,
+          "appBytes": 74096,
+          "allBytes": 74304,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "save",
+          "nanos": 70052529,
+          "appBytes": 5533744,
+          "allBytes": 5536712,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "close",
+          "nanos": 159056,
+          "appBytes": 776,
+          "allBytes": 776,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3583623646,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 9798829
+        },
+        {
+          "window": 2,
+          "phase": "idle",
+          "nanos": 2000044454,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 5599341
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 11654367,
+          "appBytes": 65848,
+          "allBytes": 67232,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "work",
+          "nanos": 2988291019,
+          "appBytes": 353132280,
+          "allBytes": 353138080,
+          "batches": 305319
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 9875732,
+          "appBytes": 72432,
+          "allBytes": 72576,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 13490698,
+          "appBytes": 3517056,
+          "allBytes": 3518920,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 98937,
+          "appBytes": 584,
+          "allBytes": 824,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "idle",
+          "nanos": 4976453451,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 13987113
+        },
+        {
+          "window": 3,
+          "phase": "open",
+          "nanos": 10434714,
+          "appBytes": 65880,
+          "allBytes": 65880,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "work",
+          "nanos": 2989525975,
+          "appBytes": 1137216,
+          "allBytes": 1144632,
+          "batches": 357052
+        },
+        {
+          "window": 3,
+          "phase": "stop",
+          "nanos": 8917545,
+          "appBytes": 72432,
+          "allBytes": 72432,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "save",
+          "nanos": 12472576,
+          "appBytes": 3421760,
+          "allBytes": 3423840,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "close",
+          "nanos": 91105,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 2978424231,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 8288329
+        },
+        {
+          "window": 4,
+          "phase": "open",
+          "nanos": 10986192,
+          "appBytes": 65720,
+          "allBytes": 65720,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "work",
+          "nanos": 2988965028,
+          "appBytes": 407917416,
+          "allBytes": 407924832,
+          "batches": 352042
+        },
+        {
+          "window": 4,
+          "phase": "stop",
+          "nanos": 7733747,
+          "appBytes": 72432,
+          "allBytes": 72432,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "save",
+          "nanos": 8852826,
+          "appBytes": 3421968,
+          "allBytes": 3423832,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "close",
+          "nanos": 120840,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 983221349,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 2682745
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 28,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 42408144,
+          "fileBytes": 121682,
+          "jfrSha256": "42d1a3922d76eef46dd1e83def4566e1e04ea7bced6601823b127f5196540fff",
+          "batches": 294501
+        },
+        {
+          "window": 2,
+          "events": 31,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 43965936,
+          "fileBytes": 121875,
+          "jfrSha256": "00e9b93cacc18fe8cfdbe85a7660dec95025583ac22b0c138c5637a8154b9ce1",
+          "batches": 305319
+        },
+        {
+          "window": 3,
+          "events": 31,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 51415488,
+          "fileBytes": 121821,
+          "jfrSha256": "210585f7d8f4c5a579e700b6265c695ea21579014c17ad046e385921d5f23067",
+          "batches": 357052
+        },
+        {
+          "window": 4,
+          "events": 31,
+          "entries": 0,
+          "omitted": 0,
+          "nativeCount": 50694048,
+          "fileBytes": 121885,
+          "jfrSha256": "cee0b2a264f6d1f212144d58ebdf1e8ce467fc087881b117fe99377a12ae8f03",
+          "batches": 352042
+        }
+      ]
+    },
+    "detail": {
+      "pid": 656652,
+      "resources": {
+        "cpuQuota": "400000 100000",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "pid": 656652,
+        "startTicks": "12393751",
+        "membership": "0::/",
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "namespaces": {
+          "cgroup": "cgroup:[4026532284]",
+          "mnt": "mnt:[4026533766]"
+        },
+        "cgroupMountRoot": "/"
+      },
+      "startupMs": 153.463543,
+      "peakRssKiB": 102636,
+      "phases": [
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3331266023,
+          "appBytes": 573808,
+          "allBytes": 573672,
+          "batches": 12135077
+        },
+        {
+          "window": 1,
+          "phase": "open",
+          "nanos": 254663685,
+          "appBytes": 12692816,
+          "allBytes": 12790088,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "work",
+          "nanos": 2739563633,
+          "appBytes": 266848,
+          "allBytes": 2885912,
+          "batches": 525288
+        },
+        {
+          "window": 1,
+          "phase": "stop",
+          "nanos": 5445219,
+          "appBytes": 19952,
+          "allBytes": 19952,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "save",
+          "nanos": 43459017,
+          "appBytes": 5178072,
+          "allBytes": 5179000,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "close",
+          "nanos": 133638,
+          "appBytes": 776,
+          "allBytes": 776,
+          "batches": 0
+        },
+        {
+          "window": 1,
+          "phase": "idle",
+          "nanos": 3613553833,
+          "appBytes": 96,
+          "allBytes": 1960,
+          "batches": 11566306
+        },
+        {
+          "window": 2,
+          "phase": "idle",
+          "nanos": 2001291533,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 6885737
+        },
+        {
+          "window": 2,
+          "phase": "open",
+          "nanos": 17712664,
+          "appBytes": 27576,
+          "allBytes": 28176,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "work",
+          "nanos": 2982009778,
+          "appBytes": 4472,
+          "allBytes": 5024,
+          "batches": 553473
+        },
+        {
+          "window": 2,
+          "phase": "stop",
+          "nanos": 12820211,
+          "appBytes": 18744,
+          "allBytes": 18744,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "save",
+          "nanos": 28029148,
+          "appBytes": 3552192,
+          "allBytes": 3554512,
+          "batches": 0
+        },
+        {
+          "window": 2,
+          "phase": "close",
+          "nanos": 640411,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "idle",
+          "nanos": 4956960237,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 16179604
+        },
+        {
+          "window": 3,
+          "phase": "open",
+          "nanos": 19697094,
+          "appBytes": 27488,
+          "allBytes": 29384,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "work",
+          "nanos": 2980441535,
+          "appBytes": 4472,
+          "allBytes": 4600,
+          "batches": 546049
+        },
+        {
+          "window": 3,
+          "phase": "stop",
+          "nanos": 13332358,
+          "appBytes": 18744,
+          "allBytes": 18744,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "save",
+          "nanos": 29419279,
+          "appBytes": 3457040,
+          "allBytes": 3458904,
+          "batches": 0
+        },
+        {
+          "window": 3,
+          "phase": "close",
+          "nanos": 251513,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 2953403701,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 9683311
+        },
+        {
+          "window": 4,
+          "phase": "open",
+          "nanos": 8700952,
+          "appBytes": 27488,
+          "allBytes": 29384,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "work",
+          "nanos": 2992533735,
+          "appBytes": 4536,
+          "allBytes": 4664,
+          "batches": 548040
+        },
+        {
+          "window": 4,
+          "phase": "stop",
+          "nanos": 2016161,
+          "appBytes": 18744,
+          "allBytes": 18744,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "save",
+          "nanos": 10603675,
+          "appBytes": 3456544,
+          "allBytes": 3458560,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "close",
+          "nanos": 66218,
+          "appBytes": 584,
+          "allBytes": 584,
+          "batches": 0
+        },
+        {
+          "window": 4,
+          "phase": "idle",
+          "nanos": 985019998,
+          "appBytes": 96,
+          "allBytes": 96,
+          "batches": 3033557
+        }
+      ],
+      "windows": [
+        {
+          "window": 1,
+          "events": 42,
+          "entries": 20,
+          "omitted": 100855276,
+          "nativeCount": 0,
+          "fileBytes": 123667,
+          "jfrSha256": "5f372b8b2bb79889e1ab45640b17942cab93a1ab175294309dcf1e3f9eab0049",
+          "batches": 525288
+        },
+        {
+          "window": 2,
+          "events": 42,
+          "entries": 20,
+          "omitted": 106266796,
+          "nativeCount": 0,
+          "fileBytes": 123558,
+          "jfrSha256": "47d922a682dce9de167c71fa857a8ef080842245bb8fed076d21f47849a410d5",
+          "batches": 553473
+        },
+        {
+          "window": 3,
+          "events": 42,
+          "entries": 20,
+          "omitted": 104841388,
+          "nativeCount": 0,
+          "fileBytes": 123558,
+          "jfrSha256": "2194f3fe549a3bbc68a618dc4f5221bc736579d4df799497c0171e8a7a8be00d",
+          "batches": 546049
+        },
+        {
+          "window": 4,
+          "events": 42,
+          "entries": 20,
+          "omitted": 105223660,
+          "nativeCount": 0,
+          "fileBytes": 123621,
+          "jfrSha256": "c24a87173c6a1cd529acbdeb481627cb7e0b97a2e27822326e3f77128efcf38a",
+          "batches": 548040
+        }
+      ]
+    }
+  },
+  "referenceFixtureClasses": {
+    "OrderObservationBenchmark": "e1a59240e03d1842ee233ae27233d21fb5e43a947779f27b619012436663b986",
+    "ReceiptWatch": "7c15ff4ae97af05adbb8944ccd0a450516dc9b4dfe031600bbd580ff1333995c",
+    "ReceiptPolicy": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c"
+  },
+  "version": "0.1.53",
+  "jvm": "Azul Zulu 25.0.5.1+2-LTS",
+  "heapBytes": 268435456,
+  "protocol": "One fixed self-launched JVM per mode; same workUntil() and business class bytes as 0.1.52. Three 3s measurement windows after a 10s warmup (window 1). ThreadMXBean at stage boundaries includes the sampling marks. Work-only intervals exclude native open, stop, save and close.",
+  "samplePackageSha256": "f32d641f7374c1a0cec77114c09bf6251bed9a6977236cfb842210ecb36e01bd"
+}

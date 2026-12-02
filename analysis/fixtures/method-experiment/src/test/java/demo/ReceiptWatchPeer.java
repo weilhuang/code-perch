@@ -31,11 +31,23 @@ public final class ReceiptWatchPeer {
         try (var window = ReceiptWatchAgent.Window.start()) {
             if (!ReceiptPolicy.shouldRecord(1)) throw new AssertionError("fixture result");
             Thread.sleep(500);
+            for (int i = 0; i < 7; i++)
+                if (!ReceiptPolicy.shouldRecord(1)) throw new AssertionError("fixture result");
             window.stop();
             try (var later = new Recording()) {
                 later.start();
                 if (!window.save(Path.of("independent.jfr").toAbsolutePath()))
                     throw new AssertionError("no recovery");
+                var samples =
+                        jdk.jfr.consumer.RecordingFile.readAllEvents(Path.of("independent.jfr"))
+                                .stream()
+                                .sorted(
+                                        java.util.Comparator.comparing(
+                                                jdk.jfr.consumer.RecordedEvent::getStartTime))
+                                .toList();
+                if (samples.stream().noneMatch(e -> e.getLong("invocations") == 1)
+                        || samples.getLast().getLong("invocations") != 8)
+                    throw new AssertionError("Missing periodic or terminal JDK count");
             }
         }
         try (var window = ReceiptWatchAgent.Window.start();

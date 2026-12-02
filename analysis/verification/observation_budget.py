@@ -78,12 +78,17 @@ def read_signal(child, word, timeout):
         raise RuntimeError("Fixture benchmark did not signal " + word)
 
 
-def measure(java, agent, folder, mode, profile, measurement):
+def run_fixture(java, agent, folder, mode, profile, measurement, *, phase_costs=False):
     folder.mkdir()
     args = [str(java), "-Xms256m", "-Xmx256m", "-XX:+UseG1GC"]
     if mode != "baseline":
         args.append("-javaagent:" + str(agent))
-    args.extend(["-cp", os.pathsep.join(map(str, CLASSES)), "demo.OrderObservationBenchmark", mode, profile])
+    args.extend(["-cp", os.pathsep.join(map(str, CLASSES))])
+    if phase_costs:
+        assert profile == "smoke"
+        args.extend(["demo.OrderWindowCosts", mode])
+    else:
+        args.extend(["demo.OrderObservationBenchmark", mode, profile])
     with (folder/"fixture.log").open("w") as log:
         start = time.monotonic_ns()
         with subprocess.Popen(args, cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, text=True) as child:
@@ -107,6 +112,11 @@ def measure(java, agent, folder, mode, profile, measurement):
             finally:
                 if child.poll() is None:
                     child.kill()
+    return {"pid": child.pid, "resources": target, "startupMs": startup_ms, "peakRssKiB": peak_kib}
+
+
+def measure(java, agent, folder, mode, profile, measurement):
+    runtime = run_fixture(java, agent, folder, mode, profile, measurement)
     whole = samples(folder, "whole")
     scheduled = samples(folder, "scheduled")
     app, allocated, warmup, warm_ns = numbers(folder/"allocation.tsv")
@@ -132,8 +142,7 @@ def measure(java, agent, folder, mode, profile, measurement):
         intervals.append(interval)
     assert len(intervals) == 4 and sum(w["batches"] for w in intervals[1:]) == scheduled["batches"]
     assert sum(w["elapsedNs"] for w in intervals[1:]) == scheduled["elapsedNs"]
-    return {"mode": mode, "jvm": version, "heapBytes": int(maximum), "pid": child.pid, "resources": target,
-            "startupMs": startup_ms, "peakRssKiB": peak_kib, "whole": whole, "scheduled": scheduled,
+    return {"mode": mode, "jvm": version, "heapBytes": int(maximum), **runtime, "whole": whole, "scheduled": scheduled,
             "applicationThreadAllocatedBytes": app, "jvmThreadsAllocatedBytes": allocated,
             "allocatedBytesPerOrder": allocated / (whole["batches"] * ORDERS),
             "warmupBatchesDiscarded": warmup, "warmupNs": warm_ns, "intervals": intervals}

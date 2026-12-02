@@ -1,6 +1,7 @@
 package demo;
 
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 import jdk.jfr.Enabled;
 import jdk.jfr.Event;
 import jdk.jfr.Name;
@@ -48,6 +49,9 @@ final class ReceiptCallJournal {
     private int sequence;
     private int count;
     private long omittedEntries;
+    // 独立窗口满额后，最后一个获准线程单写自己的省略数。其他线程仍在锁内计数。
+    private volatile Thread tailOwner;
+    private final AtomicLong ownerOmitted = new AtomicLong();
     private boolean sealed;
     private boolean expired;
 
@@ -67,7 +71,15 @@ final class ReceiptCallJournal {
 
     static Ticket enter() {
         var window = active;
-        return window == null ? null : window.admit();
+        if (window == null) return null;
+        if (window.tailOwner == Thread.currentThread()) {
+            if (!window.due()) {
+                long value = window.ownerOmitted.getPlain();
+                if (value < Long.MAX_VALUE) window.ownerOmitted.setRelease(value + 1);
+            }
+            return null;
+        }
+        return window.admit();
     }
 
     private synchronized Ticket admit() {
@@ -81,6 +93,7 @@ final class ReceiptCallJournal {
         var ticket = new Ticket(this, ++count, parent, previous);
         emit("ENTER", ticket.invocation, parent);
         current.set(ticket);
+        if (count == LIMIT && lease == null) tailOwner = Thread.currentThread();
         return ticket;
     }
 
@@ -110,6 +123,11 @@ final class ReceiptCallJournal {
         if (active == this) active = null;
     }
 
+    private long totalOmitted() {
+        long owner = ownerOmitted.getAcquire();
+        return owner > Long.MAX_VALUE - omittedEntries ? Long.MAX_VALUE : owner + omittedEntries;
+    }
+
     private void emit(String phase, int invocation, int parent) {
         var event = new Boundary();
         event.window = id;
@@ -120,7 +138,7 @@ final class ReceiptCallJournal {
         event.parent = parent;
         event.omittedEntries =
                 phase.equals("STOP") || phase.equals("EXPIRE") || phase.equals("LINK_ENDED")
-                        ? omittedEntries
+                        ? totalOmitted()
                         : 0;
         event.offsetNanos = phase.equals("OPEN") ? 0 : System.nanoTime() - began;
         event.target = ReceiptWatch.class;

@@ -159,6 +159,12 @@ public final class ReceiptWatchAgent {
             if (recording.getState() == RecordingState.STOPPED) return true;
             boolean expired = calls != null && calls.seal();
             try {
+                if (calls == null) {
+                    // 保留窗口内的周期快照。显式封存时由 JDK 写下本数据块的最后一次读数。
+                    var settings = new java.util.HashMap<>(recording.getSettings());
+                    settings.put(METHOD_TIMING + "#period", "endChunk");
+                    recording.setSettings(settings);
+                }
                 recording.stop();
                 return expired;
             } catch (IllegalStateException concurrentExpiry) {

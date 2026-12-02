@@ -30,3 +30,12 @@ tasks.register('measureOrderBudget', Exec) {
             observerJar.get().archiveFile.get().asFile
     }
 }
+
+// 分开计量开窗、订单工作、停止和导出。正式三轮基准继续使用原入口。
+tasks.register('measureOrderCosts', Exec) {
+    dependsOn tasks.named('testClasses'), observerJar
+    doFirst {
+        commandLine 'python3', '-u', rootProject.file('verification/order_costs.py'),
+            observerJar.get().archiveFile.get().asFile
+    }
+}

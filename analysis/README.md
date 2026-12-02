@@ -4,7 +4,7 @@
 
 ## 工程与数据流
 
-从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.52 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
+从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.53 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
 
 | 边界 | 输入与处理 | 生命周期与失败行为 |
 |---|---|---|
@@ -336,6 +336,8 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 连接许可依赖本机支持 POSIX 文件锁的文件系统、IDE 与该夹具共享的私有临时目录，以及可核实的构建、进程和调试会话。缺少任一项，界面会显示许可不可用。打开“录制文件”导入本次 JFR，可以核对窗口、原连接及封存原因。用 `-PreviewScenario=linked-window` 重跑本机验收。[JetBrains 本机文件路由](https://github.com/JetBrains/intellij-community/blob/master/platform/core-nio-fs/src/com/intellij/platform/core/nio/fs/MultiRoutingFileSystemProvider.java) · [Java 文件锁语义](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/FileLock.html)
 
 ### 复测目标 JVM 的四组预算
+
+0.1.53 的 `:fixtures:method-experiment:measureOrderCosts` 可单独测量开窗、订单处理、停止、校验保存和关闭各阶段。显式停止计数窗口时保存 JDK 的末次累计值，独立明细窗口满 20 条后分别累计保留与省略数。[热点与逐窗数据](verification/results/method/order-hotspots.md)
 
 在 `analysis` 目录设置 `CODEPERCH_JFR25_HOME` 为测试 JDK 25，执行 `./gradlew -PbudgetProfile=smoke :fixtures:method-experiment:measureOrderBudget`。快速检查依次启动四个独立 JVM，分别是无 Agent、空闲启动 Agent、JDK 方法计数和最多 20 次明细的源码观察。每批按顺序重复调用 `review(0)`、`review(1)`、`review(2)`。第三种输入会递归调用 `review(1)`。每批 144 笔外层订单有 96 笔被接受，产生 192 次方法入口。各组使用同一组类文件和 256 MiB 固定堆。
 

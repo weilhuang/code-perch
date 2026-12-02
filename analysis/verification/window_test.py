@@ -28,7 +28,7 @@ if scenario not in frame_scenarios and scenario not in {"reconnect-experiment", 
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-disk_install = scenario in ("disk", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
+disk_install = scenario in ("disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
 if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -346,6 +346,9 @@ with (run / "startup.txt").open("w") as log:
         }
         if disk_install:
             record["installMethod"] = "Settings > Plugins > Install Plugin from Disk"
+        if scenario in ("method-calls", "watch-window"):
+            import measurement_resources
+            record["resources"] = measurement_resources.pair_limits(sdk, run, process)
         if scenario == "reconnect-experiment":
             record["reconnectExperiment"] = reconnect_experiment_test.verify(project, run, xdo, screen, wait_for)
             stop_ide(process)
@@ -376,6 +379,8 @@ with (run / "startup.txt").open("w") as log:
             process = launch(project, log)
             open_window("CodePerch")
             watch_window_test.reopen(project, run, xdo, wait_for, record["watchWindow"])
+        if scenario in ("method-calls", "watch-window"):
+            record["reopenedResources"] = measurement_resources.pair_limits(sdk, run, process)
         if scenario == "paused-experiment":
             record["pausedExperiment"] = paused_experiment_test.verify(project, run, xdo, screen, wait_for)
             stop_ide(process)

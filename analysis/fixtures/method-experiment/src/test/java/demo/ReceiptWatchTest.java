@@ -135,6 +135,18 @@ class ReceiptWatchTest {
     }
 
     @Test
+    void saturatedDetailCountsConcurrentOwnersAndSealsOnce() throws Exception {
+        var log = root.resolve("saturation");
+        var child = start(target25(), 1, "demo.ReceiptWatchSaturation", log);
+        try {
+            assertTrue(child.waitFor(45, TimeUnit.SECONDS));
+            assertEquals(0, child.exitValue(), Files.readString(log));
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    @Test
     void cooperativeCallsAreBoundedAndOldExitsStayInTheirOwnWindow() throws Exception {
         Path log = root.resolve("per-call-console");
         var child = start(target25(), 2, "demo.ReceiptWatch", log);
@@ -153,6 +165,8 @@ class ReceiptWatchTest {
                     "receipt",
                     "trace");
             seen(log, "Per-call window open", 3);
+            for (int i = 0; i < 6; i++) send(input, "call-batch");
+            seen(log, "Order outcomes", 9);
             Thread.sleep(32000);
             send(input, "call-batch", "trace");
             for (int i = 0; i < 9; i++) send(input, "call-batch");
@@ -160,7 +174,7 @@ class ReceiptWatchTest {
             assertTrue(child.waitFor(35, TimeUnit.SECONDS));
             var output = Files.readAllLines(log);
             assertEquals(0, child.exitValue(), () -> String.join("\n", output));
-            assertEquals(13, output.stream().filter(s -> s.startsWith("Order outcomes")).count());
+            assertEquals(19, output.stream().filter(s -> s.startsWith("Order outcomes")).count());
             assertTrue(output.stream().anyMatch(s -> s.startsWith("Four windows used")));
             assertTrue(output.stream().anyMatch(s -> s.startsWith("Held order finished")));
             var receipts = output.stream().filter(s -> s.startsWith("CODEPERCH_FILE_V1")).toList();
@@ -208,8 +222,11 @@ class ReceiptWatchTest {
                                         "RETURN", "ENTER", "THROW", "STOP"),
                                 phases);
                         assertEquals(1, events.get(1).getInt("invocation"));
-                    } else if (i == 2) assertEquals(List.of("OPEN", "EXPIRE"), phases);
-                    else {
+                    } else if (i == 2) {
+                        assertEquals("EXPIRE", phases.getLast());
+                        assertEquals(42, events.size());
+                        assertEquals(4, events.getLast().getLong("omittedEntries"));
+                    } else {
                         assertEquals(20, phases.stream().filter("ENTER"::equals).count());
                         assertEquals(42, events.size());
                         assertEquals(16, events.getLast().getLong("omittedEntries"));
