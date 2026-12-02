@@ -1,5 +1,8 @@
 package org.codeperch.analysis.idea;
 
+import com.intellij.debugger.engine.DebugProcessImpl;
+import com.intellij.debugger.impl.DebuggerSession;
+import com.intellij.debugger.impl.attach.PidRemoteConnection;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.PathManager;
@@ -23,6 +26,11 @@ public final class LocalRunSession implements Disposable {
             AppExecutorUtil.createBoundedApplicationPoolExecutor("CodePerch local launches", 1);
     private final java.util.WeakHashMap<Object, UUID> pauses = new java.util.WeakHashMap<>();
     private final Map<UUID, FixtureSourceListener> fixtureRuns = new HashMap<>();
+    private final Map<Long, Original> originals = new HashMap<>();
+    private final Map<DebuggerSession, Original> candidates = new java.util.IdentityHashMap<>();
+    private final Map<DebuggerSession, RunLedger.DebugLink> connections =
+            new java.util.IdentityHashMap<>();
+    private Object frameGrant;
     private volatile boolean observing;
     private boolean fixtureSources;
     private volatile Object receiptGrant;
@@ -44,7 +52,10 @@ public final class LocalRunSession implements Disposable {
     }
 
     synchronized void setObserving(boolean selected) {
+        if (selected == observing) return;
         observing = selected;
+        frameGrant = selected ? new Object() : null;
+        if (!selected) closeAllConnections(RunLedger.ConnectionEnd.OBSERVATION_ENDED);
         refreshReceiptGrant();
     }
 
@@ -100,7 +111,100 @@ public final class LocalRunSession implements Disposable {
         change(store -> store.start(launch));
     }
 
+    private record Original(RunLedger.Launch launch, Process process) {
+        boolean live() {
+            return process.isAlive()
+                    && process.pid() == launch.pid()
+                    && process.info()
+                            .startInstant()
+                            .map(i -> i.toEpochMilli() == launch.processStartedAt())
+                            .orElse(false);
+        }
+    }
+
+    synchronized void trackProcess(RunLedger.Launch launch, Process process) {
+        var source = new Original(launch, process);
+        if (observing && source.live()) originals.put(launch.pid(), source);
+    }
+
+    synchronized void debuggerCreated(DebuggerSession debugger) {
+        var nativeConnection = debugger.getDebugEnvironment().getRemoteConnection();
+        if (!observing
+                || !(nativeConnection instanceof PidRemoteConnection pid)
+                || pid.getClass() != PidRemoteConnection.class
+                || pid.isFixedAddress()) return;
+        try {
+            var source = originals.get(Long.parseLong(pid.getPid()));
+            if (source == null || !source.live()) return;
+            candidates.put(debugger, source);
+            // 快速的本地连接可能早于 sessionCreated 完成。
+            if (debugger.getProcess().isAttached()) debuggerAttached(debugger);
+        } catch (NumberFormatException unavailable) {
+            /* 无法核对原进程。 */
+        }
+    }
+
+    synchronized void debuggerAttached(DebuggerSession debugger) {
+        var source = candidates.get(debugger);
+        if (!observing || source == null || !source.live() || connections.containsKey(debugger))
+            return;
+        // 同一 JVM 再次连接时，旧会话的延迟断开事件不能延长原授权。
+        for (var previous : List.copyOf(connections.keySet())) {
+            if (candidates.get(previous) == source)
+                closeDebugger(previous, RunLedger.ConnectionEnd.OBSERVATION_ENDED);
+        }
+        var run = source.launch();
+        var link =
+                new RunLedger.DebugLink(
+                        UUID.randomUUID(),
+                        run.runId(),
+                        run.pid(),
+                        run.processStartedAt(),
+                        System.currentTimeMillis(),
+                        null,
+                        null);
+        connections.put(debugger, link);
+        change(store -> store.recordLink(link));
+    }
+
+    synchronized void closeDebugger(DebuggerSession debugger, RunLedger.ConnectionEnd reason) {
+        candidates.remove(debugger);
+        var link = connections.remove(debugger);
+        if (link != null) {
+            var closed = link.close(System.currentTimeMillis(), reason);
+            change(store -> store.recordLink(closed));
+        }
+    }
+
+    private void closeAllConnections(RunLedger.ConnectionEnd reason) {
+        for (var debugger : List.copyOf(candidates.keySet())) closeDebugger(debugger, reason);
+    }
+
+    record FrameTarget(UUID runId, UUID connectionId, DebuggerSession debugger, Object grant) {}
+
+    synchronized FrameTarget frameTarget(DebugProcessImpl process) {
+        if (process == null || frameGrant == null || !process.isAttached() || process.isDetaching())
+            return null;
+        var direct = LocalJavaLaunches.launch(process.getProcessHandler());
+        if (direct != null && "Debug".equals(direct.executor()))
+            return new FrameTarget(direct.runId(), null, process.getSession(), frameGrant);
+        var debugger = process.getSession();
+        var link = connections.get(debugger);
+        var source = candidates.get(debugger);
+        if (link == null || source == null || !source.live()) return null;
+        return new FrameTarget(link.runId(), link.id(), debugger, frameGrant);
+    }
+
+    synchronized boolean current(FrameTarget target) {
+        return target != null && target.equals(frameTarget(target.debugger().getProcess()));
+    }
+
     synchronized void end(UUID id, long when, int code) {
+        originals.values().removeIf(source -> source.launch.runId().equals(id));
+        for (var debugger : List.copyOf(candidates.keySet())) {
+            if (candidates.get(debugger).launch.runId().equals(id))
+                closeDebugger(debugger, RunLedger.ConnectionEnd.PROCESS_EXITED);
+        }
         var fixture = fixtureRuns.remove(id);
         if (fixture != null) fixture.listen(null, false);
         change(store -> store.end(id, when, code));
@@ -114,8 +218,12 @@ public final class LocalRunSession implements Disposable {
         return pauses.computeIfAbsent(context, ignored -> UUID.randomUUID());
     }
 
-    void saveFrame(org.codeperch.analysis.core.FrameSnapshot frame) {
-        change(store -> store.saveFrame(frame));
+    void saveFrame(FrameTarget target, org.codeperch.analysis.core.FrameSnapshot frame) {
+        change(
+                store -> {
+                    if (current(target)) store.saveFrame(frame);
+                    else CaptureDebugFrame.info(project, "frame.stale");
+                });
     }
 
     void observeTests(RunLedger.Launch launch, RunLedger.NativeTests result) {
@@ -123,8 +231,11 @@ public final class LocalRunSession implements Disposable {
             change(store -> store.observeTests(launch.runId(), launch.executionId(), result));
     }
 
-    synchronized void frames(
-            UUID runId, Consumer<List<org.codeperch.analysis.core.FrameSnapshot>> callback) {
+    record Evidence(
+            List<org.codeperch.analysis.core.FrameSnapshot> frames,
+            List<RunLedger.DebugLink> connections) {}
+
+    synchronized void evidence(UUID runId, Consumer<Evidence> callback) {
         String base = project.getBasePath();
         if (base == null || worker.isShutdown()) return;
         worker.execute(
@@ -132,11 +243,11 @@ public final class LocalRunSession implements Disposable {
                     try {
                         var store =
                                 new RunLedger(Path.of(PathManager.getConfigPath()), Path.of(base));
-                        var frames = store.frames(runId);
+                        var facts = new Evidence(store.frames(runId), store.connections(runId));
                         ApplicationManager.getApplication()
                                 .invokeLater(
                                         () -> {
-                                            if (!project.isDisposed()) callback.accept(frames);
+                                            if (!project.isDisposed()) callback.accept(facts);
                                         });
                     } catch (IOException failed) {
                         ApplicationManager.getApplication()
@@ -189,6 +300,9 @@ public final class LocalRunSession implements Disposable {
     @Override
     public synchronized void dispose() {
         observing = false;
+        frameGrant = null;
+        closeAllConnections(RunLedger.ConnectionEnd.OBSERVATION_ENDED);
+        originals.clear();
         refreshReceiptGrant();
         fixtureRuns.clear();
         view = null;

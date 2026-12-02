@@ -55,11 +55,11 @@ final class LocalRunsPanel extends JPanel {
                     int i = runs.getSelectedIndex();
                     if (i >= 0 && i < history.size()) {
                         var id = history.get(i).launch().runId();
-                        session.frames(
+                        session.evidence(
                                 id,
-                                frames -> {
+                                facts -> {
                                     if (id.toString().equals(runs.getSelectedItem()))
-                                        showFrames(frames);
+                                        showFrames(facts.frames());
                                 });
                     }
                 });
@@ -79,6 +79,8 @@ final class LocalRunsPanel extends JPanel {
                     .append("\n")
                     .append(f.owner());
             if (f.method() != null) out.append('.').append(f.method()).append(f.descriptor());
+            if (f.connectionId() != null)
+                out.append("\n").append(msg("frame.connection", f.connectionId().toString()));
             out.append("\n")
                     .append(msg("frame.methodState." + f.methodState()))
                     .append("\n")
@@ -196,12 +198,14 @@ final class LocalRunsPanel extends JPanel {
                         + ended
                         + testResult(receipt);
         detail.setText(receiptText);
-        session.frames(
+        session.evidence(
                 run.runId(),
-                frames -> {
+                facts -> {
                     if (ticket != displayTicket) return;
+                    var frames = facts.frames();
                     detail.setText(
                             receiptText
+                                    + connectionHistory(facts.connections())
                                     + "\n\n"
                                     + (frames.isEmpty()
                                             ? msg("runs.noSource")
@@ -210,11 +214,35 @@ final class LocalRunsPanel extends JPanel {
                                                     Integer.toString(frames.size())))
                                     + "\n"
                                     + msg(
-                                            run.entry() == RunLedger.Entry.RECEIPT_WATCH
-                                                    ? "runs.fixtureWatch"
-                                                    : "runs.probeAvailability"));
+                                            run.entry() == RunLedger.Entry.RECONNECT_ORDERS
+                                                    ? "runs.reconnectFixture"
+                                                    : run.entry() == RunLedger.Entry.RECEIPT_WATCH
+                                                            ? "runs.fixtureWatch"
+                                                            : "runs.probeAvailability"));
                     detail.setCaretPosition(0);
                 });
+    }
+
+    private static String connectionHistory(List<RunLedger.DebugLink> links) {
+        var text = new StringBuilder();
+        for (var link : links) {
+            text.append("\n\n")
+                    .append(msg("frame.connection", link.id().toString()))
+                    .append("\n")
+                    .append(
+                            msg(
+                                    "runs.debugAttached",
+                                    Instant.ofEpochMilli(link.attachedAt()).toString(),
+                                    Instant.ofEpochMilli(link.processStartedAt()).toString()));
+            text.append("\n")
+                    .append(
+                            link.end() == null
+                                    ? msg("runs.debugEndUnknown")
+                                    : msg(
+                                            "runs.debugEnd." + link.end(),
+                                            Instant.ofEpochMilli(link.endedAt()).toString()));
+        }
+        return text.toString();
     }
 
     private static String testResult(RunLedger.Receipt receipt) {

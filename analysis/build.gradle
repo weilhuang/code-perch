@@ -6,7 +6,7 @@ plugins {
 
 subprojects {
     group = 'com.github.weilhuang.codeperch.analysis'
-    version = '0.1.49'
+    version = '0.1.50'
     repositories { mavenCentral() }
     plugins.withId('java') {
         java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }

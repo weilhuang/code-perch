@@ -65,10 +65,21 @@ public final class LocalJavaLaunches implements ExecutionListener {
             if (handler.getUserData(RUN) != null) return;
             var id = UUID.randomUUID();
             var entry = RunLedger.Entry.APPLICATION;
+            Long start = null;
             if (junit) entry = RunLedger.Entry.NATIVE_JUNIT;
             else if (config instanceof ApplicationConfiguration app
                     && "demo.ReceiptWatch".equals(app.getMainClassName()))
                 entry = RunLedger.Entry.RECEIPT_WATCH;
+            else if (config instanceof ApplicationConfiguration app
+                    && DefaultRunExecutor.EXECUTOR_ID.equals(executor)
+                    && "demo.ReconnectOrders".equals(app.getMainClassName())) {
+                start =
+                        process.info()
+                                .startInstant()
+                                .map(java.time.Instant::toEpochMilli)
+                                .orElse(null);
+                if (start != null) entry = RunLedger.Entry.RECONNECT_ORDERS;
+            }
             var launch =
                     new RunLedger.Launch(
                             id,
@@ -78,8 +89,10 @@ public final class LocalJavaLaunches implements ExecutionListener {
                             env.getExecutionId(),
                             process.pid(),
                             System.currentTimeMillis(),
-                            entry);
+                            entry,
+                            start);
             session.start(launch);
+            if (entry == RunLedger.Entry.RECONNECT_ORDERS) session.trackProcess(launch, process);
             handler.putUserData(RUN, launch);
             if (config instanceof ApplicationConfiguration app)
                 FixtureSourceListener.register(

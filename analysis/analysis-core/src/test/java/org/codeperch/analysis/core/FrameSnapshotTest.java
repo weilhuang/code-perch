@@ -48,7 +48,8 @@ class FrameSnapshotTest {
                         "eventSuspendPolicy",
                         "contextSuspendPolicy",
                         "exceptionSite",
-                        "methodState"));
+                        "methodState",
+                        "connectionId"));
         assertEquals(old, ReviewFile.JSON.treeToValue(data, FrameSnapshot.class));
         var item = new FrameSnapshot.Definition(5, 1, true);
         assertThrows(
@@ -87,6 +88,83 @@ class FrameSnapshotTest {
                 () -> ReviewFile.JSON.treeToValue(row, FrameSnapshot.class));
     }
 
+    @Test
+    void onlyTheOpenConnectionOfTheOriginalProcessAcceptsNewFrames() throws Exception {
+        var store = new RunLedger(directory, directory);
+        var config = SourceAnchor.digest("same fixture");
+        var run =
+                new RunLedger.Launch(
+                        UUID.randomUUID(),
+                        config,
+                        "orders",
+                        "Run",
+                        1,
+                        101,
+                        20,
+                        RunLedger.Entry.RECONNECT_ORDERS,
+                        10L);
+        assertEquals(1, store.start(run).generation());
+        var first =
+                new RunLedger.DebugLink(UUID.randomUUID(), run.runId(), 101, 10, 30, null, null);
+        var second =
+                new RunLedger.DebugLink(UUID.randomUUID(), run.runId(), 101, 10, 50, null, null);
+        store.recordLink(first);
+        var snapshot = connectedFrame(run.runId(), first.id(), 35);
+        store.saveFrame(snapshot);
+        store.recordLink(first.close(42, RunLedger.ConnectionEnd.DETACHED));
+        assertThrows(IOException.class, () -> store.recordLink(first));
+        store.recordLink(second);
+        assertThrows(
+                IOException.class,
+                () -> store.saveFrame(connectedFrame(run.runId(), first.id(), 55)));
+        store.saveFrame(connectedFrame(run.runId(), second.id(), 58));
+        store.recordLink(second.close(120, RunLedger.ConnectionEnd.OBSERVATION_ENDED));
+        store.end(run.runId(), 130, 0);
+        store.saveFrame(snapshot);
+        // 模拟相同配置甚至相同 PID 被新一代进程复用。
+        var next =
+                new RunLedger.Launch(
+                        UUID.randomUUID(),
+                        config,
+                        "orders",
+                        "Run",
+                        2,
+                        101,
+                        220,
+                        RunLedger.Entry.RECONNECT_ORDERS,
+                        210L);
+        assertEquals(2, store.start(next).generation());
+        assertThrows(
+                IOException.class,
+                () ->
+                        store.recordLink(
+                                new RunLedger.DebugLink(
+                                        UUID.randomUUID(),
+                                        next.runId(),
+                                        101,
+                                        10,
+                                        225,
+                                        null,
+                                        null)));
+        assertThrows(
+                IOException.class,
+                () -> store.saveFrame(connectedFrame(next.runId(), first.id(), 230)));
+        assertEquals(2, store.connections(run.runId()).size());
+        assertEquals(2, store.frames(run.runId()).size());
+        assertTrue(store.frames(next.runId()).isEmpty());
+    }
+
+    private FrameSnapshot connectedFrame(UUID run, UUID connection, long capturedAt)
+            throws Exception {
+        var data =
+                (com.fasterxml.jackson.databind.node.ObjectNode)
+                        ReviewFile.JSON.valueToTree(
+                                frame(run, UUID.randomUUID(), Map.of("affectedRows", 1L)));
+        data.put("connectionId", connection.toString());
+        data.put("capturedAt", capturedAt);
+        return ReviewFile.JSON.treeToValue(data, FrameSnapshot.class);
+    }
+
     private FrameSnapshot frame(UUID run, UUID id, Map<String, Long> fields) {
         return new FrameSnapshot(
                 id,
@@ -105,6 +183,7 @@ class FrameSnapshotTest {
                 3,
                 "AVAILABLE",
                 fields,
+                null,
                 null,
                 null,
                 null,

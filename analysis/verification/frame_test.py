@@ -9,6 +9,17 @@ import local_run_test
 from selection_test import click_text
 
 
+def select_review_caller(run, xdo):
+    # 当前帧的选中色会遮住小字，也能从相邻的 main 或检查点选到它。
+    for label, key in (("review:", None), ("main:", "Up"), ("rows:", "Down")):
+        if click_text(run, xdo, label, min_y=600, max_x=325):
+            if key:
+                xdo("key", key)
+            time.sleep(.7)
+            return True
+    return False
+
+
 def prepare(project, config, policy=None, long_overload=False, switch_loader=False, debug_info="source,lines"):
     local_run_test.prepare(project, config)
     target = Path(os.environ.get("CODEPERCH_TARGET_JDK", os.environ["JAVA_HOME"])).resolve()

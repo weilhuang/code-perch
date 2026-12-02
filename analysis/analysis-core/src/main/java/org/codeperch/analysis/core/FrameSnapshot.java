@@ -28,7 +28,8 @@ public record FrameSnapshot(
         String eventSuspendPolicy,
         String contextSuspendPolicy,
         ExceptionSite exceptionSite,
-        MethodState methodState) {
+        MethodState methodState,
+        UUID connectionId) {
     /** 只表示 JDI 在采集此帧时报告的方法状态。旧快照没有这项观测。 */
     public enum MethodState {
         CURRENT,

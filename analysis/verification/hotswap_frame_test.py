@@ -46,7 +46,7 @@ def prepare(project, config):
 
 
 def verify(project, run, xdo, screen, wait_for):
-    from time import monotonic, sleep
+    from time import monotonic
     local_run_test.open_runs(run, xdo, wait_for)
     wait_for(lambda: click_text(run, xdo, "Record local Java launches"), 30, "Recording toggle missing")
     xdo("key", "shift+F9")
@@ -55,22 +55,12 @@ def verify(project, run, xdo, screen, wait_for):
     target = project / "classes/demo/HotSwapOrders.class"
     first_hash = hashlib.sha256(target.read_bytes()).hexdigest()
 
-    def choose_caller():
-        # 当前帧的选中色会遮住小字；也能从相邻的 main 或检查点选到它。
-        for label, key in (("review:", None), ("main:", "Up"), ("rows:", "Down")):
-            if click_text(run, xdo, label, min_y=600, max_x=325):
-                if key:
-                    xdo("key", key)
-                sleep(.35)
-                return True
-        return False
-
     def captures():
         paths = store.glob("*/runs/frames/*/*.json")
         return sorted((json.loads(f.read_text()) for f in paths), key=lambda f: f["capturedAt"])
 
     def capture(index):
-        wait_for(choose_caller, 50, "Cannot select the calling frame in Debug > Frames")
+        wait_for(lambda: frame_test.select_review_caller(run, xdo), 50, "Cannot select the calling frame in Debug > Frames")
         xdo("key", "ctrl+alt+shift+F6")
         wait_for(lambda: "registered local debug" in screen().lower() or "integral" in screen().lower(),
                  25, "Missing frame consent")
@@ -86,7 +76,7 @@ def verify(project, run, xdo, screen, wait_for):
             nonlocal last
             if (project / filename).is_file():
                 return True
-            if monotonic() - last > 4 and choose_caller() and not (project / filename).exists():
+            if monotonic() - last > 4 and frame_test.select_review_caller(run, xdo) and not (project / filename).exists():
                 xdo("key", "F9")
                 last = monotonic()
             return False
@@ -130,6 +120,7 @@ def verify(project, run, xdo, screen, wait_for):
     assert (after["methodState"], after["method"], after["descriptor"], after["numbers"]) == (
         "CURRENT", "review", "(I)Z", {"affectedRows": 1})
     assert after["pauseId"] != before["pauseId"]
+    assert all(f["connectionId"] is None for f in (before, old, after))
     for key in ("runId", "threadId", "frameIndex", "owner", "classObjectId", "loaderId"):
         assert before[key] == old[key] == after[key], key
     resume_to("order-results")

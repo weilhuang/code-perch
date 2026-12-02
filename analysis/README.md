@@ -152,6 +152,14 @@ Java 选区、原生 Diff 和已获授权的 MCP 创建都会把根问题加入�
 
 当前字段范围限定为整型的 `affected`、`affectedRows` 和 `rowsAffected`。缺少局部变量表时仍保留方法及位置。插件没有求值表达式、调用 getter 或读取对象正文的入口。用户恢复执行后可在对应运行的“已保存的帧快照”中复核捕获时的内容。该视图只在本机显示；记录的行号来自运行字节码的调试信息，尚未核对源码构建映射。[JDI StackFrame](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jdi/com/sun/jdi/StackFrame.html)
 
+### 在同一个订单 JVM 上断开和重连
+
+本机应用夹具 `demo.ReconnectOrders` 用于核对三种身份。IDEA 每次 Run 都有一个运行 ID 和启动代次。同一 JVM 可以接受多次用户发起的调试连接，每次连接单独编号。暂停 ID、类、线程和加载器的 JDI 编号只在各自的连接中解释。
+
+在“本机 Java 运行”勾选记录，Run 启动夹具，在 `Checkpoint.rows` 的返回行设置断点。从该夹具的 Run 工具栏选择 **More → Attach Debugger**。夹具会打印自己的目录，在其中创建空文件 `order-1` 即可处理第一笔订单。到断点后在 Frames 选中调用方 `review`，从 CodePerch 确认保存。关闭 Debug 页签并选 **Disconnect**，夹具将继续等待下一笔订单。同一 Run 可以再次连接，每次采集都要确认。创建空文件 `finish` 可结束等待。
+
+CodePerch 通过项目中原始 Run 的进程句柄、PID 和操作系统启动时刻核对 IDEA 本机连接。在撤销记录、进程退出或原生会话结束后，旧连接只可回看。缺少匹配身份或当前授权时，采集入口会显示原因。项目重开后可在对应运行下查看历史帧。该连接回执与手动方法实验、观察 Agent 的授权彼此独立。[夹具源码](fixtures/method-experiment/src/main/java/demo/ReconnectOrders.java) · [最低版 IDEA 的 Run 工具栏实现](https://github.com/JetBrains/intellij-community/blob/idea/261.25134.95/java/execution/impl/src/com/intellij/execution/impl/DefaultJavaProgramRunner.java#L370-L457)
+
 ### 导入运行记录
 
 打开 CodePerch 窗口的“运行记录 / Recordings”，选择本机的 OTLP JSON（resourceSpans）或 JFR 文件。每份文件以类型和 SHA-256 标识。OTLP 只保存 trace/span 父子、时钟、状态、丢失标记及允许的操作和行数；JFR 按文件内的事件类型统计数量和时间范围。界面标出来源 JVM 尚未验证。选择两份 OTLP 中的 trace，可对照首个已观察到的更新行数、操作或状态差异。单文件上限 64 MiB。

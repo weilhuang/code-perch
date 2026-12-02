@@ -44,8 +44,8 @@ public final class CaptureDebugFrame extends AnAction {
             var project = event.getProject();
             if (project == null) return null;
             var debug = DebuggerManagerEx.getInstanceEx(project).getContext().getDebugProcess();
-            if (debug == null || LocalJavaLaunches.runId(debug.getProcessHandler()) == null)
-                return null;
+            var runs = project.getServiceIfCreated(LocalRunSession.class);
+            if (runs == null || runs.frameTarget(debug) == null) return null;
             var component = event.getData(PlatformCoreDataKeys.CONTEXT_COMPONENT);
             for (var parent = component; parent != null; parent = parent.getParent()) {
                 if (parent instanceof XDebuggerFramesList list
@@ -64,8 +64,8 @@ public final class CaptureDebugFrame extends AnAction {
             }
             if (session == null
                     || !session.isSuspended()
-                    || LocalJavaLaunches.runId(session.getDebugProcess().getProcessHandler())
-                            == null) return null;
+                    || session.getDebugProcess().getProcessHandler() != debug.getProcessHandler())
+                return null;
             return session.getCurrentStackFrame() instanceof JavaStackFrame frame
                     ? frame.getStackFrameProxy()
                     : null;
@@ -99,10 +99,15 @@ public final class CaptureDebugFrame extends AnAction {
     private static void capture(Project project, StackFrameProxyImpl expected) {
         var context = DebuggerManagerEx.getInstanceEx(project).getContext();
         var process = context.getDebugProcess();
-        var run = process == null ? null : LocalJavaLaunches.runId(process.getProcessHandler());
+        var session = project.getService(LocalRunSession.class);
+        var target = session.frameTarget(process);
         var suspend = context.getSuspendContext();
-        if (run == null || suspend == null || suspend.isResumed()) {
-            info(project, "frame.unavailable");
+        if (target == null || suspend == null || suspend.isResumed()) {
+            info(
+                    project,
+                    suspend != null && target == null
+                            ? "frame.unverifiedConnection"
+                            : "frame.unavailable");
             return;
         }
         var proxy = context.getFrameProxy();
@@ -116,7 +121,14 @@ public final class CaptureDebugFrame extends AnAction {
         }
         if (Messages.showOkCancelDialog(
                         project,
-                        AnalysisWindow.msg("frame.scope"),
+                        (target.connectionId() == null
+                                        ? ""
+                                        : AnalysisWindow.msg(
+                                                        "frame.connectionScope",
+                                                        target.connectionId().toString(),
+                                                        target.runId().toString())
+                                                + "\n\n")
+                                + AnalysisWindow.msg("frame.scope"),
                         AnalysisWindow.msg("frame.capture"),
                         AnalysisWindow.msg("frame.capture"),
                         AnalysisWindow.msg("cancel"),
@@ -124,12 +136,12 @@ public final class CaptureDebugFrame extends AnAction {
                 != Messages.OK) return;
         var selected = DebuggerManagerEx.getInstanceEx(project).getContext();
         if (suspend.isResumed()
+                || !session.current(target)
                 || selected.getSuspendContext() != suspend
                 || selected.getFrameProxy() != proxy) {
             info(project, "frame.stale");
             return;
         }
-        var session = project.getService(LocalRunSession.class);
         UUID pause = session.pauseId(suspend);
         process.getManagerThread()
                 .schedule(
@@ -137,7 +149,9 @@ public final class CaptureDebugFrame extends AnAction {
                             @Override
                             public void contextAction(@NotNull SuspendContextImpl current) {
                                 try {
-                                    if (current != suspend || current.isResumed()) {
+                                    if (current != suspend
+                                            || current.isResumed()
+                                            || !session.current(target)) {
                                         info(project, "frame.stale");
                                         return;
                                     }
@@ -185,7 +199,7 @@ public final class CaptureDebugFrame extends AnAction {
                                     var saved =
                                             new FrameSnapshot(
                                                     UUID.randomUUID(),
-                                                    run,
+                                                    target.runId(),
                                                     pause,
                                                     System.currentTimeMillis(),
                                                     frame.thread().uniqueID(),
@@ -205,8 +219,9 @@ public final class CaptureDebugFrame extends AnAction {
                                                     suspendPolicy,
                                                     policyName(current.getSuspendPolicy()),
                                                     exceptionSite,
-                                                    state);
-                                    session.saveFrame(saved);
+                                                    state,
+                                                    target.connectionId());
+                                    session.saveFrame(target, saved);
                                 } catch (com.intellij.debugger.engine.evaluation.EvaluateException
                                         | InvalidStackFrameException
                                         | ObjectCollectedException
@@ -286,7 +301,7 @@ public final class CaptureDebugFrame extends AnAction {
         }
     }
 
-    private static void info(Project project, String key) {
+    static void info(Project project, String key) {
         ApplicationManager.getApplication()
                 .invokeLater(
                         () -> {

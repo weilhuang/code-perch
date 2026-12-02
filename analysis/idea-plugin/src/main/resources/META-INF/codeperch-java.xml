@@ -5,6 +5,7 @@
     </extensions>
     <projectListeners>
         <listener class="org.codeperch.analysis.idea.LocalJavaLaunches" topic="com.intellij.execution.ExecutionListener"/>
+        <listener class="org.codeperch.analysis.idea.LocalDebuggerEvents" topic="com.intellij.debugger.impl.DebuggerManagerListener"/>
     </projectListeners>
     <actions>
         <action id="CodePerch.Analysis.DebugFrame" class="org.codeperch.analysis.idea.CaptureDebugFrame">

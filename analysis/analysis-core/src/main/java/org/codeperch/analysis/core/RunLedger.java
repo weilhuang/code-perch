@@ -13,7 +13,8 @@ public final class RunLedger {
     public enum Entry {
         APPLICATION,
         NATIVE_JUNIT,
-        RECEIPT_WATCH
+        RECEIPT_WATCH,
+        RECONNECT_ORDERS
     }
 
     /** 计数来自原生测试窗口。运行器可在用例结束前中止。 */
@@ -45,7 +46,8 @@ public final class RunLedger {
             long executionId,
             long pid,
             long startedAt,
-            Entry entry) {
+            Entry entry,
+            Long processStartedAt) {
         public Launch {
             if (entry == null) entry = Entry.APPLICATION; // 旧回执均来自 Java Application。
             if (runId == null
@@ -57,9 +59,24 @@ public final class RunLedger {
                     || module.chars().anyMatch(Character::isISOControl)
                     || !Set.of("Run", "Debug").contains(executor)
                     || entry == Entry.NATIVE_JUNIT && !"Run".equals(executor)
+                    || (entry == Entry.RECONNECT_ORDERS) != (processStartedAt != null)
+                    || processStartedAt != null
+                            && (processStartedAt <= 0 || !"Run".equals(executor))
                     || executionId <= 0
                     || pid <= 0
                     || startedAt < 1) throw new IllegalArgumentException("INVALID_RUN");
+        }
+
+        public Launch(
+                UUID runId,
+                String configKey,
+                String module,
+                String executor,
+                long executionId,
+                long pid,
+                long startedAt,
+                Entry entry) {
+            this(runId, configKey, module, executor, executionId, pid, startedAt, entry, null);
         }
 
         public Launch(
@@ -118,6 +135,93 @@ public final class RunLedger {
                         .reversed()
                         .thenComparing(r -> r.launch.runId));
         return List.copyOf(result);
+    }
+
+    public enum ConnectionEnd {
+        DETACHED,
+        OBSERVATION_ENDED,
+        PROCESS_EXITED
+    }
+
+    /** 每次真实连接都有自己的 JDI 标识范围。关闭原因来自观察到的生命周期事件。 */
+    public record DebugLink(
+            UUID id,
+            UUID runId,
+            long pid,
+            long processStartedAt,
+            long attachedAt,
+            Long endedAt,
+            ConnectionEnd end) {
+        public DebugLink {
+            if (id == null
+                    || runId == null
+                    || pid <= 0
+                    || processStartedAt <= 0
+                    || attachedAt <= 0
+                    || (end == null) != (endedAt == null)
+                    || endedAt != null && endedAt < attachedAt)
+                throw new IllegalArgumentException("INVALID_DEBUG_CONNECTION");
+        }
+
+        public DebugLink close(long time, ConnectionEnd reason) {
+            return new DebugLink(
+                    id,
+                    runId,
+                    pid,
+                    processStartedAt,
+                    attachedAt,
+                    Math.max(time, attachedAt),
+                    Objects.requireNonNull(reason));
+        }
+    }
+
+    public void recordLink(DebugLink link) throws IOException {
+        locked(
+                () -> {
+                    var run = read(directory.resolve(link.runId + ".json"));
+                    if (run.launch.entry != Entry.RECONNECT_ORDERS
+                            || run.launch.pid != link.pid
+                            || run.launch.processStartedAt != link.processStartedAt
+                            || run.launch.startedAt > link.attachedAt)
+                        throw new IOException("UNBOUND_DEBUG_CONNECTION");
+                    Path folder = directory.resolve("connections").resolve(link.runId.toString());
+                    Path path = folder.resolve(link.id + ".json");
+                    if (Files.exists(path)) {
+                        var previous = readLink(path, link.runId);
+                        if (previous.equals(link)) return null;
+                        if (previous.end != null
+                                || link.end == null
+                                || !previous.close(link.endedAt, link.end).equals(link))
+                            throw new IOException("DEBUG_CONNECTION_CONFLICT");
+                    } else if (run.endedAt != null || link.end != null)
+                        throw new IOException("UNBOUND_DEBUG_CONNECTION");
+                    Files.createDirectories(folder);
+                    atomicWrite(folder, path, ReviewFile.JSON.writeValueAsBytes(link));
+                    return null;
+                });
+    }
+
+    private DebugLink readLink(Path path, UUID runId) throws IOException {
+        try (var input = Files.newInputStream(path)) {
+            var bytes = input.readNBytes(2049);
+            if (bytes.length > 2048) throw new IOException("INVALID_DEBUG_CONNECTION");
+            var link = ReviewFile.JSON.readValue(bytes, DebugLink.class);
+            if (!runId.equals(link.runId)
+                    || !path.getFileName().toString().equals(link.id + ".json"))
+                throw new IOException("INVALID_DEBUG_CONNECTION");
+            return link;
+        }
+    }
+
+    public List<DebugLink> connections(UUID runId) throws IOException {
+        Path folder = directory.resolve("connections").resolve(runId.toString());
+        if (!Files.isDirectory(folder)) return List.of();
+        var links = new ArrayList<DebugLink>();
+        try (var files = Files.newDirectoryStream(folder, "*.json")) {
+            for (var path : files) links.add(readLink(path, runId));
+        }
+        links.sort(Comparator.comparingLong(DebugLink::attachedAt));
+        return List.copyOf(links);
     }
 
     private Receipt read(Path file) throws IOException {
@@ -216,7 +320,7 @@ public final class RunLedger {
         locked(
                 () -> {
                     var run = read(directory.resolve(snapshot.runId() + ".json"));
-                    if (!"Debug".equals(run.launch.executor))
+                    if (snapshot.connectionId() == null && !"Debug".equals(run.launch.executor))
                         throw new IOException("UNBOUND_DEBUG_RUN");
                     Path frames = directory.resolve("frames").resolve(snapshot.runId().toString());
                     Files.createDirectories(frames);
@@ -225,6 +329,22 @@ public final class RunLedger {
                         if (!snapshot.equals(readFrame(file, snapshot.runId())))
                             throw new IOException("FRAME_ID_CONFLICT");
                         return null;
+                    }
+                    if (snapshot.connectionId() != null) {
+                        var link =
+                                readLink(
+                                        directory
+                                                .resolve("connections")
+                                                .resolve(snapshot.runId().toString())
+                                                .resolve(snapshot.connectionId() + ".json"),
+                                        snapshot.runId());
+                        if (run.launch.entry != Entry.RECONNECT_ORDERS
+                                || run.endedAt != null
+                                || link.end != null
+                                || link.pid != run.launch.pid
+                                || link.processStartedAt != run.launch.processStartedAt
+                                || snapshot.capturedAt() < link.attachedAt)
+                            throw new IOException("EXPIRED_DEBUG_CONNECTION");
                     }
                     byte[] json = ReviewFile.JSON.writeValueAsBytes(snapshot);
                     if (json.length > 16384) throw new IOException("LIMIT_EXCEEDED");
