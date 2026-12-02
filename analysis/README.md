@@ -4,7 +4,7 @@
 
 ## 工程与数据流
 
-从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.45 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。各项实测范围见[验收记录](verification/STATUS.md)。
+从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.52 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
 
 | 边界 | 输入与处理 | 生命周期与失败行为 |
 |---|---|---|
@@ -344,3 +344,7 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 结果保存在 `fixtures/method-experiment/build/reports/order-budget` 的独立目录中。每组都保存预热丢弃批数、启动时间、实际进程限额、分配量、峰值驻留内存、吞吐、每批耗时分布和 p95/p99。整段运行与三个计划窗口各有统计，计划窗口吞吐包含启动和保存录制的耗时。计数和明细组另存真实 JFR，详细组逐窗核对保留和省略的入口总数。快速检查只验证测量流程。 业务线程和全 JVM 的堆分配量采用 JDK 独立估算的累计读数之差。[JDK 分配量读数](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.management/com/sun/management/ThreadMXBean.html)
 
 启动时间从创建目标 JVM 到测试 main 输出 READY，覆盖预置 Agent 的初始化。每个目标进程都有独立的 CPU 和内存限额记录。[四组实测预算、启动时间与延时分布](verification/results/method/order-budget.md)
+
+### 调试器重连期间的方法实验
+
+复测场景为 `reconnect-experiment`。用户在固定订单夹具中确认一次调用，观察超时后断开并重新连接原生调试器。等待期间的重复输入和繁忙请求没有增加方法体计数。手动放行原调用、取消另一个预览后，用户再次确认才执行第二次。两次连接、10 条 JFR 阶段事件、方法体日志和重开结果分别核对。[最低版与较新版验收记录](verification/results/method/experiment-reconnect-ci-a708578.json)

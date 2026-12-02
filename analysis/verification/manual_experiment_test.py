@@ -14,7 +14,7 @@ from recording_test import copied
 from selection_test import click_text, open_tool_tab
 
 
-def prepare(project, config):
+def prepare(project, config, delay_seconds=50):
     source = project / "src/main/java/demo"
     fixture = Path(__file__).resolve().parents[1] / "fixtures/method-experiment/src/main/java/demo/ReceiptExperiment.java"
     shutil.copyfile(fixture, source / fixture.name)
@@ -29,7 +29,7 @@ final class FixtureCounter {
                     ProcessHandle.current().pid() + " " + rows + System.lineSeparator(),
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             if (java.nio.file.Files.deleteIfExists(java.nio.file.Path.of("delay-next-call"))) {
-                long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(50);
+                long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(DELAY_SECONDS);
                 while (!java.nio.file.Files.exists(java.nio.file.Path.of("release-call")) && System.nanoTime()<deadline) {
                     Thread.sleep(20);
                 }
@@ -41,7 +41,7 @@ final class FixtureCounter {
           catch(InterruptedException e) { Thread.currentThread().interrupt(); throw new IllegalStateException(); }
     }
 }
-''')
+'''.replace("DELAY_SECONDS", str(delay_seconds)))
     classes = project / "classes"
     classes.mkdir()
     subprocess.run(["javac", "-g", "--release", "21", "-d", str(classes), *map(str, source.glob("*.java"))], check=True)

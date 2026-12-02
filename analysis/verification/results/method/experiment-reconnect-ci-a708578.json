@@ -1,0 +1,215 @@
+{
+  "version": "0.1.52",
+  "commit": "a7085784e7f45e57efbd53d1b3a371e651a5d600",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46886791191",
+  "zipSha256": "c5c086f8049739bb46007f7315d437e8c5c83e6f7b0f5e84a25a9d33145e7916",
+  "scope": "A single local manual ReceiptExperiment Run per IDE. Only the user explicitly confirms a fixed synthetic invocation. Assertions compare method-body writes, its original JFR, native connection logs and reopened history.",
+  "cases": [
+    {
+      "build": "IU-261.25134.95",
+      "entry": "View > Tool Windows > CodePerch",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "screenshots": {
+        "disk-selected": "296ddac6b966ed50e9b619bca6644c7b721ca7c202a961d259c9554c176fb01c",
+        "reconnected-unknown": "b141ece22f3cd698798c087c4ab9fd9a0267e20768daa3a1f5f432d1cd15eefb",
+        "reconnected-attempts": "27b9eaae0c4993694b53d6ed82ce0201cdf25645e0761d29556103230474aad1"
+      },
+      "pid": 638906,
+      "runId": "89bed458-9f81-4f4e-ac33-6c1088151fea",
+      "nativeConnected": [
+        "2026-12-02 16:06:21,759",
+        "2026-12-02 16:06:40,603"
+      ],
+      "nativeDisconnected": [
+        "2026-12-02 16:06:33,123",
+        "2026-12-02 16:06:56,205"
+      ],
+      "whileHeld": {
+        "afterTimeout": 1,
+        "afterDetach": 1,
+        "afterReconnect": 1,
+        "afterDuplicateAndBusy": 1
+      },
+      "heldUntilUserReleaseMs": 21627.99,
+      "releaseToMethodReturnMs": 8.12,
+      "methodCalls": [
+        "638906 1",
+        "638906 0"
+      ],
+      "phases": [
+        [
+          1,
+          "PREVIEW"
+        ],
+        [
+          1,
+          "STARTED"
+        ],
+        [
+          1,
+          "DEADLINE"
+        ],
+        [
+          2,
+          "PREVIEW"
+        ],
+        [
+          2,
+          "BUSY"
+        ],
+        [
+          3,
+          "PREVIEW"
+        ],
+        [
+          3,
+          "CANCELLED"
+        ],
+        [
+          4,
+          "PREVIEW"
+        ],
+        [
+          4,
+          "STARTED"
+        ],
+        [
+          4,
+          "RETURNED"
+        ]
+      ],
+      "source": {
+        "runId": "89bed458-9f81-4f4e-ac33-6c1088151fea",
+        "pid": 638906,
+        "processStartedAt": 1796227573550,
+        "windowStart": 1796227574476,
+        "windowEnd": 1796227611521,
+        "source": "JFR",
+        "mainClassSha256": "6dbd446589e952416d7362c30408756a9e88960e85d72c65596215b927afe284",
+        "fileSha256": "cb087cb2ca2ba2b38cb14d8213bd191a842e383b81aff08f8a0da83d8aac2eb0"
+      },
+      "jfrSha256": "cb087cb2ca2ba2b38cb14d8213bd191a842e383b81aff08f8a0da83d8aac2eb0",
+      "receiptMessages": 3,
+      "uniqueReceipts": 1,
+      "exitCode": 0,
+      "verifiedAfterRestart": true,
+      "firstObservedDeadlineMs": 2000.81,
+      "jfrPhaseTimesUtc": [
+        "2026-12-02T16:06:26.476460369Z",
+        "2026-12-02T16:06:26.592146257Z",
+        "2026-12-02T16:06:28.592956318Z",
+        "2026-12-02T16:06:45.992978260Z",
+        "2026-12-02T16:06:46.162382300Z",
+        "2026-12-02T16:06:50.712769556Z",
+        "2026-12-02T16:06:50.935163913Z",
+        "2026-12-02T16:06:51.206366482Z",
+        "2026-12-02T16:06:51.372243429Z",
+        "2026-12-02T16:06:51.373871087Z"
+      ]
+    },
+    {
+      "build": "IU-263.7307.353",
+      "entry": "View > Tool Windows > CodePerch",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "installedJarsCompared": 6,
+      "screenshots": {
+        "disk-selected": "128a96204cad361f14d6b3e8fb1a6b3a1dc719d03eb9b58e9c64a25d43a2ed99",
+        "reconnected-unknown": "af7e6933f546a9ab9ed85ffbc4a269783b8dc8c18e426423faf5888abf8d7b74",
+        "reconnected-attempts": "3707ca2c6233c969c327d7ff63c412b76f6d3114e3f0e6d063bf63f352df0bbc"
+      },
+      "pid": 641386,
+      "runId": "dda9c7de-e912-4172-bc40-f6cdad270631",
+      "nativeConnected": [
+        "2026-12-02 16:15:11,122",
+        "2026-12-02 16:15:30,889"
+      ],
+      "nativeDisconnected": [
+        "2026-12-02 16:15:23,234",
+        "2026-12-02 16:15:52,356"
+      ],
+      "whileHeld": {
+        "afterTimeout": 1,
+        "afterDetach": 1,
+        "afterReconnect": 1,
+        "afterDuplicateAndBusy": 1
+      },
+      "heldUntilUserReleaseMs": 25060.49,
+      "releaseToMethodReturnMs": 15.49,
+      "methodCalls": [
+        "641386 1",
+        "641386 0"
+      ],
+      "phases": [
+        [
+          1,
+          "PREVIEW"
+        ],
+        [
+          1,
+          "STARTED"
+        ],
+        [
+          1,
+          "DEADLINE"
+        ],
+        [
+          2,
+          "PREVIEW"
+        ],
+        [
+          2,
+          "BUSY"
+        ],
+        [
+          3,
+          "PREVIEW"
+        ],
+        [
+          3,
+          "CANCELLED"
+        ],
+        [
+          4,
+          "PREVIEW"
+        ],
+        [
+          4,
+          "STARTED"
+        ],
+        [
+          4,
+          "RETURNED"
+        ]
+      ],
+      "source": {
+        "runId": "dda9c7de-e912-4172-bc40-f6cdad270631",
+        "pid": 641386,
+        "processStartedAt": 1796228102190,
+        "windowStart": 1796228103066,
+        "windowEnd": 1796228147071,
+        "source": "JFR",
+        "mainClassSha256": "6dbd446589e952416d7362c30408756a9e88960e85d72c65596215b927afe284",
+        "fileSha256": "4ff32b369d16eb171794de47b9ecf6d7a6dbf477a8cf9da6e5cd4c10ce250ace"
+      },
+      "jfrSha256": "4ff32b369d16eb171794de47b9ecf6d7a6dbf477a8cf9da6e5cd4c10ce250ace",
+      "receiptMessages": 3,
+      "uniqueReceipts": 1,
+      "exitCode": 0,
+      "verifiedAfterRestart": true,
+      "firstObservedDeadlineMs": 2001.604,
+      "jfrPhaseTimesUtc": [
+        "2026-12-02T16:15:15.869747306Z",
+        "2026-12-02T16:15:16.011474739Z",
+        "2026-12-02T16:15:18.013078354Z",
+        "2026-12-02T16:15:36.554922928Z",
+        "2026-12-02T16:15:36.681143841Z",
+        "2026-12-02T16:15:46.159179700Z",
+        "2026-12-02T16:15:46.389274430Z",
+        "2026-12-02T16:15:46.662905302Z",
+        "2026-12-02T16:15:46.980741692Z",
+        "2026-12-02T16:15:46.987762014Z"
+      ]
+    }
+  ]
+}
