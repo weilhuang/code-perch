@@ -1,0 +1,78 @@
+{
+  "version": "0.1.55",
+  "mainCommit": "ad9c9032a402d5d665535b3bb49be624b5b0f041",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46977144169",
+  "pluginArtifactId": 15656084334,
+  "agentArtifactId": 15656219106,
+  "pluginZipSha256": "d3773b93d6bd959cc55b036bc6b268658b817b6d0fec1825172a90da4d72201a",
+  "fixtureAgentSha256": "acafe4fe60d810f4ef8fc498aaf26458f2754faa043ecba30b77605bec227443",
+  "install": "Settings > Plugins > Install Plugin from Disk",
+  "entry": "View > Tool Windows > CodePerch",
+  "file": "src/main/java/demo/ReceiptPolicy.java",
+  "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+  "lines": [
+    4,
+    9
+  ],
+  "copiedSourceUtf8Sha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+  "builds": [
+    {
+      "build": "IU-261.25134.95",
+      "readingIdeaPids": [
+        739635,
+        741275
+      ],
+      "keyboardCopyAndNavigation": [
+        "en/dark",
+        "zh-CN/light"
+      ],
+      "verifiedInstalledJars": 6,
+      "wideScreenshotSha256": "386f144658f7f234b8d468a866b20148610d3b679f36030091d85a5c27e7afe3",
+      "narrowScreenshotSha256": "aee8f3838cc7c9e33dff0a4d74808f74f10ac6e52c5d584d5458da9dd666c896",
+      "targetPid": 735164,
+      "jfrSha256": [
+        "bac904f8d602767ce3fc47aa276078a6c32187b4354014b7ce8ee4ff6f0c114c",
+        "6b051c4e7b9087f61e5369329123290670ec924762d7c0fe93bef6ff3ca2ef98"
+      ],
+      "reload": {
+        "newEpoch": 1,
+        "redefinitionId": 2,
+        "firstNewCall": 2
+      },
+      "businessResults": [
+        true,
+        false
+      ],
+      "priorReloadAfterRestart": null
+    },
+    {
+      "build": "IU-263.7307.353",
+      "readingIdeaPids": [
+        739636,
+        740940
+      ],
+      "keyboardCopyAndNavigation": [
+        "en/dark",
+        "zh-CN/light"
+      ],
+      "verifiedInstalledJars": 6,
+      "wideScreenshotSha256": "f1c4b6d07d596b579f5955896a2aca87a65f21de44ae7ae5a407f9cd35de198b",
+      "narrowScreenshotSha256": "30b44ffeab24f4aaa01fa44f4ddf7f03d0bed4ea7a5721578f393d6741b4839a",
+      "targetPid": 736861,
+      "jfrSha256": [
+        "80ed952ccf9af3ba2dd0282af1de507f8d9ad4771e8a5c41c656fd4743812e08",
+        "e3774fa39b416d5968e051226835dfec134c43c989c1c698a1af79f6e5d920d0"
+      ],
+      "reload": {
+        "newEpoch": 1,
+        "redefinitionId": 2,
+        "firstNewCall": 2
+      },
+      "businessResults": [
+        true,
+        false
+      ],
+      "priorReloadAfterRestart": null
+    }
+  ]
+}

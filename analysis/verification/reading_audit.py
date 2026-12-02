@@ -162,17 +162,14 @@ def read_layout(run, xdo, wait_for, *, narrow=False):
     except RuntimeError:
         capture(run, xdo, 'keyboard-copy-failure')
         raise
-    # 切换剪贴板内容，确保随后读到的确实是左侧编辑器刚选中的原行。
-    import tkinter as tk
-    owner = tk.Tk()
-    owner.withdraw()
+    # 从复制按钮向前回到正文，先复制并核对整条问题，用它排除上一次代码复制的残留。
+    xdo('key', '--delay', '180', 'Tab', 'Tab')
     try:
-        owner.clipboard_clear()
-        owner.clipboard_append('CodePerch navigation check')
-        owner.update()
-        xdo('key', '--delay', '180', 'shift+Tab', 'space')
-        time.sleep(.8)
-        wait_for(lambda: selection(xdo).rstrip('\n') == CODE, 12, 'Keyboard navigation did not select the saved lines')
-    finally:
-        owner.destroy()
+        wait_for(lambda: QUESTION in clipboard(xdo), 12, 'Keyboard focus did not return to the question')
+        xdo('key', '--delay', '180', 'ctrl+Home', 'shift+Tab', 'shift+Tab', 'shift+Tab', 'space')
+        wait_for(lambda: selection(xdo) in (CODE, CODE + '\n'), 12,
+                 'Keyboard navigation did not select the saved lines')
+    except RuntimeError:
+        capture(run, xdo, 'keyboard-navigation-failure')
+        raise
     return screens

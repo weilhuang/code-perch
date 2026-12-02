@@ -31,4 +31,6 @@ CI 使用 Gradle 9.5.0 和 Temurin 21.0.13+2 构建，夹具测试使用 Temurin
 
 同一版本的本地候选包也核对了既有审查流程。在 263，追问、审阅与回看形成第 6 次修订，脱敏文件在另一项目导回原行。在 261，中英各自的明暗配色均可重开引用，窄窗下可从键盘打开导出预览。[补充记录](reading-055/verification.json) · [261 重载后的实际调用](../method/probe-reload-055/261-reloaded.png) · [263 重启后的旧录制](../method/probe-reload-055/263-history.png)
 
+在 263 的一次并行复验中，原行校验超时。独立 Xvfb 实验中，测试工具持有剪贴板时，另一个进程在 11.2 秒后才返回读取错误。修正后的步骤先用键盘从复制按钮回到正文，复制并核对长问题，再返回源码，重新复制第 4–9 行。这样能排除剪贴板里上次复制的代码。[两版使用同一 CI 包的复验记录](clipboard-ci-ad9c903.json)
+
 复验 CI 夹具时，将 `CODEPERCH_WATCH_AGENT` 指向下载后解压的 Agent JAR，`CODEPERCH_JFR25_HOME` 指向目标 JDK 25。在同一 Xvfb 环境中运行 `python3 verification/window_test.py <IDE目录> <CI插件ZIP> <临时目录> probe-hotswap`。测试从 IDEA 原生 Debug 控制台开启窗口，只重载临时项目的固定订单类。
