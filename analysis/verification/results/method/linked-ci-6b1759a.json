@@ -1,0 +1,767 @@
+{
+  "version": "0.1.52",
+  "zipSha256": "c5c086f8049739bb46007f7315d437e8c5c83e6f7b0f5e84a25a9d33145e7916",
+  "agentSha256": "bac1652f2b87ef80a72eb5909be1923370b440ceba31c74421af75813dfddfaa",
+  "scope": "Self-built ReceiptWatch on local Linux/JDK 25, explicit startup agent, original native Application Run and its debugger connections. Independent trace has no connection grant. Reopening and file reimport are both exercised.",
+  "cases": [
+    {
+      "build": "IU-261.25134.95",
+      "jbr": "25.0.3+9-b329.124, amd64 (JetBrains s.r.o.)",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6,
+      "runId": "37de95a9-a2c9-4485-addb-a2668460397e",
+      "pid": 627119,
+      "processStartedAt": 1796215831590,
+      "fixtureClassSha256": "97f5fc90be1dc00760eae23d9f678ebb1aa2f3e7a1a5ca0c2153202281ceb6ad",
+      "nativeAttaches": 3,
+      "nativeDetaches": 3,
+      "connections": [
+        {
+          "id": "60b4464b-17cc-4308-88aa-6dda054a2139",
+          "runId": "37de95a9-a2c9-4485-addb-a2668460397e",
+          "pid": 627119,
+          "processStartedAt": 1796215831590,
+          "attachedAt": 1796215854520,
+          "endedAt": 1796215877095,
+          "end": "DETACHED"
+        },
+        {
+          "id": "bc99000d-7daa-4208-9c14-eed2c0c486be",
+          "runId": "37de95a9-a2c9-4485-addb-a2668460397e",
+          "pid": 627119,
+          "processStartedAt": 1796215831590,
+          "attachedAt": 1796215886783,
+          "endedAt": 1796215895926,
+          "end": "DETACHED"
+        },
+        {
+          "id": "c588bc9d-5538-4332-89d7-5226523a5c39",
+          "runId": "37de95a9-a2c9-4485-addb-a2668460397e",
+          "pid": 627119,
+          "processStartedAt": 1796215831590,
+          "attachedAt": 1796215911093,
+          "endedAt": 1796215932893,
+          "end": "DETACHED"
+        }
+      ],
+      "windows": [
+        {
+          "window": "93c97470-ec42-48d7-9473-0e6a1b7cac58",
+          "connection": "60b4464b-17cc-4308-88aa-6dda054a2139",
+          "jfrSha256": "80ea199fe6c70fcbe7efcc6bc69c5b80aef5a04ba6f8ba58115f3d0396dba6dc",
+          "rawEvents": 11,
+          "start": 1796215867940,
+          "endTime": 1796215877111,
+          "end": "LINK_ENDED",
+          "classId": 1316,
+          "loaderId": 3,
+          "retained": 5,
+          "omitted": 0,
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 34,
+              "entrySequence": 1,
+              "entryOffsetNanos": 3263391827,
+              "terminalSequence": null,
+              "terminalOffsetNanos": null,
+              "outcome": "EXIT_UNOBSERVED"
+            },
+            {
+              "id": 2,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 6707812724,
+              "terminalSequence": 5,
+              "terminalOffsetNanos": 6708021025,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 2,
+              "thread": 3,
+              "entrySequence": 3,
+              "entryOffsetNanos": 6707944611,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 6707987555,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 6,
+              "entryOffsetNanos": 6708045912,
+              "terminalSequence": 7,
+              "terminalOffsetNanos": 6708080144,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 5,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 8,
+              "entryOffsetNanos": 6708112482,
+              "terminalSequence": 9,
+              "terminalOffsetNanos": 6708391148,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "8c867613-6fb7-416f-993e-8c5e712b01ff",
+          "connection": null,
+          "jfrSha256": "5b0705651b76e950d24f47d2e618522f08a17a63efa90959d5cdbe309d450947",
+          "rawEvents": 18,
+          "start": 1796215892568,
+          "endTime": 1796215899844,
+          "end": "STOP",
+          "classId": 1316,
+          "loaderId": 3,
+          "retained": 8,
+          "omitted": 0,
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 1,
+              "entryOffsetNanos": 324033255,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 324443644,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 2,
+              "parent": 1,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 324382564,
+              "terminalSequence": 3,
+              "terminalOffsetNanos": 324432177,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 5,
+              "entryOffsetNanos": 324453038,
+              "terminalSequence": 6,
+              "terminalOffsetNanos": 324460299,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 7,
+              "entryOffsetNanos": 324476723,
+              "terminalSequence": 8,
+              "terminalOffsetNanos": 324517223,
+              "outcome": "THROW"
+            },
+            {
+              "id": 5,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 9,
+              "entryOffsetNanos": 7083582925,
+              "terminalSequence": 12,
+              "terminalOffsetNanos": 7083672247,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 6,
+              "parent": 5,
+              "thread": 3,
+              "entrySequence": 10,
+              "entryOffsetNanos": 7083649373,
+              "terminalSequence": 11,
+              "terminalOffsetNanos": 7083660210,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 7,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 13,
+              "entryOffsetNanos": 7083682553,
+              "terminalSequence": 14,
+              "terminalOffsetNanos": 7083691466,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 8,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 15,
+              "entryOffsetNanos": 7083700840,
+              "terminalSequence": 16,
+              "terminalOffsetNanos": 7083745877,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "bf01bb6a-b88c-4c81-bc3f-be591fb16e44",
+          "connection": "c588bc9d-5538-4332-89d7-5226523a5c39",
+          "jfrSha256": "cdc0e874a377c43c954082f715d98cacfac6e8e8b9f6af52af7d65bb33380a1b",
+          "rawEvents": 10,
+          "start": 1796215926844,
+          "endTime": 1796215927632,
+          "end": "STOP",
+          "classId": 1316,
+          "loaderId": 3,
+          "retained": 4,
+          "omitted": 0,
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 1,
+              "entryOffsetNanos": 311374051,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 311505356,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 2,
+              "parent": 1,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 311439719,
+              "terminalSequence": 3,
+              "terminalOffsetNanos": 311487419,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 5,
+              "entryOffsetNanos": 311521730,
+              "terminalSequence": 6,
+              "terminalOffsetNanos": 311536152,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 7,
+              "entryOffsetNanos": 311553437,
+              "terminalSequence": 8,
+              "terminalOffsetNanos": 311600076,
+              "outcome": "THROW"
+            }
+          ]
+        }
+      ],
+      "orderBatches": 7,
+      "refusals": 3,
+      "receiptMessages": 5,
+      "uniqueReceipts": 3,
+      "exitCode": 0,
+      "sealedBeforeNextCommand": true,
+      "independentWindowSurvivedDetach": true,
+      "verifiedAfterRestart": true,
+      "resourceWitness": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 626544,
+          "startTicks": "10776074",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 626567,
+          "startTicks": "10776200",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "reopenedResourceWitness": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 626544,
+          "startTicks": "10776074",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 627941,
+          "startTicks": "10801476",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "screenshotSha256": {
+        "disk-selected": "da6cef272fb4437d62e15591100acd0afb6a87c43a8857da6a6aa818046341fa",
+        "connected-window": "04a4b24671e847e341c479f1de4e62eb3f85418b97d2390244836bf3e0ab637f"
+      }
+    },
+    {
+      "build": "IU-263.7307.353",
+      "jbr": "25.0.4.1+1-b635.79, amd64 (JetBrains s.r.o.)",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6,
+      "runId": "39017f7b-099b-4eb0-bef1-915f34846948",
+      "pid": 629031,
+      "processStartedAt": 1796216117050,
+      "fixtureClassSha256": "97f5fc90be1dc00760eae23d9f678ebb1aa2f3e7a1a5ca0c2153202281ceb6ad",
+      "nativeAttaches": 3,
+      "nativeDetaches": 3,
+      "connections": [
+        {
+          "id": "f800b25b-6004-44a4-8d70-913cac8ad356",
+          "runId": "39017f7b-099b-4eb0-bef1-915f34846948",
+          "pid": 629031,
+          "processStartedAt": 1796216117050,
+          "attachedAt": 1796216132706,
+          "endedAt": 1796216156735,
+          "end": "DETACHED"
+        },
+        {
+          "id": "fd94dcba-6b69-4b9d-b9fc-3c4edee81bfe",
+          "runId": "39017f7b-099b-4eb0-bef1-915f34846948",
+          "pid": 629031,
+          "processStartedAt": 1796216117050,
+          "attachedAt": 1796216166450,
+          "endedAt": 1796216176002,
+          "end": "DETACHED"
+        },
+        {
+          "id": "8172ce95-6f07-472b-8de2-7d20d6bab40a",
+          "runId": "39017f7b-099b-4eb0-bef1-915f34846948",
+          "pid": 629031,
+          "processStartedAt": 1796216117050,
+          "attachedAt": 1796216185589,
+          "endedAt": 1796216206647,
+          "end": "DETACHED"
+        }
+      ],
+      "windows": [
+        {
+          "window": "bced6b3e-6f2b-4018-88f0-4c649388d2c6",
+          "connection": "f800b25b-6004-44a4-8d70-913cac8ad356",
+          "jfrSha256": "6d6653c113a118492a16df3411aead22d75059c763c7283585b528cc47058b2a",
+          "rawEvents": 11,
+          "start": 1796216147181,
+          "endTime": 1796216156762,
+          "end": "LINK_ENDED",
+          "classId": 1286,
+          "loaderId": 3,
+          "retained": 5,
+          "omitted": 0,
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 34,
+              "entrySequence": 1,
+              "entryOffsetNanos": 3520572583,
+              "terminalSequence": null,
+              "terminalOffsetNanos": null,
+              "outcome": "EXIT_UNOBSERVED"
+            },
+            {
+              "id": 2,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 7183128079,
+              "terminalSequence": 5,
+              "terminalOffsetNanos": 7183535648,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 2,
+              "thread": 3,
+              "entrySequence": 3,
+              "entryOffsetNanos": 7183452434,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 7183492774,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 6,
+              "entryOffsetNanos": 7183561767,
+              "terminalSequence": 7,
+              "terminalOffsetNanos": 7183594366,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 5,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 8,
+              "entryOffsetNanos": 7183617721,
+              "terminalSequence": 9,
+              "terminalOffsetNanos": 7183784290,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "40201699-eb38-442c-9f01-13b0d3b9272c",
+          "connection": null,
+          "jfrSha256": "2f9f191f3fdff474b09b8b944f22d277d7d757cd0fd320b4cfb82c2e17f3cbb7",
+          "rawEvents": 18,
+          "start": 1796216172339,
+          "endTime": 1796216179925,
+          "end": "STOP",
+          "classId": 1286,
+          "loaderId": 3,
+          "retained": 8,
+          "omitted": 0,
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 1,
+              "entryOffsetNanos": 322539679,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 322671472,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 2,
+              "parent": 1,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 322615240,
+              "terminalSequence": 3,
+              "terminalOffsetNanos": 322659935,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 5,
+              "entryOffsetNanos": 322688978,
+              "terminalSequence": 6,
+              "terminalOffsetNanos": 322697861,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 7,
+              "entryOffsetNanos": 322706754,
+              "terminalSequence": 8,
+              "terminalOffsetNanos": 322741304,
+              "outcome": "THROW"
+            },
+            {
+              "id": 5,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 9,
+              "entryOffsetNanos": 7392705420,
+              "terminalSequence": 12,
+              "terminalOffsetNanos": 7392810425,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 6,
+              "parent": 5,
+              "thread": 3,
+              "entrySequence": 10,
+              "entryOffsetNanos": 7392791497,
+              "terminalSequence": 11,
+              "terminalOffsetNanos": 7392800621,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 7,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 13,
+              "entryOffsetNanos": 7392817886,
+              "terminalSequence": 14,
+              "terminalOffsetNanos": 7392845007,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 8,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 15,
+              "entryOffsetNanos": 7392852087,
+              "terminalSequence": 16,
+              "terminalOffsetNanos": 7392888321,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "48834172-9d1a-426f-b6e0-3dd646ef4f25",
+          "connection": "8172ce95-6f07-472b-8de2-7d20d6bab40a",
+          "jfrSha256": "a411c2dbe6a5fb842b454ee97b49ae1a72a389dba95454c0fea3f3d23661b01c",
+          "rawEvents": 10,
+          "start": 1796216200208,
+          "endTime": 1796216201013,
+          "end": "STOP",
+          "classId": 1286,
+          "loaderId": 3,
+          "retained": 4,
+          "omitted": 0,
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 1,
+              "entryOffsetNanos": 316799963,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 316904778,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 2,
+              "parent": 1,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 316867914,
+              "terminalSequence": 3,
+              "terminalOffsetNanos": 316887423,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 5,
+              "entryOffsetNanos": 316921543,
+              "terminalSequence": 6,
+              "terminalOffsetNanos": 316935744,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 7,
+              "entryOffsetNanos": 316950496,
+              "terminalSequence": 8,
+              "terminalOffsetNanos": 316989254,
+              "outcome": "THROW"
+            }
+          ]
+        }
+      ],
+      "orderBatches": 7,
+      "refusals": 3,
+      "receiptMessages": 5,
+      "uniqueReceipts": 3,
+      "exitCode": 0,
+      "sealedBeforeNextCommand": true,
+      "independentWindowSurvivedDetach": true,
+      "verifiedAfterRestart": true,
+      "resourceWitness": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 628488,
+          "startTicks": "10805777",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 628512,
+          "startTicks": "10805918",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "reopenedResourceWitness": {
+        "measurementProcess": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 628488,
+          "startTicks": "10805777",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "ideaJvm": {
+          "cpuQuota": "400000 100000",
+          "effectiveCpuCount": 4.0,
+          "memoryLimitBytes": 17179869184,
+          "referenceLimitsMatch": false,
+          "pid": 629805,
+          "startTicks": "10829106",
+          "membership": "0::/",
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "namespaces": {
+            "cgroup": "cgroup:[4026532284]",
+            "mnt": "mnt:[4026533733]"
+          },
+          "cgroupMountRoot": "/"
+        },
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184,
+        "referenceLimitsMatch": false,
+        "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+      },
+      "screenshotSha256": {
+        "disk-selected": "e10ae4061d0dd6ba953a7d998e82d4bc688b7117dff9a5e83118fffd0dd4b960",
+        "connected-window": "1ed4201218a6dff451492646bf559d320c3d1d907d6d8b02f8af7b87c9ff9ed6"
+      }
+    }
+  ],
+  "commit": "6b1759ad5b166d9df849ba64e57567fdb2e163ad",
+  "tree": "c31fef47f824dac8903d103c82939fa56628f8cb",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46883998850",
+  "job": 143470203915,
+  "conclusion": "success",
+  "artifact": 15606200044,
+  "artifactSha256": "sha256:63c54f7a9991394b131f07b30b3db8cf90b137ad0d603c358edc945f60208a04",
+  "publishedZipSha256": "c5c086f8049739bb46007f7315d437e8c5c83e6f7b0f5e84a25a9d33145e7916",
+  "differenceFromLocalPackage": [
+    {
+      "jar": "CodePerch-Analysis/lib/idea-plugin-0.1.52.jar",
+      "entry": "META-INF/MANIFEST.MF",
+      "local": "Build-OS: Linux 6.18.64 amd64",
+      "ci": "Build-OS: Linux 7.0.0-1020-azure amd64"
+    }
+  ],
+  "watchAgent": {
+    "artifact": 15605505213,
+    "artifactSha256": "sha256:0065193887f6e4c3c8f56c8c2de1f654ce80708351aa39811a509fbd8d6f247c",
+    "jarSha256": "bac1652f2b87ef80a72eb5909be1923370b440ceba31c74421af75813dfddfaa"
+  },
+  "scopeLimits": [
+    "Connection-owned cooperative probe for this fixed synthetic Linux fixture, on the original Run only. Class epoch unknown.",
+    "16 GiB cgroup effective for the script and the actual JBR processes. This installation/connection test is not a 30-sample UI or target JVM performance result."
+  ]
+}
