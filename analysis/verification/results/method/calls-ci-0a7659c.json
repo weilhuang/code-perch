@@ -1,0 +1,428 @@
+{
+  "version": "0.1.51",
+  "zipSha256": "c67017d8644b684cafe8d986592a7813a9e4e1d422a5d59223cefc362cfb83f1",
+  "agentSha256": "e76d6148c2760ab23b631baa59c458dd89d366548dfdb5b49f2b726fc816ae3e",
+  "scope": "Linux x86_64, native order fixture Application Run on Zulu 25.0.5.1+2. Explicit startup agent and cooperative source instrumentation in demo.ReceiptWatch.review(I)Z. JFR class/loader IDs are local to one file. Class epoch unknown.",
+  "cases": [
+    {
+      "build": "IU-261.25134.95",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6,
+      "runId": "aa087606-2001-48a0-9106-026db024b348",
+      "pid": 602098,
+      "processStartedAt": 1796210355040,
+      "fixtureSourceSha256": "553d9879b9c3029d68bc59aac7af94163c9c354bad8bab1025e2ae34f1fc2ae7",
+      "fixtureClassSha256": "49d688e71cc648ad0c9174848371cb6b1f47f175018feb3dffdc00f1c2b00da3",
+      "completedOrderBatches": 14,
+      "receiptMessages": 6,
+      "uniqueReceiptMessages": 4,
+      "nativeConnections": 2,
+      "nativeDisconnects": 2,
+      "exitCode": 0,
+      "windows": [
+        {
+          "window": "a5c29945-4f22-4e30-9598-716501fc7c0a",
+          "jfrSha256": "bf64bad29491ff83283ec73b74de6c3b5742fa95f1cd129134901e1d30361e41",
+          "rawBoundaryEvents": 11,
+          "recordingStart": 1796210383512,
+          "recordingEnd": 1796210387292,
+          "classId": 1263,
+          "loaderId": 3,
+          "end": "STOP",
+          "retainedCalls": 5,
+          "omittedEntries": 0,
+          "outcomes": {
+            "RETURN": 3,
+            "THROW": 1,
+            "EXIT_UNOBSERVED": 1
+          },
+          "threads": [
+            3,
+            33
+          ],
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 33,
+              "entrySequence": 1,
+              "entryOffsetNanos": 50006543,
+              "terminalSequence": null,
+              "terminalOffsetNanos": null,
+              "outcome": "EXIT_UNOBSERVED"
+            },
+            {
+              "id": 2,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 3553177729,
+              "terminalSequence": 5,
+              "terminalOffsetNanos": 3553421710,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 2,
+              "thread": 3,
+              "entrySequence": 3,
+              "entryOffsetNanos": 3553283235,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 3553310656,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 6,
+              "entryOffsetNanos": 3553457043,
+              "terminalSequence": 7,
+              "terminalOffsetNanos": 3553585273,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 5,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 8,
+              "entryOffsetNanos": 3553628707,
+              "terminalSequence": 9,
+              "terminalOffsetNanos": 3553685982,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "8ef767e1-6fb7-400a-ae27-cff712881c75",
+          "jfrSha256": "5d0383431fc308afe2c1f0c3dc10aa72c831c55dc639a97ec111e9015de46c94",
+          "rawBoundaryEvents": 10,
+          "recordingStart": 1796210419376,
+          "recordingEnd": 1796210420293,
+          "classId": 1263,
+          "loaderId": 3,
+          "end": "STOP",
+          "retainedCalls": 4,
+          "omittedEntries": 0,
+          "outcomes": {
+            "RETURN": 3,
+            "THROW": 1,
+            "EXIT_UNOBSERVED": 0
+          },
+          "threads": [
+            3
+          ],
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 1,
+              "entryOffsetNanos": 386948908,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 387072421,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 2,
+              "parent": 1,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 387051550,
+              "terminalSequence": 3,
+              "terminalOffsetNanos": 387061905,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 5,
+              "entryOffsetNanos": 387089296,
+              "terminalSequence": 6,
+              "terminalOffsetNanos": 387096487,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 7,
+              "entryOffsetNanos": 387103327,
+              "terminalSequence": 8,
+              "terminalOffsetNanos": 387246789,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "111f5157-f2c5-4b90-a0c6-851998b16886",
+          "jfrSha256": "901bcefd47836c7734bc83cc89081d834b0d86416d19af8ec556b4de5ce8cbb2",
+          "rawBoundaryEvents": 2,
+          "recordingStart": 1796210433766,
+          "recordingEnd": 1796210463774,
+          "classId": 1263,
+          "loaderId": 3,
+          "end": "EXPIRE",
+          "retainedCalls": 0,
+          "omittedEntries": 0,
+          "outcomes": {
+            "RETURN": 0,
+            "THROW": 0,
+            "EXIT_UNOBSERVED": 0
+          },
+          "threads": []
+        },
+        {
+          "window": "044b12f0-45f5-4f2a-a47f-57e728415066",
+          "jfrSha256": "eb4b747f35815c13b65deae29bdc00c375392f680e08b96df16b3b82970e60f5",
+          "rawBoundaryEvents": 42,
+          "recordingStart": 1796210471577,
+          "recordingEnd": 1796210475287,
+          "classId": 1263,
+          "loaderId": 3,
+          "end": "STOP",
+          "retainedCalls": 20,
+          "omittedEntries": 16,
+          "outcomes": {
+            "RETURN": 15,
+            "THROW": 5,
+            "EXIT_UNOBSERVED": 0
+          },
+          "threads": [
+            3
+          ]
+        }
+      ],
+      "reimportDeduplicated": true,
+      "allWindowsVerifiedAfterRestart": true,
+      "screenshotSha256": {
+        "disk-selected": "37eba618e529a4f038a33a24177cd12b221a1a40af988a39879a32bed6c1b6ee",
+        "method-calls-1": "44531f6d8e38177ebea45bd169e5fec7736743e86f54efef08d5d2df3083a9c9",
+        "method-calls-2": "2d9a1b0e6d837fafc5505c43b16c974ee9e282a01ef27cbc165eb169b7f64710"
+      }
+    },
+    {
+      "build": "IU-263.7307.353",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6,
+      "runId": "1bfe8150-ed98-4df0-8da7-d15251c2b5e7",
+      "pid": 603858,
+      "processStartedAt": 1796210656890,
+      "fixtureSourceSha256": "553d9879b9c3029d68bc59aac7af94163c9c354bad8bab1025e2ae34f1fc2ae7",
+      "fixtureClassSha256": "49d688e71cc648ad0c9174848371cb6b1f47f175018feb3dffdc00f1c2b00da3",
+      "completedOrderBatches": 14,
+      "receiptMessages": 6,
+      "uniqueReceiptMessages": 4,
+      "nativeConnections": 2,
+      "nativeDisconnects": 2,
+      "exitCode": 0,
+      "windows": [
+        {
+          "window": "b9f0d9fd-e0c7-4b8a-ba48-89ab00f66f1d",
+          "jfrSha256": "e1299a62932d044c92327990feead8a06c1b0bb020f785fdb2b9f18334327e4e",
+          "rawBoundaryEvents": 11,
+          "recordingStart": 1796210686281,
+          "recordingEnd": 1796210690122,
+          "classId": 1265,
+          "loaderId": 3,
+          "end": "STOP",
+          "retainedCalls": 5,
+          "omittedEntries": 0,
+          "outcomes": {
+            "RETURN": 3,
+            "THROW": 1,
+            "EXIT_UNOBSERVED": 1
+          },
+          "threads": [
+            3,
+            33
+          ],
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 33,
+              "entrySequence": 1,
+              "entryOffsetNanos": 51398551,
+              "terminalSequence": null,
+              "terminalOffsetNanos": null,
+              "outcome": "EXIT_UNOBSERVED"
+            },
+            {
+              "id": 2,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 3606803528,
+              "terminalSequence": 5,
+              "terminalOffsetNanos": 3607320675,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 2,
+              "thread": 3,
+              "entrySequence": 3,
+              "entryOffsetNanos": 3607065837,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 3607098526,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 6,
+              "entryOffsetNanos": 3607399232,
+              "terminalSequence": 7,
+              "terminalOffsetNanos": 3607534743,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 5,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 8,
+              "entryOffsetNanos": 3607555403,
+              "terminalSequence": 9,
+              "terminalOffsetNanos": 3607611987,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "cef80973-aebf-4ecb-b3f7-77a18b586d6d",
+          "jfrSha256": "0086412fada1f13e16d6630c4c2ed439ab904d3374f55ba15b1db6d8ea626838",
+          "rawBoundaryEvents": 10,
+          "recordingStart": 1796210723990,
+          "recordingEnd": 1796210724958,
+          "classId": 1265,
+          "loaderId": 3,
+          "end": "STOP",
+          "retainedCalls": 4,
+          "omittedEntries": 0,
+          "outcomes": {
+            "RETURN": 3,
+            "THROW": 1,
+            "EXIT_UNOBSERVED": 0
+          },
+          "threads": [
+            3
+          ],
+          "calls": [
+            {
+              "id": 1,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 1,
+              "entryOffsetNanos": 391177724,
+              "terminalSequence": 4,
+              "terminalOffsetNanos": 391396088,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 2,
+              "parent": 1,
+              "thread": 3,
+              "entrySequence": 2,
+              "entryOffsetNanos": 391367645,
+              "terminalSequence": 3,
+              "terminalOffsetNanos": 391382057,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 3,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 5,
+              "entryOffsetNanos": 391421095,
+              "terminalSequence": 6,
+              "terminalOffsetNanos": 391429627,
+              "outcome": "RETURN"
+            },
+            {
+              "id": 4,
+              "parent": 0,
+              "thread": 3,
+              "entrySequence": 7,
+              "entryOffsetNanos": 391437810,
+              "terminalSequence": 8,
+              "terminalOffsetNanos": 391477859,
+              "outcome": "THROW"
+            }
+          ]
+        },
+        {
+          "window": "bbb67e7a-f062-4082-b6dc-5b9843156f14",
+          "jfrSha256": "cbf368cbf88bbc2d936f21a9af35ef465dcf6507279f8ea7bc4319b69b308893",
+          "rawBoundaryEvents": 2,
+          "recordingStart": 1796210739378,
+          "recordingEnd": 1796210769382,
+          "classId": 1265,
+          "loaderId": 3,
+          "end": "EXPIRE",
+          "retainedCalls": 0,
+          "omittedEntries": 0,
+          "outcomes": {
+            "RETURN": 0,
+            "THROW": 0,
+            "EXIT_UNOBSERVED": 0
+          },
+          "threads": []
+        },
+        {
+          "window": "4c3c3a8f-7c1c-409b-a5fe-4b522c6b361e",
+          "jfrSha256": "d2f7b638b440eab153886fd65b74a07d4df82704501992f1a31070e7c35599a9",
+          "rawBoundaryEvents": 42,
+          "recordingStart": 1796210777182,
+          "recordingEnd": 1796210780892,
+          "classId": 1265,
+          "loaderId": 3,
+          "end": "STOP",
+          "retainedCalls": 20,
+          "omittedEntries": 16,
+          "outcomes": {
+            "RETURN": 15,
+            "THROW": 5,
+            "EXIT_UNOBSERVED": 0
+          },
+          "threads": [
+            3
+          ]
+        }
+      ],
+      "reimportDeduplicated": true,
+      "allWindowsVerifiedAfterRestart": true,
+      "screenshotSha256": {
+        "disk-selected": "91793674689b9dc968a04610da9cb3c2071798d7ed75b44f882a0af62bb643cd",
+        "method-calls-1": "7f7a833d4dee58cdb9ae52db5d2ff0d6e9b094bc60e2ebeb9d08aa944277606d",
+        "method-calls-2": "8edfde0fb5620f5e4271227e378d31ff6f91ebe904791e29bf9dbc8fdb0408ea"
+      }
+    }
+  ],
+  "commit": "0a7659c35a8d61daf76592d20e6282733d69002c",
+  "tree": "60bba5260460453c9b3dfcb04f13220c6b495f0d",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46869025814",
+  "job": 143417950671,
+  "conclusion": "success",
+  "artifact": 15595814965,
+  "artifactSha256": "sha256:32dfec592c3e95313d3caf49e0a172b8d111dc7e049a8a9f11cef96cbf944f2a",
+  "publishedZipSha256": "c67017d8644b684cafe8d986592a7813a9e4e1d422a5d59223cefc362cfb83f1",
+  "differenceFromLocalPackage": [
+    {
+      "jar": "CodePerch-Analysis/lib/idea-plugin-0.1.51.jar",
+      "entry": "META-INF/MANIFEST.MF",
+      "local": "Build-OS: Linux 6.18.64 amd64",
+      "ci": "Build-OS: Linux 7.0.0-1020-azure amd64"
+    }
+  ],
+  "watchAgent": {
+    "artifact": 15597064344,
+    "artifactSha256": "sha256:80d3cbf156c5cc53191f32ebebea6708acfad99d7746e672d029021a2511a3be",
+    "jarSha256": "e76d6148c2760ab23b631baa59c458dd89d366548dfdb5b49f2b726fc816ae3e"
+  },
+  "disconnectScope": "The first window was manually sealed before the original Run debugger detached. After reconnecting to the same live JVM, a new window was opened, then the old held call completed. No live-window disconnect revocation is asserted."
+}
