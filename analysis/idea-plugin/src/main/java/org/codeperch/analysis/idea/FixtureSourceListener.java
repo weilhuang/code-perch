@@ -17,7 +17,7 @@ import org.codeperch.analysis.core.RunLedger;
 import org.jetbrains.annotations.NotNull;
 
 /** 只读自建订单夹具的七字段输出行。其他控制台文本不缓存、不持久化。 */
-final class FixtureSourceListener extends ProcessAdapter {
+final class FixtureSourceListener {
     private static final Pattern RECEIPT =
             Pattern.compile(
                     "CODEPERCH_FILE_V1 [0-9]{1,19} [0-9]{1,19} [0-9]{1,19} [0-9]{1,19} (JFR|OTLP_JSON) [0-9a-f]{64} [0-9a-f]{64}");
@@ -25,14 +25,20 @@ final class FixtureSourceListener extends ProcessAdapter {
     private final LocalRunSession session;
     private final long processStart;
     private final Path outputClass, projectRoot;
-    private final StringBuilder line = new StringBuilder(256);
-    private boolean skipping;
+    private final BaseOSProcessHandler handler;
+    private volatile Receiver active;
     private final String processPrefix;
     private final boolean jfrOnly;
-    private final Set<String> submitted = new HashSet<>(4);
+    private final Set<String> admitted = new HashSet<>(4);
 
     private FixtureSourceListener(
-            RunLedger.Launch launch, LocalRunSession session, long start, Path file, Path root) {
+            BaseOSProcessHandler handler,
+            RunLedger.Launch launch,
+            LocalRunSession session,
+            long start,
+            Path file,
+            Path root) {
+        this.handler = handler;
         this.launch = launch;
         this.session = session;
         processStart = start;
@@ -54,6 +60,7 @@ final class FixtureSourceListener extends ProcessAdapter {
             relative = "demo/ReceiptExperiment.class";
         else if ("demo.ReceiptRoutes".equals(mainClass)) relative = "demo/ReceiptRoutes.class";
         else return;
+        Object atStart = session.receiptGrant();
         var instant = handler.getProcess().info().startInstant();
         String base = module.getProject().getBasePath();
         if (base == null || instant.isEmpty()) return;
@@ -67,52 +74,89 @@ final class FixtureSourceListener extends ProcessAdapter {
                                     : dir.toNioPath();
                         });
         if (output != null)
-            handler.addProcessListener(
+            session.registerFixture(
+                    launch.runId(),
                     new FixtureSourceListener(
+                            handler,
                             launch,
                             session,
                             instant.get().toEpochMilli(),
                             output.resolve(relative),
-                            Path.of(base)));
+                            Path.of(base)),
+                    atStart);
     }
 
-    @Override
-    public synchronized void onTextAvailable(@NotNull ProcessEvent event, @NotNull Key outputType) {
-        if (!ProcessOutputTypes.STDOUT.equals(outputType)
-                || submitted.size() >= 4
-                || !session.observingFixtures()) return;
-        String text = event.getText();
-        for (int i = 0; i < text.length() && submitted.size() < 4; i++) {
-            char c = text.charAt(i);
-            if (c == '\n') {
-                if (!skipping && line.length() > RecordingSource.PREFIX.length()) {
-                    String candidate = line.toString();
-                    long observedAt = System.currentTimeMillis();
-                    // 失效进程的输出和精确重送不占用本次运行的四个文件名额。
-                    if (candidate.startsWith(processPrefix)
-                            && RECEIPT.matcher(candidate).matches()
-                            && (!jfrOnly || candidate.contains(" JFR "))
-                            && submitted.add(candidate)) {
-                        session.fixtureSource(
-                                launch,
-                                processStart,
-                                observedAt,
-                                outputClass,
-                                projectRoot,
-                                candidate);
-                    }
-                }
-                skipping = false;
-                line.setLength(0);
-            } else if (!skipping && c != '\r') {
-                int n = line.length();
-                if (n >= 320
-                        || (n < RecordingSource.PREFIX.length()
-                                && c != RecordingSource.PREFIX.charAt(n))) {
-                    skipping = true;
+    // 调用方按项目会话串行切换监听器。撤销后旧回调与新授权使用不同的接收器。
+    void listen(Object grant, boolean fromStart) {
+        Receiver previous = active;
+        active = null;
+        if (previous != null) handler.removeProcessListener(previous);
+        if (grant != null && !handler.isProcessTerminated() && !handler.isProcessTerminating()) {
+            var receiver = new Receiver(grant, fromStart);
+            active = receiver;
+            handler.addProcessListener(receiver);
+        }
+    }
+
+    private final class Receiver extends ProcessAdapter {
+        private final Object grant;
+        private final Set<String> submitted = new HashSet<>(4);
+        private final StringBuilder line = new StringBuilder(256);
+        private boolean skipping;
+
+        Receiver(Object grant, boolean fromStart) {
+            this.grant = grant;
+            // 中途订阅可能落在一行中间。下一次换行才是此授权内可验证的起点。
+            skipping = !fromStart;
+        }
+
+        @Override
+        public synchronized void onTextAvailable(
+                @NotNull ProcessEvent event, @NotNull Key outputType) {
+            if (active != this
+                    || grant != session.receiptGrant()
+                    || !ProcessOutputTypes.STDOUT.equals(outputType)
+                    || submitted.size() == 4) return;
+            String text = event.getText();
+            for (int i = 0; i < text.length() && submitted.size() < 4; i++) {
+                char c = text.charAt(i);
+                if (c == '\n') {
+                    if (!skipping && line.length() > RecordingSource.PREFIX.length())
+                        accept(line.toString());
+                    skipping = false;
                     line.setLength(0);
-                } else line.append(c);
+                } else if (!skipping && c != '\r') {
+                    int n = line.length();
+                    if (n >= 320
+                            || n < RecordingSource.PREFIX.length()
+                                    && c != RecordingSource.PREFIX.charAt(n)) {
+                        skipping = true;
+                        line.setLength(0);
+                    } else line.append(c);
+                }
             }
+        }
+
+        private void accept(String candidate) {
+            if (!candidate.startsWith(processPrefix)
+                    || !RECEIPT.matcher(candidate).matches()
+                    || jfrOnly && !candidate.contains(" JFR ")
+                    || submitted.contains(candidate)) return;
+            synchronized (admitted) {
+                if (active != this
+                        || grant != session.receiptGrant()
+                        || admitted.size() == 4 && !admitted.contains(candidate)) return;
+                admitted.add(candidate);
+            }
+            submitted.add(candidate);
+            session.fixtureSource(
+                    grant,
+                    launch,
+                    processStart,
+                    System.currentTimeMillis(),
+                    outputClass,
+                    projectRoot,
+                    candidate);
         }
     }
 

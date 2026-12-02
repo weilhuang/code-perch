@@ -1,0 +1,261 @@
+{
+  "version": "0.1.47",
+  "testedParent": "680d98974a472256bb8c1c7a7899fe6a251096f5",
+  "package": "local Gradle build",
+  "zipSha256": "75af6de80726849c022d6bd14e2fa08814c27d4a31d81da4fece9b25f7f3631f",
+  "zipBytes": 14661084,
+  "jdk": "Temurin 21.0.13.1+2-LTS",
+  "gradle": "9.5.0",
+  "checks": {
+    "analysis-core": 61,
+    "fixtures/order-review": 3,
+    "fixtures/method-experiment": 4,
+    "fixtures/order-telemetry": 1,
+    "fixtures/order-transactions": 1,
+    "scopedHostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  },
+  "installations": [
+    {
+      "build": "IU-261.25134.95",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.47.zip",
+        "bytes": 14661084,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "toolWindow": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6
+    },
+    {
+      "build": "IU-263.7307.353",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.47.zip",
+        "bytes": 14661084,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "toolWindow": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6
+    }
+  ],
+  "debugRuns": [
+    {
+      "build": "IU-261.25134.95",
+      "runId": "c9acbfe7-cebb-4b27-a561-c7a1754e5240",
+      "pid": 548327,
+      "jfrSha256": "8289c80a64de7c39e5739595a661ddb301c632f8dade706772c04c169ec3fce0",
+      "phases": [
+        [
+          1,
+          "PREVIEW"
+        ],
+        [
+          1,
+          "STARTED"
+        ],
+        [
+          1,
+          "DEADLINE"
+        ],
+        [
+          2,
+          "PREVIEW"
+        ],
+        [
+          2,
+          "BUSY"
+        ],
+        [
+          3,
+          "PREVIEW"
+        ],
+        [
+          3,
+          "CANCELLED"
+        ]
+      ],
+      "methodCalls": [
+        "548327 1"
+      ],
+      "afterResume": true,
+      "unboundBeforeReplay": true,
+      "crossConsentFragmentDiscarded": true,
+      "receiptPrefixDisplayedBeforeRevocation": true,
+      "explicitReceiptRequests": 3,
+      "files": 1,
+      "exitCode": 0,
+      "reopenedWithoutRerun": true,
+      "frame": {
+        "runId": "c9acbfe7-cebb-4b27-a561-c7a1754e5240",
+        "pauseId": "8a99b183-c7fd-4834-9307-3b0a74f7286a",
+        "capturedAt": 1796172090598,
+        "owner": "demo.ReceiptPolicy",
+        "method": "shouldRecord",
+        "descriptor": "(I)Z",
+        "line": 6,
+        "frameIndex": 0,
+        "contextSuspendPolicy": "EVENT_THREAD",
+        "numbers": {
+          "affectedRows": 1
+        }
+      },
+      "recordingSource": {
+        "runId": "c9acbfe7-cebb-4b27-a561-c7a1754e5240",
+        "pid": 548327,
+        "processStartedAt": 1796172054880,
+        "windowStart": 1796172056246,
+        "windowEnd": 1796172132612,
+        "source": "JFR",
+        "mainClassSha256": "1ca8cd29d447604c55e80724f9dd21e780c479c827b6e1ab10b182818b63d1b1",
+        "fileSha256": "8289c80a64de7c39e5739595a661ddb301c632f8dade706772c04c169ec3fce0"
+      },
+      "screenshotsSha256": {
+        "selectedFrame": "8510b2731f48eeef1772a24c93b628593afe2fae60a199c8f9d72070a36bc7df",
+        "busy": "2adc5797895eee99a6c98f6ef03ef792be66533cabbee0c0f7fda8b6bf1df765",
+        "recording": "206db5de725f5c197464024fe6925bb5241192ebea5f2f990729cf9ef84bc40e",
+        "receiptPrefix": "4d2d87523594c59f67220126150d668a5289e34ecc14bc911e4943abb867a6ab"
+      }
+    },
+    {
+      "build": "IU-263.7307.353",
+      "runId": "74f1fa16-1d75-47c8-8ff4-cc51b500e31d",
+      "pid": 548957,
+      "jfrSha256": "382b97a8007dcb69e48a59da0332c41e15938e4d081ab5433b858e440d24b9d8",
+      "phases": [
+        [
+          1,
+          "PREVIEW"
+        ],
+        [
+          1,
+          "STARTED"
+        ],
+        [
+          1,
+          "DEADLINE"
+        ],
+        [
+          2,
+          "PREVIEW"
+        ],
+        [
+          2,
+          "BUSY"
+        ],
+        [
+          3,
+          "PREVIEW"
+        ],
+        [
+          3,
+          "CANCELLED"
+        ]
+      ],
+      "methodCalls": [
+        "548957 1"
+      ],
+      "afterResume": true,
+      "unboundBeforeReplay": true,
+      "crossConsentFragmentDiscarded": true,
+      "receiptPrefixDisplayedBeforeRevocation": true,
+      "explicitReceiptRequests": 3,
+      "files": 1,
+      "exitCode": 0,
+      "reopenedWithoutRerun": true,
+      "frame": {
+        "runId": "74f1fa16-1d75-47c8-8ff4-cc51b500e31d",
+        "pauseId": "92b18c98-c5e8-4980-aea1-5921703e31c0",
+        "capturedAt": 1796172146998,
+        "owner": "demo.ReceiptPolicy",
+        "method": "shouldRecord",
+        "descriptor": "(I)Z",
+        "line": 6,
+        "frameIndex": 0,
+        "contextSuspendPolicy": "EVENT_THREAD",
+        "numbers": {
+          "affectedRows": 1
+        }
+      },
+      "recordingSource": {
+        "runId": "74f1fa16-1d75-47c8-8ff4-cc51b500e31d",
+        "pid": 548957,
+        "processStartedAt": 1796172123710,
+        "windowStart": 1796172125264,
+        "windowEnd": 1796172181633,
+        "source": "JFR",
+        "mainClassSha256": "1ca8cd29d447604c55e80724f9dd21e780c479c827b6e1ab10b182818b63d1b1",
+        "fileSha256": "382b97a8007dcb69e48a59da0332c41e15938e4d081ab5433b858e440d24b9d8"
+      },
+      "screenshotsSha256": {
+        "selectedFrame": "9ca2d4ef0328145f30f246cf2daf89033b6f27bf38ca87a36a67c8c660329808",
+        "busy": "c310c08e708c4e2d0b7108e18632a752d0e30a5aa4c0f8d0857f2e1f809e834f",
+        "recording": "1036d88bf2fa036e2b9824e80100fbcb2da8d1dc9680e77f5a1de97f0a635100",
+        "receiptPrefix": "32d9ab6778b51260a4aaa381bf74c451dd8f238a84aad6b584e95a7b9d887c9b"
+      }
+    }
+  ],
+  "crossProcessRegression": {
+    "old": {
+      "generation": 1,
+      "runId": "1303db47-8cde-443c-bdc2-012447b5b31b",
+      "pid": 543942,
+      "build": "dd3cce7f7c3ebe7dd0e8be1a0d3ce4c8e7c5559d15f439db6802e1f3a039438e",
+      "files": [
+        "412989140f190cb47c9f8b3e0a505721f950cf44b33c89656170e4e4fec06d40",
+        "43228fa99ce59ab3b0344934b993d930f07aa591825dccaad942cc2662b90cf8",
+        "60bb8047daa95583510dae0da6f56db6aa892ae63b0625227da2adc04ada0613",
+        "8f456b64f4aeb1a136a6789d149908420e7001c87daabc415536fce501c6c891"
+      ]
+    },
+    "new": {
+      "generation": 2,
+      "runId": "77beacfb-f1c4-4090-b443-e29a7be1bc7b",
+      "pid": 544490,
+      "build": "dd3cce7f7c3ebe7dd0e8be1a0d3ce4c8e7c5559d15f439db6802e1f3a039438e",
+      "files": [
+        "413f0baa1f43dd98fd63fd8759ca0924316756cb0b959a72d3adb4676fdcfb04",
+        "4145f250de6d091b9ff82298f2e6a3b9bbe6595d7011dc00f6186aae389e2f9e",
+        "7e868076301ce841c21b1c1af45426710a17460086c816e57c882e5210b15d27",
+        "a5f3ad58478938bc523be1f3c4dd04d0acbabdb2e23a899905ffc3a6a0fbe744"
+      ]
+    },
+    "identicalOldReceiptsReplayed": 4,
+    "additionalIdenticalNewReceipts": 4,
+    "importsDisplayedWithRespectiveRuns": true,
+    "shortLivedProbeUnavailable": true,
+    "manualFixtureRouteShown": true
+  },
+  "referenceRunnerCheck": {
+    "attempt": "isolated Debian trixie-slim container",
+    "imageDigest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+    "requestedCpu": 4,
+    "requestedMemoryBytes": 8589934592,
+    "inspectNanoCpus": 4000000000,
+    "inspectMemoryBytes": 8589934592,
+    "kernelCpuMax": "400000 100000",
+    "kernelMemoryMaxBytes": 17179869184,
+    "dockerStatsLimit": "16GiB",
+    "referenceLimitsMatch": false,
+    "referenceMeasurements": 0
+  },
+  "scope": [
+    "仅自建控制台夹具的固定 shouldRecord(int)；原生 Debugger 线程断点与 F9 恢复。",
+    "重新授权核对的是已登记本机 JVM 的只读文件回执；原件由用户手动导入。",
+    "本轮使用英文深色 IDEA；独立的通用主题与语言组合实测见 T16。"
+  ],
+  "remaining": [
+    "跨调试器连接、主动探针和四组性能预算",
+    "4 vCPU / 8 GiB 限额下的静态测量",
+    "需 Ultimate 的原生数据库行写入者验收"
+  ]
+}

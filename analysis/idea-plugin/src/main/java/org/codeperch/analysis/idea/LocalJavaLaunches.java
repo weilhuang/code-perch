@@ -76,7 +76,7 @@ public final class LocalJavaLaunches implements ExecutionListener {
                             junit ? RunLedger.Entry.NATIVE_JUNIT : RunLedger.Entry.APPLICATION);
             session.start(launch);
             handler.putUserData(RUN, launch);
-            if (session.observingFixtures() && config instanceof ApplicationConfiguration app)
+            if (config instanceof ApplicationConfiguration app)
                 FixtureSourceListener.register(
                         local, module, launch, session, app.getMainClassName());
             Integer code = handler.getExitCode();

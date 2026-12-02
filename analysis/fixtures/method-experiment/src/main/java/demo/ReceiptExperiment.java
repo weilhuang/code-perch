@@ -113,10 +113,16 @@ public final class ReceiptExperiment {
             recording.enable(AttemptEvent.class).withoutStackTrace();
             recording.start();
             var invocation = new Invocation();
+            boolean stayForReceipt = false;
             for (int attempt = 1; attempt <= 8; ) {
-                System.out.println(prompt + " · status 查看状态 · finish 保存并退出");
+                System.out.println(
+                        prompt + " · status 状态 · save (wait / 保存并等候) · finish (exit / 保存并退出)");
                 String choice = command(input);
                 if (choice == null || "finish".equals(choice)) break;
+                if ("save".equals(choice)) {
+                    stayForReceipt = true;
+                    break;
+                }
                 if ("status".equals(choice)) {
                     System.out.println(
                             invocation.running()
@@ -136,15 +142,29 @@ public final class ReceiptExperiment {
             recording.dump(file);
             String build = digest(entry.getResourceAsStream(entry.getSimpleName() + ".class"));
             System.out.println("Saved / 已保存 " + file.getFileName());
-            System.out.printf(
-                    Locale.ROOT,
-                    "CODEPERCH_FILE_V1 %d %d %d %d JFR %s %s%n",
-                    target.pid,
-                    target.start,
-                    started,
-                    ended,
-                    build,
-                    digest(Files.newInputStream(file)));
+            String receipt =
+                    String.format(
+                            Locale.ROOT,
+                            "CODEPERCH_FILE_V1 %d %d %d %d JFR %s %s",
+                            target.pid,
+                            target.start,
+                            started,
+                            ended,
+                            build,
+                            digest(Files.newInputStream(file)));
+            System.out.println(receipt);
+            if (stayForReceipt) {
+                for (; ; ) {
+                    System.out.println(
+                            "Recording saved / 录制已保存 · receipt (resend / 重发回执) · finish (exit / 退出)");
+                    String request = command(input);
+                    if (request == null || "finish".equals(request)) break;
+                    if ("receipt".equals(request)) {
+                        System.out.println("Sending saved receipt / 重发已保存的回执");
+                        System.out.println(receipt);
+                    }
+                }
+            }
         }
     }
 

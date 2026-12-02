@@ -127,6 +127,10 @@ final class FrameProbe {
         exception = ET.SubElement(points, "breakpoint", enabled="true", type="java-exception", **{"suspend":policy})
         ET.SubElement(exception, "properties", {"class":"java.lang.IllegalStateException", "package":"java.lang"})
         doc.write(workspace, encoding="utf-8")
+    configure_frame_keymap(config)
+
+
+def configure_frame_keymap(config):
     (config / "keymaps").mkdir(exist_ok=True)
     (config / "keymaps/Frame.xml").write_text('<keymap version="1" name="Frame" parent="$default">'
         '<action id="CloseAllNotifications"><keyboard-shortcut first-keystroke="control alt shift F9"/></action>'

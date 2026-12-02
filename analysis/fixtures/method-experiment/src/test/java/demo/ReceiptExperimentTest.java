@@ -83,6 +83,63 @@ class ReceiptExperimentTest {
     }
 
     @Test
+    void savedRecordingCanResendItsReceiptWithoutStartingAnotherInvocation() throws Exception {
+        var console = root.resolve("console.txt");
+        var child = start(console, null);
+        try {
+            try (var input = child.getOutputStream()) {
+                input.write(
+                        "1\nrun 1\nsave\nrun 1\n0\nrun 2\nsave\nreceipt\nreceipt\nfinish\n"
+                                .getBytes(StandardCharsets.US_ASCII));
+            }
+            assertTrue(child.waitFor(45, TimeUnit.SECONDS));
+            assertEquals(0, child.exitValue());
+            var lines = Files.readAllLines(console);
+            var receipts =
+                    lines.stream().filter(line -> line.startsWith("CODEPERCH_FILE_V1 ")).toList();
+            assertEquals(3, receipts.size());
+            assertEquals(1, receipts.stream().distinct().count());
+            assertEquals(1, lines.stream().filter(line -> line.startsWith("Returned /")).count());
+            try (var files = Files.list(root.resolve("build/codeperch-fixture"))) {
+                var recordings = files.toList();
+                assertEquals(1, recordings.size());
+                var file = recordings.getFirst();
+                var digest =
+                        HexFormat.of()
+                                .formatHex(
+                                        MessageDigest.getInstance("SHA-256")
+                                                .digest(Files.readAllBytes(file)));
+                assertTrue(receipts.getFirst().endsWith(" " + digest));
+                var events =
+                        RecordingFile.readAllEvents(file).stream()
+                                .filter(
+                                        e ->
+                                                e.getEventType()
+                                                        .getName()
+                                                        .equals(
+                                                                "codeperch.fixture.ReceiptExperiment"))
+                                .sorted(
+                                        java.util.Comparator.comparing(
+                                                jdk.jfr.consumer.RecordedEvent::getStartTime))
+                                .toList();
+                assertEquals(
+                        List.of("PREVIEW", "STARTED", "RETURNED"),
+                        events.stream().map(e -> e.getString("phase")).toList());
+                assertTrue(
+                        events.stream()
+                                .allMatch(
+                                        e ->
+                                                e.getLong("pid") == child.pid()
+                                                        && e.getInt("attempt") == 1
+                                                        && e.getInt("inputCase") == 1));
+                assertTrue(events.getLast().getBoolean("returned"));
+            }
+        } finally {
+            if (child.isAlive()) child.destroyForcibly();
+        }
+    }
+
+    @Test
     void delayedInvocationContinuesAfterTimeoutAndDoesNotRunTwice() throws Exception {
         var policy = root.resolve("ReceiptPolicy.java");
         Files.writeString(

@@ -8,7 +8,9 @@ import com.intellij.openapi.project.Project;
 import com.intellij.util.concurrency.AppExecutorUtil;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
@@ -20,7 +22,10 @@ public final class LocalRunSession implements Disposable {
     private final ExecutorService worker =
             AppExecutorUtil.createBoundedApplicationPoolExecutor("CodePerch local launches", 1);
     private final java.util.WeakHashMap<Object, UUID> pauses = new java.util.WeakHashMap<>();
-    private volatile boolean observing, fixtureSources;
+    private final Map<UUID, FixtureSourceListener> fixtureRuns = new HashMap<>();
+    private volatile boolean observing;
+    private boolean fixtureSources;
+    private volatile Object receiptGrant;
     private volatile Consumer<List<RunLedger.Receipt>> view;
     private volatile Consumer<String> problem;
 
@@ -38,23 +43,48 @@ public final class LocalRunSession implements Disposable {
         return observing;
     }
 
-    void setObserving(boolean selected) {
+    synchronized void setObserving(boolean selected) {
         observing = selected;
+        refreshReceiptGrant();
     }
 
     boolean observingFixtures() {
-        return observing && fixtureSources;
+        return receiptGrant != null;
     }
 
-    void setFixtureSources(boolean selected) {
+    Object receiptGrant() {
+        return receiptGrant;
+    }
+
+    synchronized void setFixtureSources(boolean selected) {
         fixtureSources = selected;
+        refreshReceiptGrant();
+    }
+
+    private void refreshReceiptGrant() {
+        boolean enabled = observing && fixtureSources;
+        if (enabled == (receiptGrant != null)) return;
+        receiptGrant = enabled ? new Object() : null;
+        for (var fixture : fixtureRuns.values()) fixture.listen(receiptGrant, false);
+    }
+
+    synchronized void registerFixture(UUID id, FixtureSourceListener fixture, Object atStart) {
+        if (!observing || worker.isShutdown()) return;
+        fixtureRuns.put(id, fixture);
+        fixture.listen(receiptGrant, atStart != null && receiptGrant == atStart);
     }
 
     void fixtureSource(
-            RunLedger.Launch launch, long start, long observed, Path file, Path root, String line) {
+            Object grant,
+            RunLedger.Launch launch,
+            long start,
+            long observed,
+            Path file,
+            Path root,
+            String line) {
         change(
                 store -> {
-                    if (!observingFixtures()) return;
+                    if (grant != receiptGrant) return;
                     var witness =
                             org.codeperch.analysis.core.RecordingSource.match(
                                     line,
@@ -62,7 +92,7 @@ public final class LocalRunSession implements Disposable {
                                     start,
                                     FixtureSourceListener.classDigest(file, root),
                                     observed);
-                    if (witness != null) store.saveSource(witness);
+                    if (witness != null && grant == receiptGrant) store.saveSource(witness);
                 });
     }
 
@@ -70,7 +100,9 @@ public final class LocalRunSession implements Disposable {
         change(store -> store.start(launch));
     }
 
-    void end(UUID id, long when, int code) {
+    synchronized void end(UUID id, long when, int code) {
+        var fixture = fixtureRuns.remove(id);
+        if (fixture != null) fixture.listen(null, false);
         change(store -> store.end(id, when, code));
     }
 
@@ -157,6 +189,8 @@ public final class LocalRunSession implements Disposable {
     @Override
     public synchronized void dispose() {
         observing = false;
+        refreshReceiptGrant();
+        fixtureRuns.clear();
         view = null;
         problem = null;
         worker.shutdown();

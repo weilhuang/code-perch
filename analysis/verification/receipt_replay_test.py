@@ -91,8 +91,9 @@ def inspect(run, root, xdo, screen, wait_for, older, newer):
     open_tool_tab(run, xdo, wait_for, "Local Java runs")
     def capability():
         detail = copied(xdo, 1130, 312)
-        return ("No Java frame snapshot" in detail and "method experiments are unavailable" in detail
+        return ("No Java frame snapshot" in detail and "Short-lived probes are unavailable" in detail
+                and "fixed order fixture caller" in detail
                 and any(str(launch["pid"]) in detail for launch in (older, newer)))
     wait_for(capability, 30, "Launch capabilities were not shown beside the actual JVM receipt")
     return {"old":older, "new":newer, "identicalOldReceiptsReplayed":4, "additionalIdenticalNewReceipts":4,
-            "importsDisplayedWithRespectiveRuns":True, "activeMethodsShownUnavailable":True}
+            "importsDisplayedWithRespectiveRuns":True, "shortLivedProbeUnavailable":True, "manualFixtureRouteShown":True}

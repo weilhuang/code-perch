@@ -53,12 +53,14 @@ def observations(project):
     return audit.read_text().splitlines() if audit.exists() else []
 
 
-def console_text(run):
+def console_text(run, debugger=False):
     # 只对原生 Run 控制台识别文本。编辑器内的同名源码不能作显示证据。
     image = run / "window.png"
     crop = run / "console-ocr.png"
     subprocess.run(["import", "-window", "root", image], check=True)
-    subprocess.run(["convert", image, "-crop", "1370x210+60+630", "+repage", "-resize", "150%", crop], check=True)
+    geometry = "1290x210+99+639" if debugger else "1370x210+60+630"
+    args = ["-resize", "180%", "-colorspace", "Gray", "-negate", "-auto-level"] if debugger else ["-resize", "150%"]
+    subprocess.run(["convert", image, "-crop", geometry, "+repage", *args, crop], check=True)
     return subprocess.check_output(["tesseract", crop, "stdout", "--psm", "6"], text=True,
                                    stderr=subprocess.DEVNULL, env={**os.environ, "OMP_THREAD_LIMIT":"1"}).lower()
 

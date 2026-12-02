@@ -274,6 +274,10 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 
 确认后，夹具最多等 2 秒取得结果。等待超时时，录制显示“等待结果超时 · 结果未知”。该调用可以继续执行，期间新的确认会得到“上次调用仍在执行”。在行数提示处输入 `status` 可查看是否已能发起下一项。重新输入已用编号不会再调用方法。抛出异常时仅分享 `IllegalStateException`、`IllegalArgumentException` 或“其他异常”分类。控制台中选择 `private` 的调用仅分享开始事件。[JDK 有时限的结果等待](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html#get(long,java.util.concurrent.TimeUnit))
 
+调试这个夹具时，可以在 `ReceiptPolicy.shouldRecord` 上设置只暂停当前线程的行断点。确认调用后，可在原生 Debugger 里选中该帧并用 CodePerch 保存现场。若停留超过 2 秒，控制台会报告等待超时。用 IDEA 的 Resume 恢复同一次调用；录制保留当时观察到的“结果未知”。[IDEA 断点暂停范围](https://www.jetbrains.com/help/idea/using-breakpoints.html)
+
+如需在同一个进程里重新核对来源，在行数提示处输入 `save`。夹具保存一份 JFR，随后只接受 `receipt` 重发该文件回执和 `finish` 退出。在“本机 Java 运行”重新勾选“核对订单夹具文件回执”后输入 `receipt`，再手选原 JFR 导入。每次授权单独接收完整的回执行。可用 `-PreviewScenario=paused-experiment` 复测原生断点、撤销和重新授权。
+
 ### 比较同名重载和 Spring Bean
 
 在同一夹具模块中把 Application 主类选为 `demo.ReceiptRoutes`。从 `ReceiptVariants.shouldRecord(long)` 的 Java 方法关系可进入已有实例的真实调用行。用 IDEA Run 启动后，每条命令先预览本次 JVM、签名、行数和调用入口，再按当前编号确认。
