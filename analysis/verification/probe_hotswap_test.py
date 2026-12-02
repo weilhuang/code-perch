@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 import frame_test
 import watch_window_test
-from manual_experiment_test import enable_fixture_receipts
+from manual_experiment_test import console_text, enable_fixture_receipts
 from method_recording_test import import_file
 from reading_audit import capture
 from recording_test import copied
@@ -76,16 +76,26 @@ def verify(project, run, xdo, screen, wait_for, hashes):
         return False
     wait_for(console, 60, 'Owned Debug console unavailable')
     def send(*commands):
-        xdo('key', 'ctrl+End')
+        xdo('key', 'ctrl+End', 'sleep', '.4')
         for cmd in commands:
-            xdo('type', '--clearmodifiers', '--delay', '28', '   ' + cmd)
+            xdo('type', '--clearmodifiers', '--delay', '55', '   ' + cmd)
             xdo('key', 'Return')
     def saved(n):
         def find():
             return next(folder.glob(f'calls-{launch["pid"]}-*-{n}.jfr'), None)
         wait_for(find, 30, 'Real JFR was not sealed')
         return find()
-    send('trace', 'call-batch', 'stop')
+    def acknowledged(command, message):
+        send(command)
+        def visible():
+            transcript = console_text(run, debugger=True)
+            (run / 'debug-console-check.txt').write_text(transcript)
+            return message in transcript
+        wait_for(visible, 15, 'Native Debug console did not acknowledge ' + command)
+
+    acknowledged('trace', 'window open')
+    acknowledged('call-batch', 'order outcomes')
+    send('stop')
     old = saved(1)
     original = digest(old)
     def source(h):

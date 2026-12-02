@@ -1,0 +1,415 @@
+{
+  "pluginVersion": "0.1.55",
+  "targetJdk": "Azul 25.0.5.1+2",
+  "gradle": "9.5.0",
+  "buildJdk": "Temurin 21",
+  "pluginZipSha256": "d3773b93d6bd959cc55b036bc6b268658b817b6d0fec1825172a90da4d72201a",
+  "builds": [
+    {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "d3773b93d6bd959cc55b036bc6b268658b817b6d0fec1825172a90da4d72201a",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "installMethod": "Settings > Plugins > Install Plugin from Disk",
+      "probeHotSwap": {
+        "runId": "d987de37-9e00-4a7a-bce1-7884182aa6db",
+        "pid": 726050,
+        "classSha256": [
+          "70d49e1bdcd93e344388dffe636b6f171a2751d3be26abd0ecc0b83aae97bedd",
+          "f0d9ac38f4760bc066caaff17cb5d03be3ec2c7503db237653ccbd95eccbc871"
+        ],
+        "businessResults": [
+          true,
+          false
+        ],
+        "nativeRedefinitionId": 2,
+        "windows": [
+          {
+            "sha256": "3e3231d2d40e5931cbbcffea74727e1e2c85bfa5e24018df45451bdece1fb731",
+            "summary": {
+              "window": "d7e8024f-afcd-468f-afe7-296956a8541c",
+              "classId": 1248,
+              "loaderId": 2,
+              "end": "STOP",
+              "omittedEntries": 0,
+              "incomplete": false,
+              "calls": [
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "thread": 3,
+                  "entrySequence": 1,
+                  "entryOffsetNanos": 3498908356,
+                  "terminalSequence": 4,
+                  "terminalOffsetNanos": 3503406082,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "thread": 3,
+                  "entrySequence": 2,
+                  "entryOffsetNanos": 3499291475,
+                  "terminalSequence": 3,
+                  "terminalOffsetNanos": 3501039732,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 3,
+                  "parent": 0,
+                  "thread": 3,
+                  "entrySequence": 5,
+                  "entryOffsetNanos": 3503491198,
+                  "terminalSequence": 6,
+                  "terminalOffsetNanos": 3503513351,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 4,
+                  "parent": 0,
+                  "thread": 3,
+                  "entrySequence": 7,
+                  "entryOffsetNanos": 3503531348,
+                  "terminalSequence": 8,
+                  "terminalOffsetNanos": 3503616945,
+                  "outcome": "THROW"
+                }
+              ]
+            },
+            "source": {
+              "runId": "d987de37-9e00-4a7a-bce1-7884182aa6db",
+              "pid": 726050,
+              "processStartedAt": 1796247236400,
+              "windowStart": 1796247252166,
+              "windowEnd": 1796247259003,
+              "source": "JFR",
+              "mainClassSha256": "70d49e1bdcd93e344388dffe636b6f171a2751d3be26abd0ecc0b83aae97bedd",
+              "fileSha256": "3e3231d2d40e5931cbbcffea74727e1e2c85bfa5e24018df45451bdece1fb731"
+            }
+          },
+          {
+            "sha256": "ca52cc24c6cc5fc5c487953ff50cb6eef3f233b5fa6c72286b5dcc622e4ef255",
+            "summary": {
+              "window": "79dca4e1-12a4-4813-be7b-741e691bd447",
+              "classId": 1248,
+              "loaderId": 2,
+              "end": "STOP",
+              "omittedEntries": 0,
+              "incomplete": false,
+              "calls": [
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "thread": 31,
+                  "entrySequence": 1,
+                  "entryOffsetNanos": 218182846,
+                  "terminalSequence": 2,
+                  "terminalOffsetNanos": 9751815234,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 2,
+                  "parent": 0,
+                  "thread": 32,
+                  "entrySequence": 3,
+                  "entryOffsetNanos": 11405935239,
+                  "terminalSequence": 4,
+                  "terminalOffsetNanos": 12180418314,
+                  "outcome": "RETURN"
+                }
+              ],
+              "reload": {
+                "newEpoch": 1,
+                "redefinitionId": 2,
+                "firstNewCall": 2
+              }
+            },
+            "source": {
+              "runId": "d987de37-9e00-4a7a-bce1-7884182aa6db",
+              "pid": 726050,
+              "processStartedAt": 1796247236400,
+              "windowStart": 1796247260884,
+              "windowEnd": 1796247274718,
+              "source": "JFR",
+              "mainClassSha256": "f0d9ac38f4760bc066caaff17cb5d03be3ec2c7503db237653ccbd95eccbc871",
+              "fileSha256": "ca52cc24c6cc5fc5c487953ff50cb6eef3f233b5fa6c72286b5dcc622e4ef255"
+            }
+          }
+        ],
+        "screens": [
+          {
+            "file": "probe-reload.png",
+            "sha256": "306c80de28d209253610396b1503b7d05a83a97346f2a516ef5c4b9d84233207",
+            "width": 1400,
+            "height": 860,
+            "publishedAs": "probe-reload-055/261-reloaded.png"
+          },
+          {
+            "file": "old-window-after-restart.png",
+            "sha256": "a53585fc6c74336d435aa60ac237afe08afb4dc2e3a818c6b4d02d1f51a9e0d9",
+            "width": 1400,
+            "height": 860
+          }
+        ],
+        "historyVerifiedAfterRestart": true,
+        "recordedTimeline": [
+          {
+            "phase": "OPEN",
+            "at": "2026-12-02T21:34:20.889654305Z",
+            "marker": -1
+          },
+          {
+            "phase": "ENTER",
+            "at": "2026-12-02T21:34:21.107829890Z",
+            "marker": 0
+          },
+          {
+            "event": "jdk.ClassRedefinition",
+            "at": "2026-12-02T21:34:21.625197683Z",
+            "classModificationCount": 1,
+            "class": "demo/ReceiptWatch",
+            "redefinitionId": 2
+          },
+          {
+            "phase": "RETURN",
+            "at": "2026-12-02T21:34:30.641741222Z",
+            "marker": 0
+          },
+          {
+            "phase": "ENTER",
+            "at": "2026-12-02T21:34:32.295582293Z",
+            "marker": 1
+          },
+          {
+            "phase": "RETURN",
+            "at": "2026-12-02T21:34:33.070208290Z",
+            "marker": 1
+          },
+          {
+            "phase": "STOP",
+            "at": "2026-12-02T21:34:34.718284978Z",
+            "marker": -1
+          }
+        ]
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.55.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.55.jar": "255d731430b18af9faa8b3936c17e80929fa4ffa5254f7f39d20016a4285af88",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "targetFixtureAgentSha256": "acafe4fe60d810f4ef8fc498aaf26458f2754faa043ecba30b77605bec227443"
+    },
+    {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "d3773b93d6bd959cc55b036bc6b268658b817b6d0fec1825172a90da4d72201a",
+      "entry": "View > Tool Windows > CodePerch",
+      "observed": "No saved questions",
+      "installMethod": "Settings > Plugins > Install Plugin from Disk",
+      "probeHotSwap": {
+        "runId": "1aafc698-9c83-48d9-84a0-841143bb60d8",
+        "pid": 727432,
+        "classSha256": [
+          "70d49e1bdcd93e344388dffe636b6f171a2751d3be26abd0ecc0b83aae97bedd",
+          "f0d9ac38f4760bc066caaff17cb5d03be3ec2c7503db237653ccbd95eccbc871"
+        ],
+        "businessResults": [
+          true,
+          false
+        ],
+        "nativeRedefinitionId": 2,
+        "windows": [
+          {
+            "sha256": "0952bf6ce0e05c1bb0c432287d7c318028a76c738d876272f25776ac969b25bc",
+            "summary": {
+              "window": "cdc068bf-aecb-41dc-930e-6f2479106fdd",
+              "classId": 1248,
+              "loaderId": 2,
+              "end": "STOP",
+              "omittedEntries": 0,
+              "incomplete": false,
+              "calls": [
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "thread": 3,
+                  "entrySequence": 1,
+                  "entryOffsetNanos": 3403051695,
+                  "terminalSequence": 4,
+                  "terminalOffsetNanos": 3405245369,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "thread": 3,
+                  "entrySequence": 2,
+                  "entryOffsetNanos": 3403266413,
+                  "terminalSequence": 3,
+                  "terminalOffsetNanos": 3405188635,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 3,
+                  "parent": 0,
+                  "thread": 3,
+                  "entrySequence": 5,
+                  "entryOffsetNanos": 3405353850,
+                  "terminalSequence": 6,
+                  "terminalOffsetNanos": 3405371195,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 4,
+                  "parent": 0,
+                  "thread": 3,
+                  "entrySequence": 7,
+                  "entryOffsetNanos": 3405385817,
+                  "terminalSequence": 8,
+                  "terminalOffsetNanos": 3405439907,
+                  "outcome": "THROW"
+                }
+              ]
+            },
+            "source": {
+              "runId": "1aafc698-9c83-48d9-84a0-841143bb60d8",
+              "pid": 727432,
+              "processStartedAt": 1796247454770,
+              "windowStart": 1796247470821,
+              "windowEnd": 1796247477595,
+              "source": "JFR",
+              "mainClassSha256": "70d49e1bdcd93e344388dffe636b6f171a2751d3be26abd0ecc0b83aae97bedd",
+              "fileSha256": "0952bf6ce0e05c1bb0c432287d7c318028a76c738d876272f25776ac969b25bc"
+            }
+          },
+          {
+            "sha256": "ab29cdd9635289a6c192252b6ee2e2eba6a3aca0434c9296df365136b871dce2",
+            "summary": {
+              "window": "27ea7a31-42f3-4eb6-bddd-4db0ec53b3b6",
+              "classId": 1248,
+              "loaderId": 2,
+              "end": "STOP",
+              "omittedEntries": 0,
+              "incomplete": false,
+              "calls": [
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "thread": 31,
+                  "entrySequence": 1,
+                  "entryOffsetNanos": 405876758,
+                  "terminalSequence": 2,
+                  "terminalOffsetNanos": 10735401667,
+                  "outcome": "RETURN"
+                },
+                {
+                  "id": 2,
+                  "parent": 0,
+                  "thread": 32,
+                  "entrySequence": 3,
+                  "entryOffsetNanos": 12329398841,
+                  "terminalSequence": 4,
+                  "terminalOffsetNanos": 14062469262,
+                  "outcome": "RETURN"
+                }
+              ],
+              "reload": {
+                "newEpoch": 1,
+                "redefinitionId": 2,
+                "firstNewCall": 2
+              }
+            },
+            "source": {
+              "runId": "1aafc698-9c83-48d9-84a0-841143bb60d8",
+              "pid": 727432,
+              "processStartedAt": 1796247454770,
+              "windowStart": 1796247479416,
+              "windowEnd": 1796247494290,
+              "source": "JFR",
+              "mainClassSha256": "f0d9ac38f4760bc066caaff17cb5d03be3ec2c7503db237653ccbd95eccbc871",
+              "fileSha256": "ab29cdd9635289a6c192252b6ee2e2eba6a3aca0434c9296df365136b871dce2"
+            }
+          }
+        ],
+        "screens": [
+          {
+            "file": "probe-reload.png",
+            "sha256": "f63cbf8b612e89dc350fd9359468c0d95eb0250f703e99c3057d1e0f7ac6dfd7",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "old-window-after-restart.png",
+            "sha256": "ef2aeb90e01a90122475e66972bfd29e0824d9a033d1e6dd96aa96e4c9b79a6f",
+            "width": 1400,
+            "height": 860,
+            "publishedAs": "probe-reload-055/263-history.png"
+          }
+        ],
+        "historyVerifiedAfterRestart": true,
+        "recordedTimeline": [
+          {
+            "phase": "OPEN",
+            "at": "2026-12-02T21:37:59.417833283Z",
+            "marker": -1
+          },
+          {
+            "phase": "ENTER",
+            "at": "2026-12-02T21:37:59.823767858Z",
+            "marker": 0
+          },
+          {
+            "event": "jdk.ClassRedefinition",
+            "at": "2026-12-02T21:38:01.305812959Z",
+            "classModificationCount": 1,
+            "class": "demo/ReceiptWatch",
+            "redefinitionId": 2
+          },
+          {
+            "phase": "RETURN",
+            "at": "2026-12-02T21:38:10.153232908Z",
+            "marker": 0
+          },
+          {
+            "phase": "ENTER",
+            "at": "2026-12-02T21:38:11.747229370Z",
+            "marker": 1
+          },
+          {
+            "phase": "RETURN",
+            "at": "2026-12-02T21:38:13.480301104Z",
+            "marker": 1
+          },
+          {
+            "phase": "STOP",
+            "at": "2026-12-02T21:38:14.288893059Z",
+            "marker": -1
+          }
+        ]
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.55.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.55.jar": "255d731430b18af9faa8b3936c17e80929fa4ffa5254f7f39d20016a4285af88",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "targetFixtureAgentSha256": "acafe4fe60d810f4ef8fc498aaf26458f2754faa043ecba30b77605bec227443"
+    }
+  ],
+  "verifiedCiBuild": {
+    "commit": "c98655d22d4ea736a51baff45aefbeaefeff9e23",
+    "workflowRun": 46973216230,
+    "pluginArtifactId": 15657166126,
+    "agentArtifactId": 15655194906,
+    "pluginZipSha256": "d3773b93d6bd959cc55b036bc6b268658b817b6d0fec1825172a90da4d72201a",
+    "fixtureAgentSha256": "acafe4fe60d810f4ef8fc498aaf26458f2754faa043ecba30b77605bec227443",
+    "ciBuildJdk": "Temurin 21.0.13+2",
+    "ciFixtureTestJdk": "Temurin 25.0.5+2"
+  }
+}
