@@ -1,0 +1,200 @@
+{
+  "version": "0.1.52",
+  "build": "IU-261.25134.95",
+  "ciArchiveCommit": "335b8af94d3edd226d2fe66f653ce08a7343ee21",
+  "workflow": "https://github.com/weilhuang/code-perch/actions/runs/46924235134",
+  "entry": "View > Tool Windows > CodePerch",
+  "install": "Settings > Plugins > Install Plugin from Disk",
+  "zipSha256": "c5c086f8049739bb46007f7315d437e8c5c83e6f7b0f5e84a25a9d33145e7916",
+  "installedJarsCompared": 6,
+  "diskSelectionScreenshotSha256": "42eacc09a860bcbb9733666482f565c11e3a4501862e5361719fc2e9306553d3",
+  "scope": "Actual indexed source selection on a module inheriting the registered JDK 21. The Python process and the native IDE JVM each had 4.0 vCPU and 16 GiB.",
+  "measurement": {
+    "index": {
+      "javaFiles": 10001,
+      "indexStart": "2026-12-02T16:39:34.442531734Z",
+      "indexEnd": "2026-12-02T16:39:44.105196512Z",
+      "projectJdk": "21.0.13.1",
+      "jdkModule": "java.base",
+      "scannedSdkFiles": 7647
+    },
+    "warmups": 6,
+    "samples": [
+      {
+        "feedbackMs": 54.12,
+        "contextMs": 89.48
+      },
+      {
+        "feedbackMs": 60.85,
+        "contextMs": 98.81
+      },
+      {
+        "feedbackMs": 112.26,
+        "contextMs": 131.84
+      },
+      {
+        "feedbackMs": 180.86,
+        "contextMs": 102.08
+      },
+      {
+        "feedbackMs": 53.41,
+        "contextMs": 87.6
+      },
+      {
+        "feedbackMs": 41.44,
+        "contextMs": 82.72
+      },
+      {
+        "feedbackMs": 76.91,
+        "contextMs": 90.53
+      },
+      {
+        "feedbackMs": 33.79,
+        "contextMs": 74.07
+      },
+      {
+        "feedbackMs": 54.5,
+        "contextMs": 81.7
+      },
+      {
+        "feedbackMs": 60.57,
+        "contextMs": 76.1
+      },
+      {
+        "feedbackMs": 45.52,
+        "contextMs": 87.3
+      },
+      {
+        "feedbackMs": 62.77,
+        "contextMs": 76.71
+      },
+      {
+        "feedbackMs": 82.29,
+        "contextMs": 77.47
+      },
+      {
+        "feedbackMs": 242.43,
+        "contextMs": 89.91
+      },
+      {
+        "feedbackMs": 37.29,
+        "contextMs": 65.56
+      },
+      {
+        "feedbackMs": 84.7,
+        "contextMs": 73.41
+      },
+      {
+        "feedbackMs": 47.82,
+        "contextMs": 91.7
+      },
+      {
+        "feedbackMs": 76.24,
+        "contextMs": 78.76
+      },
+      {
+        "feedbackMs": 78.27,
+        "contextMs": 82.19
+      },
+      {
+        "feedbackMs": 32.64,
+        "contextMs": 75.42
+      },
+      {
+        "feedbackMs": 104.16,
+        "contextMs": 84.88
+      },
+      {
+        "feedbackMs": 49.65,
+        "contextMs": 84.66
+      },
+      {
+        "feedbackMs": 40.9,
+        "contextMs": 104.8
+      },
+      {
+        "feedbackMs": 39.1,
+        "contextMs": 67.27
+      },
+      {
+        "feedbackMs": 57.1,
+        "contextMs": 61.17
+      },
+      {
+        "feedbackMs": 49.03,
+        "contextMs": 57.24
+      },
+      {
+        "feedbackMs": 46.57,
+        "contextMs": 74.64
+      },
+      {
+        "feedbackMs": 48.91,
+        "contextMs": 74.49
+      },
+      {
+        "feedbackMs": 53.48,
+        "contextMs": 112.24
+      },
+      {
+        "feedbackMs": 39.02,
+        "contextMs": 75.22
+      }
+    ],
+    "discarded": 0,
+    "feedbackP95Ms": 180.86,
+    "contextP95Ms": 112.24,
+    "metStaticBudget": true,
+    "measurementProcess": {
+      "cpuQuota": "400000 100000",
+      "effectiveCpuCount": 4.0,
+      "memoryLimitBytes": 17179869184,
+      "referenceLimitsMatch": false,
+      "pid": 651054,
+      "startTicks": "12159053",
+      "membership": "0::/",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "namespaces": {
+        "cgroup": "cgroup:[4026532284]",
+        "mnt": "mnt:[4026533772]"
+      },
+      "cgroupMountRoot": "/"
+    },
+    "ideaJvm": {
+      "cpuQuota": "400000 100000",
+      "effectiveCpuCount": 4.0,
+      "memoryLimitBytes": 17179869184,
+      "referenceLimitsMatch": false,
+      "pid": 651055,
+      "startTicks": "12159183",
+      "membership": "0::/",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "namespaces": {
+        "cgroup": "cgroup:[4026532284]",
+        "mnt": "mnt:[4026533772]"
+      },
+      "cgroupMountRoot": "/"
+    },
+    "effectiveCpuCount": 4.0,
+    "memoryLimitBytes": 17179869184,
+    "referenceLimitsMatch": false,
+    "ideaJvmLibrary": "jbr/lib/server/libjvm.so"
+  },
+  "paintMeasurement": "The dialog uses its calibrated pixel rectangle. Question and digest each require the complete calibrated word bitmap in the same column, allowing a 32-pixel vertical displacement for the declaration line.",
+  "priorIncompleteAttempt": {
+    "savedQuestions": 9,
+    "result": "The fixed-coordinate detector timed out waiting for the question bitmap. The full revised protocol was rerun from a new project and profile."
+  }
+}

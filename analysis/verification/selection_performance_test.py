@@ -9,6 +9,7 @@ import subprocess
 import time
 from PIL import ImageGrab
 
+from local_run_test import prepare_jdk_project
 from selection_test import committed_review
 from measurement_resources import pair_limits
 
@@ -26,34 +27,43 @@ def prepare(project, config):
     module = project / "fixture.iml"
     module.write_text('<module type="JAVA_MODULE" version="4"><component name="NewModuleRootManager" inherit-compiler-output="true">'
                       '<content url="file://$MODULE_DIR$"><sourceFolder url="file://$MODULE_DIR$/src/main/java" isTestSource="false"/></content>'
-                      '<orderEntry type="sourceFolder" forTests="false"/></component></module>')
-    idea = project / ".idea"
-    idea.mkdir(exist_ok=True)
-    (idea / "modules.xml").write_text('<project version="4"><component name="ProjectModuleManager"><modules>'
-        '<module fileurl="file://$PROJECT_DIR$/fixture.iml" filepath="$PROJECT_DIR$/fixture.iml"/></modules></component></project>')
-    for folder in ("options", "keymaps"):
-        (config / folder).mkdir(exist_ok=True)
+                      '<orderEntry type="inheritedJdk"/><orderEntry type="sourceFolder" forTests="false"/></component></module>')
+    prepare_jdk_project(project, config)
+    (config / "keymaps").mkdir(exist_ok=True)
     (config / "keymaps/Measure.xml").write_text('<keymap version="1" name="Measure" parent="$default">'
         '<action id="CodePerch.Analysis.Selection"><keyboard-shortcut first-keystroke="control alt shift F6"/></action></keymap>')
     (config / "options/keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="Measure"/></component></application>')
-    (config / "disabled_plugins.txt").write_text("com.intellij.mcpServer\nintellij.debuggerMcp\n")
+
 
 
 def indexed(run):
+    jdk = Path(os.environ["JAVA_HOME"]).resolve()
+    version = next(line.split("=", 1)[1].strip('"') for line in (jdk / "release").read_text().splitlines()
+                   if line.startswith("JAVA_VERSION="))
+    if version.split(".")[0] != "21":
+        raise RuntimeError("The reference project requires JDK 21")
+    expected_provider = f"JDK Fixture21 {jdk} (java.base)"
+    scanned_sdk_files = 0
+    java_index = None
     for path in (run / "log/indexing-diagnostic").glob("*/diagnostic*.json"):
         try:
             doc = json.loads(path.read_text())
         except json.JSONDecodeError:
             continue
-        if doc["type"] != "DumbIndexing":
-            continue
         history = doc["projectIndexingActivityHistory"]
         if history["times"]["isCancelled"]:
             continue
-        for stats in history["totalStatsPerFileType"]:
-            if stats["fileType"].upper() == "JAVA" and stats["totalNumberOfFiles"] >= 10000:
-                return {"javaFiles": stats["totalNumberOfFiles"], "indexStart": history["times"]["updatingStart"],
-                        "indexEnd": history["times"]["updatingEnd"]}
+        if doc["type"] == "Scanning":
+            for stats in history.get("scanningStatistics", []):
+                if stats["providerName"] == expected_provider:
+                    scanned_sdk_files = max(scanned_sdk_files, stats["numberOfScannedFiles"])
+        elif doc["type"] == "DumbIndexing":
+            for stats in history["totalStatsPerFileType"]:
+                if stats["fileType"].upper() == "JAVA" and stats["totalNumberOfFiles"] >= 10000:
+                    java_index = {"javaFiles": stats["totalNumberOfFiles"], "indexStart": history["times"]["updatingStart"],
+                                  "indexEnd": history["times"]["updatingEnd"]}
+    if java_index and scanned_sdk_files:
+        return {**java_index, "projectJdk": version, "jdkModule": "java.base", "scannedSdkFiles": scanned_sdk_files}
     return None
 
 
@@ -71,22 +81,29 @@ def word_template(run, value, min_x=0):
     return None
 
 
-def pixels_match(template):
+def pixels_match(template, vertical_slack):
     area, expected = template
-    return ImageGrab.grab(bbox=area, xdisplay=os.environ["DISPLAY"]).tobytes() == expected
+    left, top, right, bottom = area
+    # PSI 声明行异步显示，正文可能上下移动。逐行比对完整字形，横坐标固定。
+    band = ImageGrab.grab(bbox=(left, max(0, top - vertical_slack), right, bottom + vertical_slack),
+                          xdisplay=os.environ["DISPLAY"])
+    painted = band.tobytes()
+    stride = band.width * len(band.getbands())
+    return any(painted.startswith(expected, row * stride) for row in range(band.height - (bottom - top) + 1))
 
 
-def until_painted(template, started):
+def until_painted(template, started, failure_image, vertical_slack=0):
     while time.monotonic() - started < 8:
-        if pixels_match(template):
+        if pixels_match(template, vertical_slack):
             return round((time.monotonic() - started) * 1000, 2)
         time.sleep(.004)
+    ImageGrab.grab(xdisplay=os.environ["DISPLAY"]).save(failure_image)
     raise AssertionError("Timed visible text did not appear")
 
 
 def verify(sdk, project, run, env, xdo, screen, wait_for, launcher):
     environment_limits = pair_limits(sdk, run, launcher)
-    wait_for(lambda: indexed(run), 300, "IDE did not report 10,000 indexed Java files")
+    wait_for(lambda: indexed(run), 300, "IDE did not report both 10,000 indexed Java files and the JDK 21 scan")
     source = project / "src/main/java/demo/ReceiptPolicy.java"
     subprocess.run([sdk / "bin/idea", "--line", "5", str(source)], env=env, capture_output=True, timeout=40, check=True)
     wait_for(lambda: "ReceiptPolicy" in screen(), 30, "Fixture editor missing")
@@ -112,7 +129,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, launcher):
         if i == 0:
             wait_for(lambda: word_template(run, "understand"), 30, "Visible question dialog missing")
             templates["prompt"] = word_template(run, "understand")
-        feedback = until_painted(templates["prompt"], start)
+        feedback = until_painted(templates["prompt"], start, run / "timing-failed-prompt.png")
         xdo("type", "--delay", "0", question)
         start = time.monotonic()
         xdo("key", "--delay", "0", "Return")
@@ -122,8 +139,8 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, launcher):
             if "digest" not in templates:
                 templates["digest"] = word_template(run, "SHA-256", 900)
                 assert templates["digest"]
-        context = until_painted(templates[question], start)
-        context = max(context, until_painted(templates["digest"], start))
+        context = until_painted(templates[question], start, run / "timing-failed-question.png", 32)
+        context = max(context, until_painted(templates["digest"], start, run / "timing-failed-digest.png", 32))
         if i >= 6:
             samples.append({"feedbackMs": feedback, "contextMs": context})
     (run / "timing-samples.json").write_text(json.dumps(samples, indent=2))
