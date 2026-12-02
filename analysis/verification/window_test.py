@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-if scenario not in frame_scenarios and scenario not in {"manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if scenario not in frame_scenarios and scenario not in {"route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
@@ -37,7 +37,7 @@ if scenario == "disk":
     # 启动前备好一份短名副本，原生选择器能从项目目录直接选到它。
     shutil.copyfile(archive, project / "Perch.zip")
     assert hashlib.sha256((project / "Perch.zip").read_bytes()).hexdigest() == zip_digest
-if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+if scenario in ("review", "branch", "no-mcp", "method", "route-experiment") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
     # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
     options = config / "options"
     options.mkdir(exist_ok=True)
@@ -91,6 +91,9 @@ if scenario in frame_scenarios:
     frame_policy = frame_policies.get(scenario)
     debug_info = partial_frame_info.get(scenario, "source,lines")
     frame_test.prepare(project, config, frame_policy, scenario == "frame-overload", scenario == "frame-loaders", debug_info)
+if scenario == "route-experiment":
+    import route_experiment_test
+    route_experiment_test.prepare(project, config)
 if scenario == "manual-experiment":
     import manual_experiment_test
     manual_experiment_test.prepare(project, config)
@@ -267,7 +270,7 @@ def open_window(expected):
     time.sleep(5)
     if "Islands Theme" in screen() or "Quick Tour" in screen():
         xdo("mousemove", "720", "650", "click", "1")
-    if scenario in ("review", "branch", "no-mcp", "method") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+    if scenario in ("review", "branch", "no-mcp", "method", "route-experiment") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
         xdo("key", "ctrl+alt+shift+F9")
     if panel_visible(expected):
         return
@@ -314,6 +317,12 @@ with (run / "startup.txt").open("w") as log:
             "zipSha256": zip_digest,
             "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
         }
+        if scenario == "route-experiment":
+            record["routeExperiments"] = route_experiment_test.verify(sdk, project, run, env, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            route_experiment_test.reopen(project, run, xdo, wait_for, record["routeExperiments"])
         if scenario == "manual-experiment":
             record["manualExperiments"] = manual_experiment_test.verify(sdk, project, run, env, xdo, screen, wait_for)
             stop_ide(process)

@@ -18,6 +18,8 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import jdk.jfr.Event;
 import jdk.jfr.Name;
 import jdk.jfr.Recording;
@@ -30,8 +32,9 @@ public final class ReceiptExperiment {
     @Name("codeperch.fixture.ReceiptExperiment")
     @StackTrace(false)
     static final class AttemptEvent extends Event {
-        int protocol = 2;
-        String target = "demo.ReceiptPolicy.shouldRecord(I)Z";
+        int protocol;
+        String target;
+        String route;
         long pid;
         long processStart;
         int attempt;
@@ -42,7 +45,60 @@ public final class ReceiptExperiment {
 
     private record Target(long pid, long start) {}
 
+    enum Route {
+        POLICY(
+                "demo.ReceiptPolicy.shouldRecord(I)Z",
+                "static boolean demo.ReceiptPolicy.shouldRecord(int)",
+                "Pure calculation / 仅计算"),
+        STATIC_INT(
+                "demo.ReceiptVariants.shouldRecord(I)Z",
+                "static boolean demo.ReceiptVariants.shouldRecord(int)",
+                "Static calculation / 静态计算"),
+        BEAN_BOXED(
+                "demo.ReceiptVariants.shouldRecord(Ljava/lang/Integer;)Z",
+                "Spring bean · boolean demo.ReceiptVariants.shouldRecord(Integer)",
+                "receiptRule bean with Spring counting advice / 带计数拦截器的 Bean"),
+        INSTANCE_LONG(
+                "demo.ReceiptVariants.shouldRecord(J)Z",
+                "existing instance · boolean demo.ReceiptVariants.shouldRecord(long)",
+                "One existing fixture instance / 本次夹具的已有实例"),
+        ORDER_ENTRY(
+                "demo.ReceiptVariants.shouldRecord(Ljava/lang/Integer;)Z",
+                "order entry · boolean demo.ReceiptVariants.shouldRecord(Integer)",
+                "Order entry normalizes rows, then calls receiptRule / 订单入口归并行数后调用 Bean"),
+        INSTANCE_BOXED(
+                "demo.ReceiptVariants.shouldRecord(Ljava/lang/Integer;)Z",
+                "existing instance · boolean demo.ReceiptVariants.shouldRecord(Integer)",
+                "Direct calculation on the same fixture instance / 直接使用同一个夹具实例计算");
+        final String target, signature, context;
+
+        Route(String target, String signature, String context) {
+            this.target = target;
+            this.signature = signature;
+            this.context = context;
+        }
+    }
+
+    record Choice(Route route, int rows, BooleanSupplier calculation) {}
+
     public static void main(String[] args) throws Exception {
+        console(
+                args,
+                ReceiptExperiment.class,
+                "Choose fixture rows / 选择夹具行数 0, 1, 2",
+                ReceiptExperiment::policy);
+    }
+
+    private static Choice policy(String command) {
+        if (!("0".equals(command) || "1".equals(command) || "2".equals(command))) return null;
+        int rows = command.charAt(0) - '0';
+        return new Choice(Route.POLICY, rows, () -> ReceiptPolicy.shouldRecord(rows));
+    }
+
+    // 两个自建入口共用一次性确认。命令只映射到各入口编译时确定的计算。
+    static void console(
+            String[] args, Class<?> entry, String prompt, Function<String, Choice> choose)
+            throws Exception {
         if (args.length != 0) throw new IllegalArgumentException("This fixture takes no arguments");
         var process = ProcessHandle.current();
         var target =
@@ -58,8 +114,7 @@ public final class ReceiptExperiment {
             recording.start();
             var invocation = new Invocation();
             for (int attempt = 1; attempt <= 8; ) {
-                System.out.println(
-                        "Choose fixture rows / 选择夹具行数 0, 1, 2 · status 查看状态 · finish 保存并退出");
+                System.out.println(prompt + " · status 查看状态 · finish 保存并退出");
                 String choice = command(input);
                 if (choice == null || "finish".equals(choice)) break;
                 if ("status".equals(choice)) {
@@ -69,9 +124,9 @@ public final class ReceiptExperiment {
                                     : "Ready for another preview / 可以预览下一次调用");
                     continue;
                 }
-                if (!("0".equals(choice) || "1".equals(choice) || "2".equals(choice))) continue;
-                int rows = choice.charAt(0) - '0';
-                if (!preview(input, target, attempt++, rows, invocation)) break;
+                Choice request = choose.apply(choice);
+                if (request == null) continue;
+                if (!preview(input, target, attempt++, request, invocation)) break;
             }
             recording.stop();
             long ended = System.currentTimeMillis();
@@ -79,8 +134,7 @@ public final class ReceiptExperiment {
                     Files.createFile(
                             output.resolve("manual-" + target.pid + "-" + target.start + ".jfr"));
             recording.dump(file);
-            String build =
-                    digest(ReceiptExperiment.class.getResourceAsStream("ReceiptExperiment.class"));
+            String build = digest(entry.getResourceAsStream(entry.getSimpleName() + ".class"));
             System.out.println("Saved / 已保存 " + file.getFileName());
             System.out.printf(
                     Locale.ROOT,
@@ -95,30 +149,32 @@ public final class ReceiptExperiment {
     }
 
     private static boolean preview(
-            BufferedReader input, Target target, int attempt, int rows, Invocation invocation)
+            BufferedReader input, Target target, int attempt, Choice choice, Invocation invocation)
             throws IOException, InterruptedException {
-        record(target, attempt, rows, "PREVIEW", false);
+        record(target, attempt, choice, "PREVIEW", false);
         long began = System.nanoTime();
         System.out.printf(
                 Locale.ROOT,
-                "Preview / 预览 #%d · PID %d · static boolean demo.ReceiptPolicy.shouldRecord(int) · fixture rows %d%n",
+                "Preview / 预览 #%d · PID %d · %s · fixture rows %d%n",
                 attempt,
                 target.pid,
-                rows);
+                choice.route.signature,
+                choice.rows);
+        System.out.println(choice.route.context + " · wait 2 s / 等待 2 秒");
         System.out.printf(
                 Locale.ROOT,
-                "Pure calculation / 仅计算 · wait 2 s / 等待 2 秒 · run %d share result / 分享结果 · private %d share start only / 仅分享开始 · cancel %d 取消%n",
+                "run %d share result / 分享结果 · private %d share start only / 仅分享开始 · cancel %d 取消%n",
                 attempt,
                 attempt,
                 attempt);
         String confirmation = command(input);
         if (System.nanoTime() - began >= CONFIRM_NANOS) {
-            record(target, attempt, rows, "EXPIRED", false);
+            record(target, attempt, choice, "EXPIRED", false);
         } else if (("run " + attempt).equals(confirmation)
                 || ("private " + attempt).equals(confirmation)) {
-            invocation.run(target, attempt, rows, confirmation.startsWith("run "));
+            invocation.run(target, attempt, choice, confirmation.startsWith("run "));
         } else {
-            record(target, attempt, rows, "CANCELLED", false);
+            record(target, attempt, choice, "CANCELLED", false);
         }
         return confirmation != null && !"finish".equals(confirmation);
     }
@@ -131,25 +187,26 @@ public final class ReceiptExperiment {
             return active != null && !active.isDone();
         }
 
-        void run(Target target, int attempt, int rows, boolean share) throws InterruptedException {
+        void run(Target target, int attempt, Choice choice, boolean share)
+                throws InterruptedException {
             if (running()) {
-                record(target, attempt, rows, "BUSY", false);
+                record(target, attempt, choice, "BUSY", false);
                 System.out.println("Previous invocation is still running / 上次调用仍在执行");
                 return;
             }
             active =
                     new FutureTask<>(
                             () -> {
-                                record(target, attempt, rows, "STARTED", false);
-                                return ReceiptPolicy.shouldRecord(rows);
+                                record(target, attempt, choice, "STARTED", false);
+                                return choice.calculation.getAsBoolean();
                             });
             Thread.ofPlatform().daemon().name("order-fixture-experiment").start(active);
             try {
                 boolean result = active.get(2, TimeUnit.SECONDS);
                 System.out.println("Returned / 实际返回 " + result);
-                if (share) record(target, attempt, rows, "RETURNED", result);
+                if (share) record(target, attempt, choice, "RETURNED", result);
             } catch (TimeoutException timeout) {
-                if (share) record(target, attempt, rows, "DEADLINE", false);
+                if (share) record(target, attempt, choice, "DEADLINE", false);
                 System.out.println("Observation timed out / 等待结果超时");
             } catch (ExecutionException failed) {
                 var cause = failed.getCause();
@@ -161,17 +218,21 @@ public final class ReceiptExperiment {
                                         ? "THREW_ARGUMENT"
                                         : "THREW_OTHER";
                 System.out.println("Exception / 异常 " + kind);
-                if (share) record(target, attempt, rows, kind, false);
+                if (share) record(target, attempt, choice, kind, false);
             }
         }
     }
 
-    private static void record(Target target, int attempt, int rows, String phase, boolean result) {
+    private static void record(
+            Target target, int attempt, Choice choice, String phase, boolean result) {
         var event = new AttemptEvent();
         event.pid = target.pid;
         event.processStart = target.start;
         event.attempt = attempt;
-        event.inputCase = rows;
+        event.protocol = choice.route == Route.POLICY ? 2 : 3;
+        event.route = choice.route.name();
+        event.target = choice.route.target;
+        event.inputCase = choice.rows;
         event.phase = phase;
         event.returned = result;
         event.commit();

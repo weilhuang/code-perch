@@ -38,7 +38,7 @@ final class FixtureSourceListener extends ProcessAdapter {
         processStart = start;
         processPrefix = RecordingSource.PREFIX + launch.pid() + " " + start + " ";
         outputClass = file;
-        jfrOnly = "ReceiptExperiment.class".equals(file.getFileName().toString());
+        jfrOnly = !"OrderTelemetry.class".equals(file.getFileName().toString());
         projectRoot = root;
     }
 
@@ -52,6 +52,7 @@ final class FixtureSourceListener extends ProcessAdapter {
         if ("demo.OrderTelemetry".equals(mainClass)) relative = "demo/OrderTelemetry.class";
         else if ("demo.ReceiptExperiment".equals(mainClass))
             relative = "demo/ReceiptExperiment.class";
+        else if ("demo.ReceiptRoutes".equals(mainClass)) relative = "demo/ReceiptRoutes.class";
         else return;
         var instant = handler.getProcess().info().startInstant();
         String base = module.getProject().getBasePath();

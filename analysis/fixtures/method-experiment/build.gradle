@@ -1,2 +1,9 @@
 plugins { id 'java' }
-dependencies { implementation project(':fixtures:order-review') }
+dependencies {
+    implementation project(':fixtures:order-review')
+    implementation 'org.springframework:spring-context:7.0.11'
+}
+
+tasks.named('test') {
+    doFirst { systemProperty 'codeperch.experiment.classpath', sourceSets.main.runtimeClasspath.asPath }
+}

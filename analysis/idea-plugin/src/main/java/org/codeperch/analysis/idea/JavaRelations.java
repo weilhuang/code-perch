@@ -132,9 +132,27 @@ public final class JavaRelations extends AnAction {
                 && PsiTypes.intType().equals(params[0].getType())
                 && source != null
                 && (("demo.ReceiptExperiment".equals(source.getQualifiedName())
-                                && "preview".equals(caller.getName()))
+                                && ("preview".equals(caller.getName())
+                                        || "policy".equals(caller.getName())))
                         || ("demo.ReceiptExperiment.Invocation".equals(source.getQualifiedName())
                                 && "run".equals(caller.getName())))) return "java.experimentCaller";
+        if (owner != null
+                && source != null
+                && "demo.ReceiptRoutes".equals(source.getQualifiedName())
+                && ("choose".equals(caller.getName()) || "receiveOrder".equals(caller.getName()))
+                && "shouldRecord".equals(method.getName())
+                && PsiTypes.booleanType().equals(method.getReturnType())
+                && params.length == 1) {
+            String type = params[0].getType().getCanonicalText();
+            boolean directOwner = "demo.ReceiptVariants".equals(owner.getQualifiedName());
+            boolean boxedOwner =
+                    directOwner || "demo.ReceiptRoutes.BoxedRule".equals(owner.getQualifiedName());
+            if (method.hasModifierProperty(PsiModifier.STATIC)
+                    ? directOwner && "int".equals(type)
+                    : directOwner && "long".equals(type)
+                            || boxedOwner && "java.lang.Integer".equals(type))
+                return "java.experimentCaller";
+        }
         return "java.caller";
     }
 

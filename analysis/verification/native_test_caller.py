@@ -43,10 +43,12 @@ def prepare(project, config):
             "junit": sorted(p.name for p in jars if p.name.startswith("junit-jupiter-engine"))}
 
 
-def open_relations(sdk, source, run, env, xdo, screen, wait_for):
-    subprocess.run([sdk / "bin/idea", "--line", "4", str(source)], env=env,
+def open_relations(sdk, source, run, env, xdo, screen, wait_for, declaration=None):
+    line = (next(i for i, value in enumerate(source.read_text().splitlines(), 1) if value.strip() == declaration)
+            if declaration else 4)
+    subprocess.run([sdk / "bin/idea", "--line", str(line), str(source)], env=env,
                    capture_output=True, timeout=40, check=True)
-    wait_for(lambda: "receiptpolicy" in screen().lower(), 45, "The Java source editor did not open")
+    wait_for(lambda: source.stem.lower() in screen().lower(), 45, "The Java source editor did not open")
     helper = Path(__file__).with_name("ReadSelection.java")
     def copied():
         xdo("key", "ctrl+c")
@@ -55,12 +57,32 @@ def open_relations(sdk, source, run, env, xdo, screen, wait_for):
         return result.stdout if result.returncode == 0 else ""
     def on_method():
         xdo("mousemove", "700", "166", "click", "1")
-        xdo("key", "--delay", "90", "ctrl+shift+KP_Add", "ctrl+Home", "Down", "Down", "Down", "Home", "shift+End")
-        correct = "public static boolean shouldRecord(int affectedRows)" in copied()
+        xdo("key", "--delay", "90", "ctrl+shift+KP_Add", "ctrl+Home", *(["Down"] * (line - 1)), "Home", "shift+End")
+        correct = (declaration or "public static boolean shouldRecord(int affectedRows)") in copied()
         xdo("key", "Left")
         return correct
     wait_for(on_method, 45, "The project method was not selected")
-    xdo("mousemove", "810", "165", "click", "3")
+    if declaration:
+        xdo("key", "End", *(["Left"] * (len(declaration) - declaration.index("shouldRecord") - 5)))
+        if not (sdk / "build.txt").read_text().strip().startswith("IU-261."):
+            xdo("key", "ctrl+shift+a")
+            xdo("sleep", ".7", "type", "Explore Java method with CodePerch")
+            # 在 1440×900 的较新版沙箱中只识别第一条原生结果。输入框内也会显示相同的标题。
+            def result_ready():
+                image = run / "action-search.png"
+                row = run / "action-result.png"
+                subprocess.run(["import", "-window", "root", image], check=True)
+                subprocess.run(["convert", image, "-crop", "655x28+396+277", "+repage", "-resize", "300%",
+                                "-colorspace", "Gray", "-auto-level", row], check=True)
+                actual = subprocess.check_output(["tesseract", row, "stdout", "--psm", "7"], text=True,
+                                                stderr=subprocess.DEVNULL, env={**os.environ,"OMP_THREAD_LIMIT":"1"})
+                return actual.strip().lower() == "explore java method with codeperch"
+            wait_for(result_ready, 35, "The action was missing from the native results list")
+            xdo("key", "Return")
+            return copied
+        xdo("key", "Menu")
+    else:
+        xdo("mousemove", "810", "165", "click", "3")
     wait_for(lambda: click_text(run, xdo, "Explore Java method with CodePerch"), 40,
              "The Java relation action was unavailable in the editor menu")
     return copied

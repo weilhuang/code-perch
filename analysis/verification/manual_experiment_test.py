@@ -63,7 +63,7 @@ def console_text(run):
                                    stderr=subprocess.DEVNULL, env={**os.environ, "OMP_THREAD_LIMIT":"1"}).lower()
 
 
-def verify(sdk, project, run, env, xdo, screen, wait_for):
+def enable_fixture_receipts(run, xdo, wait_for):
     widened = not click_text(run, xdo, "Local Java runs", min_x=925)
     if widened:
         open_runs(run, xdo, wait_for)
@@ -72,6 +72,10 @@ def verify(sdk, project, run, env, xdo, screen, wait_for):
     if widened:
         xdo("mousemove", "610", "300", "mousedown", "1", "sleep", ".2",
             "mousemove", "925", "300", "sleep", ".3", "mouseup", "1")
+
+
+def verify(sdk, project, run, env, xdo, screen, wait_for):
+    enable_fixture_receipts(run, xdo, wait_for)
     copy_line = open_relations(sdk, project / "src/main/java/demo/ReceiptPolicy.java", run, env, xdo, screen, wait_for)
     wait_for(lambda: click_text(run, xdo, "Fixture experiment caller"), 45, "The static experiment caller was missing")
     if "project callers" in screen().lower():
@@ -80,7 +84,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for):
         xdo("key", "Home", "shift+End")
         value = copy_line().strip()
         xdo("key", "Left")
-        return value == "return ReceiptPolicy.shouldRecord(rows);"
+        return "ReceiptPolicy.shouldRecord(rows)" in value
     wait_for(at_call, 30, "Source navigation did not reach the fixture's actual method call")
     assert not observations(project)
     xdo("key", "shift+F10")
@@ -178,7 +182,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for):
     projection = json.loads(stored.read_bytes())
     event, = (t for t in projection["eventTypes"] if t["name"] == "codeperch.fixture.ReceiptExperiment")
     assert "PRIVATE_METHOD_FAILURE_SENTINEL" not in stored.read_text()
-    assert projection["schema"] == 9 and not event["experiments"]["incomplete"]
+    assert projection["schema"] == 10 and not event["experiments"]["incomplete"]
     return {"run":proc["runId"], "pid":proc["pid"], "jfrSha256":digest, "attempts":event["experiments"]["attempts"],
             "methodCalls":calls, "fixtureEvents":len(events), "delayedCallContinued":True, "observationDeadlineSeconds":2, "fixtureScope":"static demo.ReceiptPolicy.shouldRecord(I)Z"}
 

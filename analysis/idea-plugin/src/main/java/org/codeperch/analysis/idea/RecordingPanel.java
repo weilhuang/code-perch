@@ -523,7 +523,7 @@ final class RecordingPanel extends JPanel {
 
     private static void appendExperiments(
             StringBuilder text, FixtureExperiments evidence, List<RecordingSource> origins) {
-        text.append("\n").append(msg("experiment.signature")).append("\n");
+        text.append("\n").append(msg("experiment.title")).append("\n");
         for (var attempt : evidence.attempts()) {
             long observed = java.time.Instant.parse(attempt.observedAt()).toEpochMilli();
             boolean matched =
@@ -536,6 +536,7 @@ final class RecordingPanel extends JPanel {
                     attempt.state() == FixtureExperiments.State.RETURNED
                             ? msg("experiment.RETURNED", attempt.returned().toString())
                             : msg("experiment." + attempt.state().name());
+            text.append(msg("experiment.route." + attempt.route().name())).append("\n");
             text.append(
                             msg(
                                     "experiment.attempt",

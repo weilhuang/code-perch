@@ -1,0 +1,322 @@
+{
+  "version": "0.1.46",
+  "sourceBase": "317c09413d6004afdff6027d539eac2f9293ff3e",
+  "package": "local Gradle build",
+  "zipSha256": "8d470fd1ba7b933020410362eb73a64923f4270943c99b9ea837db31d91c3841",
+  "jdk": "Eclipse Temurin 21.0.13.1+2-LTS",
+  "gradle": "9.5.0",
+  "springFramework": "7.0.11",
+  "checks": {
+    "analysis-core": 61,
+    "fixtures/order-review": 3,
+    "fixtures/method-experiment": 3,
+    "fixtures/order-telemetry": 1,
+    "fixtures/order-transactions": 1,
+    "hostClient": 4,
+    "measurementLimits": 1,
+    "pluginStructure": "passed"
+  },
+  "uiCoverage": "本轮两版均使用英文 IDEA 的深色界面与中英双语控制台。通用中英明暗组合的实测见 T16。",
+  "scope": [
+    "CP-12 / T12 固定重载、Spring Bean、已有实例和订单入口",
+    "CP-08 / T07 本机进程与 JFR 来源",
+    "CP-10 / T09 受限录制投影"
+  ],
+  "installations": [
+    {
+      "build": "IU-261.25134.95",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.46.zip",
+        "bytes": 14658864,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "window": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6
+    },
+    {
+      "build": "IU-263.7307.353",
+      "install": {
+        "entry": "Settings > Plugins > Install Plugin from Disk",
+        "filename": "CodePerch-Analysis-0.1.46.zip",
+        "bytes": 14658864,
+        "system": "Debian GNU/Linux 13 (trixie)",
+        "architecture": "x86_64",
+        "initialUserPlugins": [],
+        "selectedCopy": "Perch.zip",
+        "disabledPlugin": "com.intellij.mcpServer"
+      },
+      "window": "View > Tool Windows > CodePerch",
+      "installedJarsCompared": 6
+    }
+  ],
+  "experiments": [
+    {
+      "build": "IU-261.25134.95",
+      "entry": "PSI long 重载 → 已有实例调用行 → IDEA Run → 逐次确认 → 手选 JFR → 重开",
+      "run": "a7652d31-a8d8-4604-9bae-194f62db4260",
+      "pid": 536189,
+      "jfrSha256": "27682766785a86124e5c5b68e2087305715f233d6cd102a0f4f92f0d7754ed49",
+      "methodSteps": [
+        "536189 int 0",
+        "536189 proxy",
+        "536189 boxed 1 receiver-1",
+        "536189 long 2 receiver-1",
+        "536189 order 2",
+        "536189 proxy",
+        "536189 boxed 1 receiver-1",
+        "536189 boxed 2 receiver-1",
+        "536189 proxy",
+        "536189 boxed 2 receiver-1"
+      ],
+      "fixtureEvents": 19,
+      "attempts": [
+        {
+          "pid": 536189,
+          "processStart": 1796170465320,
+          "number": 1,
+          "inputCase": 0,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-02T00:14:39.417403889Z",
+          "route": "STATIC_INT"
+        },
+        {
+          "pid": 536189,
+          "processStart": 1796170465320,
+          "number": 2,
+          "inputCase": 1,
+          "state": "RETURNED",
+          "returned": true,
+          "observedAt": "2026-12-02T00:14:42.518153988Z",
+          "route": "BEAN_BOXED"
+        },
+        {
+          "pid": 536189,
+          "processStart": 1796170465320,
+          "number": 3,
+          "inputCase": 2,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-02T00:14:45.862756237Z",
+          "route": "INSTANCE_LONG"
+        },
+        {
+          "pid": 536189,
+          "processStart": 1796170465320,
+          "number": 4,
+          "inputCase": 2,
+          "state": "RETURNED",
+          "returned": true,
+          "observedAt": "2026-12-02T00:14:49.343259469Z",
+          "route": "ORDER_ENTRY"
+        },
+        {
+          "pid": 536189,
+          "processStart": 1796170465320,
+          "number": 5,
+          "inputCase": 2,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-02T00:14:52.603944954Z",
+          "route": "INSTANCE_BOXED"
+        },
+        {
+          "pid": 536189,
+          "processStart": 1796170465320,
+          "number": 6,
+          "inputCase": 2,
+          "state": "UNKNOWN",
+          "returned": null,
+          "observedAt": "2026-12-02T00:14:55.976332441Z",
+          "route": "BEAN_BOXED"
+        },
+        {
+          "pid": 536189,
+          "processStart": 1796170465320,
+          "number": 7,
+          "inputCase": 1,
+          "state": "CANCELLED",
+          "returned": null,
+          "observedAt": "2026-12-02T00:14:59.282811552Z",
+          "route": "INSTANCE_LONG"
+        }
+      ],
+      "reopenedWithoutRerun": true,
+      "fileOrigin": {
+        "runId": "a7652d31-a8d8-4604-9bae-194f62db4260",
+        "pid": 536189,
+        "processStartedAt": 1796170465320,
+        "windowStart": 1796170467330,
+        "windowEnd": 1796170499562,
+        "source": "JFR",
+        "mainClassSha256": "39057e0135dd1ee34b6ec650d7b40892ba977fc26c1f96940dd86d320c06fa5d",
+        "fileSha256": "27682766785a86124e5c5b68e2087305715f233d6cd102a0f4f92f0d7754ed49"
+      },
+      "methodBodyCalls": 6,
+      "proxyObservations": 3,
+      "orderEntries": 1,
+      "receiverIdentity": "同一测试 JVM 以 Java 引用相等核对全部非静态方法体",
+      "screenshotsSha256": {
+        "preview-BEAN_BOXED.png": "9ecb541397acf1baca8faf4a418c8a116d32d30a636f9e0fc8b855e88393ff17",
+        "preview-ORDER_ENTRY.png": "012038f1c9d3ac80fdfe2fd51e1fdf68dcc3d3e0be79398c9584d73ddf5f535e",
+        "route-review.png": "942fe3e8a642ceb121cb0f53a5546dce9fbf07d35c3c5a9109efd6db69583b57"
+      }
+    },
+    {
+      "build": "IU-263.7307.353",
+      "entry": "PSI long 重载 → 已有实例调用行 → IDEA Run → 逐次确认 → 手选 JFR → 重开",
+      "run": "dbd463e6-a7a2-4466-9165-774e830ec23b",
+      "pid": 536086,
+      "jfrSha256": "4f30874f457d447773e940f1ea1ba17b578189615578e80bfd4fb92d4cc1d284",
+      "methodSteps": [
+        "536086 int 0",
+        "536086 proxy",
+        "536086 boxed 1 receiver-1",
+        "536086 long 2 receiver-1",
+        "536086 order 2",
+        "536086 proxy",
+        "536086 boxed 1 receiver-1",
+        "536086 boxed 2 receiver-1",
+        "536086 proxy",
+        "536086 boxed 2 receiver-1"
+      ],
+      "fixtureEvents": 19,
+      "attempts": [
+        {
+          "pid": 536086,
+          "processStart": 1796170460990,
+          "number": 1,
+          "inputCase": 0,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-02T00:14:34.172414391Z",
+          "route": "STATIC_INT"
+        },
+        {
+          "pid": 536086,
+          "processStart": 1796170460990,
+          "number": 2,
+          "inputCase": 1,
+          "state": "RETURNED",
+          "returned": true,
+          "observedAt": "2026-12-02T00:14:37.783841272Z",
+          "route": "BEAN_BOXED"
+        },
+        {
+          "pid": 536086,
+          "processStart": 1796170460990,
+          "number": 3,
+          "inputCase": 2,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-02T00:14:41.065394049Z",
+          "route": "INSTANCE_LONG"
+        },
+        {
+          "pid": 536086,
+          "processStart": 1796170460990,
+          "number": 4,
+          "inputCase": 2,
+          "state": "RETURNED",
+          "returned": true,
+          "observedAt": "2026-12-02T00:14:44.413575782Z",
+          "route": "ORDER_ENTRY"
+        },
+        {
+          "pid": 536086,
+          "processStart": 1796170460990,
+          "number": 5,
+          "inputCase": 2,
+          "state": "RETURNED",
+          "returned": false,
+          "observedAt": "2026-12-02T00:14:47.887546760Z",
+          "route": "INSTANCE_BOXED"
+        },
+        {
+          "pid": 536086,
+          "processStart": 1796170460990,
+          "number": 6,
+          "inputCase": 2,
+          "state": "UNKNOWN",
+          "returned": null,
+          "observedAt": "2026-12-02T00:14:51.368270480Z",
+          "route": "BEAN_BOXED"
+        },
+        {
+          "pid": 536086,
+          "processStart": 1796170460990,
+          "number": 7,
+          "inputCase": 1,
+          "state": "CANCELLED",
+          "returned": null,
+          "observedAt": "2026-12-02T00:14:54.458340127Z",
+          "route": "INSTANCE_LONG"
+        }
+      ],
+      "reopenedWithoutRerun": true,
+      "fileOrigin": {
+        "runId": "dbd463e6-a7a2-4466-9165-774e830ec23b",
+        "pid": 536086,
+        "processStartedAt": 1796170460990,
+        "windowStart": 1796170462813,
+        "windowEnd": 1796170494736,
+        "source": "JFR",
+        "mainClassSha256": "39057e0135dd1ee34b6ec650d7b40892ba977fc26c1f96940dd86d320c06fa5d",
+        "fileSha256": "4f30874f457d447773e940f1ea1ba17b578189615578e80bfd4fb92d4cc1d284"
+      },
+      "methodBodyCalls": 6,
+      "proxyObservations": 3,
+      "orderEntries": 1,
+      "receiverIdentity": "同一测试 JVM 以 Java 引用相等核对全部非静态方法体",
+      "screenshotsSha256": {
+        "preview-BEAN_BOXED.png": "950c3368844d6ba3d4d510249a6f6634bbf47b4c192fe556a4c4b5ab6f58db0a",
+        "preview-ORDER_ENTRY.png": "1ce99c3e7d17a5386a5b70fdad7e253be29eb869a7f86368ae37d34e6906fab3",
+        "route-review.png": "b0155d4b29779aede66c5c54a26572888dc3d5a8852461964024f75f61ff7fce"
+      }
+    }
+  ],
+  "legacyStaticRegression": [
+    {
+      "build": "IU-261.25134.95",
+      "run": "b0087877-5a1e-4750-b685-36d83bd97540",
+      "jfrSha256": "fb82c40684f0f66ad096a1d9c332787a1a065ec84a7c95efaf5a9e5d620c9563",
+      "states": [
+        "RETURNED",
+        "RETURNED",
+        "UNKNOWN",
+        "CANCELLED",
+        "DEADLINE",
+        "BUSY",
+        "THREW_STATE",
+        "EXPIRED"
+      ],
+      "callsAfterRestart": 5
+    },
+    {
+      "build": "IU-263.7307.353",
+      "run": "fe07f468-f1f8-4e4c-b478-44a725de981c",
+      "jfrSha256": "0a1f39621e169fc37febcab0e83e44931f5d71f652833715df40e756aa30bda8",
+      "states": [
+        "RETURNED",
+        "RETURNED",
+        "UNKNOWN",
+        "CANCELLED",
+        "DEADLINE",
+        "BUSY",
+        "THREW_STATE",
+        "EXPIRED"
+      ],
+      "callsAfterRestart": 5
+    }
+  ],
+  "limits": [
+    "调用仅限两个自建控制台入口中预编译的三个重载。",
+    "文件回执核对实际启动的 PID、进程开始时刻、入口类及录制文件摘要。目标对象的引用相等性来自自建夹具的独立旁证。",
+    "本轮验证重新打开项目和离线记录。实验中暂停调试器及活动 JVM 的传输重连仍需独立验收。"
+  ]
+}

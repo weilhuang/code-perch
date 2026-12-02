@@ -77,7 +77,7 @@ class FixtureTransactionsTest {
             Files.write(file, ReviewFile.JSON.writeValueAsBytes(json));
             assertNull(transactions(imports.load(recording.importId())));
             assertEquals(recording, imports.importFile(source));
-            assertEquals(9, recording.schema());
+            assertEquals(10, recording.schema());
         }
         assertEquals(2, imports.ids().size());
     }
@@ -292,7 +292,7 @@ class FixtureTransactionsTest {
     void conflictingIdsCallbacksAndLimitsCannotEstablishCommit() throws Exception {
         var path = dir.resolve("bounded.jfr");
         var keys =
-                java.util.stream.IntStream.range(0, 21)
+                java.util.stream.IntStream.range(0, 4)
                         .mapToObj(i -> UUID.randomUUID().toString())
                         .toList();
         var scope = UUID.randomUUID().toString();
@@ -306,16 +306,16 @@ class FixtureTransactionsTest {
             for (int i = 0; i < 17; i++) emit(keys.get(2), scope, "COMMITTED");
             emit(null, scope, "COMMITTED");
             emit(keys.get(3), scope, "PRIVATE_TEST_PHASE");
-            for (var key : keys.subList(3, keys.size())) emit(key, scope, "COMPLETION_UNKNOWN");
+            emit(keys.get(3), scope, "COMPLETION_UNKNOWN");
             recorder.stop();
             recorder.dump(path);
         }
         var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("project")));
         var recording = imports.importFile(path);
         var groups = transactions(recording);
-        assertTrue(groups.moreTransactions());
+        assertFalse(groups.moreTransactions());
         assertEquals(2, groups.ignoredEvents());
-        assertEquals(20, groups.items().size());
+        assertEquals(4, groups.items().size());
         var byId =
                 groups.items().stream()
                         .collect(
@@ -328,8 +328,39 @@ class FixtureTransactionsTest {
         assertEquals("STEP_LIMIT", byId.get(keys.get(2)).completion());
         assertEquals(16, byId.get(keys.get(2)).steps().size());
         assertEquals("COMPLETION_UNKNOWN", byId.get(keys.get(3)).completion());
-        assertFalse(byId.containsKey(keys.getLast()));
         assertFalse(ReviewFile.JSON.writeValueAsString(recording).contains("PRIVATE_TEST_PHASE"));
         assertEquals(recording, imports.load(recording.importId()));
+    }
+
+    @Test
+    void transactionLimitUsesTheOriginalFilesEncounterOrder() throws Exception {
+        var path = dir.resolve("many.jfr");
+        var scope = UUID.randomUUID().toString();
+        try (var recorder = new Recording()) {
+            recorder.enable(TestFact.class).withoutStackTrace();
+            recorder.start();
+            for (int i = 0; i < 21; i++)
+                emit(UUID.randomUUID().toString(), scope, "COMPLETION_UNKNOWN");
+            recorder.stop();
+            recorder.dump(path);
+        }
+        // 按原件读取顺序核对上限。同一组事件的写入次序不能充当文件次序。
+        var ids = new LinkedHashSet<String>();
+        try (var file = new jdk.jfr.consumer.RecordingFile(path)) {
+            while (file.hasMoreEvents()) {
+                var event = file.readEvent();
+                if (event.getEventType().getName().equals(FixtureTransactions.EVENT))
+                    ids.add(event.getString("transactionId"));
+            }
+        }
+        assertEquals(21, ids.size());
+        var imports = new RecordingImports(dir, Files.createDirectory(dir.resolve("project")));
+        var groups = transactions(imports.importFile(path));
+        assertTrue(groups.moreTransactions());
+        assertEquals(0, groups.ignoredEvents());
+        assertEquals(
+                Set.copyOf(ids.stream().limit(20).toList()),
+                Set.copyOf(
+                        groups.items().stream().map(FixtureTransactions.Transaction::id).toList()));
     }
 }

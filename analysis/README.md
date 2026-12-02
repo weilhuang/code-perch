@@ -273,3 +273,17 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 输入 `finish` 后，在“录制文件”中手选项目 `build/codeperch-fixture/manual-*.jfr`。面板逐次显示已观察的返回、取消、过期及缺少结果的状态。文件回执与 IDEA 启动的 JVM 匹配时会标明进程来源。一次控制台会话最多预览 8 次。可用 `./gradlew :verification:isolatedIdeTest -PreviewScenario=manual-experiment` 在独立 IDEA 中复测。
 
 确认后，夹具最多等 2 秒取得结果。等待超时时，录制显示“等待结果超时 · 结果未知”。该调用可以继续执行，期间新的确认会得到“上次调用仍在执行”。在行数提示处输入 `status` 可查看是否已能发起下一项。重新输入已用编号不会再调用方法。抛出异常时仅分享 `IllegalStateException`、`IllegalArgumentException` 或“其他异常”分类。控制台中选择 `private` 的调用仅分享开始事件。[JDK 有时限的结果等待](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html#get(long,java.util.concurrent.TimeUnit))
+
+### 比较同名重载和 Spring Bean
+
+在同一夹具模块中把 Application 主类选为 `demo.ReceiptRoutes`。从 `ReceiptVariants.shouldRecord(long)` 的 Java 方法关系可进入已有实例的真实调用行。用 IDEA Run 启动后，每条命令先预览本次 JVM、签名、行数和调用入口，再按当前编号确认。
+
+| 控制台输入 | 实际入口 |
+|---|---|
+| `static 0` | 调用静态 `shouldRecord(int)` |
+| `bean 1` | 通过 Spring 容器里的 `receiptRule` 代理，调用 `shouldRecord(Integer)` |
+| `long 2` | 通过当前夹具已有的对象，调用 `shouldRecord(long)` |
+| `order 2` | 通过订单入口将同一订单的重复回执归并为一行，再交给 Spring Bean |
+| `direct 2` | 直接在同一对象上将两行交给 `shouldRecord(Integer)` |
+
+目标方法计算布尔值，代理在夹具内存中记录调用次数。订单入口和直接计算共享同一个目标对象。用 `finish` 保存，再手选该 JFR，可按尝试编号并列核对输入、签名、调用入口和返回值。这个自建夹具的五个入口都在编译时确定。可用 `-PreviewScenario=route-experiment` 复测。[Spring 7.0 的编程式代理](https://docs.spring.io/spring-framework/reference/7.0/core/aop-api/prog.html)

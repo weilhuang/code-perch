@@ -26,6 +26,32 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
         THREW_OTHER
     }
 
+    public enum Route {
+        POLICY("demo.ReceiptPolicy.shouldRecord(I)Z"),
+        STATIC_INT("demo.ReceiptVariants.shouldRecord(I)Z"),
+        BEAN_BOXED("demo.ReceiptVariants.shouldRecord(Ljava/lang/Integer;)Z"),
+        INSTANCE_LONG("demo.ReceiptVariants.shouldRecord(J)Z"),
+        ORDER_ENTRY("demo.ReceiptVariants.shouldRecord(Ljava/lang/Integer;)Z"),
+        INSTANCE_BOXED("demo.ReceiptVariants.shouldRecord(Ljava/lang/Integer;)Z"),
+        UNRESOLVED("");
+
+        final String target;
+
+        Route(String target) {
+            this.target = target;
+        }
+
+        static Route from(int protocol, Object name, Object target) {
+            if (protocol <= 2) return POLICY.target.equals(target) ? POLICY : UNRESOLVED;
+            for (Route route : values())
+                if (route != POLICY
+                        && route != UNRESOLVED
+                        && route.name().equals(name)
+                        && route.target.equals(target)) return route;
+            return UNRESOLVED;
+        }
+    }
+
     public record Attempt(
             long pid,
             long processStart,
@@ -33,8 +59,11 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
             int inputCase,
             State state,
             Boolean returned,
-            String observedAt) {
+            String observedAt,
+            Route route) {
         public Attempt {
+            // 旧离线投影只支持固定静态签名。
+            if (route == null) route = Route.POLICY;
             if (pid < 1
                     || processStart < 1
                     || number < 1
@@ -42,6 +71,7 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
                     || inputCase < 0
                     || inputCase > 2
                     || state == null
+                    || route == Route.UNRESOLVED && state != State.CONFLICT
                     || (state == State.RETURNED) != (returned != null))
                 throw new IllegalArgumentException("INVALID_EXPERIMENT");
             Instant.parse(observedAt);
@@ -82,8 +112,8 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
 
         void accept(RecordedEvent event) {
             if (!(field(event, "protocol") instanceof Integer protocol)
-                    || (protocol != 1 && protocol != 2)
-                    || !"demo.ReceiptPolicy.shouldRecord(I)Z".equals(field(event, "target"))
+                    || protocol < 1
+                    || protocol > 3
                     || !(field(event, "pid") instanceof Long pid)
                     || pid <= 0
                     || !(field(event, "processStart") instanceof Long start)
@@ -115,7 +145,14 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
                 incomplete = true;
                 return;
             }
-            var observed = groups.computeIfAbsent(key, unused -> new Observations(rows, protocol));
+            Route route = Route.from(protocol, field(event, "route"), field(event, "target"));
+            var observed =
+                    groups.computeIfAbsent(key, unused -> new Observations(rows, protocol, route));
+            if (route == Route.UNRESOLVED || route != observed.route) {
+                incomplete = true;
+                observed.conflict = true;
+                observed.route = Route.UNRESOLVED;
+            }
             var at = event.getStartTime();
             if (observed.protocol != protocol
                     || observed.input != rows
@@ -143,11 +180,13 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
 
     private static final class Observations {
         final int input, protocol;
+        Route route;
         final Map<Phase, Instant> times = new EnumMap<>(Phase.class);
         Boolean returned;
         boolean conflict;
 
-        Observations(int input, int protocol) {
+        Observations(int input, int protocol, Route route) {
+            this.route = route;
             this.input = input;
             this.protocol = protocol;
         }
@@ -192,7 +231,8 @@ public record FixtureExperiments(List<Attempt> attempts, boolean incomplete) {
                     input,
                     state,
                     state == State.RETURNED ? Objects.requireNonNull(returned) : null,
-                    last.toString());
+                    last.toString(),
+                    route);
         }
     }
 }

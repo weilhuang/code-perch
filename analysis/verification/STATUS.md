@@ -2,7 +2,7 @@
 
 下表按用例登记。一次通过只适用于明确列出的入口与反例。构建平台与安装记录见 results/M0；实际导出的 JSON 位于 examples。最低版和较新版的窗口安装分别使用干净的 Linux 配置。
 
-M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均有实际 IDEA 验收记录。M1a 的 4 vCPU、8 GiB 参考配置仍待复测。M2 已验证自建 SQLite 的独立只读查询和 JDK 25 的文件内方法计数。M3 已验证订单夹具的事务完成、连接池借用、批处理、自动提交、物理备库回放及显式异步链接。已在固定编译的 Java 夹具中核对同行条件和共享指令。自建夹具的固定静态方法实验已验证。主动探针、代理和已有实例实验及原生行写入者仍待验。
+M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均有实际 IDEA 验收记录。M1a 的 4 vCPU、8 GiB 参考配置仍待复测。M2 已验证自建 SQLite 的独立只读查询和 JDK 25 的文件内方法计数。M3 已验证订单夹具的事务完成、连接池借用、批处理、自动提交、物理备库回放及显式异步链接。已在固定编译的 Java 夹具中核对同行条件和共享指令。自建夹具的固定静态方法、Spring Bean 和已有实例实验已通过双版本实测。主动探针、实验期间的调试暂停与连接恢复、原生行写入者仍待验。
 
 | 用例与需求 | 已核对的结果 | 后续范围 |
 |---|---|---|
@@ -17,7 +17,7 @@ M0 已通过。M1a 的静态审查、M1b 的本地 JVM 和三次运行对照均�
 | T09 · CP-08/10 | 导入真 OTLP/JFR，核对父子、重复导入、身份未知、不同构建、丢失批次和仅有聚合的录制。[不同构建与聚合 JFR](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [JDK 25 方法录制与双版本原包安装](results/recordings/ci-b80c1a8.json) | 缺少完整性计数时，消失的末端 span 可能无从辨认 |
 | T10 · CP-05/10/14 | SQLite 的 A/B/C 行数为 1/0/1，C 回滚。界面比较 A/B 的行数与 A/C 的路径，能从已核验的夹具 span 返回编译输入中的调用行。[SQLite 与回滚](results/recordings/sqlite-and-foreign-ci-1be6673.json) · [更新所属源码行](results/recordings/fixture-site-local-261.json) · [重开对照后的提交与回滚行](results/recordings/transaction-sites-ci-6eaf41e.json) | M3 事务及写入者关联 |
 | T11 · CP-11 | 本机运行详情明确显示暂不支持限时方法探针 | 启停、过期、指定加载器、重转换与性能预算 |
-| T12 · CP-12 | 从 PSI 调用进入识别出的 JUnit 测试，用 IDEA 手动运行 0、1、2 三组输入。0.1.43 按两次启动分别保留运行器计数，重开后仍能读到前次失败。[0.1.42 测试调用点和跨目录导回](results/method/ci-44fa279.json) · [0.1.43 双版本 CI 原包](results/method/ci-b0bb8b9.json)。0.1.44 在同一测试 JVM 确认两个布尔返回，验证只共享开始、取消及确认过期。独立调用计数重开后仍为三次。[0.1.44 原包的固定夹具](results/method/ci-1d7edf9.json)。0.1.45 在本机 JVM 中延迟一次已开始的调用，核对响应超时、拒绝重叠调用、放行后继续执行、实际异常和重开计数。[两秒观察窗口](results/method/deadline-local-261.json) | 重载、Spring 代理及已有实例仍待验 |
+| T12 · CP-12 | 从 PSI 调用进入识别出的 JUnit 测试，用 IDEA 手动运行 0、1、2 三组输入。0.1.43 按两次启动分别保留运行器计数，重开后仍能读到前次失败。[0.1.42 测试调用点和跨目录导回](results/method/ci-44fa279.json) · [0.1.43 双版本 CI 原包](results/method/ci-b0bb8b9.json)。0.1.44 在同一测试 JVM 确认两个布尔返回，验证只共享开始、取消及确认过期。独立调用计数重开后仍为三次。[0.1.44 原包的固定夹具](results/method/ci-1d7edf9.json)。0.1.45 在本机 JVM 中延迟一次已开始的调用，核对响应超时、拒绝重叠调用、放行后继续执行、实际异常和重开计数。[双版本 CI 原包的两秒观察窗口](results/method/ci-317c094.json)。0.1.46 在两个 IDEA 中从 long 重载进入调用行，原生 Run 确认 int、long、Integer 三个签名。相同输入 2 经订单归并返回 true，直接在同一对象计算返回 false。重开后仍为六次方法体调用。[双版本本地发行包与运行证据](results/method/routes-local.json) | 自建夹具之外的实例、实验中的调试暂停和活动连接恢复仍待验 |
 | T13 · CP-13/15/17 | 在 261 从绑定的 SQLite 读取指定租户、主键和允许列。核对无行、权限、锁超时、恢复、禁用 Database Tools；原生窗口选中同一自建数据源。[CI 原包安装与只读查询](results/database/ci-d5ff16a.json) · [CI 原包从已存证据手动查行](results/database/ci-c32e401.json) | 最低版沙箱的原生数据编辑器要求 Ultimate 订阅，行反查待验。[数据编辑器实测](results/database/native-editor-261.json) |
 | T14 · CP-13/14/15/18 | Spring/MyBatis 在同一物理连接上运行 A/B/C 三个事务。录制中分别保留三次 Mapper 回读行数、应用内读、独立连接前后读和真实完成回调。省略回调时均显示证据缺失。[Spring 事务与双版本原包安装](results/recordings/ci-bc1e5bf.json) | 两笔同键请求在写前同步，连接池复用以不同借用标识区分。[连接池 CI 原包](results/recordings/ci-024f5b0.json)。[批处理与自动提交 CI 原包](results/recordings/ci-ac47ce4.json)已核对两个批内结果及缺少模式的反例。[PostgreSQL 物理备库 CI 原包](results/recordings/ci-3113b51.json)已核对接收与回放位置；原生行写入者待验 |
 | T15 · CP-11/16 | 4 vCPU、16 GiB 云机，10,001 个 Java 文件索引完成，6 次预热及 30 次真实像素测量，0.1.32 原包选区反馈 p95 为 149.79 ms，首屏上下文 p95 为 265.46 ms。实测 cgroup 内存为 16 GiB。[30 次测量与实际限额](results/document/ci-6eaf41e.json) | 在 8 GiB 参考限额复测；四组目标 JVM 性能预算 |
