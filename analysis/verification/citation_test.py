@@ -69,11 +69,13 @@ def narrow_preview(run, xdo, screen, wait_for):
     assert (geometry["WIDTH"], geometry["HEIGHT"]) == ("1040", "680")
     xdo("key", "ctrl+alt+shift+F9")
     wait_for(lambda: click_text(run, xdo, "Hide cited evidence"), 25, "Narrow evidence control missing")
-    # 从已收起的证据控件 Tab 到导出，核对实际预览中的公开文本。
-    xdo("key", "--delay", "160", *["Tab"] * 7)
+    # 从正文回到操作菜单。夹具关闭 MCP 时，导出位于导入的上一项。
+    xdo("mousemove", str(int(geometry["X"]) + int(geometry["WIDTH"]) * 4 // 5),
+        str(int(geometry["Y"]) + 265), "click", "1")
+    xdo("key", "--delay", "160", "shift+Tab", "space", "Up", "Up")
     screen()
     (run / "narrow-focused-action.png").write_bytes((run / "window.png").read_bytes())
-    xdo("key", "space")
+    xdo("key", "Return")
     for marker, text in (("public question", "When is a test receipt recorded?"),
                          ("public summary", "Only one affected row matches the fixture.")):
         wait_for(lambda: marker in screen().lower(), 22, "Keyboard export did not reach " + marker)

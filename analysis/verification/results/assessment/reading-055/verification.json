@@ -1,0 +1,318 @@
+{
+  "baselineCommit": "ceb88a9e597671aabae6cf7c34c8e3f3ff3cced1",
+  "baselineWorkflowRun": 46961640044,
+  "buildJdk": "Temurin 21.0.13.1+2",
+  "gradle": "9.5.0",
+  "question": "同一个订单在重试时会多次经过这段判断。请沿着更新行数为零、一和二的三条路径逐行说明，什么时候生成支付回执，什么时候直接返回？如果事务稍后回滚，当前源码能证明什么，还需要哪条运行记录才能确认最终结果？请保留各层缩进和原始行号，方便下一位审查人回到同一段逻辑。 When a retry reaches this branch, which observation distinguishes an accepted receipt from a transaction that later rolls back? Keep the original indentation and line range.",
+  "selectedText": "    public static boolean shouldRecord(int affectedRows) {\n        if (affectedRows == 1) {\n            return true;\n        }\n        return false;\n    }",
+  "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+  "fromLine": 4,
+  "toLine": 9,
+  "copiedSourceUtf8Sha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+  "installations": [
+    {
+      "version": "0.1.53",
+      "idea": "IU-261.25134.95",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "zipSha256": "915c279ea3c68ec24697ea070b678ae945c2b9464d85ad01c2d32be3290e18a1",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "1d9aec2124ef9268659484d772eb27b44e6d8515acd96446592cfaaf1da5d7e3",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "firstProcess": {
+        "pid": 690107,
+        "startTicks": "13565311",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "reopenedProcess": {
+        "pid": 690838,
+        "startTicks": "13575135",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "keyboardCopyAndNavigation": [],
+      "screens": [
+        {
+          "file": "01-selected-code.png",
+          "sha256": "6537333f15805e605cf114c580b1dc0c8c4b95fa269ca59fdb4f0cbf61a8c943",
+          "width": 1400,
+          "height": 860
+        },
+        {
+          "file": "02-wide-review.png",
+          "sha256": "cb5bfaba7fefaaa31bc90c9b3ff44987ae99bba4e36a4bc8e8e8dbf19ac58391",
+          "width": 1400,
+          "height": 860,
+          "backgroundRgb": [
+            25,
+            26,
+            28
+          ],
+          "contrastAtTopHalfPercent": 10.47,
+          "publishedAs": "261-before-dark.png"
+        },
+        {
+          "file": "03-narrow-question.png",
+          "sha256": "35ad59b6fdf10cb024a0c824ea2eddd2e50449601154cfc1466e207ad3fe6815",
+          "width": 1040,
+          "height": 680,
+          "backgroundRgb": [
+            255,
+            255,
+            255
+          ],
+          "contrastAtTopHalfPercent": 19.84,
+          "publishedAs": "261-before-light.png"
+        },
+        {
+          "file": "04-narrow-code.png",
+          "sha256": "dfdc7751a43edb43550e687c00ed9882a6d4bf447d04db32a43bf4f00c4cc2e1",
+          "width": 1040,
+          "height": 680
+        }
+      ]
+    },
+    {
+      "version": "0.1.53",
+      "idea": "IU-263.7307.353",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "zipSha256": "915c279ea3c68ec24697ea070b678ae945c2b9464d85ad01c2d32be3290e18a1",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.53.jar": "d9669f3e124346bdeaceb2718680c0da07039bbfa9678c9a603a8cdf5514dbd8",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.53.jar": "1d9aec2124ef9268659484d772eb27b44e6d8515acd96446592cfaaf1da5d7e3",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "firstProcess": {
+        "pid": 691262,
+        "startTicks": "13577829",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "reopenedProcess": {
+        "pid": 691861,
+        "startTicks": "13586590",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "keyboardCopyAndNavigation": [],
+      "screens": [
+        {
+          "file": "01-selected-code.png",
+          "sha256": "4669f5cefa810880c0e2b3d370f0bf6e97abac65d6b53d5f7062d7d44388ec03",
+          "width": 1400,
+          "height": 860
+        },
+        {
+          "file": "02-wide-review.png",
+          "sha256": "ad9ad10197cd858b94a5297c0e0cc1a122611159f0a746547f4c4ebec0d803e6",
+          "width": 1400,
+          "height": 860,
+          "backgroundRgb": [
+            25,
+            26,
+            28
+          ],
+          "contrastAtTopHalfPercent": 10.47,
+          "publishedAs": "263-before-dark.png"
+        },
+        {
+          "file": "03-narrow-question.png",
+          "sha256": "37191e39ac83552e4d2bf36b77a447482888351beb5c59024da1aab29b0a7527",
+          "width": 1040,
+          "height": 680,
+          "backgroundRgb": [
+            255,
+            255,
+            255
+          ],
+          "contrastAtTopHalfPercent": 19.32,
+          "publishedAs": "263-before-light.png"
+        },
+        {
+          "file": "04-narrow-code.png",
+          "sha256": "18a961e894517dfef16600486e8b00345627c005111366c3ec287a562c96a6f4",
+          "width": 1040,
+          "height": 680
+        }
+      ]
+    },
+    {
+      "version": "0.1.55",
+      "idea": "IU-261.25134.95",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "zipSha256": "c54043bcf538c660c3f36248690cd0150e0280d2e843041d51cefe7b8bc063d4",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.55.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.55.jar": "f10bc047a1fd73cf0f876acea71d5ea4629d6a878064ec9caa64076d4a17244c",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "firstProcess": {
+        "pid": 706817,
+        "startTicks": "13748880",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "reopenedProcess": {
+        "pid": 707850,
+        "startTicks": "13760129",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "keyboardCopyAndNavigation": [
+        "en/dark",
+        "zh-CN/light"
+      ],
+      "screens": [
+        {
+          "file": "01-selected-code.png",
+          "sha256": "b5e3c4311f2ea282c0af25ee341139dfc3b96c20778687e80aa617dd5a59d5d2",
+          "width": 1400,
+          "height": 860
+        },
+        {
+          "file": "02-wide-review.png",
+          "sha256": "5237bbcf029784cb8c034a885a712877f990a97ce4bc9cb84ff343ba2e5b60a0",
+          "width": 1400,
+          "height": 860,
+          "backgroundRgb": [
+            25,
+            26,
+            28
+          ],
+          "contrastAtTopHalfPercent": 8.89,
+          "publishedAs": "261-after-dark.png"
+        },
+        {
+          "file": "05-wide-actions.png",
+          "sha256": "9cb36859e89546b85af5776e68659ab5d447c8bf11f561d644403877d6aa31e9",
+          "width": 1400,
+          "height": 860,
+          "publishedAs": "261-actions.png"
+        },
+        {
+          "file": "03-narrow-question.png",
+          "sha256": "99949ef8d2aeb07c2aa4785da31e8c4adf4b0bac7a45145e62ade19af90220cd",
+          "width": 1040,
+          "height": 680,
+          "backgroundRgb": [
+            255,
+            255,
+            255
+          ],
+          "contrastAtTopHalfPercent": 19.15,
+          "publishedAs": "261-after-light.png"
+        },
+        {
+          "file": "04-narrow-code.png",
+          "sha256": "1aab72c2eeebe432b4a86bd59ac0f31d14784211f421a0d48670f9451f474e74",
+          "width": 1040,
+          "height": 680,
+          "publishedAs": "261-after-code.png"
+        },
+        {
+          "file": "06-narrow-actions.png",
+          "sha256": "3d79ba9342338521e32c35d0b15df60a8cbe5acc5a494c2ef27560f4cf62fe93",
+          "width": 1040,
+          "height": 680
+        }
+      ]
+    },
+    {
+      "version": "0.1.55",
+      "idea": "IU-263.7307.353",
+      "install": "Settings > Plugins > Install Plugin from Disk",
+      "entry": "View > Tool Windows > CodePerch",
+      "zipSha256": "c54043bcf538c660c3f36248690cd0150e0280d2e843041d51cefe7b8bc063d4",
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.55.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.55.jar": "f10bc047a1fd73cf0f876acea71d5ea4629d6a878064ec9caa64076d4a17244c",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "firstProcess": {
+        "pid": 708401,
+        "startTicks": "13765109",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "reopenedProcess": {
+        "pid": 709471,
+        "startTicks": "13776237",
+        "effectiveCpuCount": 4.0,
+        "memoryLimitBytes": 17179869184
+      },
+      "keyboardCopyAndNavigation": [
+        "en/dark",
+        "zh-CN/light"
+      ],
+      "screens": [
+        {
+          "file": "01-selected-code.png",
+          "sha256": "945b855696ff3a3bf1c15b1c5323470004949e8cb4038d02298cd4ad19fd51f2",
+          "width": 1400,
+          "height": 860
+        },
+        {
+          "file": "02-wide-review.png",
+          "sha256": "9f34505f7d90f26c865aa6b3520ae02b53c49bf7090c80b10732f72eacaf4061",
+          "width": 1400,
+          "height": 860,
+          "backgroundRgb": [
+            25,
+            26,
+            28
+          ],
+          "contrastAtTopHalfPercent": 8.96,
+          "publishedAs": "263-after-dark.png"
+        },
+        {
+          "file": "05-wide-actions.png",
+          "sha256": "00bfbe3b80d25b17b068672a6ce164c884437ceefa004e1c2a2351c5f195db10",
+          "width": 1400,
+          "height": 860
+        },
+        {
+          "file": "03-narrow-question.png",
+          "sha256": "e7685f3b59990ffced95c9d78f49bea93396aff74b8dcf774a39bbff8cd34536",
+          "width": 1040,
+          "height": 680,
+          "backgroundRgb": [
+            255,
+            255,
+            255
+          ],
+          "contrastAtTopHalfPercent": 19.16,
+          "publishedAs": "263-after-light.png"
+        },
+        {
+          "file": "04-narrow-code.png",
+          "sha256": "d369babbf712a41cd04c01ae4c1bce39e934748178bbaa25753fb3e29dfbe2f2",
+          "width": 1040,
+          "height": 680
+        },
+        {
+          "file": "06-narrow-actions.png",
+          "sha256": "5b5999ea3a355a95ae047ddaecee886c500f7733b15d5e10e11b19e8a15610fe",
+          "width": 1040,
+          "height": 680
+        }
+      ]
+    }
+  ]
+}

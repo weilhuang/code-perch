@@ -2,11 +2,14 @@ package org.codeperch.analysis.idea;
 
 import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
+import com.intellij.icons.AllIcons;
+import com.intellij.openapi.ide.CopyPasteManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
 import java.awt.*;
+import java.awt.datatransfer.StringSelection;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -19,11 +22,13 @@ final class AnalysisPanel extends JPanel {
     private final AnalysisSession session;
     private final java.util.function.Consumer<String> inspectRow;
     private final JComboBox<String> entries = new JComboBox<>();
-    private final JTextArea detail = new JTextArea();
+    private final ReviewReader detail;
     private final SelectionDeclaration declaration;
     private final CitationDetails citations;
-    private final JPanel commands = new JPanel();
-    private final JBScrollPane commandScroll = new JBScrollPane(commands);
+    private final JButton source = new JButton();
+    private final JButton copy = new JButton(AllIcons.Actions.Copy);
+    private final JButton actions = new JButton(msg("review.actions"));
+    private final JPopupMenu menu = new JPopupMenu();
     private Review review;
     private final Timer leaseExpiry =
             new Timer(
@@ -49,23 +54,34 @@ final class AnalysisPanel extends JPanel {
         entries.getAccessibleContext().setAccessibleName(msg("reviews"));
         entries.addActionListener(event -> loadSelection());
         declaration = new SelectionDeclaration(project);
-        var header = new JPanel(new BorderLayout());
+        detail = new ReviewReader(project);
+        source.addActionListener(
+                e -> {
+                    if (review == null) importFile();
+                    else navigate();
+                });
+        copy.setToolTipText(msg("review.copy"));
+        copy.getAccessibleContext().setAccessibleName(msg("review.copy"));
+        copy.addActionListener(
+                e -> CopyPasteManager.getInstance().setContents(new StringSelection(selectedText)));
+        actions.addActionListener(e -> showActions());
+        var tools = new JPanel(new BorderLayout(JBUI.scale(4), 0));
+        var trailing = new JPanel(new FlowLayout(FlowLayout.TRAILING, 0, 0));
+        trailing.add(copy);
+        trailing.add(actions);
+        tools.add(source, BorderLayout.CENTER);
+        tools.add(trailing, BorderLayout.LINE_END);
+        var header = new JPanel(new BorderLayout(0, JBUI.scale(2)));
         header.add(entries, BorderLayout.NORTH);
-        header.add(declaration, BorderLayout.SOUTH);
+        header.add(declaration, BorderLayout.CENTER);
+        header.add(tools, BorderLayout.SOUTH);
         add(header, BorderLayout.NORTH);
-        detail.setEditable(false);
-        detail.setLineWrap(true);
-        detail.setWrapStyleWord(true);
-        detail.setText(msg("window.empty"));
         citations = new CitationDetails(() -> render(true), this::openCitation);
         var content = new JPanel(new BorderLayout(0, 2));
-        content.add(new JBScrollPane(detail), BorderLayout.CENTER);
+        content.add(detail, BorderLayout.CENTER);
         content.add(citations, BorderLayout.SOUTH);
         add(content, BorderLayout.CENTER);
-        commands.setLayout(new GridLayout(0, 1, 2, 2));
-        commandScroll.setBorder(JBUI.Borders.empty());
-        commandScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        add(commandScroll, BorderLayout.SOUTH);
+        detail.display(msg("window.empty"), -1, "", 0);
         buttons();
     }
 
@@ -97,7 +113,7 @@ final class AnalysisPanel extends JPanel {
         declaration.clear();
         citations.clear();
         selectedText = "";
-        detail.setText(msg("window.empty"));
+        detail.display(msg("window.empty"), -1, "", 0);
         buttons();
         if (id == null) return;
         session.work(
@@ -158,13 +174,19 @@ final class AnalysisPanel extends JPanel {
                         .append(" · ")
                         .append(anchor.fromLine())
                         .append("–")
-                        .append(anchor.toLine())
-                        .append("\n")
-                        .append(anchor.contentBasis())
-                        .append(" · SHA-256 ")
-                        .append(anchor.sha256())
-                        .append("\n")
-                        .append(msg("revision", review.revision()));
+                        .append(anchor.toLine());
+        int codeStart = -1;
+        if (hasExcerpt()) {
+            body.append("\n\n");
+            codeStart = body.length();
+            body.append(selectedText);
+        }
+        body.append("\n\n")
+                .append(anchor.contentBasis())
+                .append(" · SHA-256 ")
+                .append(anchor.sha256())
+                .append("\n")
+                .append(msg("revision", review.revision()));
         var request = activeRequest();
         if (request != null) {
             String state;
@@ -195,15 +217,15 @@ final class AnalysisPanel extends JPanel {
                     .append(anchor.library().module())
                     .append(" · ")
                     .append(anchor.library().artifact());
-        if (anchor.id().equals(review.anchorFor(review.rootQuestionId()).id())
-                && !selectedText.isEmpty()) body.append("\n\n").append(selectedText);
         for (var f : review.findings()) {
             if (f.questionId().equals(activeQuestion)) body.append("\n\n").append(findingText(f));
         }
         int evidenceStart = body.length();
         citations.update(review, activeQuestion, body);
-        detail.setText(body.toString());
-        detail.setCaretPosition(
+        detail.display(
+                body.toString(),
+                codeStart,
+                anchor.path().endsWith(".java") && codeStart >= 0 ? selectedText : "",
                 revealEvidence && body.length() > evidenceStart ? evidenceStart + 2 : 0);
         buttons();
     }
@@ -376,85 +398,87 @@ final class AnalysisPanel extends JPanel {
                 + side.importId();
     }
 
+    private boolean hasExcerpt() {
+        return review != null
+                && !selectedText.isEmpty()
+                && review.anchorFor(activeQuestion)
+                        .id()
+                        .equals(review.anchorFor(review.rootQuestionId()).id());
+    }
+
     private void buttons() {
-        commands.removeAll();
-        if (review != null) {
-            button("open.source", this::navigate);
-            var anchor = review.anchorFor(activeQuestion);
-            if (anchor.diff() != null && anchor.path().endsWith(".java")) {
-                var java = project.getService(JavaReviewNavigation.class);
-                if (java != null)
-                    button(
-                            "diff.calls",
-                            () -> {
-                                var item = review;
-                                var question = activeQuestion;
-                                java.showCalls(
-                                        session,
-                                        anchor,
-                                        this,
-                                        () -> review == item && question.equals(activeQuestion));
-                            });
-            }
-            button("pin", this::pin);
-            button("follow", this::follow);
-            if (review.questions().size() > 1) button("questions", this::chooseQuestion);
-            if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion)))
-                button("assess", this::assess);
-            if (review.findings().stream()
-                    .anyMatch(
-                            f ->
-                                    f.questionId().equals(activeQuestion)
-                                            && "OBSERVED".equals(f.status())))
-                button("recordings.inspect", this::inspectObservation);
-            if (review.revision() > 1) button("history", this::history);
-            var request = activeRequest();
-            boolean enqueue =
-                    request == null || request.state() == ReviewStore.RequestState.CANCELLED;
-            if (request == null || request.state() != ReviewStore.RequestState.APPLIED)
+        menu.setVisible(false);
+        source.setText(msg(review == null ? "import" : "open.source"));
+        copy.setVisible(review != null);
+        copy.setEnabled(hasExcerpt());
+        actions.setVisible(review != null);
+    }
+
+    private void showActions() {
+        if (review == null) return;
+        menu.removeAll();
+        var anchor = review.anchorFor(activeQuestion);
+        if (anchor.diff() != null && anchor.path().endsWith(".java")) {
+            var java = project.getService(JavaReviewNavigation.class);
+            if (java != null)
                 button(
-                        enqueue ? "request.queue" : "request.cancel",
-                        () -> changeRequest(request, enqueue));
-            button("share", () -> share(false));
-            if (GrantSelection.supportsSelectionSharing()
-                    && com.intellij
-                                    .openapi
-                                    .actionSystem
-                                    .ActionManager
-                                    .getInstance()
-                                    .getAction("CodePerch.Analysis.Grant")
-                            != null) button("share.ai", () -> share(true));
-            if (session.shared.hasGrants())
-                button(
-                        "share.stop",
+                        "diff.calls",
                         () -> {
-                            session.shared.revoke();
-                            session.requestWaits.changed();
-                            buttons();
+                            var item = review;
+                            var question = activeQuestion;
+                            java.showCalls(
+                                    session,
+                                    anchor,
+                                    this,
+                                    () -> review == item && question.equals(activeQuestion));
                         });
         }
+        button("pin", this::pin);
+        button("follow", this::follow);
+        if (review.questions().size() > 1) button("questions", this::chooseQuestion);
+        if (review.findings().stream().anyMatch(f -> f.questionId().equals(activeQuestion)))
+            button("assess", this::assess);
+        if (review.findings().stream()
+                .anyMatch(
+                        f ->
+                                f.questionId().equals(activeQuestion)
+                                        && "OBSERVED".equals(f.status())))
+            button("recordings.inspect", this::inspectObservation);
+        if (review.revision() > 1) button("history", this::history);
+        var request = activeRequest();
+        boolean enqueue = request == null || request.state() == ReviewStore.RequestState.CANCELLED;
+        if (request == null || request.state() != ReviewStore.RequestState.APPLIED)
+            button(
+                    enqueue ? "request.queue" : "request.cancel",
+                    () -> changeRequest(request, enqueue));
+        button("share", () -> share(false));
+        if (GrantSelection.supportsSelectionSharing()
+                && com.intellij
+                                .openapi
+                                .actionSystem
+                                .ActionManager
+                                .getInstance()
+                                .getAction("CodePerch.Analysis.Grant")
+                        != null) button("share.ai", () -> share(true));
+        if (session.shared.hasGrants())
+            button(
+                    "share.stop",
+                    () -> {
+                        session.shared.revoke();
+                        session.requestWaits.changed();
+                        buttons();
+                    });
         button("import", this::importFile);
-        commandScroll.setPreferredSize(
-                new Dimension(
-                        160, Math.min(JBUI.scale(230), commands.getPreferredSize().height + 2)));
-        commands.revalidate();
-        revalidate();
-        commands.repaint();
+        actions.requestFocusInWindow();
+        menu.show(actions, actions.getWidth() - menu.getPreferredSize().width, actions.getHeight());
+        MenuSelectionManager.defaultManager()
+                .setSelectedPath(new MenuElement[] {menu, (JMenuItem) menu.getComponent(0)});
     }
 
     private void button(String key, Runnable action) {
-        var button = new JButton(msg(key));
-        button.addActionListener(event -> action.run());
-        // 键盘遍历到下方动作时，让整枚按钮进入当前面板的可视范围。
-        button.addFocusListener(
-                new java.awt.event.FocusAdapter() {
-                    @Override
-                    public void focusGained(java.awt.event.FocusEvent event) {
-                        button.scrollRectToVisible(
-                                new Rectangle(0, 0, button.getWidth(), button.getHeight()));
-                    }
-                });
-        commands.add(button);
+        var item = new JMenuItem(msg(key));
+        item.addActionListener(event -> action.run());
+        menu.add(item);
     }
 
     private ReviewStore.Request activeRequest() {

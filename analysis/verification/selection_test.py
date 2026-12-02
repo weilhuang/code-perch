@@ -92,9 +92,11 @@ def verify_selection(sdk, project, run, env, xdo, screen, wait_for):
     (run / "selection-result.json").write_text(json.dumps({"analysisId": data["analysisId"],
         "fromLine": 4, "toLine": 5, "sha256": anchor["sha256"], "realIDE": True}, indent=2))
 
-def click_text(run, xdo, label, max_x=1440, offset_x=0, whole_line=False, min_x=0, min_y=0, max_y=900, icon_prefix=False):
+def click_text(run, xdo, label, max_x=1440, offset_x=0, whole_line=False, min_x=0, min_y=0, max_y=900, icon_prefix=False, region=None):
     image = run / "interaction.png"
-    subprocess.run(["import", "-window", "root", str(image)], check=True)
+    left, top = (region[0], region[1]) if region else (0, 0)
+    crop = ["-crop", f"{region[2]}x{region[3]}+{left}+{top}", "+repage"] if region else []
+    subprocess.run(["import", "-window", "root", *crop, str(image)], check=True)
     ocr = run / "interaction-ocr.png"
     subprocess.run(["convert", str(image), "-resize", "200%", "-colorspace", "Gray", "-negate", "-auto-level", str(ocr)], check=True)
     for candidate, scale in ((ocr, 2), (image, 1)):
@@ -111,12 +113,12 @@ def click_text(run, xdo, label, max_x=1440, offset_x=0, whole_line=False, min_x=
                 phrase = " ".join(w["text"] for w in words[start:]).lower()
                 if whole_line and (start != 0 or phrase.strip() != label.lower()):
                     continue
-                matched = phrase.startswith(label.lower()) or (icon_prefix and first["text"].lower().endswith(label.lower()))
-                if not matched or not (min_x <= int(first["left"]) // scale <= max_x
-                                       and min_y <= int(first["top"]) // scale <= max_y):
+                matched = phrase.startswith(label.lower()) or first["text"].lower() == label.lower().replace(" ", "") or (icon_prefix and first["text"].lower().endswith(label.lower()))
+                if not matched or not (min_x <= left + int(first["left"]) // scale <= max_x
+                                       and min_y <= top + int(first["top"]) // scale <= max_y):
                     continue
-                xdo("mousemove", str((int(first["left"]) + int(first["width"]) // 2) // scale + offset_x),
-                    str((int(first["top"]) + int(first["height"]) // 2) // scale), "click", "1")
+                xdo("mousemove", str(left + (int(first["left"]) + int(first["width"]) // 2) // scale + offset_x),
+                    str(top + (int(first["top"]) + int(first["height"]) // 2) // scale), "click", "1")
                 return True
     return False
 
@@ -132,9 +134,12 @@ def open_tool_tab(run, xdo, wait_for, label):
 def click_command(run, xdo, label):
     if click_text(run, xdo, label):
         return True
-    wheel = "4" if label in ("Return to original lines", "Pin finding", "Follow up") else "5"
-    xdo("mousemove", "979", "765", "click", wheel, "click", wheel, "click", wheel)
+    if click_text(run, xdo, "Actions", min_x=600, max_y=320):
+        point = dict(line.split("=", 1) for line in xdo("getmouselocation", "--shell").splitlines())
+        region = (max(0, int(point["X"]) - 415), int(point["Y"]) + 9, 472, 460)
+        return click_text(run, xdo, label, region=region)
     return False
+
 
 def verify_navigation(run, xdo, wait_for):
     wait_for(lambda: click_command(run, xdo, "Return to original lines"), 40, "Return control missing")
@@ -148,7 +153,7 @@ def verify_navigation(run, xdo, wait_for):
 
 def verify_import(run, xdo, screen, wait_for):
     def open_import():
-        if click_text(run, xdo, "Import review"):
+        if click_command(run, xdo, "Import review"):
             return True
         if any(label in screen().lower() for label in ("cannot update plugin", "automatic error reporting")):
             xdo("key", "ctrl+alt+shift+F9")

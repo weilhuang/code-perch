@@ -28,7 +28,7 @@ if scenario not in frame_scenarios and scenario not in {"probe-hotswap", "readin
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-disk_install = scenario in ("probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
+disk_install = scenario in ("branch", "cited-presentation", "probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
 if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -464,6 +464,7 @@ with (run / "startup.txt").open("w") as log:
             record["readingAudit"] = {"question": reading_audit.QUESTION, "selectedJava": reading_audit.CODE,
                                       "fromLine": 4, "toLine": 9, "sourceSha256": digest,
                                       "reopenedLocale": "zh-CN", "reopenedTheme": "light",
+                                      "keyboardCopyAndNavigation": ["en/dark", "zh-CN/light"],
                                       "screens": [selected, *wide, *narrow]}
         if scenario in {"citation-details", "cited-presentation"}:
             record["citations"] = citation_test.verify(sdk, project, run, env, xdo, screen, wait_for)

@@ -1,5 +1,7 @@
 """在真实 IDEA 检查长中文问题、保留缩进的 Java 选区和窄工具窗口。"""
+from collections import Counter
 import hashlib
+from pathlib import Path
 import subprocess
 import time
 from xml.etree import ElementTree as ET
@@ -41,11 +43,36 @@ def frame(xdo):
 def capture(run, xdo, name):
     window, size = frame(xdo)
     file = run / (name + '.png')
-    subprocess.run(['import', '-window', window, str(file)], check=True)
+    # 菜单等原生独立窗口也在同一桌面中，截取实际 IDEA 所占矩形。
+    rect = f"{size['WIDTH']}x{size['HEIGHT']}+{size['X']}+{size['Y']}"
+    subprocess.run(['import', '-window', 'root', '-crop', rect, '+repage', str(file)], check=True)
     actual = subprocess.check_output(['identify', '-format', '%w %h', file], text=True)
     assert actual == f"{size['WIDTH']} {size['HEIGHT']}"
     return {'file': file.name, 'sha256': hashlib.sha256(file.read_bytes()).hexdigest(),
             'width': size['WIDTH'], 'height': size['HEIGHT']}
+
+
+def question_contrast(path, width):
+    # 取正文中一条横带，在实际渲染像素里比较背景与笔画，避开标题和滚动条。
+    crop = f"{int(width * .24)}x60+{int(width * .69)}+209"
+    raw = subprocess.check_output(['convert', str(path), '-crop', crop, '+repage', '-depth', '8', 'rgb:-'])
+    pixels = Counter(zip(raw[::3], raw[1::3], raw[2::3]))
+    background = pixels.most_common(1)[0][0]
+    def luminance(rgb):
+        linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in [n / 255 for n in rgb]]
+        return sum(v * w for v, w in zip(linear, (.2126, .7152, .0722)))
+    base = luminance(background)
+    def ratio(rgb):
+        low, high = sorted((luminance(rgb), base))
+        return (high + .05) / (low + .05)
+    # 至少 0.5% 的全部像素必须达到该值，单个异常像素不能充作可读证据。
+    threshold = len(raw) // 600 + 1
+    count = 0
+    for color in sorted(pixels, key=ratio, reverse=True):
+        count += pixels[color]
+        if count >= threshold:
+            return {'backgroundRgb': list(background), 'contrastAtTopHalfPercent': round(ratio(color), 2)}
+    raise AssertionError('Empty window capture')
 
 
 def paste_question(xdo):
@@ -114,8 +141,38 @@ def read_layout(run, xdo, wait_for, *, narrow=False):
     xdo('key', 'ctrl+Home')
     time.sleep(.4)
     header = capture(run, xdo, '03-narrow-question' if narrow else '02-wide-review')
-    if not narrow:
-        return [header]
-    xdo('key', 'ctrl+End')
+    header.update(question_contrast(run / header['file'], size['WIDTH']))
+    assert header['contrastAtTopHalfPercent'] >= 4.5, header
+    screens = [header]
+    if narrow:
+        xdo('key', 'ctrl+End')
+        time.sleep(.4)
+        screens.append(capture(run, xdo, '04-narrow-code'))
+    # 从正文逆向遍历。弹出菜单后取消，再从同一焦点到原文复制及源码导航。
+    xdo('key', '--delay', '180', 'shift+Tab', 'space')
     time.sleep(.4)
-    return [header, capture(run, xdo, '04-narrow-code')]
+    screens.append(capture(run, xdo, '06-narrow-actions' if narrow else '05-wide-actions'))
+    xdo('key', '--delay', '180', 'Escape', 'shift+Tab', 'space')
+    helper = Path(__file__).with_name('ReadSelection.java')
+    def clipboard_value():
+        result = subprocess.run(['java', str(helper)], capture_output=True, text=True, timeout=15)
+        return result.stdout if result.returncode == 0 else ''
+    try:
+        wait_for(lambda: clipboard_value() == CODE, 10, 'Keyboard copy changed the original code')
+    except RuntimeError:
+        capture(run, xdo, 'keyboard-copy-failure')
+        raise
+    # 切换剪贴板内容，确保随后读到的确实是左侧编辑器刚选中的原行。
+    import tkinter as tk
+    owner = tk.Tk()
+    owner.withdraw()
+    try:
+        owner.clipboard_clear()
+        owner.clipboard_append('CodePerch navigation check')
+        owner.update()
+        xdo('key', '--delay', '180', 'shift+Tab', 'space')
+        time.sleep(.8)
+        wait_for(lambda: selection(xdo).rstrip('\n') == CODE, 12, 'Keyboard navigation did not select the saved lines')
+    finally:
+        owner.destroy()
+    return screens

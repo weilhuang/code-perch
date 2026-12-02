@@ -231,7 +231,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     assert requests() == {"items": []}
     assert listing() == {"items": []}
     assert read() == {"error": "REVIEW_NOT_SHARED"}
-    wait_for(lambda: click_text(run, xdo, "Share review with"), 30, "Review sharing action missing")
+    wait_for(lambda: click_command(run, xdo, "Share review with"), 30, "Review sharing action missing")
     wait_for(lambda: "public question" in screen().lower(), 30, "Redacted question prompt missing")
     xdo("key", "ctrl+a")
     xdo("type", "What does this reviewed location establish?")
@@ -269,9 +269,9 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, port, panel_visible):
     scoped = read(questionId="q1")
     assert scoped["question"] == shared["review"]["questions"][0] and scoped["evidence"] == shared["review"]["evidence"]
     assert read(questionId="absent") == {"error": "INVALID_REFERENCE"}
-    wait_for(lambda: click_text(run, xdo, "Cancel request"), 25, "Cancel request action missing")
+    wait_for(lambda: click_command(run, xdo, "Cancel request"), 25, "Cancel request action missing")
     wait_for(lambda: requests() == {"items": []}, 10, "Cancelled request still exposed")
-    wait_for(lambda: click_text(run, xdo, "Queue question"), 25, "Requeue action missing")
+    wait_for(lambda: click_command(run, xdo, "Queue question"), 25, "Requeue action missing")
     def replacement():
         row = json.loads(current.read_text())["requests"][0]
         return row["requestId"] if row["state"] == "PENDING" and row["requestId"] != pending["requestId"] else None

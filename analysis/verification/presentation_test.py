@@ -33,7 +33,7 @@ def verify(run, xdo, wait_for, lang, theme):
     def copy_state():
         xdo("key", "ctrl+alt+shift+F8")
         time.sleep(0.4)
-        xdo("mousemove", "1120", "160", "click", "1", "key", "ctrl+a", "ctrl+c")
+        xdo("mousemove", "1120", "237", "click", "1", "key", "ctrl+a", "ctrl+c")
         got = subprocess.run(["java", str(helper)], text=True, capture_output=True, timeout=15)
         return got.returncode == 0 and got.stdout.strip() == expected
     wait_for(copy_state, 45, f"Displayed empty state missing for {lang}")

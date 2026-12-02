@@ -14,7 +14,7 @@ tasks.register('isolatedIdeTest', Exec) {
     def needsTelemetry = scenario.get() in ['branch-recording', 'async-timing', 'async-links', 'receipt-replay', 'update-to-database', 'fixture-database', 'comparison-sites', 'recording-coverage', 'recordings', 'provenance', 'runtime-review', 'missing-batch', 'runtime-site', 'missing-counts']
     if (needsTelemetry) dependsOn ':fixtures:order-telemetry:classes', ':fixtures:order-review:jar'
     if (scenario.get() in ['transaction-recording', 'pooled-recording', 'pooled-unsupported', 'boundary-recording', 'replica-recording']) dependsOn ':fixtures:order-transactions:classes'
-    def needsWatchAgent = scenario.get() in ['watch-window', 'method-calls', 'linked-window', 'coverage-window', 'coverage-window-duplicate']
+    def needsWatchAgent = scenario.get() in ['probe-hotswap', 'watch-window', 'method-calls', 'linked-window', 'coverage-window', 'coverage-window-duplicate']
     if (needsWatchAgent) dependsOn ':fixtures:method-experiment:receiptWatchAgent'
     if (scenario.get() == 'route-experiment') dependsOn ':fixtures:method-experiment:classes'
     doFirst {
