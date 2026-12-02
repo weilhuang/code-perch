@@ -26,6 +26,20 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def build_inputs(agent):
+    digest = hashlib.sha256()
+    latest = agent.stat().st_ctime_ns
+    count = 0
+    for index, folder in enumerate(CLASSES):
+        for path in sorted(folder.rglob("*.class")):
+            digest.update(f"{index}/{path.relative_to(folder).as_posix()}".encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+            latest = max(latest, path.stat().st_ctime_ns)
+            count += 1
+    return {"classDirectories": len(CLASSES), "classes": count, "classpathSha256": digest.hexdigest(),
+            "agentSha256": sha(agent), "latestInputCtimeNs": str(latest)}
+
+
 def check_agent(agent):
     assert agent.parent == EXPERIMENT / "libs" and agent.name.endswith("-watch-agent.jar")
     with ZipFile(agent) as z:
@@ -164,7 +178,8 @@ def main():
     output = Path(tempfile.mkdtemp(prefix=args.profile+"-", dir=root))
     measurement = process_limits(os.getpid())
     rounds = []
-    report = {"profile":args.profile, "agentSha256":sha(agent), "process":measurement,
+    inputs = build_inputs(agent)
+    report = {"profile":args.profile, "agentSha256":inputs["agentSha256"], "compiledInputs":inputs, "process":measurement,
               "batchOrders":ORDERS, "acceptedPerBatch":96, "reviewEntriesPerBatch":192,
               "fixtureClasses":{name:sha(CLASSES[i]/"demo"/(name+".class")) for name,i in
                                [("OrderObservationBenchmark",0),("ReceiptWatch",1),("ReceiptPolicy",2)]},
@@ -177,6 +192,8 @@ def main():
         rounds.append(row)
         for mode in MODES[r:] + MODES[:r]:
             case = measure(java, agent, output/f"round-{r+1}-{mode}", mode, args.profile, measurement)
+            if build_inputs(agent) != inputs:
+                raise RuntimeError("Compiled fixture inputs changed during measurement")
             row[mode] = case
             (output/"progress.json").write_text(json.dumps(report,indent=2)+"\n")
             print(f"round {r+1} {mode} {case['whole']['ordersPerSecond']:.0f} orders/s", flush=True)
