@@ -8,6 +8,15 @@ import zipfile
 from selection_test import click_text
 
 
+def verify_install(archive, plugins):
+    with zipfile.ZipFile(archive) as pkg:
+        jars = {name for name in pkg.namelist() if name.endswith(".jar")}
+        actual = {f.relative_to(plugins).as_posix() for f in (plugins / "CodePerch-Analysis").rglob("*.jar")}
+        assert jars and actual == jars
+        for name in jars:
+            assert (plugins / name).read_bytes() == pkg.read(name), name
+
+
 def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
     if not upgrade:
         assert list(plugins.iterdir()) == []
@@ -28,7 +37,7 @@ def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
                 last_open = time.monotonic()
             return False
         if time.monotonic() - last_open > 8:
-            xdo("mousemove", "42", "37", "click", "1")
+            xdo("key", "Escape", "ctrl+alt+s")
             last_open = time.monotonic()
         return False
     wait_for(open_settings, 90, "Plugins settings missing")
@@ -38,7 +47,7 @@ def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
     wait_for(plugin_page, 40, "Plugin settings page missing")
     # 无窗口管理器的 Xvfb 有时将 Settings 放在 (0,0)。按如今的实际窗口大小居中后再操作。
     try:
-        settings = xdo("search", "--onlyvisible", "--name", "^Settings$").splitlines()[-1]
+        settings = xdo("search", "--onlyvisible", "--name", "^Settings( – order-review)?$").splitlines()[-1]
         geometry = dict(row.split("=", 1) for row in xdo("getwindowgeometry", "--shell", settings).splitlines() if "=" in row)
         xdo("windowmove", "--sync", settings, str((1440-int(geometry["WIDTH"]))//2), str((900-int(geometry["HEIGHT"]))//2))
     except (IndexError, KeyError, subprocess.CalledProcessError):
@@ -46,7 +55,12 @@ def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
     # 两个受测版本的设置布局不同，都是固定 1440×900 的干净沙箱。
     unified_page = "bundled" in screen().lower()
     if unified_page:
-        xdo("mousemove", "957", "120", "click", "1")
+        # 263 已安装插件的详情会改变右栏宽度，检查设置菜单实际展开后再选安装项。
+        for x in (("929", "957") if upgrade else ("957", "929")):
+            xdo("mousemove", x, "120", "click", "1")
+            time.sleep(.35)
+            if "install plugin from disk" in screen().lower():
+                break
     else:
         click_text(run, xdo, "Got It")
         if not click_text(run, xdo, "Installed", offset_x=82):
@@ -76,6 +90,16 @@ def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
     screen()
     remember("disk-selected")
     xdo("key", "Return")
+    # 需要重启时，IDEA 先将从磁盘选择的原包加入待安装队列。
+    expected = hashlib.sha256(archive.read_bytes()).digest()
+    def staged():
+        queue = run / "system/plugins"
+        package = queue / "CodePerch-Analysis.zip"
+        return ((queue / "action.script").is_file() and package.is_file()
+                and hashlib.sha256(package.read_bytes()).digest() == expected)
+    def pending(current):
+        return "revert changes" in current or ("codeperch" in current and (
+            "installing" in current or "restart" in current or staged()))
     def confirmed():
         current = screen().lower()
         if "plugins notice" in current and "codeperch" in current and "jetbrains" in current:
@@ -86,7 +110,7 @@ def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
         if "zip archives" in current:
             if click_text(run, xdo, "OK", min_x=835, max_x=965, whole_line=True):
                 return False
-        if "revert changes" in current or ("codeperch" in current and ("installing" in current or (upgrade and "restart" in current))):
+        if pending(current):
             remember("disk-pending")
             return True
         return False
@@ -94,20 +118,20 @@ def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
     with zipfile.ZipFile(archive) as pkg:
         jars = [p for p in pkg.namelist() if p.endswith(".jar")]
         assert jars
+        restart = upgrade
         def apply():
+            nonlocal restart
             if all((plugins / p).is_file() and (not upgrade or (plugins / p).read_bytes() == pkg.read(p)) for p in jars):
                 return True
             current = screen().lower()
-            if "revert changes" in current or ("codeperch" in current and ("installing" in current or (upgrade and "restart" in current))):
+            if pending(current):
+                restart = restart or "restart" in current or staged()
                 if not unified_page:
                     # 本版本切换 Installed 时可能再次显示插件自动更新介绍。
                     click_text(run, xdo, "Got It")
                 xdo("mousemove", "951" if unified_page else "992", "775", "click", "1")
-                if upgrade:
+                if restart:
                     return True
             return False
         wait_for(apply, 45, "Installed JARs missing")
-        if upgrade:
-            return  # 重启后逐个核对新版本的 JAR。
-        for p in jars:
-            assert hashlib.sha256((plugins / p).read_bytes()).digest() == hashlib.sha256(pkg.read(p)).digest(), p
+        return restart

@@ -2,7 +2,7 @@
 
 在本目录运行 Gradle Wrapper。Java 21 业务代码与夹具独立于仓库根的历史模板。最低目标为 IntelliJ IDEA 2026.1.3，build 261.25134.95。
 
-首次安装和从 0.1.57 升级时，CodePerch 默认显示简体中文。要切换英文，在审查窗口选择 **操作 → 界面语言 / Language**，或打开 **Settings → Tools → CodePerch**，选择 **English** 并重启 IDE。这个设置仅作用于 CodePerch。已保存的问题、回复和原始代码使用录入时的文本。[界面语言与验收范围](verification/results/assessment/language-058.md)
+从磁盘安装 ZIP 后，按 IDEA 的提示重启。首次使用和从 0.1.57 升级时，CodePerch 默认显示简体中文。升级会保留在 0.1.58 中手动选择的语言。要切换英文，在审查窗口选择 **操作 → 界面语言 / Language**，或打开 **Settings → Tools → CodePerch**，选择 **English** 并重启 IDE。这个设置仅作用于 CodePerch。已保存的问题、回复和原始代码使用录入时的文本。[界面语言与验收范围](verification/results/assessment/language-058.md)
 
 ## 工程与数据流
 

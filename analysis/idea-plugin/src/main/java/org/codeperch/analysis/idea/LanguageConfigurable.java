@@ -2,6 +2,8 @@ package org.codeperch.analysis.idea;
 
 import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
+import com.intellij.ide.ui.search.SearchableOptionContributor;
+import com.intellij.ide.ui.search.SearchableOptionProcessor;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.ui.components.JBLabel;
@@ -13,6 +15,14 @@ import org.jetbrains.annotations.NotNull;
 public final class LanguageConfigurable implements SearchableConfigurable {
     static final String ID = "org.codeperch.analysis.language";
     private ComboBox<PluginLanguage> languages;
+
+    public static final class SearchOptions extends SearchableOptionContributor {
+        @Override
+        public void processOptions(@NotNull SearchableOptionProcessor processor) {
+            String label = "CodePerch · " + msg("settings.language");
+            processor.addOptions(label, null, label, ID, "CodePerch", false);
+        }
+    }
 
     @Override
     public @NotNull String getId() {

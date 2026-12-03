@@ -10,7 +10,7 @@ import time
 import xml.etree.ElementTree as ET
 import zipfile
 
-from install_test import install
+from install_test import install, verify_install
 from library_follow_test import selection
 from reading_audit import CODE, FOCUS_OPEN, QUESTION, capture, frame, paste_question
 from reply_audit_test import INTRO, MOCK_ID, NOTE, REPLY, body, copy_blocks, mock_review, raw_clipboard
@@ -54,7 +54,7 @@ def click_label(run, xdo, wait_for, label, region):
 
 def dialog(xdo, name):
     try:
-        return bool(xdo('search', '--onlyvisible', '--name', '^' + name + '$'))
+        return bool(xdo('search', '--onlyvisible', '--name', '^Settings( – order-review)?$' if name == 'Settings' else '^' + name + '$'))
     except subprocess.CalledProcessError:
         return False
 
@@ -83,9 +83,21 @@ def host_language(config):
     return dict(zip(lines[::2], lines[1::2])).get('i18n.locale') or 'en'
 
 
+def plugin_version(archive):
+    with zipfile.ZipFile(archive) as package:
+        jar, = (name for name in package.namelist()
+                if '/lib/idea-plugin-' in name and name.endswith('.jar') and 'searchableOptions' not in name)
+        with zipfile.ZipFile(io.BytesIO(package.read(jar))) as plugin:
+            xml = ET.fromstring(plugin.read('META-INF/plugin.xml'))
+    assert xml.findtext('id') == 'com.github.weilhuang.codeperch.analysis'
+    return xml.findtext('version')
+
+
 def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive):
     config = run / 'config'
-    upgraded = first_archive != archive
+    previous = plugin_version(first_archive) if first_archive != archive else None
+    assert previous in (None, '0.1.57', '0.1.58')
+    legacy = previous == '0.1.57'
     screenshots = []
     def shot(name):
         screenshots.append(capture(run, xdo, name))
@@ -98,13 +110,22 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         xdo('key', 'ctrl+alt+shift+F9')
     assert saved_choice(config) is None and host_language(config).lower().startswith('en')
     assert 'File' in screen() or 'Project' in screen()
-    enter_window()
-    empty = EMPTY_EN if upgraded else EMPTY_ZH
+    empty = EMPTY_EN if legacy else EMPTY_ZH
+    # 重启后的紧凑工具栏可能收起主菜单。从原生查找动作打开窗口。
+    xdo('key','Escape','Escape','ctrl+shift+a')
+    time.sleep(.7)
+    xdo('type','CodePerch')
+    open_label = 'Open CodePerch Analysis' if legacy else '打开 CodePerch 分析'
+    results = (370,240,697,420)
+    wait_for(lambda: locate(run, open_label, results), 35, 'Open window action missing')
+    shot('00-window-action')
+    click_label(run,xdo,wait_for,open_label,results)
+    xdo('key','Return')
     read(empty)
     shot('01-first-use')
     src = project / 'src/main/java/demo/ReceiptPolicy.java'
     source_hash = hashlib.sha256(src.read_bytes()).hexdigest()
-    def editor_action(chinese, name, create):
+    def editor_action(chinese, name, create, check_settings=True):
         subprocess.run([sdk / 'bin/idea', '--line', '4', str(src)], env=env, capture_output=True, check=True, timeout=40)
         wait_for(lambda: 'ReceiptPolicy' in screen(), 45, 'Java source missing')
         def select():
@@ -117,7 +138,11 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         xdo('key', 'ctrl+shift+a')
         time.sleep(.6)
         xdo('type', 'CodePerch')
-        wait_for(lambda: locate(run, label, (370,240,697,420)), 30, 'Find Action missing ' + label)
+        results = (370,240,697,420)
+        wait_for(lambda: locate(run, label, results), 30, 'Find Action missing ' + label)
+        if check_settings:
+            option = '界面语言' if chinese else 'Interface language'
+            wait_for(lambda: locate(run, option, results), 30, 'Settings search missing ' + option)
         shot(name+'-find-action')
         xdo('key','Escape')
         time.sleep(.4)
@@ -130,7 +155,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
             wait_for(lambda: dialog(xdo, 'CodePerch'), 25, 'Question dialog missing')
         else:
             xdo('key','Escape')
-    editor_action(not upgraded, '02-en-old' if upgraded else '02-zh', True)
+    editor_action(not legacy, '02-en-old' if legacy else '02-zh', True, check_settings=previous is None)
     paste_question(xdo)
     xdo('key', 'Return')
     roots = config / 'codeperch-analysis/projects'
@@ -147,17 +172,17 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     path = run / 'reply.json'
     sample = mock_review(original, MOCK_ID, REPLY)
     path.write_text(json.dumps(sample, ensure_ascii=False))
-    action(xdo, 'import', legacy=upgraded)
+    action(xdo, 'import', legacy=legacy)
     wait_for(lambda: 'file name' in screen().lower(), 30, 'Import file chooser missing')
     xdo('type', str(path))
     xdo('key', 'Return')
-    wait_for(lambda: dialog(xdo, 'Import review' if upgraded else '导入分析'), 30, 'Root binding dialog missing')
+    wait_for(lambda: dialog(xdo, 'Import review' if legacy else '导入分析'), 30, 'Root binding dialog missing')
     xdo('key', 'Return')
     ptr = original.parent.parent / MOCK_ID / 'current'
     wait_for(lambda: ptr.is_file() and committed_review(ptr) == sample, 30, 'Imported text changed')
     read(INTRO)
     action(xdo, 'pin')
-    wait_for(lambda: dialog(xdo, 'Pin finding' if upgraded else '固定发现'), 25, 'Pin dialog missing')
+    wait_for(lambda: dialog(xdo, 'Pin finding' if legacy else '固定发现'), 25, 'Pin dialog missing')
     xdo('type', NOTE)
     xdo('key','Return')
     wait_for(lambda: committed_review(ptr)['revision'] == 3, 25, 'Pinned finding missing')
@@ -176,19 +201,18 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
             xdo('mousemove',str(g['X']+g['WIDTH']-70),str(g['Y']+105),'click','1')
             xdo('key','End','Return')
         read(INTRO)
-    if upgraded:
-        shot('03-before-upgrade')
+    def upgrade():
         shutil.copyfile(archive, project / 'Perch.zip')
         install(archive, config / 'plugins', run, xdo, screen, wait_for, upgrade=True)
         restart()
-        with zipfile.ZipFile(archive) as pkg:
-            for name in pkg.namelist():
-                if name.endswith('.jar'):
-                    assert (config / 'plugins' / name).read_bytes() == pkg.read(name), name
+        verify_install(archive, config / 'plugins')
+    if legacy:
+        shot('03-before-upgrade')
+        upgrade()
         assert saved_choice(config) is None and saved == history()
         editor_action(True, 'upgrade-zh', False)
         choose_review()
-    def narrow(lang):
+    def narrow(lang, prefix=None):
         window, wide = frame(xdo)
         xdo('windowsize','--sync',window,'1040','680')
         xdo('key','ctrl+alt+shift+F9')
@@ -197,8 +221,9 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         text = body(xdo)
         assert expected in text and NOTE in text and QUESTION in text
         xdo('key','ctrl+End')
-        shot(lang+'-narrow')
-        copies = copy_blocks(run, xdo, wait_for, screenshots, lang+'-copy', reactivate=True)
+        prefix = prefix or lang
+        shot(prefix+'-narrow')
+        copies = copy_blocks(run, xdo, wait_for, screenshots, prefix+'-copy', reactivate=True)
         assert len(copies) == 2
         xdo('windowsize','--sync',window,str(wide['WIDTH']),str(wide['HEIGHT']))
         return copies
@@ -208,10 +233,14 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     wait_for(lambda: locate(run,'界面语言',(300,40,1100,795)), 30, 'Language selector missing')
     shot('04-language-settings')
     # 由原生组合框选 English，Apply 将设置写入插件自己的配置。
-    click_label(run,xdo,wait_for,'简体中文',(300,40,1100,795))
-    xdo('key','End','Return')
-    wait_for(lambda: locate(run,'English',(300,40,1100,795)),20,'English was not selected')
-    settings = xdo('search','--onlyvisible','--name','^Settings$').splitlines()[-1]
+    selector = locate(run,'简体中文',(300,40,1100,480))
+    assert selector, 'Chinese selection missing'
+    cx,cy = map(int,selector)
+    choices = (cx-65,cy-24,250,182)
+    xdo('mousemove',*selector,'click','1')
+    click_label(run,xdo,wait_for,'English',choices)
+    wait_for(lambda: 'revert changes' in screen().lower(),25,'Preference not changed in Settings')
+    settings = xdo('search','--onlyvisible','--name','^Settings( – order-review)?$').splitlines()[-1]
     geo = dict(line.split('=',1) for line in xdo('getwindowgeometry','--shell',settings).splitlines())
     sx,sy,sw,sh = (int(geo[n]) for n in ('X','Y','WIDTH','HEIGHT'))
     # 原生设置底栏只含 OK、Cancel 和 Apply，按窗口位置限定识别区域。
@@ -230,13 +259,20 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     xdo('key','ctrl+s')
     wait_for(lambda: saved_choice(config) == 'en',35,'Applied preference was not persisted')
     restart()
-    editor_action(False, '05-en', False)
+    editor_action(False, '05-en', False, check_settings=previous != '0.1.58')
     choose_review()
     english_copies = narrow('en')
     assert chinese_copies == english_copies and history() == saved
+    if previous == '0.1.58':
+        shot('06-before-preferred-upgrade')
+        upgrade()
+        assert saved_choice(config) == 'en' and saved == history()
+        editor_action(False, '07-en-upgrade', False)
+        choose_review()
+        assert narrow('en', 'upgraded-en') == english_copies and history() == saved
     assert host_language(config).lower().startswith('en') and saved_choice(config) == 'en'
     assert not (run / 'focus-logging.properties').exists()
     return {'firstUse':empty,'englishIDE':True,'pluginPreferenceAfterRestart':'en',
-            'upgradeFrom':first_archive.name if upgraded else None, 'historyFiles':saved,
+            'upgradeFrom':first_archive.name if previous else None, 'previousVersion':previous, 'historyFiles':saved,
             'sourceSha256':source_hash,'sourceClipboardSha256':hashlib.sha256(CODE.encode()).hexdigest(),
             'codeBlockSha256':english_copies, 'screens':screenshots}

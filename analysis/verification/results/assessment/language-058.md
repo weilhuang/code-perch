@@ -1,4 +1,4 @@
-# 0.1.58 界面语言
+# 0.1.58–0.1.59 界面语言
 
 CodePerch 默认使用简体中文，包括英文 IDEA 中的首次安装，以及从 0.1.57 升级后首次打开。英文入口位于审查窗口的 **操作 → 界面语言 / Language**，也可以从 **Settings → Tools → CodePerch** 进入。选择语言后重启 IDE，所有打开的项目统一使用新选择。
 
@@ -14,7 +14,7 @@ CodePerch 默认使用简体中文，包括英文 IDEA 中的首次安装，以�
 | 首次打开、选区提问、发现、复制和修订 | `AnalysisWindow` 与 `AnalysisPanel` 从同一套资源取词。`ReviewReader`、`ReviewCopy`、`ReplyBlocks` 保留正文、Java 缩进、制表符和原始换行。`CitationDetails` 负责依据种类、来源、采集范围和完整性。 |
 | 错误、无结果、运行、实验与数据库 | `SavedSourceStatus`、`SourceNavigation`、`RecordingPanel`、`LocalRunsPanel` 与 `FixtureDatabasePanel` 使用该语言。界面解释与错误码并列。订单观察提示给出高频开销和导入 JFR 的实际标签页。 |
 | 设置与持久化 | `LanguageConfigurable` 提供原生设置页，`LanguageSettings` 仅保存插件设置。`PluginLanguage` 显式选择 UTF-8 资源和格式化语言。重启时应用设置，避免已打开的历史对话框和运行选项在一次会话内混用两套文案。 |
-| 翻译与原文 | `resources/messages/CodePerch.properties` 和 `CodePerch_zh_CN.properties` 提供英文与简体中文。两份资源各 371 个键，含已有的 360 个。标识符、签名、用户输入、模型回复及操作系统剪贴板中的源代码保持原值。IDE 自带菜单继续使用宿主语言。 |
+| 翻译与原文 | `resources/messages/CodePerch.properties` 和 `CodePerch_zh_CN.properties` 提供英文与简体中文。两份资源各 371 个键，含已有的 360 个。标识符、签名、用户输入、模型回复及操作系统剪贴板中的源代码保持原值。IDE 自带菜单继续使用宿主语言。安装器在插件启动前从 XML 读取简介，该处附有中英文两个段落。 |
 
 ## 261 开发候选实拍
 
@@ -22,15 +22,24 @@ CodePerch 默认使用简体中文，包括英文 IDEA 中的首次安装，以�
 
 在 1040×680 项目窗口中，复制菜单实际返回两段原始 Java。两种语言下的剪贴板保留了第一段的 CRLF、制表符及行尾空格，第二段使用 LF。[中文审查窗口](language-058/zh-narrow.png) · [英文审查窗口](language-058/en-narrow.png)
 
+## 从旧版升级与原生搜索
+
+261 实装 0.1.58 CI ZIP 后，在设置中手选 English 并重启，编辑器动作和已保存的审查窗口都使用英文。在 263 中先安装 0.1.57，保存问题、导入含中英文回复的夹具并固定发现，再从磁盘升级到同一份 0.1.58。重启后的右键动作为“用 CodePerch 分析”。两条路径都核对了历史文件摘要和两段 Java 的剪贴板字节。这次核对分段完成。原包 SHA-256 为 `80b8e5ac647baa80380b634587164677cac6ba2e791c4054fcb1463dfe118f95`。[构建记录](https://github.com/weilhuang/code-perch/actions/runs/47020904069) · [263 升级后实拍](language-058/263-ci-upgrade-chinese.png)
+
+0.1.58 的实拍还显示，英文 Find Action 里有一条中文的重启提示。它来自 Gradle 在生成安装包时采集的设置搜索索引。0.1.59 通过平台扩展 `com.intellij.search.optionContributor` 在运行时注册当前语言的设置标题。实现位于 `LanguageConfigurable.SearchOptions`。为了让已安装 0.1.58 的用户能直接升级，这次修改使用新的补丁版本号。[261 问题实拍](language-058/261-ci-english-before.png) · [JetBrains 运行时设置搜索接口](https://github.com/JetBrains/intellij-community/blob/master/platform/platform-api/src/com/intellij/ide/ui/search/SearchableOptionContributor.kt)
+
+261 的 0.1.59 本地候选包从干净配置完成整轮验收。原生 Find Action 中，中文设置项显示“CodePerch · 界面语言 / Language”，重启后的英文项显示“CodePerch · Interface language”。10 个审查与历史文件的摘要在语言切换前后一致。[中文搜索实拍](language-058/261-local-search-zh.png) · [英文搜索实拍](language-058/261-local-search-en.png)
+
 ## 复测
 
 `PluginLanguageTest` 核对无设置、未知值、手动选择、跨会话恢复，以及两份资源的原始键和格式化参数集合。它也检查未知键及含大括号、引号、表情和换行的用户文本。
 
-真实窗口脚本使用英文 Linux IDEA、独立 Xvfb、原生磁盘安装和系统剪贴板，依赖 Tesseract 的英文及简体中文语言包。可从 `analysis` 运行以下两种场景。第二种先安装旧版，在界面内保存问题和修订，然后用同一配置升级。
+真实窗口脚本使用英文 Linux IDEA、独立 Xvfb、原生磁盘安装和系统剪贴板，依赖 Tesseract 的英文及简体中文语言包。可从 `analysis` 运行以下命令。以 0.1.57 为起点时，脚本检验无插件语言设置的升级。以 0.1.58 为起点时，脚本在旧版设置里手选英文，重启后再安装新版，核对原选择、审查和修订。
 
 ```sh
-./gradlew -PtestIdeaHome=/path/to/idea -PtestArchive=/path/to/CodePerch-Analysis-0.1.58.zip -PreviewScenario=language :verification:isolatedIdeTest
-./gradlew -PtestIdeaHome=/path/to/idea -PtestArchive=/path/to/CodePerch-Analysis-0.1.58.zip -PpreviousArchive=/path/to/CodePerch-Analysis-0.1.57.zip -PreviewScenario=language-upgrade :verification:isolatedIdeTest
+./gradlew -PtestIdeaHome=/path/to/idea -PtestArchive=/path/to/CodePerch-Analysis-0.1.59.zip -PreviewScenario=language :verification:isolatedIdeTest
+./gradlew -PtestIdeaHome=/path/to/idea -PtestArchive=/path/to/CodePerch-Analysis-0.1.59.zip -PpreviousArchive=/path/to/CodePerch-Analysis-0.1.57.zip -PreviewScenario=language-upgrade :verification:isolatedIdeTest
+./gradlew -PtestIdeaHome=/path/to/idea -PtestArchive=/path/to/CodePerch-Analysis-0.1.59.zip -PpreviousArchive=/path/to/CodePerch-Analysis-0.1.58.zip -PreviewScenario=language-upgrade :verification:isolatedIdeTest
 ```
 
 窗口结果写入 `verification/build/real-ide/install-*/result.json`，截图与结果保存在同一目录。语言切换、真实菜单和复制使用未启用焦点追踪的 IDEA 进程。

@@ -24,6 +24,8 @@ dependencies {
 }
 intellijPlatform {
     projectName = 'CodePerch-Analysis'
+    // 设置搜索由 LanguageConfigurable.SearchOptions 按用户选择注册。
+    buildSearchableOptions = false
     pluginConfiguration {
         ideaVersion { sinceBuild = '261.25134.95' }
     }

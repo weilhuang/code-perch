@@ -371,8 +371,13 @@ with (run / "startup.txt").open("w") as log:
                     return (b"perch.zip" in text or b"order-review" in text) and b"external libraries" in text
                 wait_for(fixture_tree, 150, "Synthetic project tree did not open")
             time.sleep(5)
-            install_test.install(first_archive, plugins, run, xdo, screen, wait_for)
-        open_window("CodePerch" if language_test else "No saved questions")
+            if install_test.install(first_archive, plugins, run, xdo, screen, wait_for):
+                stop_ide(process)
+                process = launch(project, log)
+                wait_for(project_window, 150, "Project did not reopen after plugin installation")
+            install_test.verify_install(first_archive, plugins)
+        if not language_test:
+            open_window("No saved questions")
         record = {
             "realIDE": True, "build": (sdk / "build.txt").read_text().strip(),
             "zipSha256": zip_digest,
@@ -390,6 +395,7 @@ with (run / "startup.txt").open("w") as log:
                 xdo("key", reading_audit.FOCUS_OPEN)
             record["language"] = language_ui.verify(
                 sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive)
+            record["entry"] = "Find Action > Open CodePerch Analysis"
             record["observed"] = record["language"]["firstUse"]
         if scenario in ("method-calls", "watch-window"):
             import measurement_resources
@@ -853,5 +859,9 @@ with (run / "startup.txt").open("w") as log:
             measured = record["performance"]
             if measured["referenceLimitsMatch"] and not measured["metStaticBudget"]:
                 raise AssertionError(f"Reference runner exceeded the static latency budget: {run / 'result.json'}")
+    except Exception:
+        if language_test and process.poll() is None:
+            subprocess.run(["import","-window","root",str(run / "language-failure.png")], check=False)
+        raise
     finally:
         stop_ide(process)

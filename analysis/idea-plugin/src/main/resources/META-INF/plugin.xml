@@ -2,7 +2,8 @@
     <id>com.github.weilhuang.codeperch.analysis</id>
     <name>CodePerch</name>
     <vendor>CodePerch contributors</vendor>
-    <description>Keep source questions and versioned evidence in your project.</description>
+    <description><![CDATA[<p>Keep source questions and versioned evidence in your project.</p>
+        <p>在项目中保存源码问题和带版本信息的依据。</p>]]></description>
     <depends>com.intellij.modules.platform</depends>
     <depends optional="true" config-file="codeperch-vcs.xml">com.intellij.modules.vcs</depends>
     <depends optional="true" config-file="codeperch-java.xml">com.intellij.java</depends>
@@ -11,6 +12,7 @@
     <depends optional="true" config-file="codeperch-database.xml">com.intellij.database</depends>
     <resource-bundle>messages.CodePerch</resource-bundle>
     <extensions defaultExtensionNs="com.intellij">
+        <search.optionContributor implementation="org.codeperch.analysis.idea.LanguageConfigurable$SearchOptions"/>
         <applicationConfigurable parentId="tools" id="org.codeperch.analysis.language"
                                  instance="org.codeperch.analysis.idea.LanguageConfigurable" displayName="CodePerch"/>
         <toolWindow id="CodePerch Analysis" anchor="right"
