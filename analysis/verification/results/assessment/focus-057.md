@@ -37,6 +37,12 @@
 
 在 263 英文浅色启动索引期间，还有一次快速键序打开了“操作”菜单。该次缺少逐键焦点日志。随后在同一安装观察了三组紧凑按键和三组分步按键，均复制到预期代码。当前验收在临时测试 JVM 中观察 JDK 的真实焦点事件，每发一次 Shift+Tab 都等到对应按钮取得焦点，保存复制按钮的焦点实拍，再按空格。弹出菜单和系统剪贴板继续独立验证。[当时的操作菜单](focus-057/actions-menu-263.png) · [分步操作时的复制按钮](focus-057/copy-focus-263.png)
 
+## 首份 CI 原包
+
+提交 `5b79106` 的 ZIP SHA-256 为 `97e50bdf76f254213d3a53d1956cc8bac159ee5a069e269e3f2e4a2bf9008be6`。263 第一次全新安装完成宽窗走查和四次窄窗重启，共留存 31 张实拍。261 第一次安装通过第 32 段代码的复制，随后整屏 OCR 从蓝色长选区旁漏读了 Actions 按钮。限定到真实工具栏、再在已打开的菜单中找导入命令后，261 从新安装接受 4096 字符，并拒绝 4097 字符。[首次 CI](https://github.com/weilhuang/code-perch/actions/runs/47004865217) · [工具栏实拍](focus-057/import-toolbar-261.png)
+
+英文深色窄窗另有两次中止。两版都留下了复制按钮的可见焦点和 JDK 空格按下事件，退出前均未记录对应的松键。261 当时已复制第一段（54 字节），263 的剪贴板仍有 1059 字节。验收脚本现在单次按下空格、保持 120 毫秒再释放，确认 JDK 收到完整手势后检查菜单。两版分别在原安装额外重启一次，均看到菜单、用 Esc 关闭、重开后复制两段原文。这两次续验单独计数。复查覆盖了原生低磁盘空间与插件更新通知同时出现的窗口；现有记录尚不能确定松键在哪一层丢失。[263 现场](focus-057/space-263.png) · [按键、剪贴板和安装摘要](focus-057/ci-5b79106.json) · [OpenJDK 按钮处理](https://github.com/openjdk/jdk/blob/master/src/java.desktop/share/classes/javax/swing/plaf/basic/BasicButtonListener.java)
+
 复查时可在 analysis 目录运行 `./gradlew :verification:isolatedIdeTest -PreviewScenario=focus-audit -PideaHome=/安装目录 -PtestArchive=/发行包.zip`。使用 0.1.56 原包和 `-PreviewScenario=focus-baseline` 可以复现中文窄窗故障。脚本在菜单断言处退出并保留失败截图和剪贴板。Linux 环境需具备 Xvfb、xdotool、ImageMagick、Tesseract、Python 和 JDK 21。
 
 | 优先级 | 待验证的事实 |

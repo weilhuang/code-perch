@@ -9,7 +9,7 @@ import time
 from citation_test import clipboard
 from library_follow_test import selection
 from reading_audit import CODE, FOCUS_OPEN, QUESTION, capture, frame, select_and_ask
-from selection_test import click_command, click_text, committed_review
+from selection_test import click_text, committed_review
 
 FENCE = chr(96) * 3
 BLOCKS = ('    if (affectedRows == 1) {\r\n\treturn true;  \r\n    }\r\n',
@@ -23,7 +23,17 @@ MOCK_ID = '00000000-0000-4000-8000-000000000056'
 
 
 def click(run, xdo, wait_for, label):
-    wait_for(lambda: click_command(run, xdo, label), 30, 'Missing ' + label)
+    _, geo = frame(xdo)
+    header = (geo['X'] + geo['WIDTH'] - 520, geo['Y'] + 45, 510, 190)
+    direct = label == 'Return to original lines'
+    button = label if direct else 'Actions'
+    # 长回复的选区会干扰整屏识别。先点工具栏，再在已打开的菜单内寻找具体命令。
+    wait_for(lambda: click_text(run, xdo, button, region=header), 30, 'Missing toolbar button ' + button)
+    if direct:
+        return
+    point = dict(line.split('=', 1) for line in xdo('getmouselocation', '--shell').splitlines())
+    menu = (max(0, int(point['X']) - 415), int(point['Y']) + 9, 472, 460)
+    wait_for(lambda: click_text(run, xdo, label, region=menu), 30, 'Missing menu item ' + label)
 
 
 def body(xdo):
@@ -130,6 +140,25 @@ def focus_backward(run, xdo, wait_for, target, name):
 
 
 def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=False, observe_focus=False):
+    def press_space():
+        if not observe_focus:
+            xdo('key', 'space')
+            return
+        # Swing 按钮在松键时触发。观察完整手势后再截屏，单次失败不补发按键。
+        log = run / 'log/idea.log'
+        offset = log.stat().st_size
+        xdo('keydown', 'space', 'sleep', '0.12', 'keyup', 'space')
+        def delivered():
+            with log.open('rb') as stream:
+                stream.seek(offset)
+                events = stream.read()
+            down = events.find(b'>>> java.awt.event.KeyEvent[KEY_PRESSED,keyCode=32,')
+            return down >= 0 and b'>>> java.awt.event.KeyEvent[KEY_RELEASED,keyCode=32,' in events[down:]
+        try:
+            wait_for(delivered, 8, name + ': incomplete native Space key gesture')
+        except RuntimeError:
+            capture(run, xdo, name + '-space-failure')
+            raise
     if reactivate:
         xdo('key', FOCUS_OPEN, 'ctrl+End')
     # 从正在阅读的编辑器出发，完全使用键盘操作和系统剪贴板。
@@ -138,7 +167,7 @@ def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=Fal
             focus_backward(run, xdo, wait_for, 'actions', name)
         focus_backward(run, xdo, wait_for, 'copy', name)
         screens.append(capture(run, xdo, name + '-focused'))
-        xdo('key', 'space')
+        press_space()
     else:
         if not history:
             xdo('key', 'shift+Tab')
@@ -155,12 +184,12 @@ def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=Fal
     screens.append(capture(run, xdo, name))
     xdo('key', 'Escape')
     menu(False)
-    xdo('key', 'space')
+    press_space()
     menu(True)
     xdo('key', 'Return')
     for i, code in enumerate(BLOCKS):
         if i:
-            xdo('key', 'space')
+            press_space()
             menu(True)
             xdo('key', '--delay', '160', 'Down', 'Return')
         try:

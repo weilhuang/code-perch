@@ -1,0 +1,78 @@
+{
+  "commit": "5b7910601fa56b034a8a2b6304a0b758a7962664",
+  "ciRun": 47004865217,
+  "ciJob": 143907129133,
+  "artifactId": 15672137158,
+  "pluginZipSha256": "97e50bdf76f254213d3a53d1956cc8bac159ee5a069e269e3f2e4a2bf9008be6",
+  "installedJars": {
+    "CodePerch-Analysis/lib/analysis-core-0.1.57.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+    "CodePerch-Analysis/lib/idea-plugin-0.1.57.jar": "09d92468c0d8e1becd6e4780d8efc0e42c9b2aa956a492ee65fdd2602d652e31",
+    "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+    "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+    "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+    "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+  },
+  "firstCompleteInstall": {
+    "build": "IU-263.7307.353",
+    "method": "Settings > Plugins > Install Plugin from Disk",
+    "narrowRestarts": 4,
+    "screenshotCount": 31
+  },
+  "toolbarLocator": {
+    "build": "IU-261.25134.95",
+    "failedAt": "Import review with selected 4096-character reply",
+    "screenshotSha256": "3d64bb1898b085c1f58b37db5635990bf6db7aa1509e5ae4bb83f4d469d015ad"
+  },
+  "incompleteSpaceGestures": [
+    {
+      "build": "IU-261.25134.95",
+      "locale": "en",
+      "theme": "dark",
+      "width": 1040,
+      "height": 680,
+      "completedRestartsBeforeFailure": 3,
+      "lastSpacePressUTC": "2026-12-03 01:00:01,006",
+      "lastSpaceReleaseObservedBeforeExit": false,
+      "focusOwner": "ReviewCopy",
+      "menuVisibleAtFailure": false,
+      "clipboardBytesAtFailure": 54,
+      "failureScreenshotSha256": "e6e23a4eec80a59d4591755d84a7146e42d8b3df6f729efe63832c69eeb6c01b",
+      "continuedOnSameInstallation": true,
+      "nextRestartObservedSpaceEvents": {
+        "KEY_PRESSED": 4,
+        "KEY_RELEASED": 4
+      },
+      "copiedBlockSha256": [
+        "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+        "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+      ],
+      "missingSource": "MISSING_SOURCE",
+      "successMenuScreenshotSha256": "520d9d461b21de6e8825e54d1bfa7266860d7917e7c07285d2a99ab215936999"
+    },
+    {
+      "build": "IU-263.7307.353",
+      "locale": "en",
+      "theme": "dark",
+      "width": 1040,
+      "height": 680,
+      "completedRestartsBeforeFailure": 3,
+      "lastSpacePressUTC": "2026-12-03 00:54:59,350",
+      "lastSpaceReleaseObservedBeforeExit": false,
+      "focusOwner": "ReviewCopy",
+      "menuVisibleAtFailure": false,
+      "clipboardBytesAtFailure": 1059,
+      "failureScreenshotSha256": "f71f28584d106b92bde75b0273528e7627a38358c1bce00b6a392cad207b432e",
+      "continuedOnSameInstallation": true,
+      "nextRestartObservedSpaceEvents": {
+        "KEY_PRESSED": 4,
+        "KEY_RELEASED": 4
+      },
+      "copiedBlockSha256": [
+        "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+        "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+      ],
+      "missingSource": "MISSING_SOURCE",
+      "successMenuScreenshotSha256": "6f07d7b1fe50906fcdb782fa2c272afa18377a484978478c68a9ab3429231ca1"
+    }
+  ]
+}
