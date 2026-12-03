@@ -28,7 +28,9 @@ def configure(config, lang, theme):
 
 
 def verify(run, xdo, wait_for, lang, theme):
-    expected = "暂无已保存的问题" if lang == "zh-CN" else "No saved questions"
+    expected = ("暂无已保存的问题\n\n在 Java 编辑器中选中源码行，打开右键菜单，选择“用 CodePerch 分析”。"
+                if lang == "zh-CN" else
+                "No saved questions\n\nSelect lines in a Java editor. Open the context menu and choose “Analyze with CodePerch”.")
     helper = Path(__file__).with_name("ReadSelection.java")
     def copy_state():
         xdo("key", "ctrl+alt+shift+F8")

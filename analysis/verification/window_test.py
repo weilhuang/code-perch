@@ -23,7 +23,7 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
-reply_audit = scenario in {"reply-audit", "reply-baseline"}
+reply_audit = scenario in {"reply-audit", "reply-baseline", "focus-audit", "focus-baseline"}
 if not reply_audit and scenario not in frame_scenarios and scenario not in {"probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
@@ -54,7 +54,7 @@ if scenario == "probe-hotswap":
     probe_hashes = probe_hotswap_test.prepare(project, config, run)
 if scenario == "reading-audit" or reply_audit:
     import reading_audit
-    reading_audit.prepare(project, config)
+    reading_audit.prepare(project, config, focus_audit=scenario in {"focus-audit", "focus-baseline"})
 if scenario in {"citation-details", "cited-presentation"}:
     import citation_test
     citation_test.prepare(config)
@@ -228,6 +228,11 @@ for kind in ("CACHE", "CONFIG", "DATA", "STATE"):
     env[f"XDG_{kind}_HOME"] = str(run / kind.lower())
 options = run / "idea.vmoptions"
 options.write_text((sdk / "bin/idea64.vmoptions").read_text() + f"\n-Duser.home={run}\n-Xmx1536m\n")
+if scenario == "focus-audit":
+    focus_log = run / "focus-logging.properties"
+    focus_log.write_text(".level=WARNING\njava.awt.focus.level=FINEST\n")
+    with options.open("a") as opts:
+        opts.write(f"\n-Djava.util.logging.config.file={focus_log}\n")
 env["IDEA_VM_OPTIONS"] = str(options)
 
 def xdo(*args):
@@ -349,8 +354,17 @@ with (run / "startup.txt").open("w") as log:
             wait_for(project_window, 180, "Project window missing")
             if reply_audit:
                 # 项目标题可能先于单项目信任提示出现，待真实工程树加载后再打开设置。
-                wait_for(lambda: project_window() and "external libraries" in screen().lower(),
-                         150, "Synthetic project tree did not open")
+                def fixture_tree():
+                    if not project_window():
+                        return False
+                    # 只识别左侧工程树，避免欢迎页或右侧通知拆散相邻文字。
+                    crop = subprocess.check_output(["convert", str(run / "window.png"), "-crop",
+                           "360x300+32+55", "+repage", "-resize", "200%", "-colorspace", "Gray",
+                           "-auto-level", "png:-"])
+                    text = subprocess.run(["tesseract", "stdin", "stdout", "--psm", "6"],
+                                          input=crop, capture_output=True, check=True).stdout.lower()
+                    return (b"perch.zip" in text or b"order-review" in text) and b"external libraries" in text
+                wait_for(fixture_tree, 150, "Synthetic project tree did not open")
             time.sleep(5)
             install_test.install(archive, plugins, run, xdo, screen, wait_for)
         open_window("No saved questions")
@@ -463,11 +477,22 @@ with (run / "startup.txt").open("w") as log:
             import reply_audit_test as replies
             import presentation_test
             record["replyReading"] = replies.review(sdk, project, run, env, xdo, screen, wait_for, scenario)
-            stop_ide(process)
-            presentation_test.configure(config, "zh-CN", "light")
-            process = launch(project, log)
-            wait_for(project_window, 150, "Chinese fixture window missing")
-            replies.reopen(project, run, xdo, screen, wait_for, record["replyReading"], scenario)
+            variants = [("zh-CN","light")]
+            if scenario == "focus-audit":
+                variants += [("en","light"), ("zh-CN","dark"), ("en","dark")]
+                record["focusRounds"] = []
+                (run / "focus-progress.json").write_text(json.dumps(record, ensure_ascii=False))
+            for locale, theme in variants:
+                stop_ide(process)
+                presentation_test.configure(config, locale, theme)
+                process = launch(project, log)
+                wait_for(project_window, 150, "Reopened fixture window missing")
+                facts = record["replyReading"] if scenario != "focus-audit" else {"screens": []}
+                prefix = f"{locale}-{theme}-" if scenario == "focus-audit" else ""
+                replies.reopen(project, run, xdo, screen, wait_for, facts, scenario, locale, theme, prefix)
+                if scenario == "focus-audit":
+                    record["focusRounds"].append(facts)
+                    (run / "focus-progress.json").write_text(json.dumps(record, ensure_ascii=False))
         if scenario == "reading-audit":
             import measurement_resources, presentation_test
             record["resources"] = measurement_resources.pair_limits(sdk, run, process)

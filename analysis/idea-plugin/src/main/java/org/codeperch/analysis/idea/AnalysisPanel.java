@@ -79,8 +79,21 @@ final class AnalysisPanel extends JPanel {
         content.add(detail, BorderLayout.CENTER);
         content.add(citations, BorderLayout.SOUTH);
         add(content, BorderLayout.CENTER);
-        detail.display(msg("window.empty"), -1, "", List.of(), 0);
+        showEmpty();
         buttons();
+    }
+
+    private void showEmpty() {
+        detail.display(
+                msg("window.empty", msg("action.CodePerch.Analysis.Selection.text")),
+                -1,
+                "",
+                List.of(),
+                0);
+    }
+
+    JComponent readingFocus() {
+        return detail.getFocusTarget();
     }
 
     void addIfMissing(String id) {
@@ -113,7 +126,7 @@ final class AnalysisPanel extends JPanel {
         copy.updateContent("", List.of());
         citations.clear();
         selectedText = "";
-        detail.display(msg("window.empty"), -1, "", List.of(), 0);
+        showEmpty();
         buttons();
         if (id == null) return;
         session.work(

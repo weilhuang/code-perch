@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 
 from citation_test import clipboard, prepare as prepare_keys
 from library_follow_test import selection
-from selection_test import committed_review
+from selection_test import click_text, committed_review
 
 QUESTION = ('同一个订单在重试时会多次经过这段判断。请沿着更新行数为零、一和二的三条路径逐行说明，'
             '什么时候生成支付回执，什么时候直接返回？如果事务稍后回滚，当前源码能证明什么，'
@@ -23,12 +23,20 @@ CODE = '''    public static boolean shouldRecord(int affectedRows) {
     }'''
 
 
-def prepare(project, config):
+FOCUS_OPEN = 'ctrl+alt+shift+F4'
+
+
+def prepare(project, config, *, focus_audit=False):
     prepare_keys(config)
     path = config / 'keymaps/CodePerchView.xml'
     tree = ET.parse(path)
-    action = ET.SubElement(tree.getroot(), 'action', id='CodePerch.Analysis.Selection')
-    ET.SubElement(action, 'keyboard-shortcut', {'first-keystroke': 'control alt shift F6'})
+    if focus_audit:
+        # 默认 F8 组合在 Java 编辑器中属于临时行断点，改用两版都空闲的测试按键。
+        shortcut = tree.find(".//action[@id='CodePerch.Analysis.Open']/keyboard-shortcut")
+        shortcut.set('first-keystroke', FOCUS_OPEN.replace('+', ' ').replace('ctrl', 'control'))
+    else:
+        action = ET.SubElement(tree.getroot(), 'action', id='CodePerch.Analysis.Selection')
+        ET.SubElement(action, 'keyboard-shortcut', {'first-keystroke': 'control alt shift F6'})
     tree.write(path, encoding='utf-8')
     source = project / 'src/main/java/demo/ReceiptPolicy.java'
     source.write_text('package demo;\n\npublic final class ReceiptPolicy {\n' + CODE + '\n}\n')
@@ -93,7 +101,7 @@ def paste_question(xdo):
         root.destroy()
 
 
-def select_and_ask(sdk, project, run, env, xdo, screen, wait_for):
+def select_and_ask(sdk, project, run, env, xdo, screen, wait_for, context_menu=False):
     source = project / 'src/main/java/demo/ReceiptPolicy.java'
     subprocess.run([sdk / 'bin/idea', '--line', '4', str(source)], env=env, capture_output=True, check=True, timeout=45)
     wait_for(lambda: 'ReceiptPolicy' in screen(), 40, 'Source editor missing')
@@ -104,7 +112,15 @@ def select_and_ask(sdk, project, run, env, xdo, screen, wait_for):
         return selection(xdo).rstrip('\n') == CODE
     wait_for(selected, 35, 'Six formatted source lines were not selected')
     first = capture(run, xdo, '01-selected-code')
-    xdo('key', 'ctrl+alt+shift+F6')
+    if context_menu:
+        xdo('key', 'Menu')
+        # 限定源码一侧的菜单项，避免命中右侧说明中提到的同名动作。
+        _, size = frame(xdo)
+        menu_right = size['X'] + int(size['WIDTH'] * .65)
+        wait_for(lambda: click_text(run, xdo, 'Analyze with CodePerch', max_x=menu_right),
+                 30, 'Selection action missing in the editor context menu')
+    else:
+        xdo('key', 'ctrl+alt+shift+F6')
     wait_for(lambda: 'understand' in screen().lower(), 25, 'Question dialog missing')
     paste_question(xdo)
     xdo('key', 'Return')

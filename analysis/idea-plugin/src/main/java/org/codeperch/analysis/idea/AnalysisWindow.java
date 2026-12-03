@@ -31,8 +31,9 @@ public final class AnalysisWindow implements ToolWindowFactory, DumbAware {
                             manager.setSelectedContent(databaseTab, true);
                         });
         session.attach(panel);
-        manager.addContent(
-                manager.getFactory().createContent(panel, BUNDLE.getMessage("window.tab"), false));
+        var reviewTab = manager.getFactory().createContent(panel, msg("window.tab"), false);
+        reviewTab.setPreferredFocusedComponent(panel::readingFocus);
+        manager.addContent(reviewTab);
         manager.addContent(
                 manager.getFactory()
                         .createContent(new RecordingPanel(project), msg("recordings.tab"), false));

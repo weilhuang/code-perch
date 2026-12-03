@@ -1,13 +1,14 @@
 """在本地合成工程中通过公开导入入口读固定回复，两版使用同一内容。"""
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import time
 
 from citation_test import clipboard
 from library_follow_test import selection
-from reading_audit import CODE, QUESTION, capture, frame, select_and_ask
+from reading_audit import CODE, FOCUS_OPEN, QUESTION, capture, frame, select_and_ask
 from selection_test import click_command, click_text, committed_review
 
 FENCE = chr(96) * 3
@@ -92,17 +93,76 @@ def raw_clipboard():
     return proc.stdout if proc.returncode == 0 else b''
 
 
-def copy_blocks(run, xdo, wait_for, screens, name, history=False):
+def copy_menu_visible(xdo):
+    _, geo = frame(xdo)
+    x, y, w, h = (geo[key] for key in ('X','Y','WIDTH','HEIGHT'))
+    # 只有弹出菜单会在同一行显示编号和夹具第二段的首行。正文中二者分行显示。
+    rect = f"{w-w//2}x{int(h*.58)}+{x+w//2}+{y+int(h*.09)}"
+    pic = subprocess.check_output(['import','-window','root','-crop',rect,'+repage',
+                                   '-resize','200%','-colorspace','Gray','png:-'])
+    text = subprocess.run(['tesseract','stdin','stdout','--psm','11'],input=pic,
+                          capture_output=True,check=True).stdout.decode()
+    return any(re.search(r'\b2\s*[-·•:.–—]?\s*return\s+false\b', line, re.I)
+               for line in text.splitlines())
+
+
+def focus_backward(run, xdo, wait_for, target, name):
+    # 等待 Swing 报告本次焦点交接，使下一键有明确的接收组件。
+    log = run / 'log/idea.log'
+    start = log.stat().st_size
+    xdo('key', 'shift+Tab')
+    def focused():
+        with log.open('rb') as stream:
+            stream.seek(start)
+            events = [line.rsplit(b'] on ', 1)[-1] for line in stream
+                      if b'java.awt.focus.DefaultKeyboardFocusManager - java.awt.event.FocusEvent[FOCUS_GAINED,' in line]
+        if not events:
+            return False
+        component = events[-1].decode(errors='replace')
+        if target == 'copy':
+            return component.startswith('org.codeperch.analysis.idea.ReviewCopy[')
+        return component.startswith('javax.swing.JButton[') and re.search(r',text=(Actions|操作),', component) is not None
+    try:
+        wait_for(focused, 12, f'{name}: keyboard focus did not reach {target}')
+    except RuntimeError:
+        capture(run, xdo, name + '-' + target + '-focus-failure')
+        raise
+
+
+def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=False, observe_focus=False):
+    if reactivate:
+        xdo('key', FOCUS_OPEN, 'ctrl+End')
     # 从正在阅读的编辑器出发，完全使用键盘操作和系统剪贴板。
-    if not history:
-        xdo('key', 'shift+Tab')
-    xdo('key', '--delay', '150', 'shift+Tab', 'space')
-    time.sleep(.4)
+    if observe_focus:
+        if not history:
+            focus_backward(run, xdo, wait_for, 'actions', name)
+        focus_backward(run, xdo, wait_for, 'copy', name)
+        screens.append(capture(run, xdo, name + '-focused'))
+        xdo('key', 'space')
+    else:
+        if not history:
+            xdo('key', 'shift+Tab')
+        xdo('key', '--delay', '150', 'shift+Tab', 'space')
+    def menu(expected):
+        try:
+            wait_for(lambda: copy_menu_visible(xdo) == expected, 12,
+                     f'{name}: expected visible copy menu = {expected}')
+        except RuntimeError:
+            (run / (name + '-focus-clipboard.bin')).write_bytes(raw_clipboard())
+            capture(run, xdo, name + '-focus-failure')
+            raise
+    menu(True)
     screens.append(capture(run, xdo, name))
-    xdo('key', '--delay', '160', 'Escape', 'space', 'Return')
+    xdo('key', 'Escape')
+    menu(False)
+    xdo('key', 'space')
+    menu(True)
+    xdo('key', 'Return')
     for i, code in enumerate(BLOCKS):
         if i:
-            xdo('key', '--delay', '160', 'space', 'Down', 'Return')
+            xdo('key', 'space')
+            menu(True)
+            xdo('key', '--delay', '160', 'Down', 'Return')
         try:
             wait_for(lambda: raw_clipboard() == code.encode(), 12, 'System clipboard differs for block '+str(i + 1))
         except RuntimeError:
@@ -113,14 +173,26 @@ def copy_blocks(run, xdo, wait_for, screens, name, history=False):
 
 
 def review(sdk, project, run, env, xdo, screen, wait_for, scenario):
-    first, digest = select_and_ask(sdk, project, run, env, xdo, screen, wait_for)
+    focus_audit = scenario == 'focus-audit'
+    focus_keys = scenario in ('focus-audit', 'focus-baseline')
+    open_key = FOCUS_OPEN if focus_keys else 'ctrl+alt+shift+F8'
+    screens = []
+    if focus_audit:
+        wait_for(lambda: 'Open the context menu and choose “Analyze with CodePerch”' in body(xdo),
+                 30, 'First-use instruction not in the installed review')
+        xdo('key', 'ctrl+Home')
+        screens.append(capture(run, xdo, '00-empty-entry'))
+    first, digest = select_and_ask(sdk, project, run, env, xdo, screen, wait_for, context_menu=focus_keys)
     original, = (run / 'config/codeperch-analysis/projects').glob('*/analyses/*/current')
     wait_for(lambda: QUESTION in body(xdo), 25, 'Question did not reach the review')
     xdo('key', 'ctrl+Home')
-    screens = [first, capture(run, xdo, '02-question')]
-    improved = scenario == 'reply-audit'
+    screens.extend((first, capture(run, xdo, '02-question')))
+    improved = scenario != 'reply-baseline'
     facts = {}
     if improved:
+        if focus_audit:
+            xdo('key', open_key, 'ctrl+End')
+            facts['entry'] = 'Java selection > editor context menu > Analyze with CodePerch'
         xdo('key', '--delay', '160', 'shift+Tab', 'shift+Tab', 'space')
         wait_for(lambda: raw_clipboard() == CODE.encode(), 12, 'Original selected code copy changed')
         facts['originalClipboardSha256'] = hashlib.sha256(CODE.encode()).hexdigest()
@@ -134,7 +206,8 @@ def review(sdk, project, run, env, xdo, screen, wait_for, scenario):
         view = body(xdo)
         assert 'Java block 1' in view and 'Java block 2' in view and FENCE not in view
         xdo('key', 'ctrl+End')
-        facts['wideClipboardSha256'] = copy_blocks(run, xdo, wait_for, screens, '09-wide-copy')
+        facts['wideClipboardSha256'] = copy_blocks(run, xdo, wait_for, screens, '09-wide-copy',
+                                                  reactivate=focus_audit, observe_focus=focus_audit)
     xdo('key', 'ctrl+alt+shift+F9')
     wait_for(lambda: click_text(run, xdo, 'Show cited evidence'), 25, 'Citations unavailable')
     wait_for(lambda: 'Evidence e1' in body(xdo), 25, 'Missing recorded evidence')
@@ -146,6 +219,15 @@ def review(sdk, project, run, env, xdo, screen, wait_for, scenario):
         wait_for(lambda: click_text(run, xdo, 'Open cited evidence'), 20, 'Open citation missing')
     wait_for(lambda: selection(xdo) in (CODE, CODE+'\n'), 25, 'Original citation mismatch')
     screens.append(capture(run, xdo, '05-source'))
+    if focus_audit:
+        facts['sourceEditorCtrlC'] = 'original selected Java lines 4–9'
+        xdo('key', open_key)
+        wait_for(lambda: INTRO in clipboard(xdo), 15, 'Reopening from source did not focus saved text')
+        xdo('key', 'ctrl+End')
+        facts['entryFromSourceClipboardSha256'] = copy_blocks(run, xdo, wait_for, screens, '14-from-source',
+                                                             observe_focus=True)
+        xdo('key', '--delay', '160', 'shift+Tab', 'space')
+        wait_for(lambda: selection(xdo) in (CODE, CODE+'\n'), 25, 'Source editor did not copy its selection')
     source = project / 'src/main/java/demo/ReceiptPolicy.java'
     assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
     xdo('key', '--delay', '160', 'Right', 'End')
@@ -156,7 +238,7 @@ def review(sdk, project, run, env, xdo, screen, wait_for, scenario):
         xdo('key', 'space')
     xdo('key', 'ctrl+s')
     wait_for(lambda: hashlib.sha256(source.read_bytes()).hexdigest() != digest, 20, 'Fixture did not change')
-    xdo('key', 'ctrl+alt+shift+F8')
+    xdo('key', open_key)
     click(run, xdo, wait_for, 'Return to original lines')
     wait_for(lambda: any(t in screen().lower() for t in ('version or range', 'source_drift', 'source has changed', 'recorded version differs')), 24, 'Changed source not reported')
     screens.append(capture(run, xdo, '06-drift'))
@@ -190,17 +272,19 @@ def review(sdk, project, run, env, xdo, screen, wait_for, scenario):
     xdo('key','ctrl+Home')
     screens.append(capture(run, xdo, '07-history'))
     if improved:
-        facts['historyClipboardSha256'] = copy_blocks(run, xdo, wait_for, screens,
-                                                     '11-history-copy', history=True)
+        facts['historyClipboardSha256'] = copy_blocks(run, xdo, wait_for, screens, '11-history-copy',
+                                                      history=True, observe_focus=focus_audit)
     xdo('key', 'Escape')
     if improved:
         # 仅移走本次自建工程的文件。重开后真实导航应拒绝已失效的位置。
         source.rename(source.with_suffix('.unavailable'))
     return {**facts, 'screens':screens, 'sourceSha256':digest, 'mockTransport':'local public JSON import',
-            'sourceRange':[4,9], 'historyRevision':2, 'revision':3}
+            'sourceRange':[4,9], 'historyRevision':2, 'revision':3, 'sourceRangeVerifiedInEditor':True,
+            'sourceNavigation':'keyboard' if improved else 'click'}
 
 
-def reopen(project, run, xdo, screen, wait_for, facts, scenario):
+def reopen(project, run, xdo, screen, wait_for, facts, scenario, locale='zh-CN', theme='light', prefix=''):
+    focus_keys = scenario in ('focus-audit', 'focus-baseline')
     def ready():
         try:
             return frame(xdo)[1]['WIDTH'] >= 1000
@@ -209,28 +293,42 @@ def reopen(project, run, xdo, screen, wait_for, facts, scenario):
     wait_for(ready, 50, 'Reopened project frame missing')
     window,_ = frame(xdo)
     xdo('windowsize','--sync',window,'1040','680')
-    xdo('key','ctrl+alt+shift+F8')
+    xdo('key', FOCUS_OPEN if focus_keys else 'ctrl+alt+shift+F8')
     wait_for(lambda: INTRO in body(xdo) and NOTE in body(xdo), 40, 'Reopened explanation missing')
     xdo('key','ctrl+End')
     time.sleep(.4)
-    facts['screens'].append(capture(run, xdo, '08-narrow-reopened'))
-    facts['reopenedLocale']='zh-CN'
-    facts['sourceRangeVerifiedInEditor'] = True
-    facts['sourceNavigation'] = 'keyboard' if scenario == 'reply-audit' else 'click'
-    if scenario == 'reply-audit':
+    shot = capture(run, xdo, prefix+'08-narrow-reopened')
+    assert (shot['width'], shot['height']) == (1040, 680)
+    facts['screens'].append(shot)
+    if scenario == 'focus-audit':
+        # 短项目树下方是空白背景。正文可能带蓝色选区，也可能被 IDEA 通知盖住。
+        patch = f"40x30+{int(shot['width'] * .16)}+{int(shot['height'] * .60)}"
+        level = float(subprocess.check_output(['convert', str(run / shot['file']), '-crop', patch,
+                      '+repage', '-colorspace', 'Gray', '-format', '%[fx:mean]', 'info:']))
+        assert level < .3 if theme == 'dark' else level > .7, (theme, level)
+        facts['projectBackgroundLevel'] = round(level, 3)
+    facts['reopenedLocale'] = locale
+    facts['reopenedTheme'] = theme
+    if scenario != 'reply-baseline':
         view = body(xdo)
-        assert 'Java 代码块 2' in view and FENCE not in view
+        label = 'Java 代码块 2' if locale == 'zh-CN' else 'Java block 2'
+        assert label in view and FENCE not in view
         xdo('key','ctrl+End')
-        facts['narrowClipboardSha256'] = copy_blocks(run, xdo, wait_for, facts['screens'], '12-narrow-copy')
+        facts['narrowClipboardSha256'] = copy_blocks(run, xdo, wait_for, facts['screens'],
+            prefix+'12-narrow-copy', reactivate=focus_keys, observe_focus=scenario=='focus-audit')
         xdo('key','--delay','160','shift+Tab','space')
         def missing_dialog():
-            if 'missing_source' in screen().lower():
-                return True
-            # 中文对话框旁的通知会改变整屏 OCR 的段落划分，再以单栏识别同一张截图。
-            text = subprocess.check_output(['tesseract', str(run / 'window.png'), 'stdout',
-                                            '--psm', '6'], text=True, stderr=subprocess.DEVNULL)
-            return 'missing_source' in text.lower()
+            # 对话框居于项目窗口中央。按实际窗口位置裁剪，避开两侧不同主题的通知。
+            _, geo = frame(xdo)
+            crop = f"630x290+{geo['X'] + 205}+{geo['Y'] + 186}"
+            source = run / 'window.png'
+            subprocess.run(['import', '-window', 'root', str(source)], check=True)
+            pic = subprocess.check_output(['convert', str(source), '-crop', crop, '+repage',
+                     '-resize', '220%', '-colorspace', 'Gray', '-auto-level', 'png:-'])
+            text = subprocess.run(['tesseract', 'stdin', 'stdout', '--psm', '6'],
+                                  input=pic, capture_output=True, check=True).stdout.decode().lower()
+            return re.search(r'\bmissing[ _-]+source\b', text) is not None
         wait_for(missing_dialog, 25, 'Missing-source navigation not reported')
-        facts['screens'].append(capture(run, xdo, '13-missing-source'))
+        facts['screens'].append(capture(run, xdo, prefix+'13-missing-source'))
         xdo('key','Return')
         facts['missingSource'] = 'MISSING_SOURCE'
