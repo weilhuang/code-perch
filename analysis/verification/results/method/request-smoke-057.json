@@ -1,0 +1,577 @@
+{
+  "agentSha256": "acafe4fe60d810f4ef8fc498aaf26458f2754faa043ecba30b77605bec227443",
+  "corpus": {
+    "requests": 96,
+    "responses": {
+      "invalid": 13,
+      "accepted": 55,
+      "declined": 28
+    },
+    "sha256": "b43b9b66b8b878696fc7cbbcbe516b3414e58bfa6ae4ad6265030f21b3bb7374",
+    "policyCalls": 83,
+    "reviewEntries": 111
+  },
+  "requestSmoke": [
+    {
+      "cycles": 6059,
+      "calibration": {
+        "cycles": 22725,
+        "elapsedNs": 3000276431,
+        "targetNs": 800000000
+      },
+      "allObservedWindowsExact": true,
+      "modes": {
+        "baseline": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 722671.3763907662,
+            "workRequestsPerSecond": 722673.204442128,
+            "requestP95Ns": 1599,
+            "requestP99Ns": 3071
+          },
+          "nativeOrDetailWindows": [
+            null,
+            null,
+            null
+          ]
+        },
+        "idle": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 708391.3766144032,
+            "workRequestsPerSecond": 708393.1302590203,
+            "requestP95Ns": 1663,
+            "requestP99Ns": 2879
+          },
+          "nativeOrDetailWindows": [
+            null,
+            null,
+            null
+          ]
+        },
+        "detail": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 643050.2980215161,
+            "workRequestsPerSecond": 657005.5241895204,
+            "requestP95Ns": 1759,
+            "requestP99Ns": 2879
+          },
+          "nativeOrDetailWindows": [
+            {
+              "events": 42,
+              "jfrBytes": 123503,
+              "jfrSha256": "2b110fd89de943f46e7cf01b760167742f416124cb56595d36db10fb3bf267b2",
+              "expected": 672549,
+              "retained": 20,
+              "omitted": 672529,
+              "gap": 0,
+              "pairedOrderedBoundaries": true,
+              "recordedSpanNs": 871474634,
+              "exact": true
+            },
+            {
+              "events": 42,
+              "jfrBytes": 123551,
+              "jfrSha256": "1d2b5e2f61e52ace3c22b12675d23d951899636c4879a3a9bc3747da4f268431",
+              "expected": 672549,
+              "retained": 20,
+              "omitted": 672529,
+              "gap": 0,
+              "pairedOrderedBoundaries": true,
+              "recordedSpanNs": 964137240,
+              "exact": true
+            },
+            {
+              "events": 42,
+              "jfrBytes": 123504,
+              "jfrSha256": "d64f18d4f5464156afd1f1710ef0c431d469d3d2e60a4ec67e497f7c46fd1219",
+              "expected": 672549,
+              "retained": 20,
+              "omitted": 672529,
+              "gap": 0,
+              "pairedOrderedBoundaries": true,
+              "recordedSpanNs": 820974938,
+              "exact": true
+            }
+          ]
+        },
+        "count": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 565002.4339849822,
+            "workRequestsPerSecond": 587799.8735940851,
+            "requestP95Ns": 3455,
+            "requestP99Ns": 5375
+          },
+          "nativeOrDetailWindows": [
+            {
+              "events": 11,
+              "jfrBytes": 121258,
+              "jfrSha256": "4306e4988c700d9060a8718310c60d09b88e517becd864a21f87f4018ebcbcf6",
+              "expected": 502897,
+              "observed": 502897,
+              "gap": 0,
+              "snapshots": [
+                2,
+                19316,
+                45342,
+                92685,
+                152082,
+                210861,
+                268271,
+                326966,
+                385444,
+                446445,
+                502897
+              ],
+              "exact": true
+            },
+            {
+              "events": 11,
+              "jfrBytes": 121249,
+              "jfrSha256": "52efa8a6e05bbf91b81a0bbd6f915f8c467bf97eb9a3024572ea850ceba51358",
+              "expected": 502897,
+              "observed": 502897,
+              "gap": 0,
+              "snapshots": [
+                7,
+                25019,
+                50897,
+                96449,
+                156005,
+                216041,
+                264055,
+                326800,
+                389641,
+                450819,
+                502897
+              ],
+              "exact": true
+            },
+            {
+              "events": 11,
+              "jfrBytes": 121265,
+              "jfrSha256": "fa21a84372937692af0cc9c216fb1c9255e3b3e2b026573976b45574e4b06998",
+              "expected": 502897,
+              "observed": 502897,
+              "gap": 0,
+              "snapshots": [
+                17,
+                23265,
+                42667,
+                79414,
+                140790,
+                204276,
+                265178,
+                327429,
+                390664,
+                454594,
+                502897
+              ],
+              "exact": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cycles": 6059,
+      "calibration": null,
+      "allObservedWindowsExact": true,
+      "modes": {
+        "baseline": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 792136.9847233444,
+            "workRequestsPerSecond": 792139.0843726755,
+            "requestP95Ns": 1503,
+            "requestP99Ns": 2495
+          },
+          "nativeOrDetailWindows": [
+            null,
+            null,
+            null
+          ]
+        },
+        "idle": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 644557.6708245875,
+            "workRequestsPerSecond": 644559.251705904,
+            "requestP95Ns": 1695,
+            "requestP99Ns": 3199
+          },
+          "nativeOrDetailWindows": [
+            null,
+            null,
+            null
+          ]
+        },
+        "detail": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 573007.8325384215,
+            "workRequestsPerSecond": 584770.8399110859,
+            "requestP95Ns": 1855,
+            "requestP99Ns": 3775
+          },
+          "nativeOrDetailWindows": [
+            {
+              "events": 42,
+              "jfrBytes": 123504,
+              "jfrSha256": "2a7e68cb041e7437534e70a059f1a66819fcdd98250d43bf91cef253a1757135",
+              "expected": 672549,
+              "retained": 20,
+              "omitted": 672529,
+              "gap": 0,
+              "pairedOrderedBoundaries": true,
+              "recordedSpanNs": 926487807,
+              "exact": true
+            },
+            {
+              "events": 42,
+              "jfrBytes": 123504,
+              "jfrSha256": "f68c87616da12c7523b86a329c435c575b37284a5757c82a2105500cef18f704",
+              "expected": 672549,
+              "retained": 20,
+              "omitted": 672529,
+              "gap": 0,
+              "pairedOrderedBoundaries": true,
+              "recordedSpanNs": 1052964868,
+              "exact": true
+            },
+            {
+              "events": 42,
+              "jfrBytes": 123552,
+              "jfrSha256": "b84c4a04f19634c2edee7a25f7694ee5bf6901af67a8c8eb9990faba17817d11",
+              "expected": 672549,
+              "retained": 20,
+              "omitted": 672529,
+              "gap": 0,
+              "pairedOrderedBoundaries": true,
+              "recordedSpanNs": 1005144724,
+              "exact": true
+            }
+          ]
+        },
+        "count": {
+          "active": {
+            "requests": 1744992,
+            "requestsPerSecond": 579355.8761229132,
+            "workRequestsPerSecond": 601498.8693225771,
+            "requestP95Ns": 1823,
+            "requestP99Ns": 3007
+          },
+          "nativeOrDetailWindows": [
+            {
+              "events": 12,
+              "jfrBytes": 121208,
+              "jfrSha256": "1cfceb4ab38920d0220ffb8ca1102335a6544347e84a7a5e451fd28c2a31589b",
+              "expected": 502897,
+              "observed": 502897,
+              "gap": 0,
+              "snapshots": [
+                960,
+                53960,
+                86460,
+                141548,
+                190522,
+                239600,
+                286378,
+                334888,
+                387827,
+                446837,
+                500690,
+                502897
+              ],
+              "exact": true
+            },
+            {
+              "events": 11,
+              "jfrBytes": 121248,
+              "jfrSha256": "4af4021a0a65e207dc4037b9c438950f9368154e14b5b18a895370e1622650a6",
+              "expected": 502897,
+              "observed": 502897,
+              "gap": 0,
+              "snapshots": [
+                149,
+                40255,
+                81553,
+                136855,
+                178778,
+                234669,
+                289881,
+                344866,
+                401305,
+                459987,
+                502897
+              ],
+              "exact": true
+            },
+            {
+              "events": 11,
+              "jfrBytes": 121265,
+              "jfrSha256": "cae4a701d8bdce8d3d74bf4d820b7be8fa1b444ef397b7ee77ec47cc731ddfd1",
+              "expected": 502897,
+              "observed": 502897,
+              "gap": 0,
+              "snapshots": [
+                9,
+                57710,
+                116302,
+                173956,
+                232046,
+                290722,
+                348888,
+                405545,
+                457259,
+                496095,
+                502897
+              ],
+              "exact": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "originalSmoke": {
+    "profile": "smoke",
+    "agentSha256": "acafe4fe60d810f4ef8fc498aaf26458f2754faa043ecba30b77605bec227443",
+    "fixtureClasses": {
+      "OrderObservationBenchmark": "e1a59240e03d1842ee233ae27233d21fb5e43a947779f27b619012436663b986",
+      "ReceiptWatch": "ada22d331148e87d96ef539bbf90278b9963114f9ecfe843356d75dd5659ecf2",
+      "ReceiptPolicy": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c"
+    },
+    "scheduledWindowSeconds": 3,
+    "scheduled": {
+      "baseline": {
+        "ordersPerSecond": {
+          "median": 509137869.81912553,
+          "min": 509137869.81912553,
+          "max": 509137869.81912553
+        },
+        "batchP95Ns": {
+          "median": 203,
+          "min": 203,
+          "max": 203
+        },
+        "batchP99Ns": {
+          "median": 295,
+          "min": 295,
+          "max": 295
+        },
+        "throughputLossPercent": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "p95IncreasePercent": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "idle": {
+        "ordersPerSecond": {
+          "median": 306507108.67422193,
+          "min": 306507108.67422193,
+          "max": 306507108.67422193
+        },
+        "batchP95Ns": {
+          "median": 383,
+          "min": 383,
+          "max": 383
+        },
+        "batchP99Ns": {
+          "median": 591,
+          "min": 591,
+          "max": 591
+        },
+        "throughputLossPercent": {
+          "median": 39.79879972725059,
+          "min": 39.79879972725059,
+          "max": 39.79879972725059
+        },
+        "p95IncreasePercent": {
+          "median": 88.66995073891626,
+          "min": 88.66995073891626,
+          "max": 88.66995073891626
+        }
+      },
+      "count": {
+        "ordersPerSecond": {
+          "median": 15870808.798673317,
+          "min": 15870808.798673317,
+          "max": 15870808.798673317
+        },
+        "batchP95Ns": {
+          "median": 11007,
+          "min": 11007,
+          "max": 11007
+        },
+        "batchP99Ns": {
+          "median": 27135,
+          "min": 27135,
+          "max": 27135
+        },
+        "throughputLossPercent": {
+          "median": 96.88280724348563,
+          "min": 96.88280724348563,
+          "max": 96.88280724348563
+        },
+        "p95IncreasePercent": {
+          "median": 5322.167487684729,
+          "min": 5322.167487684729,
+          "max": 5322.167487684729
+        }
+      },
+      "detail": {
+        "ordersPerSecond": {
+          "median": 27029481.202224016,
+          "min": 27029481.202224016,
+          "max": 27029481.202224016
+        },
+        "batchP95Ns": {
+          "median": 4863,
+          "min": 4863,
+          "max": 4863
+        },
+        "batchP99Ns": {
+          "median": 7423,
+          "min": 7423,
+          "max": 7423
+        },
+        "throughputLossPercent": {
+          "median": 94.69112733416856,
+          "min": 94.69112733416856,
+          "max": 94.69112733416856
+        },
+        "p95IncreasePercent": {
+          "median": 2295.566502463054,
+          "min": 2295.566502463054,
+          "max": 2295.566502463054
+        }
+      }
+    },
+    "intervals": {
+      "count": [
+        {
+          "window": 1,
+          "warmup": true,
+          "batches": 307654,
+          "elapsedNs": 3115937852,
+          "events": 27,
+          "retained": 0,
+          "omitted": 0,
+          "nativeCount": 44302176,
+          "expectedShouldRecordCalls": 44302176,
+          "lastCountGap": 0,
+          "jfrSha256": "867ac2933eaeac299dcf3d8c619c0bf79738fa202a0f96aa21ba3f9141133db6",
+          "fileBytes": 121618
+        },
+        {
+          "window": 2,
+          "warmup": false,
+          "batches": 340699,
+          "elapsedNs": 3049791192,
+          "events": 31,
+          "retained": 0,
+          "omitted": 0,
+          "nativeCount": 49060656,
+          "expectedShouldRecordCalls": 49060656,
+          "lastCountGap": 0,
+          "jfrSha256": "056b49b51a397942108147e44c43c6fc9312d830561cdfbd4491fb23474487c7",
+          "fileBytes": 121775
+        },
+        {
+          "window": 3,
+          "warmup": false,
+          "batches": 307242,
+          "elapsedNs": 3042091294,
+          "events": 31,
+          "retained": 0,
+          "omitted": 0,
+          "nativeCount": 44242848,
+          "expectedShouldRecordCalls": 44242848,
+          "lastCountGap": 0,
+          "jfrSha256": "6239ceff52e994b386658e258aaafd5dfaae95b5578d6a3bd8f3c49520d6f5dc",
+          "fileBytes": 121844
+        },
+        {
+          "window": 4,
+          "warmup": false,
+          "batches": 356727,
+          "elapsedNs": 3023733097,
+          "events": 31,
+          "retained": 0,
+          "omitted": 0,
+          "nativeCount": 51368688,
+          "expectedShouldRecordCalls": 51368688,
+          "lastCountGap": 0,
+          "jfrSha256": "0bdfffd433ae4c175b23335a6c1d7a27cebdbe30a736e6ed35500a75bebba6a7",
+          "fileBytes": 121838
+        }
+      ],
+      "detail": [
+        {
+          "window": 1,
+          "warmup": true,
+          "batches": 536308,
+          "elapsedNs": 3082924216,
+          "events": 42,
+          "retained": 20,
+          "omitted": 102971116,
+          "nativeCount": 0,
+          "expectedShouldRecordCalls": 77228352,
+          "lastCountGap": null,
+          "jfrSha256": "39b7176f7ac6fbd8773482a8c3d78c3b25511e5a1401f48506139c9b6c07e9f6",
+          "fileBytes": 123742
+        },
+        {
+          "window": 2,
+          "warmup": false,
+          "batches": 558226,
+          "elapsedNs": 3061075304,
+          "events": 42,
+          "retained": 20,
+          "omitted": 107179372,
+          "nativeCount": 0,
+          "expectedShouldRecordCalls": 80384544,
+          "lastCountGap": null,
+          "jfrSha256": "22f1836334ef7b8ff90bfee54ac28edd7f41c1645e4f93e68b17825e5b24f6ff",
+          "fileBytes": 123632
+        },
+        {
+          "window": 3,
+          "warmup": false,
+          "batches": 574966,
+          "elapsedNs": 3043059646,
+          "events": 42,
+          "retained": 20,
+          "omitted": 110393452,
+          "nativeCount": 0,
+          "expectedShouldRecordCalls": 82795104,
+          "lastCountGap": null,
+          "jfrSha256": "a4a9e7f92e4fb938ab1a8a8ea2162789e21e26df870b58f4cd27b289c21b37ae",
+          "fileBytes": 123633
+        },
+        {
+          "window": 4,
+          "warmup": false,
+          "batches": 582266,
+          "elapsedNs": 3034995400,
+          "events": 42,
+          "retained": 20,
+          "omitted": 111795052,
+          "nativeCount": 0,
+          "expectedShouldRecordCalls": 83846304,
+          "lastCountGap": null,
+          "jfrSha256": "bc39e3198e0aed14f08d0f019009651320d8d383b7b21630bdca1ecce64f0f55",
+          "fileBytes": 123735
+        }
+      ]
+    }
+  }
+}

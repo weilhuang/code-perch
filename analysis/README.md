@@ -6,6 +6,8 @@
 
 从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.57 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
 
+固定方法观察用于显式协作的本地订单夹具。在本次单线程内存订单处理中，计数模式的活动窗口吞吐下降和单请求 p95 增幅中位数分别为 13.2%、13.8%，限额明细分别为 11.6%、12.8%。更高频的短方法压力测试有活动窗口超出 5% 吞吐或 10% 延时预算。每个明细窗口最多保存 20 次调用，随后累计省略数。[四轮实测、波动和适用范围](verification/results/method/request-budget-057.md)
+
 首次使用时，在 Java 编辑器选中源码行，打开右键菜单选择“用 CodePerch 分析”。阅读正文时再次执行“打开 CodePerch 分析”，焦点保留在原处。[键盘焦点实测](verification/results/assessment/focus-057.md)
 
 在源码审查窗口阅读解释时，选择顶部的“复制…”可单独复制一段 Java。有本地原选区时也可选“复制原始代码”。正文随宽度折行，剪贴板保留原始缩进、行尾空格和换行。展开引用或返回原行时，窗口会核对当时记录的源码。若已变化或无法定位，可继续阅读保存的依据，或从“操作 → 最近修订”回看旧问题与回复。[回复阅读与历史实测](verification/results/assessment/replies-056.md)
@@ -350,6 +352,8 @@ Java 方法候选按调用方模块区分附加源码与二进制。模块库显
 结果保存在 `fixtures/method-experiment/build/reports/order-budget` 的独立目录中。每组都保存预热丢弃批数、启动时间、实际进程限额、分配量、峰值驻留内存、吞吐、每批耗时分布和 p95/p99。整段运行与三个计划窗口各有统计，计划窗口吞吐包含启动和保存录制的耗时。计数和明细组另存真实 JFR，详细组逐窗核对保留和省略的入口总数。快速检查只验证测量流程。 业务线程和全 JVM 的堆分配量采用 JDK 独立估算的累计读数之差。[JDK 分配量读数](https://docs.oracle.com/en/java/javase/25/docs/api/jdk.management/com/sun/management/ThreadMXBean.html)
 
 启动时间从创建目标 JVM 到测试 main 输出 READY，覆盖预置 Agent 的初始化。每个目标进程都有独立的 CPU 和内存限额记录。[四组实测预算、启动时间与延时分布](verification/results/method/order-budget.md)
+
+同一目录下运行 `./gradlew -PbudgetProfile=smoke :fixtures:method-experiment:measureRequestBudget` 可重放请求体并核对 JSON 响应。`-PbudgetProfile=full` 依次完成四轮四模式，使用 `-PrequestCycles=93377` 可重放此次正式测量的相同请求量。报告及实际 JFR 在 `fixtures/method-experiment/build/reports/request-budget`。[单请求与窗口计时口径](verification/results/method/request-budget-057.md)
 
 ### 调试器重连期间的方法实验
 

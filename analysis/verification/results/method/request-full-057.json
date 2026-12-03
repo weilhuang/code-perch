@@ -1,0 +1,1695 @@
+{
+  "profile": "full",
+  "corpus": {
+    "requests": 96,
+    "responses": {
+      "invalid": 13,
+      "accepted": 55,
+      "declined": 28
+    },
+    "sha256": "b43b9b66b8b878696fc7cbbcbe516b3414e58bfa6ae4ad6265030f21b3bb7374",
+    "policyCalls": 83,
+    "reviewEntries": 111
+  },
+  "cyclesPerActiveWindow": 93377,
+  "calibration": {
+    "cycles": 23346,
+    "elapsedNs": 3000196769,
+    "targetNs": 12000000000
+  },
+  "order": [
+    [
+      "baseline",
+      "idle",
+      "detail",
+      "count"
+    ],
+    [
+      "idle",
+      "count",
+      "baseline",
+      "detail"
+    ],
+    [
+      "count",
+      "detail",
+      "idle",
+      "baseline"
+    ],
+    [
+      "detail",
+      "baseline",
+      "count",
+      "idle"
+    ]
+  ],
+  "jvm": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
+  "heapMiB": 256,
+  "gc": "G1",
+  "compiledInputs": {
+    "classDirectories": 3,
+    "classes": 41,
+    "classpathSha256": "c3a2c95bd5aac4fdd355223dc551610e208895c0b4452776bdf6cb7b64bfd564",
+    "agentSha256": "acafe4fe60d810f4ef8fc498aaf26458f2754faa043ecba30b77605bec227443",
+    "latestInputCtimeNs": "1796262161270409346"
+  },
+  "classesSha256": {
+    "OrderObservationBenchmark": "e1a59240e03d1842ee233ae27233d21fb5e43a947779f27b619012436663b986",
+    "OrderRequestBenchmark": "7e8bc7fa4ab0e4d40fa3c394d8610aedb6604bbb8af1b5ea808a39e76bd863fe",
+    "OrderRequestHandler": "dd6059f4631a910c95b8d6e21db414486c5039a1c893684205af0a62bb2fc6f4",
+    "ReceiptWatch": "ada22d331148e87d96ef539bbf90278b9963114f9ecfe843356d75dd5659ecf2",
+    "ReceiptPolicy": "39fc08702c04ffdb7792b94f53619531e9fcac521152e117b801e59eccbb281c"
+  },
+  "sourcesSha256": {
+    "verification/request_budget.py": "7160f374ffb565cba7a8bb14171f6e81bc8671a65017e63a39ef6afd732aa11b",
+    "verification/observation_budget.py": "504281a39aed601ab0791faec1307ab8941dd32a1a4df19356965416c4521e85",
+    "fixtures/method-experiment/src/test/java/demo/OrderRequestHandler.java": "c70d44f760689555d7046572227034bf4b9835f94206e6ca5075e4ac634a1cd5",
+    "fixtures/method-experiment/src/test/java/demo/OrderRequestBenchmark.java": "22054b2bed005011a59a8ae0f10fb8bdd8fd89b72e7fc79f3b0d195a291fbc9d"
+  },
+  "effectiveCpuCount": 4.0,
+  "memoryLimitBytes": 17179869184,
+  "samplesSha256": "fcee36a824617ab4cdade277e3a32c345699626c7d81c9bfcc98a1f3cfaa8da0",
+  "groups": {
+    "baseline": {
+      "requestsPerSecond": {
+        "median": 794259.6988984077,
+        "min": 776584.9468180806,
+        "max": 800816.5015438737
+      },
+      "workRequestsPerSecond": {
+        "median": 794260.0843499874,
+        "min": 776585.8568754798,
+        "max": 800816.6567639806
+      },
+      "requestP95Ns": {
+        "median": 1503.0,
+        "min": 1503,
+        "max": 1535
+      },
+      "requestP99Ns": {
+        "median": 2367.0,
+        "min": 2303,
+        "max": 2495
+      },
+      "throughputLossPercent": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "p95IncreasePercent": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "pairedRoundChanges": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "idle": {
+      "requestsPerSecond": {
+        "median": 729739.8391826663,
+        "min": 657504.3750149014,
+        "max": 737145.3685043814
+      },
+      "workRequestsPerSecond": {
+        "median": 729739.9591597605,
+        "min": 657504.4796504439,
+        "max": 737145.4963660664
+      },
+      "requestP95Ns": {
+        "median": 1663.0,
+        "min": 1663,
+        "max": 1759
+      },
+      "requestP99Ns": {
+        "median": 2495.0,
+        "min": 2367,
+        "max": 2815
+      },
+      "throughputLossPercent": {
+        "median": 8.125022147726552,
+        "min": 5.078591656366238,
+        "max": 17.89575093079182
+      },
+      "p95IncreasePercent": {
+        "median": 10.645375914836986,
+        "min": 8.338762214983708,
+        "max": 17.032601463739194
+      },
+      "pairedRoundChanges": [
+        [
+          5.078591656366238,
+          8.338762214983708
+        ],
+        [
+          8.80468757910744,
+          10.645375914836986
+        ],
+        [
+          17.89575093079182,
+          17.032601463739194
+        ],
+        [
+          7.445356716345664,
+          10.645375914836986
+        ]
+      ],
+      "medianWithinBudget": false,
+      "roundsWithinBudget": 0
+    },
+    "count": {
+      "requestsPerSecond": {
+        "median": 693173.6239735888,
+        "min": 656646.6905041225,
+        "max": 718011.423065291
+      },
+      "workRequestsPerSecond": {
+        "median": 695664.1107574464,
+        "min": 658974.5179290758,
+        "max": 720032.7623311882
+      },
+      "requestP95Ns": {
+        "median": 1711.0,
+        "min": 1663,
+        "max": 1823
+      },
+      "requestP99Ns": {
+        "median": 2719.0,
+        "min": 2495,
+        "max": 3455
+      },
+      "throughputLossPercent": {
+        "median": 13.200678783516423,
+        "min": 9.366265569327004,
+        "max": 15.444318977001014
+      },
+      "p95IncreasePercent": {
+        "median": 13.83898868928809,
+        "min": 10.645375914836986,
+        "max": 18.762214983713356
+      },
+      "pairedRoundChanges": [
+        [
+          15.444318977001014,
+          18.762214983713356
+        ],
+        [
+          9.366265569327004,
+          10.645375914836986
+        ],
+        [
+          11.988875576801894,
+          12.774451097804395
+        ],
+        [
+          14.412481990230951,
+          14.903526280771784
+        ]
+      ],
+      "medianWithinBudget": false,
+      "roundsWithinBudget": 0
+    },
+    "detail": {
+      "requestsPerSecond": {
+        "median": 703888.0287634188,
+        "min": 681320.0716226068,
+        "max": 731963.0044111996
+      },
+      "workRequestsPerSecond": {
+        "median": 704925.8395532923,
+        "min": 682208.956429092,
+        "max": 733058.1007558687
+      },
+      "requestP95Ns": {
+        "median": 1695.0,
+        "min": 1663,
+        "max": 1791
+      },
+      "requestP99Ns": {
+        "median": 2623.0,
+        "min": 2431,
+        "max": 2687
+      },
+      "throughputLossPercent": {
+        "median": 11.617714979465566,
+        "min": 5.745919051059579,
+        "max": 14.440055359659587
+      },
+      "p95IncreasePercent": {
+        "median": 12.774451097804384,
+        "min": 8.338762214983708,
+        "max": 19.16167664670658
+      },
+      "pairedRoundChanges": [
+        [
+          5.745919051059579,
+          8.338762214983708
+        ],
+        [
+          9.536992130844924,
+          10.645375914836986
+        ],
+        [
+          13.698437828086208,
+          14.903526280771784
+        ],
+        [
+          14.440055359659587,
+          19.16167664670658
+        ]
+      ],
+      "medianWithinBudget": false,
+      "roundsWithinBudget": 0
+    }
+  },
+  "allObservedWindowsExact": true,
+  "cases": [
+    {
+      "round": 1,
+      "mode": "baseline",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 776584.9468180806,
+        "workRequestsPerSecond": 776585.8568754798,
+        "requestP95Ns": 1535,
+        "requestP99Ns": 2495
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 773681.6826331194,
+        "workRequestsPerSecond": 773682.2121643942,
+        "requestP95Ns": 1535,
+        "requestP99Ns": 2495
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 768790.5109155544,
+          "workRequestsPerSecond": 768792.9329173926,
+          "requestP95Ns": 1535,
+          "requestP99Ns": 2559,
+          "cycles": 93377,
+          "openNs": 120,
+          "workNs": 11660086372,
+          "stopNs": 36524,
+          "saveNs": 40,
+          "closeNs": 50,
+          "elapsedNs": 11660123106,
+          "minNs": 461,
+          "maxNs": 31089091,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 767613.4935147349,
+          "workRequestsPerSecond": 767613.6173530457,
+          "requestP95Ns": 1535,
+          "requestP99Ns": 2815,
+          "cycles": 93377,
+          "openNs": 131,
+          "workNs": 11678000230,
+          "stopNs": 1682,
+          "saveNs": 31,
+          "closeNs": 40,
+          "elapsedNs": 11678002114,
+          "minNs": 461,
+          "maxNs": 31283516,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 793912.9147352156,
+          "workRequestsPerSecond": 793913.0527593266,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2303,
+          "cycles": 93377,
+          "openNs": 110,
+          "workNs": 11291150799,
+          "stopNs": 1663,
+          "saveNs": 30,
+          "closeNs": 160,
+          "elapsedNs": 11291152762,
+          "minNs": 450,
+          "maxNs": 10849854,
+          "observation": null
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "mode": "idle",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 737145.3685043814,
+        "workRequestsPerSecond": 737145.4963660664,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2431
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 728169.5228755618,
+        "workRequestsPerSecond": 728170.8072128604,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2559
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 739907.6800345953,
+          "workRequestsPerSecond": 739907.8237376275,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 110,
+          "workNs": 12115282083,
+          "stopNs": 2153,
+          "saveNs": 50,
+          "closeNs": 40,
+          "elapsedNs": 12115284436,
+          "minNs": 540,
+          "maxNs": 3331664,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 739369.4505081907,
+          "workRequestsPerSecond": 739369.5719872052,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 100,
+          "workNs": 12124101856,
+          "stopNs": 1812,
+          "saveNs": 50,
+          "closeNs": 30,
+          "elapsedNs": 12124103848,
+          "minNs": 541,
+          "maxNs": 2990135,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 732209.2540908111,
+          "workRequestsPerSecond": 732209.3726900937,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2495,
+          "cycles": 93377,
+          "openNs": 120,
+          "workNs": 12242662187,
+          "stopNs": 1783,
+          "saveNs": 40,
+          "closeNs": 40,
+          "elapsedNs": 12242664170,
+          "minNs": 540,
+          "maxNs": 3227363,
+          "observation": null
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "mode": "detail",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 731963.0044111996,
+        "workRequestsPerSecond": 733058.1007558687,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2431
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 729872.5675742826,
+        "workRequestsPerSecond": 729873.0777004428,
+        "requestP95Ns": 1631,
+        "requestP99Ns": 2495
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 748040.3512468436,
+          "workRequestsPerSecond": 749140.3621088925,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2303,
+          "cycles": 93377,
+          "openNs": 3185482,
+          "workNs": 11965971203,
+          "stopNs": 1808502,
+          "saveNs": 12518252,
+          "closeNs": 84005,
+          "elapsedNs": 11983567444,
+          "minNs": 510,
+          "maxNs": 3242337,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124550,
+            "jfrSha256": "f606c9757ed909a147b59649a4498bc2b6173ba5feb2c000c1956e2d4ffc9a9d",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 11966070901,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 720585.1757098271,
+          "workRequestsPerSecond": 721849.1151067646,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2495,
+          "cycles": 93377,
+          "openNs": 2960599,
+          "workNs": 12418373608,
+          "stopNs": 3065126,
+          "saveNs": 15649222,
+          "closeNs": 107449,
+          "elapsedNs": 12440156004,
+          "minNs": 501,
+          "maxNs": 6311766,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124805,
+            "jfrSha256": "b1436eeea6e66fd7cb437c4d8eaccbdc553c2da41f05579188bd6c8c18808574",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12418502910,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 727812.3539572556,
+          "workRequestsPerSecond": 728729.8354012155,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2495,
+          "cycles": 93377,
+          "openNs": 3243952,
+          "workNs": 12301118418,
+          "stopNs": 1514676,
+          "saveNs": 10690937,
+          "closeNs": 57245,
+          "elapsedNs": 12316625228,
+          "minNs": 500,
+          "maxNs": 11621147,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124819,
+            "jfrSha256": "380dd1da546669130fd0f543de2f02ff4dc8676e3f1fae147f4dc073dbe42c37",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12301227160,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "mode": "count",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 656646.6905041225,
+        "workRequestsPerSecond": 658974.5179290758,
+        "requestP95Ns": 1823,
+        "requestP99Ns": 2815
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 669566.1711033608,
+        "workRequestsPerSecond": 669566.6203179475,
+        "requestP95Ns": 1791,
+        "requestP99Ns": 2815
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 660026.0776195828,
+          "workRequestsPerSecond": 663382.4821017279,
+          "requestP95Ns": 1823,
+          "requestP99Ns": 2943,
+          "cycles": 93377,
+          "openNs": 34198392,
+          "workNs": 13512856070,
+          "stopNs": 12199548,
+          "saveNs": 22142040,
+          "closeNs": 176412,
+          "elapsedNs": 13581572462,
+          "minNs": 571,
+          "maxNs": 4689608,
+          "observation": {
+            "events": 136,
+            "jfrBytes": 125018,
+            "jfrSha256": "2a67256da84910eb5a5d7ac41118e7461c1cf15bbca5aac249efe214229e81ab",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 665990.5955886447,
+          "workRequestsPerSecond": 668039.6585825635,
+          "requestP95Ns": 1823,
+          "requestP99Ns": 2687,
+          "cycles": 93377,
+          "openNs": 11185595,
+          "workNs": 13418652448,
+          "stopNs": 15753341,
+          "saveNs": 14090248,
+          "closeNs": 256180,
+          "elapsedNs": 13459937812,
+          "minNs": 560,
+          "maxNs": 8941952,
+          "observation": {
+            "events": 135,
+            "jfrBytes": 125214,
+            "jfrSha256": "ff9ef5640309dc335b0a3b2c549316f55fb562ae39df00dd68351eb150c4c673",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 644308.0832171097,
+          "workRequestsPerSecond": 645917.6517254163,
+          "requestP95Ns": 1823,
+          "requestP99Ns": 2879,
+          "cycles": 93377,
+          "openNs": 14034396,
+          "workNs": 13878227319,
+          "stopNs": 10569691,
+          "saveNs": 9996615,
+          "closeNs": 68982,
+          "elapsedNs": 13912897003,
+          "minNs": 570,
+          "maxNs": 13887840,
+          "observation": {
+            "events": 140,
+            "jfrBytes": 125295,
+            "jfrSha256": "a288be68f2554902d12022f668abc4569aa38c45444fde73609320fc4d1c510f",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "mode": "idle",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 722460.3119304864,
+        "workRequestsPerSecond": 722460.428712421,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2559
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 728727.3789537813,
+        "workRequestsPerSecond": 728727.8162131672,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2431
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 702937.6457597208,
+          "workRequestsPerSecond": 702937.755562127,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2687,
+          "cycles": 93377,
+          "openNs": 190,
+          "workNs": 12752469090,
+          "stopNs": 1722,
+          "saveNs": 50,
+          "closeNs": 30,
+          "elapsedNs": 12752471082,
+          "minNs": 530,
+          "maxNs": 16342974,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 735970.5060708355,
+          "workRequestsPerSecond": 735970.6191846328,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2367,
+          "cycles": 93377,
+          "openNs": 120,
+          "workNs": 12180094920,
+          "stopNs": 1572,
+          "saveNs": 40,
+          "closeNs": 140,
+          "elapsedNs": 12180096792,
+          "minNs": 530,
+          "maxNs": 29218148,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 729327.6555708029,
+          "workRequestsPerSecond": 729327.7833259245,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2623,
+          "cycles": 93377,
+          "openNs": 150,
+          "workNs": 12291033202,
+          "stopNs": 1833,
+          "saveNs": 40,
+          "closeNs": 130,
+          "elapsedNs": 12291035355,
+          "minNs": 521,
+          "maxNs": 3953600,
+          "observation": null
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "mode": "count",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 718011.423065291,
+        "workRequestsPerSecond": 720032.7623311882,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2495
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 738153.5791304277,
+        "workRequestsPerSecond": 738154.0551884847,
+        "requestP95Ns": 1631,
+        "requestP99Ns": 2495
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 711015.4244234882,
+          "workRequestsPerSecond": 713338.1705808522,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2623,
+          "cycles": 93377,
+          "openNs": 14682163,
+          "workNs": 12566539083,
+          "stopNs": 10983163,
+          "saveNs": 15272571,
+          "closeNs": 114490,
+          "elapsedNs": 12607591470,
+          "minNs": 510,
+          "maxNs": 58409182,
+          "observation": {
+            "events": 127,
+            "jfrBytes": 124739,
+            "jfrSha256": "7d3d2ce01742722605fc630add835f7fe655319d15e2b1fa05f6b76a85676df8",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 720609.5269089007,
+          "workRequestsPerSecond": 722726.2213984089,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2495,
+          "cycles": 93377,
+          "openNs": 9923242,
+          "workNs": 12403302571,
+          "stopNs": 9232939,
+          "saveNs": 17209158,
+          "closeNs": 67710,
+          "elapsedNs": 12439735620,
+          "minNs": 501,
+          "maxNs": 12063108,
+          "observation": {
+            "events": 125,
+            "jfrBytes": 124856,
+            "jfrSha256": "60fb40e18a62f6ee6096612185cd4cc1518a680ba49a6b8088999ac9588d9fbe",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 722515.6010347229,
+          "workRequestsPerSecond": 724129.9430876,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 10893449,
+          "workNs": 12379258841,
+          "stopNs": 8098912,
+          "saveNs": 8604310,
+          "closeNs": 62743,
+          "elapsedNs": 12406918255,
+          "minNs": 500,
+          "maxNs": 6836602,
+          "observation": {
+            "events": 125,
+            "jfrBytes": 124920,
+            "jfrSha256": "7ce4f80ca082da456dd581e277b419178ce4868d389397a056618d1f0b101810",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "mode": "baseline",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 792212.1134868474,
+        "workRequestsPerSecond": 792212.7363597936,
+        "requestP95Ns": 1503,
+        "requestP99Ns": 2367
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 793467.6464128279,
+        "workRequestsPerSecond": 793469.3169495139,
+        "requestP95Ns": 1535,
+        "requestP99Ns": 2367
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 803375.2670539102,
+          "workRequestsPerSecond": 803376.8930799969,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2303,
+          "cycles": 93377,
+          "openNs": 121,
+          "workNs": 11158140192,
+          "stopNs": 22223,
+          "saveNs": 70,
+          "closeNs": 170,
+          "elapsedNs": 11158162776,
+          "minNs": 461,
+          "maxNs": 4697413,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 801747.1920940155,
+          "workRequestsPerSecond": 801747.3357238872,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2367,
+          "cycles": 93377,
+          "openNs": 110,
+          "workNs": 11180819194,
+          "stopNs": 1793,
+          "saveNs": 50,
+          "closeNs": 50,
+          "elapsedNs": 11180821197,
+          "minNs": 461,
+          "maxNs": 3982245,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 772295.9969683762,
+          "workRequestsPerSecond": 772296.1368935222,
+          "requestP95Ns": 1535,
+          "requestP99Ns": 2495,
+          "cycles": 93377,
+          "openNs": 110,
+          "workNs": 11607195183,
+          "stopNs": 1793,
+          "saveNs": 50,
+          "closeNs": 150,
+          "elapsedNs": 11607197286,
+          "minNs": 460,
+          "maxNs": 5340854,
+          "observation": null
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "mode": "detail",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 716658.9065640065,
+        "workRequestsPerSecond": 717683.3568876452,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2559
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 733677.3718941062,
+        "workRequestsPerSecond": 733677.8481408095,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2559
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 703597.3634267957,
+          "workRequestsPerSecond": 704848.4378031252,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2623,
+          "cycles": 93377,
+          "openNs": 4673128,
+          "workNs": 12717900075,
+          "stopNs": 2130443,
+          "saveNs": 15696391,
+          "closeNs": 113879,
+          "elapsedNs": 12740513916,
+          "minNs": 520,
+          "maxNs": 7700241,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124645,
+            "jfrSha256": "8f90652d8fc37e4705aba9739b358b7b33d3f17ce760dc3e127d6eb45dd0be7d",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12718011801,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 718452.431077461,
+          "workRequestsPerSecond": 719386.715082761,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2495,
+          "cycles": 93377,
+          "openNs": 3248408,
+          "workNs": 12460880653,
+          "stopNs": 1989069,
+          "saveNs": 10900972,
+          "closeNs": 65827,
+          "elapsedNs": 12477084929,
+          "minNs": 510,
+          "maxNs": 7795302,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124803,
+            "jfrSha256": "8b76499e317beefb1f890a6811c20b1f07aec3003661929b33d17ee591abd482",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12460986461,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 728361.9152201042,
+          "workRequestsPerSecond": 729235.6762614921,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 4724737,
+          "workNs": 12292585637,
+          "stopNs": 1170525,
+          "saveNs": 8773063,
+          "closeNs": 78166,
+          "elapsedNs": 12307332128,
+          "minNs": 510,
+          "maxNs": 7636765,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124819,
+            "jfrSha256": "714b0f012c64ca3b17bb555a9e59a9f162414bd34f15442013560d7d8bc8690a",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12292715770,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "mode": "count",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 704807.6075752808,
+        "workRequestsPerSecond": 706665.8823624693,
+        "requestP95Ns": 1695,
+        "requestP99Ns": 2623
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 737892.8068366295,
+        "workRequestsPerSecond": 737893.2678591086,
+        "requestP95Ns": 1631,
+        "requestP99Ns": 2559
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 696042.003101439,
+          "workRequestsPerSecond": 698125.1143933696,
+          "requestP95Ns": 1695,
+          "requestP99Ns": 2623,
+          "cycles": 93377,
+          "openNs": 15005261,
+          "workNs": 12840380349,
+          "stopNs": 10477514,
+          "saveNs": 12873930,
+          "closeNs": 71926,
+          "elapsedNs": 12878808980,
+          "minNs": 500,
+          "maxNs": 4044888,
+          "observation": {
+            "events": 129,
+            "jfrBytes": 124781,
+            "jfrSha256": "6a72895061168278fa613370772f89f5e50997cbe7d32fae47275c1caa8503e7",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 705581.8158066035,
+          "workRequestsPerSecond": 707525.1365206534,
+          "requestP95Ns": 1695,
+          "requestP99Ns": 2623,
+          "cycles": 93377,
+          "openNs": 9075798,
+          "workNs": 12669785902,
+          "stopNs": 12175224,
+          "saveNs": 13374202,
+          "closeNs": 270031,
+          "elapsedNs": 12704681157,
+          "minNs": 500,
+          "maxNs": 8850163,
+          "observation": {
+            "events": 128,
+            "jfrBytes": 124913,
+            "jfrSha256": "499fa740bbcf58d8e78801d588ac4600bcd2d444c3133d1907ccaf6718676fbd",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 713004.4761052637,
+          "workRequestsPerSecond": 714539.6910497514,
+          "requestP95Ns": 1695,
+          "requestP99Ns": 2559,
+          "cycles": 93377,
+          "openNs": 9682869,
+          "workNs": 12545408061,
+          "stopNs": 8430332,
+          "saveNs": 8818189,
+          "closeNs": 80920,
+          "elapsedNs": 12572420371,
+          "minNs": 500,
+          "maxNs": 5057700,
+          "observation": {
+            "events": 127,
+            "jfrBytes": 124958,
+            "jfrSha256": "1ffd2238bdaf116c10e4e39a76e400d6b31dcc5ce315deedcc358fb6aa5f8a2b",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "mode": "detail",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 691117.1509628311,
+        "workRequestsPerSecond": 692168.3222189393,
+        "requestP95Ns": 1727,
+        "requestP99Ns": 2687
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 700326.1188258984,
+        "workRequestsPerSecond": 700326.5873375362,
+        "requestP95Ns": 1695,
+        "requestP99Ns": 2687
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 707585.7773672477,
+          "workRequestsPerSecond": 708722.136638689,
+          "requestP95Ns": 1695,
+          "requestP99Ns": 2623,
+          "cycles": 93377,
+          "openNs": 4079630,
+          "workNs": 12648387198,
+          "stopNs": 1906918,
+          "saveNs": 14239163,
+          "closeNs": 87179,
+          "elapsedNs": 12668700088,
+          "minNs": 540,
+          "maxNs": 11807651,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124645,
+            "jfrSha256": "9f733043da61ebf237ef3ed5fe114affab7d32da7ca45f7a06076fa027cedbc2",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12648478874,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 676900.8159204362,
+          "workRequestsPerSecond": 678016.456513325,
+          "requestP95Ns": 1727,
+          "requestP99Ns": 2751,
+          "cycles": 93377,
+          "openNs": 2994350,
+          "workNs": 13221201217,
+          "stopNs": 2213322,
+          "saveNs": 16219860,
+          "closeNs": 363118,
+          "elapsedNs": 13242991867,
+          "minNs": 531,
+          "maxNs": 14003915,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124947,
+            "jfrSha256": "74b929d2442849ecdc70d03ac027d027a6dbb969358cad6986d933cd64fcd9a4",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 13221360333,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 689550.2899963709,
+          "workRequestsPerSecond": 690452.6726310715,
+          "requestP95Ns": 1727,
+          "requestP99Ns": 2751,
+          "cycles": 93377,
+          "openNs": 6804192,
+          "workNs": 12983065104,
+          "stopNs": 1257434,
+          "saveNs": 8791488,
+          "closeNs": 137224,
+          "elapsedNs": 13000055442,
+          "minNs": 531,
+          "maxNs": 27476774,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124819,
+            "jfrSha256": "552cc942fd2e3453918acdd6ad21156839972a89ad957c94bb47efca7b267c53",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12983220023,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "mode": "idle",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 657504.3750149014,
+        "workRequestsPerSecond": 657504.4796504439,
+        "requestP95Ns": 1759,
+        "requestP99Ns": 2815
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 681680.2721461287,
+        "workRequestsPerSecond": 681680.709821411,
+        "requestP95Ns": 1759,
+        "requestP99Ns": 2687
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 674542.361733999,
+          "workRequestsPerSecond": 674542.4923859605,
+          "requestP95Ns": 1759,
+          "requestP99Ns": 2751,
+          "cycles": 93377,
+          "openNs": 130,
+          "workNs": 13289291781,
+          "stopNs": 2373,
+          "saveNs": 41,
+          "closeNs": 30,
+          "elapsedNs": 13289294355,
+          "minNs": 560,
+          "maxNs": 8625055,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 655609.2244050947,
+          "workRequestsPerSecond": 655609.3103295966,
+          "requestP95Ns": 1759,
+          "requestP99Ns": 2815,
+          "cycles": 93377,
+          "openNs": 110,
+          "workNs": 13673070011,
+          "stopNs": 1602,
+          "saveNs": 50,
+          "closeNs": 30,
+          "elapsedNs": 13673071803,
+          "minNs": 560,
+          "maxNs": 12817935,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 643119.1403426628,
+          "workRequestsPerSecond": 643119.2392193616,
+          "requestP95Ns": 1759,
+          "requestP99Ns": 2943,
+          "cycles": 93377,
+          "openNs": 160,
+          "workNs": 13938615817,
+          "stopNs": 1913,
+          "saveNs": 30,
+          "closeNs": 40,
+          "elapsedNs": 13938617960,
+          "minNs": 560,
+          "maxNs": 27339303,
+          "observation": null
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "mode": "baseline",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 800816.5015438737,
+        "workRequestsPerSecond": 800816.6567639806,
+        "requestP95Ns": 1503,
+        "requestP99Ns": 2303
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 798201.8106287733,
+        "workRequestsPerSecond": 798204.3525751665,
+        "requestP95Ns": 1503,
+        "requestP99Ns": 2367
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 777681.3163212726,
+          "workRequestsPerSecond": 777681.4521326117,
+          "requestP95Ns": 1535,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 150,
+          "workNs": 11526817279,
+          "stopNs": 1793,
+          "saveNs": 40,
+          "closeNs": 30,
+          "elapsedNs": 11526819292,
+          "minNs": 460,
+          "maxNs": 4003081,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 803581.8508328456,
+          "workRequestsPerSecond": 803582.0095280021,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2239,
+          "cycles": 93377,
+          "openNs": 110,
+          "workNs": 11155292047,
+          "stopNs": 1892,
+          "saveNs": 30,
+          "closeNs": 171,
+          "elapsedNs": 11155294250,
+          "minNs": 460,
+          "maxNs": 4368605,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 822453.3144407754,
+          "workRequestsPerSecond": 822453.4874684243,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2175,
+          "cycles": 93377,
+          "openNs": 150,
+          "workNs": 10899330037,
+          "stopNs": 1943,
+          "saveNs": 30,
+          "closeNs": 170,
+          "elapsedNs": 10899332330,
+          "minNs": 461,
+          "maxNs": 4400485,
+          "observation": null
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "mode": "detail",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 681320.0716226068,
+        "workRequestsPerSecond": 682208.956429092,
+        "requestP95Ns": 1791,
+        "requestP99Ns": 2687
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 672904.2121236582,
+        "workRequestsPerSecond": 672904.595060136,
+        "requestP95Ns": 1791,
+        "requestP99Ns": 2751
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 693475.7043221314,
+          "workRequestsPerSecond": 694558.8333616288,
+          "requestP95Ns": 1791,
+          "requestP99Ns": 2495,
+          "cycles": 93377,
+          "openNs": 3355156,
+          "workNs": 12906310552,
+          "stopNs": 1764785,
+          "saveNs": 14933572,
+          "closeNs": 104655,
+          "elapsedNs": 12926468720,
+          "minNs": 561,
+          "maxNs": 26059774,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124645,
+            "jfrSha256": "ecc13d5322dfc887c0afde9709a8b682421c884c01dfcfdb1865ae36af434c1d",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 12906486634,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 678502.9157367273,
+          "workRequestsPerSecond": 679426.6125565288,
+          "requestP95Ns": 1823,
+          "requestP99Ns": 2751,
+          "cycles": 93377,
+          "openNs": 3370122,
+          "workNs": 13193760495,
+          "stopNs": 1479560,
+          "saveNs": 13003641,
+          "closeNs": 108331,
+          "elapsedNs": 13211722149,
+          "minNs": 561,
+          "maxNs": 16346156,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124993,
+            "jfrSha256": "19b3fafb5f01a2b2f978680130a06fe80e57e06fca74e97dace87559e3f47f20",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 13193873171,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 672326.6632047205,
+          "workRequestsPerSecond": 672998.4619004406,
+          "requestP95Ns": 1823,
+          "requestP99Ns": 2751,
+          "cycles": 93377,
+          "openNs": 3484025,
+          "workNs": 13319780813,
+          "stopNs": 1265066,
+          "saveNs": 8495494,
+          "closeNs": 64736,
+          "elapsedNs": 13333090134,
+          "minNs": 561,
+          "maxNs": 11729071,
+          "observation": {
+            "events": 42,
+            "jfrBytes": 124915,
+            "jfrSha256": "690c91370c1cd88634991ad0eb6f7835b9e93479e58b7d709bab8542350e3a6d",
+            "expected": 10364847,
+            "retained": 20,
+            "omitted": 10364827,
+            "gap": 0,
+            "pairedOrderedBoundaries": true,
+            "recordedSpanNs": 13319897166,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "mode": "baseline",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 796307.2843099681,
+        "workRequestsPerSecond": 796307.4323401813,
+        "requestP95Ns": 1503,
+        "requestP99Ns": 2367
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 808552.9629096182,
+        "workRequestsPerSecond": 808553.799134014,
+        "requestP95Ns": 1503,
+        "requestP99Ns": 2303
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 785751.618710436,
+          "workRequestsPerSecond": 785751.7628651095,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 100,
+          "workNs": 11408427475,
+          "stopNs": 1922,
+          "saveNs": 41,
+          "closeNs": 30,
+          "elapsedNs": 11408429568,
+          "minNs": 451,
+          "maxNs": 5067975,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 799008.7969446046,
+          "workRequestsPerSecond": 799008.9345385008,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2367,
+          "cycles": 93377,
+          "openNs": 140,
+          "workNs": 11219138626,
+          "stopNs": 1712,
+          "saveNs": 40,
+          "closeNs": 40,
+          "elapsedNs": 11219140558,
+          "minNs": 460,
+          "maxNs": 4059730,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 804393.6649688417,
+          "workRequestsPerSecond": 804393.8275938804,
+          "requestP95Ns": 1503,
+          "requestP99Ns": 2303,
+          "cycles": 93377,
+          "openNs": 100,
+          "workNs": 11144033796,
+          "stopNs": 2073,
+          "saveNs": 50,
+          "closeNs": 30,
+          "elapsedNs": 11144036049,
+          "minNs": 450,
+          "maxNs": 4711973,
+          "observation": null
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "mode": "count",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 681539.6403718968,
+        "workRequestsPerSecond": 684662.3391524235,
+        "requestP95Ns": 1727,
+        "requestP99Ns": 3455
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 689014.7875293477,
+        "workRequestsPerSecond": 689015.198660544,
+        "requestP95Ns": 1791,
+        "requestP99Ns": 4095
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 674449.1675505271,
+          "workRequestsPerSecond": 676432.4509025333,
+          "requestP95Ns": 1727,
+          "requestP99Ns": 3839,
+          "cycles": 93377,
+          "openNs": 11089214,
+          "workNs": 13252161377,
+          "stopNs": 10825383,
+          "saveNs": 16970828,
+          "closeNs": 83844,
+          "elapsedNs": 13291130646,
+          "minNs": 530,
+          "maxNs": 4802862,
+          "observation": {
+            "events": 133,
+            "jfrBytes": 125071,
+            "jfrSha256": "6a16044e09a3568be32456ee9c555cc1e09be478f9a6c296a39898462a2ad423",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 681125.5834993798,
+          "workRequestsPerSecond": 686809.908645536,
+          "requestP95Ns": 1759,
+          "requestP99Ns": 3199,
+          "cycles": 93377,
+          "openNs": 11414137,
+          "workNs": 13051925849,
+          "stopNs": 24138299,
+          "saveNs": 73221787,
+          "closeNs": 150463,
+          "elapsedNs": 13160850535,
+          "minNs": 530,
+          "maxNs": 33059152,
+          "observation": {
+            "events": 131,
+            "jfrBytes": 125130,
+            "jfrSha256": "44ed57a079696111833960c896f8d3601c89865181217732f78004fa37d320f5",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 689204.2004789875,
+          "workRequestsPerSecond": 690907.9616655018,
+          "requestP95Ns": 1695,
+          "requestP99Ns": 3327,
+          "cycles": 93377,
+          "openNs": 10548178,
+          "workNs": 12974509627,
+          "stopNs": 11247994,
+          "saveNs": 10198229,
+          "closeNs": 79498,
+          "elapsedNs": 13006583526,
+          "minNs": 531,
+          "maxNs": 4550461,
+          "observation": {
+            "events": 131,
+            "jfrBytes": 125002,
+            "jfrSha256": "8b35831c5434aaaf2819d061da714dd220a7c49c13105f8d68545b19d4e3f4c7",
+            "expected": 7750291,
+            "observed": 7750291,
+            "gap": 0,
+            "exact": true
+          }
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "mode": "idle",
+      "active": {
+        "requests": 26892576,
+        "requestsPerSecond": 737019.3664348462,
+        "workRequestsPerSecond": 737019.4896070999,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2367
+      },
+      "outside": {
+        "requests": 8964096,
+        "requestsPerSecond": 745384.602586911,
+        "workRequestsPerSecond": 745385.1526633175,
+        "requestP95Ns": 1663,
+        "requestP99Ns": 2431
+      },
+      "windows": [
+        {
+          "phase": "active-1",
+          "requests": 8964192,
+          "requestsPerSecond": 731218.9512497262,
+          "workRequestsPerSecond": 731219.0868855059,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 110,
+          "workNs": 12259242354,
+          "stopNs": 2094,
+          "saveNs": 30,
+          "closeNs": 40,
+          "elapsedNs": 12259244628,
+          "minNs": 540,
+          "maxNs": 10393603,
+          "observation": null
+        },
+        {
+          "phase": "active-2",
+          "requests": 8964192,
+          "requestsPerSecond": 730125.4281427461,
+          "workRequestsPerSecond": 730125.5430350632,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2431,
+          "cycles": 93377,
+          "openNs": 120,
+          "workNs": 12277603606,
+          "stopNs": 1732,
+          "saveNs": 40,
+          "closeNs": 40,
+          "elapsedNs": 12277605538,
+          "minNs": 540,
+          "maxNs": 6397662,
+          "observation": null
+        },
+        {
+          "phase": "active-3",
+          "requests": 8964192,
+          "requestsPerSecond": 750051.2498313842,
+          "workRequestsPerSecond": 750051.3685699856,
+          "requestP95Ns": 1663,
+          "requestP99Ns": 2303,
+          "cycles": 93377,
+          "openNs": 130,
+          "workNs": 11951437429,
+          "stopNs": 1672,
+          "saveNs": 50,
+          "closeNs": 40,
+          "elapsedNs": 11951439321,
+          "minNs": 540,
+          "maxNs": 6114033,
+          "observation": null
+        }
+      ]
+    }
+  ]
+}

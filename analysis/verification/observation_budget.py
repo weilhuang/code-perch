@@ -82,7 +82,7 @@ def read_signal(child, word, timeout):
         raise RuntimeError("Fixture benchmark did not signal " + word)
 
 
-def run_fixture(java, agent, folder, mode, profile, measurement, *, phase_costs=False, bucket_mode=None):
+def run_fixture(java, agent, folder, mode, profile, measurement, *, phase_costs=False, bucket_mode=None, request_cycles=None):
     folder.mkdir()
     args = [str(java), "-Xms256m", "-Xmx256m", "-XX:+UseG1GC"]
     if bucket_mode not in (None, "stock", "separate-policy"):
@@ -98,7 +98,11 @@ def run_fixture(java, agent, folder, mode, profile, measurement, *, phase_costs=
     if mode != "baseline":
         args.append("-javaagent:" + str(agent))
     args.extend(["-cp", os.pathsep.join(map(str, CLASSES))])
-    if phase_costs or bucket_mode:
+    if request_cycles is not None:
+        if phase_costs or bucket_mode or not 0 <= request_cycles <= 250_000:
+            raise ValueError("Invalid fixed request workload")
+        args.extend(["demo.OrderRequestBenchmark", mode, str(request_cycles)])
+    elif phase_costs or bucket_mode:
         assert profile == "smoke"
         args.extend(["demo.OrderWindowCosts", mode])
         if bucket_mode:

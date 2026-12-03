@@ -31,6 +31,20 @@ tasks.register('measureOrderBudget', Exec) {
     }
 }
 
+// 固定字节的本地请求与独立响应校验，共用原订单 Agent。
+tasks.register('measureRequestBudget', Exec) {
+    dependsOn tasks.named('testClasses'), observerJar
+    doFirst {
+        if (!providers.environmentVariable('CODEPERCH_JFR25_HOME').isPresent())
+            throw new GradleException('Set CODEPERCH_JFR25_HOME to a local JDK 25.')
+        commandLine 'python3', '-u', rootProject.file('verification/request_budget.py'),
+            providers.gradleProperty('budgetProfile').orElse('smoke').get(),
+            observerJar.get().archiveFile.get().asFile
+        if (providers.gradleProperty('requestCycles').isPresent())
+            args '--cycles', providers.gradleProperty('requestCycles').get()
+    }
+}
+
 // 分开计量开窗、订单工作、停止和导出。正式三轮基准继续使用原入口。
 tasks.register('measureOrderCosts', Exec) {
     dependsOn tasks.named('testClasses'), observerJar
