@@ -83,14 +83,14 @@ def question_contrast(path, width):
     raise AssertionError('Empty window capture')
 
 
-def paste_question(xdo):
+def paste_question(xdo, text=QUESTION):
     # 独立 Xvfb 剪贴板保留完整 Unicode，由真实的 IDEA 输入框处理粘贴。
     import tkinter as tk
     root = tk.Tk()
     root.withdraw()
     try:
         root.clipboard_clear()
-        root.clipboard_append(QUESTION)
+        root.clipboard_append(text)
         root.update()
         xdo('key', 'ctrl+v')
         until = time.monotonic() + 1

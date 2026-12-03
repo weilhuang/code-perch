@@ -21,7 +21,7 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
-language_test = scenario in {"language", "language-upgrade"}
+language_test = scenario in {"language", "language-upgrade", "review-picker"}
 first_archive = Path(sys.argv[5]).resolve() if scenario == "language-upgrade" else archive
 if not language_test:
     from presentation_test import set_plugin_language
@@ -394,7 +394,8 @@ with (run / "startup.txt").open("w") as log:
                 wait_for(project_window, 150, "Project did not reopen")
                 xdo("key", reading_audit.FOCUS_OPEN)
             record["language"] = language_ui.verify(
-                sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive)
+                sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive,
+                check_picker=scenario == "review-picker")
             record["entry"] = "Find Action > Open CodePerch Analysis"
             record["observed"] = record["language"]["firstUse"]
         if scenario in ("method-calls", "watch-window"):

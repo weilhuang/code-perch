@@ -93,7 +93,10 @@ def plugin_version(archive):
     return xml.findtext('version')
 
 
-def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive):
+def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive, *, check_picker=False):
+    from review_picker_test import FIRST, SECOND, check_questions
+    question = FIRST if check_picker else QUESTION
+    imported_question = SECOND if check_picker else QUESTION
     config = run / 'config'
     previous = plugin_version(first_archive) if first_archive != archive else None
     assert previous in (None, '0.1.57', '0.1.58')
@@ -156,21 +159,24 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         else:
             xdo('key','Escape')
     editor_action(not legacy, '02-en-old' if legacy else '02-zh', True, check_settings=previous is None)
-    paste_question(xdo)
+    paste_question(xdo, question)
     xdo('key', 'Return')
     roots = config / 'codeperch-analysis/projects'
     wait_for(lambda: any(roots.glob('*/analyses/*/current')), 35, 'Question was not saved')
     original, = roots.glob('*/analyses/*/current')
     source_review = committed_review(original)
-    assert source_review['questions'][0]['text'] == QUESTION
+    assert source_review['questions'][0]['text'] == question
     anchor = source_review['anchors'][0]
     assert (anchor['fromLine'],anchor['toLine'],anchor['sha256']) == (4,9,source_hash)
-    read(QUESTION)
+    read(question)
     xdo('key', FOCUS_OPEN, 'ctrl+End', 'shift+Tab', 'shift+Tab')
     xdo('keydown','space','sleep','.12','keyup','space')
     wait_for(lambda: raw_clipboard() == CODE.encode(), 15, 'Plugin source copy changed')
     path = run / 'reply.json'
     sample = mock_review(original, MOCK_ID, REPLY)
+    if check_picker:
+        assert sample['questions'][0]['id'] == sample['rootQuestionId']
+        sample['questions'][0]['text'] = imported_question
     path.write_text(json.dumps(sample, ensure_ascii=False))
     action(xdo, 'import', legacy=legacy)
     wait_for(lambda: 'file name' in screen().lower(), 30, 'Import file chooser missing')
@@ -219,7 +225,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         read(INTRO)
         expected = 'Java 代码块 2' if lang == 'zh' else 'Java block 2'
         text = body(xdo)
-        assert expected in text and NOTE in text and QUESTION in text
+        assert expected in text and NOTE in text and imported_question in text
         xdo('key','ctrl+End')
         prefix = prefix or lang
         shot(prefix+'-narrow')
@@ -227,6 +233,11 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         assert len(copies) == 2
         xdo('windowsize','--sync',window,str(wide['WIDTH']),str(wide['HEIGHT']))
         return copies
+    picker_results = {}
+    def check_list(language):
+        if check_picker:
+            picker_results[language] = check_questions(run, xdo, wait_for, original.parent.name, MOCK_ID, language, shot)
+    check_list('zh')
     chinese_copies = narrow('zh')
     action(xdo, 'settings')
     wait_for(lambda: dialog(xdo, 'Settings'), 30, 'CodePerch settings did not open')
@@ -269,6 +280,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     restart()
     editor_action(False, '05-en', False, check_settings=previous != '0.1.58')
     choose_review()
+    check_list('en')
     english_copies = narrow('en')
     assert chinese_copies == english_copies and history() == saved
     if previous == '0.1.58':
@@ -283,4 +295,5 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     return {'firstUse':empty,'englishIDE':True,'pluginPreferenceAfterRestart':'en',
             'upgradeFrom':first_archive.name if previous else None, 'previousVersion':previous, 'historyFiles':saved,
             'sourceSha256':source_hash,'sourceClipboardSha256':hashlib.sha256(CODE.encode()).hexdigest(),
-            'codeBlockSha256':english_copies, 'screens':screenshots}
+            'codeBlockSha256':english_copies, 'screens':screenshots,
+            **({'savedQuestionPicker': picker_results} if check_picker else {})}

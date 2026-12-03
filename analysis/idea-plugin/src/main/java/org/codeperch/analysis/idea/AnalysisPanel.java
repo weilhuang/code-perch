@@ -20,7 +20,7 @@ final class AnalysisPanel extends JPanel {
     private final Project project;
     private final AnalysisSession session;
     private final java.util.function.Consumer<String> inspectRow;
-    private final JComboBox<String> entries = new JComboBox<>();
+    private final SavedReviewPicker entries;
     private final ReviewReader detail;
     private final SelectionDeclaration declaration;
     private final CitationDetails citations;
@@ -51,7 +51,7 @@ final class AnalysisPanel extends JPanel {
         this.inspectRow = inspectRow;
         leaseExpiry.setRepeats(false);
         setBorder(JBUI.Borders.empty(8));
-        entries.getAccessibleContext().setAccessibleName(msg("reviews"));
+        entries = new SavedReviewPicker(session);
         entries.addActionListener(event -> loadSelection());
         declaration = new SelectionDeclaration(project);
         detail = new ReviewReader(project);
@@ -99,10 +99,7 @@ final class AnalysisPanel extends JPanel {
     }
 
     void addIfMissing(String id) {
-        for (int i = 0; i < entries.getItemCount(); i++) {
-            if (id.equals(entries.getItemAt(i))) return;
-        }
-        entries.addItem(id);
+        entries.addId(id);
     }
 
     void reload(String id) {
@@ -111,8 +108,7 @@ final class AnalysisPanel extends JPanel {
                 () -> session.store().ids(),
                 ids -> {
                     if (ticket != generation) return;
-                    entries.setModel(new DefaultComboBoxModel<>(ids.toArray(String[]::new)));
-                    if (id != null && ids.contains(id)) entries.setSelectedItem(id);
+                    entries.replaceIds(ids, id);
                     loadSelection();
                 });
     }
@@ -121,7 +117,7 @@ final class AnalysisPanel extends JPanel {
 
     private void loadSelection() {
         long ticket = ++generation;
-        String id = (String) entries.getSelectedItem();
+        String id = entries.selectedId();
         review = null;
         declaration.clear();
         location.clear();
@@ -136,6 +132,7 @@ final class AnalysisPanel extends JPanel {
                 loaded -> {
                     if (ticket != generation) return;
                     review = loaded.snapshot.review();
+                    entries.showQuestion(review);
                     requests = loaded.snapshot.requests();
                     selectedText = loaded.excerpt;
                     if (review.questions().stream().noneMatch(q -> q.id().equals(activeQuestion)))
@@ -154,7 +151,7 @@ final class AnalysisPanel extends JPanel {
     }
 
     void refreshIfSelected(String id) {
-        if (id.equals(entries.getSelectedItem())) loadSelection();
+        if (id.equals(entries.selectedId())) loadSelection();
     }
 
     @Override

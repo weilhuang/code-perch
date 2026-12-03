@@ -4,6 +4,8 @@
 
 从磁盘安装 ZIP 后，按 IDEA 的提示重启。首次使用和从 0.1.57 升级时，CodePerch 默认显示简体中文。升级会保留在 0.1.58 中手动选择的语言。要切换英文，在审查窗口选择 **操作 → 界面语言 / Language**，或打开 **Settings → Tools → CodePerch**，选择 **English** 并重启 IDE。这个设置仅作用于 CodePerch。已保存的问题、回复和原始代码使用录入时的文本。[界面语言与验收范围](verification/results/assessment/language-058.md)
 
+0.1.60 可在源码审查顶部按已保存的问题切换记录。展开列表可见来源文件和行号。[首次离线审查与选择器实拍](verification/results/assessment/review-picker-060.md)
+
 ## 工程与数据流
 
 从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.57 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
