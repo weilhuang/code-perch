@@ -1,6 +1,5 @@
 package org.codeperch.analysis.idea;
 
-import com.intellij.DynamicBundle;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.wm.ToolWindow;
@@ -9,11 +8,13 @@ import org.jetbrains.annotations.NotNull;
 
 public final class AnalysisWindow implements ToolWindowFactory, DumbAware {
     static final String ID = "CodePerch Analysis";
-    static final DynamicBundle BUNDLE =
-            new DynamicBundle(AnalysisWindow.class, "messages.CodePerch");
 
     static String msg(String key, Object... args) {
-        return BUNDLE.getMessage(key, args);
+        return LanguageSettings.getInstance().current().message(key, args);
+    }
+
+    static java.util.function.Supplier<String> actionText(String id) {
+        return () -> msg("action.CodePerch.Analysis." + id + ".text");
     }
 
     @Override

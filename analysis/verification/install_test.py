@@ -8,8 +8,9 @@ import zipfile
 from selection_test import click_text
 
 
-def install(archive, plugins, run, xdo, screen, wait_for):
-    assert list(plugins.iterdir()) == []
+def install(archive, plugins, run, xdo, screen, wait_for, upgrade=False):
+    if not upgrade:
+        assert list(plugins.iterdir()) == []
     last_open = 0.
     def open_settings():
         nonlocal last_open
@@ -85,7 +86,7 @@ def install(archive, plugins, run, xdo, screen, wait_for):
         if "zip archives" in current:
             if click_text(run, xdo, "OK", min_x=835, max_x=965, whole_line=True):
                 return False
-        if "revert changes" in current or ("codeperch" in current and "installing" in current):
+        if "revert changes" in current or ("codeperch" in current and ("installing" in current or (upgrade and "restart" in current))):
             remember("disk-pending")
             return True
         return False
@@ -94,15 +95,19 @@ def install(archive, plugins, run, xdo, screen, wait_for):
         jars = [p for p in pkg.namelist() if p.endswith(".jar")]
         assert jars
         def apply():
-            if all((plugins / p).is_file() for p in jars):
+            if all((plugins / p).is_file() and (not upgrade or (plugins / p).read_bytes() == pkg.read(p)) for p in jars):
                 return True
             current = screen().lower()
-            if "revert changes" in current or ("installing" in current and "codeperch" in current):
+            if "revert changes" in current or ("codeperch" in current and ("installing" in current or (upgrade and "restart" in current))):
                 if not unified_page:
                     # 本版本切换 Installed 时可能再次显示插件自动更新介绍。
                     click_text(run, xdo, "Got It")
                 xdo("mousemove", "951" if unified_page else "992", "775", "click", "1")
+                if upgrade:
+                    return True
             return False
         wait_for(apply, 45, "Installed JARs missing")
+        if upgrade:
+            return  # 重启后逐个核对新版本的 JAR。
         for p in jars:
             assert hashlib.sha256((plugins / p).read_bytes()).digest() == hashlib.sha256(pkg.read(p)).digest(), p

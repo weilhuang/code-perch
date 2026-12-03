@@ -62,7 +62,7 @@ final class RecordingPanel extends JPanel {
         setBorder(JBUI.Borders.empty(8));
         var header = new JPanel(new GridLayout(0, 1, 2, 2));
         files.getAccessibleContext().setAccessibleName(msg("recordings.tab"));
-        traces.getAccessibleContext().setAccessibleName("Trace ID");
+        traces.getAccessibleContext().setAccessibleName(msg("recordings.traceId"));
         files.addActionListener(e -> load());
         traces.addActionListener(e -> showSelected());
         header.add(files);

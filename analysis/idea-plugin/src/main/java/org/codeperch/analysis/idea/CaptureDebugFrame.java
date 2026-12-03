@@ -23,6 +23,10 @@ import org.codeperch.analysis.core.FrameSnapshot;
 import org.jetbrains.annotations.NotNull;
 
 public final class CaptureDebugFrame extends AnAction {
+    public CaptureDebugFrame() {
+        super(AnalysisWindow.actionText("DebugFrame"));
+    }
+
     @Override
     public @NotNull ActionUpdateThread getActionUpdateThread() {
         return ActionUpdateThread.BGT;
@@ -40,6 +44,10 @@ public final class CaptureDebugFrame extends AnAction {
 
     /** 帧菜单携带的 Java 帧必须与将要采集的调试上下文一致。 */
     public static final class FromFrames extends AnAction {
+        public FromFrames() {
+            super(AnalysisWindow.actionText("FrameMenu"));
+        }
+
         private static StackFrameProxyImpl selected(AnActionEvent event) {
             var project = event.getProject();
             if (project == null) return null;

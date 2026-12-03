@@ -12,6 +12,10 @@ import org.codeperch.analysis.core.*;
 import org.jetbrains.annotations.NotNull;
 
 public final class AnalyzeSelection extends DumbAwareAction {
+    public AnalyzeSelection() {
+        super(AnalysisWindow.actionText("Selection"));
+    }
+
     @Override
     public @NotNull ActionUpdateThread getActionUpdateThread() {
         return ActionUpdateThread.BGT;

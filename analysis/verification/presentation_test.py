@@ -15,7 +15,17 @@ def keymap(config):
     (options / "keymap.xml").write_text('<application><component name="KeymapManager"><active_keymap name="CodePerchView"/></component></application>')
 
 
+def set_plugin_language(config, lang):
+    """旧场景的断言使用指定语言。默认值验收从空配置操作真实设置页。"""
+    assert lang in ("en", "zh-CN")
+    options = config / "options"
+    options.mkdir(exist_ok=True)
+    (options / "codeperch-language.xml").write_text(
+        f'<application><component name="CodePerchLanguage"><option name="language" value="{lang}"/></component></application>')
+
+
 def configure(config, lang, theme):
+    set_plugin_language(config, lang)
     registry = config / "early-access-registry.txt"
     lines = registry.read_text().splitlines() if registry.exists() else []
     state = dict(zip(lines[::2], lines[1::2]))

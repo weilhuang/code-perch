@@ -15,6 +15,10 @@ import org.codeperch.analysis.core.*;
 import org.jetbrains.annotations.NotNull;
 
 public final class AnalyzeDiff extends DumbAwareAction {
+    public AnalyzeDiff() {
+        super(AnalysisWindow.actionText("Diff"));
+    }
+
     private record Input(Path path, String commit, CharSequence text, String basis, Path vcsRoot) {
         DiffOrigin.Version save(Path root, ReviewStore store) throws IOException {
             String relative = DiffOrigin.relativePath(root, path);

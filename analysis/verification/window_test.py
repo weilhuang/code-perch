@@ -21,15 +21,20 @@ plugins = config / "plugins"
 plugins.mkdir(parents=True)
 zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
+language_test = scenario in {"language", "language-upgrade"}
+first_archive = Path(sys.argv[5]).resolve() if scenario == "language-upgrade" else archive
+if not language_test:
+    from presentation_test import set_plugin_language
+    set_plugin_language(config, "en")
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
 reply_audit = scenario in {"reply-audit", "reply-baseline", "focus-audit", "focus-baseline"}
-if not reply_audit and scenario not in frame_scenarios and scenario not in {"probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if not language_test and not reply_audit and scenario not in frame_scenarios and scenario not in {"probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-disk_install = reply_audit or scenario in ("branch", "cited-presentation", "probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
+disk_install = language_test or reply_audit or scenario in ("branch", "cited-presentation", "probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
 if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -37,8 +42,8 @@ project = run / "order-review"
 shutil.copytree(Path(__file__).resolve().parents[1] / "fixtures/order-review/src", project / "src")
 if disk_install:
     # 启动前备好一份短名副本，原生选择器能从项目目录直接选到它。
-    shutil.copyfile(archive, project / "Perch.zip")
-    assert hashlib.sha256((project / "Perch.zip").read_bytes()).hexdigest() == zip_digest
+    shutil.copyfile(first_archive, project / "Perch.zip")
+    assert hashlib.sha256((project / "Perch.zip").read_bytes()).hexdigest() == hashlib.sha256(first_archive.read_bytes()).hexdigest()
 if scenario in ("review", "branch", "no-mcp", "method", "route-experiment", "reconnect-experiment") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
     # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
     options = config / "options"
@@ -52,9 +57,9 @@ if scenario in ("review", "branch", "no-mcp", "method", "route-experiment", "rec
 if scenario == "probe-hotswap":
     import probe_hotswap_test
     probe_hashes = probe_hotswap_test.prepare(project, config, run)
-if scenario == "reading-audit" or reply_audit:
+if scenario == "reading-audit" or reply_audit or language_test:
     import reading_audit
-    reading_audit.prepare(project, config, focus_audit=scenario in {"focus-audit", "focus-baseline"})
+    reading_audit.prepare(project, config, focus_audit=language_test or scenario in {"focus-audit", "focus-baseline"})
 if scenario in {"citation-details", "cited-presentation"}:
     import citation_test
     citation_test.prepare(config)
@@ -215,7 +220,7 @@ properties = run / "idea.properties"
 properties.write_text("\n".join([
     f"idea.config.path={config}", f"idea.system.path={run / 'system'}",
     f"idea.log.path={run / 'log'}", f"idea.plugins.path={plugins}",
-    *([] if reply_audit else ["idea.trust.all.projects=true"]), "idea.initially.ask.config=false",
+    *([] if reply_audit or language_test else ["idea.trust.all.projects=true"]), "idea.initially.ask.config=false",
     "jb.consents.confirmation.enabled=false", "ide.show.tips.on.startup.default.value=false",
 ]))
 if scenario in ("selection-index", "selection-index-drift"):
@@ -258,7 +263,7 @@ def project_window():
     if "Islands Theme" in visible or "Quick Tour" in visible:
         xdo("mousemove", "720", "650", "click", "1")
         return False
-    if reply_audit and "preview in safe mode" in visible.lower() and "order-review" in visible.lower():
+    if (reply_audit or language_test) and "preview in safe mode" in visible.lower() and "order-review" in visible.lower():
         # 两版 1440×900 实拍中的单项目按钮。父目录的信任选项保持默认未选。
         xdo("mousemove", "675", "518", "click", "1")
         return False
@@ -352,7 +357,7 @@ with (run / "startup.txt").open("w") as log:
         if disk_install:
             import install_test
             wait_for(project_window, 180, "Project window missing")
-            if reply_audit:
+            if reply_audit or language_test:
                 # 项目标题可能先于单项目信任提示出现，待真实工程树加载后再打开设置。
                 def fixture_tree():
                     if not project_window():
@@ -366,8 +371,8 @@ with (run / "startup.txt").open("w") as log:
                     return (b"perch.zip" in text or b"order-review" in text) and b"external libraries" in text
                 wait_for(fixture_tree, 150, "Synthetic project tree did not open")
             time.sleep(5)
-            install_test.install(archive, plugins, run, xdo, screen, wait_for)
-        open_window("No saved questions")
+            install_test.install(first_archive, plugins, run, xdo, screen, wait_for)
+        open_window("CodePerch" if language_test else "No saved questions")
         record = {
             "realIDE": True, "build": (sdk / "build.txt").read_text().strip(),
             "zipSha256": zip_digest,
@@ -375,6 +380,17 @@ with (run / "startup.txt").open("w") as log:
         }
         if disk_install:
             record["installMethod"] = "Settings > Plugins > Install Plugin from Disk"
+        if language_test:
+            import language_test as language_ui
+            def restart():
+                global process
+                stop_ide(process)
+                process = launch(project, log)
+                wait_for(project_window, 150, "Project did not reopen")
+                xdo("key", reading_audit.FOCUS_OPEN)
+            record["language"] = language_ui.verify(
+                sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive)
+            record["observed"] = record["language"]["firstUse"]
         if scenario in ("method-calls", "watch-window"):
             import measurement_resources
             record["resources"] = measurement_resources.pair_limits(sdk, run, process)

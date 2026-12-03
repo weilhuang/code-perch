@@ -2,6 +2,8 @@
 
 在本目录运行 Gradle Wrapper。Java 21 业务代码与夹具独立于仓库根的历史模板。最低目标为 IntelliJ IDEA 2026.1.3，build 261.25134.95。
 
+首次安装和从 0.1.57 升级时，CodePerch 默认显示简体中文。要切换英文，在审查窗口选择 **操作 → 界面语言 / Language**，或打开 **Settings → Tools → CodePerch**，选择 **English** 并重启 IDE。这个设置仅作用于 CodePerch。已保存的问题、回复和原始代码使用录入时的文本。[界面语言与验收范围](verification/results/assessment/language-058.md)
+
 ## 工程与数据流
 
 从 Java 选区或原生 Diff 保存问题后，可在右侧 CodePerch 窗口固定发现，重开项目并返回原行。这个流程可离线使用。0.1.57 还可查看 IDEA 启动的本机 JVM、采集选中暂停帧、导入 OTLP/JFR、比较订单夹具的运行，以及手动查询绑定的训练库。从 Java 方法关系可打开项目内的测试调用点，在 IDEA 中手动运行。勾选“在本次项目会话中记录本机 Java 启动”后，运行详情可显示 IDEA 原生 JUnit 的完成、失败和忽略计数以及进程退出码。自建订单夹具支持在本机控制台确认静态方法实验，并导入该 JVM 的 JFR。在自建 JDK 25 订单 Run 中，用户还可将一次固定方法观察绑定到当前调试连接，断开后自动封存。各项实测范围见[验收记录](verification/STATUS.md)。
@@ -15,7 +17,7 @@
 | 边界 | 输入与处理 | 生命周期与失败行为 |
 |---|---|---|
 | analysis-core | 项目别名、相对路径、1 起始闭区间、内容基础和 SHA-256；问题、证据和发现有稳定 ID | 内容吻合才允许精确导航。每次修订有独立身份，缺引用或不认识的 schema 要拒绝 |
-| idea-plugin | 独立身份 com.github.weilhuang.codeperch.analysis。编辑器保留焦点，用户点引用才导航；窗口按 IDE 主题和语言显示 | 项目服务隔离记录。索引忙时先提供文本；历史 Diff 固定两侧，不跟随活动分支 |
+| idea-plugin | 独立身份 com.github.weilhuang.codeperch.analysis。编辑器保留焦点，用户点引用才导航；窗口跟随 IDE 主题，插件语言默认为简体中文 | 项目服务隔离记录。索引忙时先提供文本；历史 Diff 固定两侧，不跟随活动分支 |
 | 本机记录与分享 | 非漫游目录 codeperch-analysis，按规范项目根派生键。快照原子替换；导入基于允许字段 | 分享前展示将导出的字段。绝对路径、凭据、原始调试值和未选源码留在本机 |
 | 可选来源 | Java、Git、Debugger、Database Tools 和 MCP 分别检查当前项目与目标能力 | 缺失时在相应操作显示原因。AI 的上下文限于用户授权的选区与脱敏证据。实验和查询只能由用户从 IDE 发起 |
 | order-review 与 verification | 独立 Java 文件、临时 Git 根、库及订单运行；干净的 IDE 配置和发行 ZIP | 源码条件、运行、数据库及 UI 各自收集事实；复查时保留版本、范围、缺失项 |

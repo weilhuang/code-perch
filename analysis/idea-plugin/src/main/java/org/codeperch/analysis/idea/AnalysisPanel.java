@@ -2,6 +2,8 @@ package org.codeperch.analysis.idea;
 
 import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
+import com.intellij.openapi.options.ConfigurableWithId;
+import com.intellij.openapi.options.ShowSettingsUtil;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.ui.components.JBScrollPane;
@@ -196,7 +198,7 @@ final class AnalysisPanel extends JPanel {
             body.append(selectedText);
         }
         body.append("\n\n")
-                .append(anchor.contentBasis())
+                .append(msg("source.basis", anchor.contentBasis()))
                 .append(" · SHA-256 ")
                 .append(anchor.sha256())
                 .append("\n")
@@ -438,12 +440,32 @@ final class AnalysisPanel extends JPanel {
         menu.setVisible(false);
         source.setText(msg(review == null ? "import" : "open.source"));
         copy.setVisible(review != null);
-        actions.setVisible(review != null);
     }
 
     private void showActions() {
-        if (review == null) return;
         menu.removeAll();
+        if (review != null) {
+            reviewActions();
+            menu.addSeparator();
+        }
+        button(
+                "settings.language",
+                () ->
+                        ShowSettingsUtil.getInstance()
+                                .showSettingsDialog(
+                                        project,
+                                        page ->
+                                                page instanceof ConfigurableWithId item
+                                                        && LanguageConfigurable.ID.equals(
+                                                                item.getId()),
+                                        null));
+        actions.requestFocusInWindow();
+        menu.show(actions, actions.getWidth() - menu.getPreferredSize().width, actions.getHeight());
+        MenuSelectionManager.defaultManager()
+                .setSelectedPath(new MenuElement[] {menu, (JMenuItem) menu.getComponent(0)});
+    }
+
+    private void reviewActions() {
         var anchor = review.anchorFor(activeQuestion);
         if (anchor.diff() != null && anchor.path().endsWith(".java")) {
             var java = project.getService(JavaReviewNavigation.class);
@@ -496,10 +518,6 @@ final class AnalysisPanel extends JPanel {
                         buttons();
                     });
         button("import", this::importFile);
-        actions.requestFocusInWindow();
-        menu.show(actions, actions.getWidth() - menu.getPreferredSize().width, actions.getHeight());
-        MenuSelectionManager.defaultManager()
-                .setSelectedPath(new MenuElement[] {menu, (JMenuItem) menu.getComponent(0)});
     }
 
     private void button(String key, Runnable action) {

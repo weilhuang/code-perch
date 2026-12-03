@@ -31,6 +31,10 @@ import org.jetbrains.annotations.NotNull;
 
 /** 只查询当前索引的一层关系，所有实现都是静态候选。 */
 public final class JavaRelations extends AnAction {
+    public JavaRelations() {
+        super(AnalysisWindow.actionText("JavaRelations"));
+    }
+
     private static final int LIMIT = 20;
 
     record Entry(String label, SmartPsiElementPointer<PsiElement> location) {

@@ -30,6 +30,11 @@ tasks.register('isolatedIdeTest', Exec) {
         if (!sdk.isPresent()) throw new GradleException('Set CODEPERCH_IDEA_HOME to an extracted IDEA distribution.')
         def distribution = providers.gradleProperty('testArchive').isPresent() ? file(providers.gradleProperty('testArchive').get()) : project(':idea-plugin').tasks.named('buildPlugin').get().archiveFile.get().asFile
         commandLine 'xvfb-run', '-a', '-s', '-screen 0 1440x900x24 -nolisten tcp', 'python3',
-            file('window_test.py'), sdk.get(), distribution, layout.buildDirectory.dir('real-ide').get().asFile, providers.gradleProperty('reviewScenario').orElse('window').get()
+            file('window_test.py'), sdk.get(), distribution, layout.buildDirectory.dir('real-ide').get().asFile, scenario.get()
+        if (scenario.get() == 'language-upgrade') {
+            def previous = providers.gradleProperty('previousArchive')
+            if (!previous.isPresent()) throw new GradleException('Set previousArchive to the 0.1.57 release ZIP.')
+            args file(previous.get())
+        }
     }
 }

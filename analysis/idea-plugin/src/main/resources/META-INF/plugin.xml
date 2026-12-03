@@ -11,6 +11,8 @@
     <depends optional="true" config-file="codeperch-database.xml">com.intellij.database</depends>
     <resource-bundle>messages.CodePerch</resource-bundle>
     <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="tools" id="org.codeperch.analysis.language"
+                                 instance="org.codeperch.analysis.idea.LanguageConfigurable" displayName="CodePerch"/>
         <toolWindow id="CodePerch Analysis" anchor="right"
                     factoryClass="org.codeperch.analysis.idea.AnalysisWindow"/>
     </extensions>

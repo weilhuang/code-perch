@@ -20,7 +20,7 @@ final class CitationDetails extends JPanel {
         public String toString() {
             return evidence.id()
                     + " · "
-                    + evidence.origin()
+                    + origin(evidence.origin())
                     + " · "
                     + anchor.path()
                     + " · "
@@ -64,6 +64,14 @@ final class CitationDetails extends JPanel {
     void clear() {
         citations = List.of();
         setVisible(false);
+    }
+
+    private static String origin(String value) {
+        return switch (value) {
+            case "WORKTREE", "DOCUMENT_SNAPSHOT", "NATIVE_DIFF", "LIBRARY", "OTLP_JSON" ->
+                    AnalysisWindow.msg("evidence.origin." + value);
+            default -> value;
+        };
     }
 
     private static String localScope(String value) {
@@ -116,8 +124,12 @@ final class CitationDetails extends JPanel {
                             AnalysisWindow.msg(
                                     "evidence.detail",
                                     evidence.id(),
-                                    evidence.kind(),
-                                    evidence.origin(),
+                                    switch (evidence.kind()) {
+                                        case "SOURCE" -> AnalysisWindow.msg("evidence.source");
+                                        case "RUNTIME" -> AnalysisWindow.msg("evidence.runtime");
+                                        default -> evidence.kind();
+                                    },
+                                    origin(evidence.origin()),
                                     localScope(evidence.scope()),
                                     localCompleteness(evidence.completeness()),
                                     evidence.observedAt()));

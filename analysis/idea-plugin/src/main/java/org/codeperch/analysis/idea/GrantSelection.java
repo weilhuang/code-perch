@@ -8,6 +8,10 @@ import org.jetbrains.annotations.NotNull;
 
 /** 预览与授予使用同一个冻结的编辑器版本。 */
 public final class GrantSelection extends DumbAwareAction {
+    public GrantSelection() {
+        super(AnalysisWindow.actionText("Grant"));
+    }
+
     static boolean supportsSelectionSharing() {
         return com.intellij.openapi.application.ApplicationInfo.getInstance()
                         .getBuild()
@@ -92,6 +96,10 @@ public final class GrantSelection extends DumbAwareAction {
     }
 
     public static final class Revoke extends DumbAwareAction {
+        public Revoke() {
+            super(AnalysisWindow.actionText("Revoke"));
+        }
+
         @Override
         public @NotNull ActionUpdateThread getActionUpdateThread() {
             return ActionUpdateThread.BGT;

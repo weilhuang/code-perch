@@ -16,6 +16,10 @@ import org.jetbrains.annotations.NotNull;
 
 /** 方法范围来自当前文档的 PSI；辨别重载只读取声明写法，无需等待项目索引。 */
 public final class AnalyzeMethod extends DumbAwareAction {
+    public AnalyzeMethod() {
+        super(AnalysisWindow.actionText("Method"));
+    }
+
     private record Declaration(String label, TextRange range) {}
 
     @Override

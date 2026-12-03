@@ -8,6 +8,10 @@ import javax.swing.SwingUtilities;
 import org.jetbrains.annotations.NotNull;
 
 public final class OpenAnalysis extends DumbAwareAction {
+    public OpenAnalysis() {
+        super(AnalysisWindow.actionText("Open"));
+    }
+
     @Override
     public void actionPerformed(@NotNull AnActionEvent event) {
         var project = event.getProject();

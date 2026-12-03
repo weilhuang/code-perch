@@ -142,7 +142,7 @@ def focus_backward(run, xdo, wait_for, target, name):
 def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=False, observe_focus=False):
     def press_space():
         if not observe_focus:
-            xdo('key', 'space')
+            xdo('keydown', 'space', 'sleep', '0.12', 'keyup', 'space')
             return
         # Swing 按钮在松键时触发。观察完整手势后再截屏，单次失败不补发按键。
         log = run / 'log/idea.log'
@@ -171,7 +171,8 @@ def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=Fal
     else:
         if not history:
             xdo('key', 'shift+Tab')
-        xdo('key', '--delay', '150', 'shift+Tab', 'space')
+        xdo('key', 'shift+Tab')
+        press_space()
     def menu(expected):
         try:
             wait_for(lambda: copy_menu_visible(xdo) == expected, 12,

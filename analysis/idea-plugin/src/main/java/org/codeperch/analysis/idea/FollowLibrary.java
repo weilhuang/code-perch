@@ -9,6 +9,10 @@ import org.codeperch.analysis.core.SourceAnchor;
 import org.jetbrains.annotations.NotNull;
 
 public final class FollowLibrary extends AnAction {
+    public FollowLibrary() {
+        super(AnalysisWindow.actionText("FollowLibrary"));
+    }
+
     @Override
     public @NotNull ActionUpdateThread getActionUpdateThread() {
         return ActionUpdateThread.BGT;
