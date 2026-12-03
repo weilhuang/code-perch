@@ -234,6 +234,14 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     shot('04-language-settings')
     # 由原生组合框选 English，Apply 将设置写入插件自己的配置。
     selector = locate(run,'简体中文',(300,40,1100,480))
+    if not selector:
+        # 宿主窗口背景会干扰整屏 OCR。围绕已显示的设置标签再次识别同一选项。
+        anchor = locate(run,'界面语言',(300,40,1100,795))
+        assert anchor, 'Language field label missing'
+        lx, ly = map(int, anchor)
+        area = (lx-35,ly-30,380,65)
+        selector = locate(run,'简体中文',area)
+        (run/'settings-ocr-area.json').write_text(json.dumps({'area':area,'labelPoint':selector}))
     assert selector, 'Chinese selection missing'
     cx,cy = map(int,selector)
     choices = (cx-65,cy-24,250,182)
