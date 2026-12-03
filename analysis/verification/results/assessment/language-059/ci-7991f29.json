@@ -1,0 +1,698 @@
+{
+  "sourceCommit": "7991f2903482bdec1638aaf062be68d2cb59624f",
+  "build": {
+    "sha": "7991f2903482bdec1638aaf062be68d2cb59624f",
+    "run": 47026340782,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/weilhuang/code-perch/actions/runs/47026340782",
+    "jobs": [
+      [
+        143980071989,
+        "build",
+        "completed",
+        "success"
+      ]
+    ]
+  },
+  "ciArtifactId": 15681568820,
+  "ciOuterSha256": "717469a1ec4280c0c19e853aa0ac46eac7d229db511a0bd75de8493ee73bf834",
+  "distribution": "CodePerch-Analysis-0.1.59-CI-7991f29.zip",
+  "distributionSha256": "eade276469d1da7d2e1e4bf7a17a7c7fbcdadeb042b01fc4606cd4f2cfe49469",
+  "candidateToCiContentChanges": [
+    "CodePerch-Analysis/lib/idea-plugin-0.1.59.jar!/META-INF/MANIFEST.MF"
+  ],
+  "jdk": "Temurin 21.0.13.1+2",
+  "gradleWrapper": "9.5.0",
+  "junitSuites": 35,
+  "junit": {
+    "tests": 93,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0
+  },
+  "verificationPython": 9,
+  "clientPython": 4,
+  "runs": [
+    {
+      "id": "min-ci",
+      "build": "IU-261.25134.95",
+      "previousVersion": null,
+      "historyFiles": 10,
+      "locale": "en",
+      "screens": 11,
+      "codeBlockSha256": [
+        "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+        "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+      ]
+    },
+    {
+      "id": "new-ci",
+      "build": "IU-263.7307.353",
+      "previousVersion": null,
+      "historyFiles": 10,
+      "locale": "en",
+      "screens": 11,
+      "codeBlockSha256": [
+        "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+        "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+      ]
+    },
+    {
+      "id": "new-upgrade",
+      "build": "IU-263.7307.353",
+      "previousVersion": "0.1.57",
+      "historyFiles": 10,
+      "locale": "en",
+      "screens": 14,
+      "codeBlockSha256": [
+        "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+        "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+      ]
+    },
+    {
+      "id": "min-saved",
+      "build": "IU-261.25134.95",
+      "previousVersion": "0.1.58",
+      "historyFiles": 10,
+      "locale": "en",
+      "screens": 16,
+      "codeBlockSha256": [
+        "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+        "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+      ]
+    }
+  ],
+  "runtimeTraceEnabled": false,
+  "historicalView": {
+    "screens": [
+      {
+        "file": "ci-en-cited-evidence.png",
+        "sha256": "5642593f3c8df3b9ff810459c5db9fdc30893706c53aa008db7e168967fee1a3",
+        "width": 1400,
+        "height": 860
+      },
+      {
+        "file": "ci-en-history.png",
+        "sha256": "e196af21d9c997abc9a61dfd05d465ca2efd2910eeb79ae43b1f93691f14c1b5",
+        "width": 1400,
+        "height": 860
+      },
+      {
+        "file": "ci-en-history-copy.png",
+        "sha256": "471025e4b9f82d794fe5f55c78715ff7d7a133a72e12029e9698cd556c4ef843",
+        "width": 1400,
+        "height": 860
+      }
+    ],
+    "historyRevision": 2,
+    "historicalClipboardSha256": [
+      "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+      "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+    ]
+  },
+  "lightThemeReopens": {
+    "fixture": "Explicit IDE theme and plugin locale in the closed test profile",
+    "scenarios": [
+      {
+        "pluginLanguage": "zh-CN",
+        "hostLanguage": "en",
+        "theme": "Islands Light",
+        "screens": [
+          {
+            "file": "zh-CN-light-narrow.png",
+            "sha256": "e4564b851057cc870940b6175c673cc3614f37a168f2425c43dd126484924589",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "zh-CN-light-copy.png",
+            "sha256": "9a738cc06eb261d121521ef175cd2080cd478e37c1134f30505a31862cd73764",
+            "width": 1040,
+            "height": 680
+          }
+        ],
+        "pixels": {
+          "backgroundRgb": [
+            255,
+            255,
+            255
+          ],
+          "contrastAtTopHalfPercent": 18.9
+        },
+        "clipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ]
+      },
+      {
+        "pluginLanguage": "en",
+        "hostLanguage": "en",
+        "theme": "Islands Light",
+        "screens": [
+          {
+            "file": "en-light-narrow.png",
+            "sha256": "2b53546a95dc26c077173b8f877a29a94538fb87603554aa4c8e55b4e06dc7d3",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "en-light-copy.png",
+            "sha256": "9226a73af98c57a55723607352ddb9b5bf96c65e7b18867e7a3b615ade8ca9df",
+            "width": 1040,
+            "height": 680
+          }
+        ],
+        "pixels": {
+          "backgroundRgb": [
+            255,
+            255,
+            255
+          ],
+          "contrastAtTopHalfPercent": 19.03
+        },
+        "clipboardSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ]
+      }
+    ]
+  },
+  "archiveSha256": "dd15cb20e9067a0c05e68b1732b80c8a474c3cd3baa42e17e167ce6e486b36ca",
+  "installedRuns": {
+    "min-ci": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "eade276469d1da7d2e1e4bf7a17a7c7fbcdadeb042b01fc4606cd4f2cfe49469",
+      "entry": "Find Action > Open CodePerch Analysis",
+      "observed": "暂无已保存的问题\n\n在 Java 编辑器中选中源码行，打开右键菜单，选择“用 CodePerch 分析”。",
+      "installMethod": "Settings > Plugins > Install Plugin from Disk",
+      "language": {
+        "firstUse": "暂无已保存的问题\n\n在 Java 编辑器中选中源码行，打开右键菜单，选择“用 CodePerch 分析”。",
+        "englishIDE": true,
+        "pluginPreferenceAfterRestart": "en",
+        "upgradeFrom": null,
+        "previousVersion": null,
+        "historyFiles": {
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/00000000-0000-4000-8000-000000000056/48146a33c3b6279bb766da53b5b913c6139ade671fbe629ae62ed92f53c4965a.json": "48146a33c3b6279bb766da53b5b913c6139ade671fbe629ae62ed92f53c4965a",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/00000000-0000-4000-8000-000000000056/48146a33c3b6279bb766da53b5b913c6139ade671fbe629ae62ed92f53c4965a.parent": "4c79c3845b07c5c8579e1c668607b3ca26a2ff90322f83b3bedc076fc57b3c43",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/00000000-0000-4000-8000-000000000056/4cec824f59c7f3e2c0fa67e147c3bcde37f531c800f1a499d9fe143510351d43.json": "4cec824f59c7f3e2c0fa67e147c3bcde37f531c800f1a499d9fe143510351d43",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/00000000-0000-4000-8000-000000000056/current": "a5bbcfe07b3e0e19d216ae7887e780c14b8ff1e91ecdf236f3e310f0321e5795",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/00000000-0000-4000-8000-000000000056/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/00000000-0000-4000-8000-000000000056/selected.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/01e336a4-b0cc-49db-9151-7f1c18ee2fcf/current": "0b1bee12ebc04e55d488f02edba0fee30b0d91cbd69b7ed0ea01b07efbbafbee",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/01e336a4-b0cc-49db-9151-7f1c18ee2fcf/dbf0639e3ac12d356c80b88d1334d17702892d868a5c861fc64ffe7c152c22c3.json": "dbf0639e3ac12d356c80b88d1334d17702892d868a5c861fc64ffe7c152c22c3",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/01e336a4-b0cc-49db-9151-7f1c18ee2fcf/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "6e8847b0f710d66ccb800b58c835e46ab8c63b1540ef7c79f083d33955e61f10/analyses/01e336a4-b0cc-49db-9151-7f1c18ee2fcf/selected.txt": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a"
+        },
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "sourceClipboardSha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+        "codeBlockSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "screens": [
+          {
+            "file": "00-window-action.png",
+            "sha256": "3845e8e927074927e9a348fe8e0673eb0b9b46dbeba363a6e63b4ef47958bfdd",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "01-first-use.png",
+            "sha256": "b0889d63f81254f713745c6bb094de03d6d25b6fb235a9e51dabe63d1bb35101",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-zh-find-action.png",
+            "sha256": "283dd88cc598c4734c0a3fbbffddafa987ef24e3cecee804a6e45e07e304b9e2",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-zh-editor-menu.png",
+            "sha256": "299ee021e88d7c61003ec883c740c0c4212cfa2644948c1755a4ccc28fa8af55",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "zh-narrow.png",
+            "sha256": "4a911636a1c3f94cdd1e58638b76dbc07da97179388fc17cd0ef1d80bbd86d03",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "zh-copy.png",
+            "sha256": "9a668ef1e6f17813c94673042f6991c35ee682912602c87e7408be4d2df0c1ed",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "04-language-settings.png",
+            "sha256": "b29e4577fc81ff4dbb03af893c237171e5f555cea65c9ba014db717d4c146d2a",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "05-en-find-action.png",
+            "sha256": "be3c5ccf06d623d82c877bfc72e10117c9e260e74932cd2c68a3f83a52491850",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "05-en-editor-menu.png",
+            "sha256": "505cfc0204422fd6b11a9b181d063f17cede8388e28f7c9e2cd694fdc98738fe",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "en-narrow.png",
+            "sha256": "c2bbdc7f47b478ccb7dd3d9b8aab1ec2045345cc7ee4564b4808c2b90aa322b8",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "en-copy.png",
+            "sha256": "1291db9dafb516ce18c49a0b5820b16a5e9eb21dbe03c09fa5795872dd64a342",
+            "width": 1040,
+            "height": 680
+          }
+        ]
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.59.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.59.jar": "209d330d9899f02f9bf22d87e2a35ab5f361fd81848006650f99aaaf30524f80",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "focusTrace": false,
+      "package": "CodePerch-Analysis-0.1.59-CI-7991f29.zip"
+    },
+    "new-ci": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "eade276469d1da7d2e1e4bf7a17a7c7fbcdadeb042b01fc4606cd4f2cfe49469",
+      "entry": "Find Action > Open CodePerch Analysis",
+      "observed": "暂无已保存的问题\n\n在 Java 编辑器中选中源码行，打开右键菜单，选择“用 CodePerch 分析”。",
+      "installMethod": "Settings > Plugins > Install Plugin from Disk",
+      "language": {
+        "firstUse": "暂无已保存的问题\n\n在 Java 编辑器中选中源码行，打开右键菜单，选择“用 CodePerch 分析”。",
+        "englishIDE": true,
+        "pluginPreferenceAfterRestart": "en",
+        "upgradeFrom": null,
+        "previousVersion": null,
+        "historyFiles": {
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/00000000-0000-4000-8000-000000000056/81365a74a0efb32d86c2408e38c93e7ed86119776359cdd1950df9bcad61023e.json": "81365a74a0efb32d86c2408e38c93e7ed86119776359cdd1950df9bcad61023e",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/00000000-0000-4000-8000-000000000056/b1320e07d3f5793ba3cdbd7f2604ba40e84b8d049cf2783c2f967adc655d8510.json": "b1320e07d3f5793ba3cdbd7f2604ba40e84b8d049cf2783c2f967adc655d8510",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/00000000-0000-4000-8000-000000000056/b1320e07d3f5793ba3cdbd7f2604ba40e84b8d049cf2783c2f967adc655d8510.parent": "800116b3669214559dac02c252889b6174d355fc1ba385afa82e0effb1a7d9e8",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/00000000-0000-4000-8000-000000000056/current": "612098439b9c61681471b10532c30290cd8c52a14385c290e5022b950635dcf0",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/00000000-0000-4000-8000-000000000056/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/00000000-0000-4000-8000-000000000056/selected.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/a58fe094-b331-488d-9a08-834b45ea1b8b/3ad9ee6ccaba4ee5c8a5477086d59d3283e696842e2d9340b77fafabdaa98bf0.json": "3ad9ee6ccaba4ee5c8a5477086d59d3283e696842e2d9340b77fafabdaa98bf0",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/a58fe094-b331-488d-9a08-834b45ea1b8b/current": "d26980346d4c4c5e03a07a68ae73fa9dcbdf748130c53400c5c81d0b73e24c39",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/a58fe094-b331-488d-9a08-834b45ea1b8b/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "dcaaa4a91aa83f10bae9c0d2623b84455b2e0570938dfb9560d8b62282399743/analyses/a58fe094-b331-488d-9a08-834b45ea1b8b/selected.txt": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a"
+        },
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "sourceClipboardSha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+        "codeBlockSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "screens": [
+          {
+            "file": "00-window-action.png",
+            "sha256": "bf3c841534e8c50862b27c42beec2d9f206575ada69d5e54e6126dbaacae663c",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "01-first-use.png",
+            "sha256": "1a61198c056a29774ae0fc46e21c63ec0bb87f1b59f5efc5ca85929f58e8730d",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-zh-find-action.png",
+            "sha256": "b580de2dd2ab751a5f5cc49b2f7fa0cf6cf89556a3315c22851f83b38ce315bc",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-zh-editor-menu.png",
+            "sha256": "a6ed6476fdeea99483d0a7393734047c12852656eff4572f29355c06da852852",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "zh-narrow.png",
+            "sha256": "c6c4c6eb53b3131bf4856724d7107ab2aa86410e856f65a1701f4372fee4d369",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "zh-copy.png",
+            "sha256": "aedca851f85cec823b5443887a32f60eb8f2c2fbab901a50413e05a3786dbf63",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "04-language-settings.png",
+            "sha256": "c4432728b9ec9f52985792030f82f6fcd460cd39da9e7029c35e7988b8f0b3fc",
+            "width": 900,
+            "height": 700
+          },
+          {
+            "file": "05-en-find-action.png",
+            "sha256": "e2826e693e30a0fabba301ef09abbb8d6e61258931a594cf914d45117d1b87e7",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "05-en-editor-menu.png",
+            "sha256": "1d9165300508009c9fabfc930175798b7058ee0df77dfe6ae3c0c2fa450a4410",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "en-narrow.png",
+            "sha256": "f8cf6580ca96d0c57920c260db058e5d8bc7e29b4fd27c2a4d59c32fa9ddba15",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "en-copy.png",
+            "sha256": "83349d579a077bf7cfa0f73ae186d56d543aded260d5e4c9cbf68cf166e6520d",
+            "width": 1040,
+            "height": 680
+          }
+        ]
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.59.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.59.jar": "209d330d9899f02f9bf22d87e2a35ab5f361fd81848006650f99aaaf30524f80",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "focusTrace": false,
+      "package": "CodePerch-Analysis-0.1.59-CI-7991f29.zip"
+    },
+    "new-upgrade": {
+      "realIDE": true,
+      "build": "IU-263.7307.353",
+      "zipSha256": "eade276469d1da7d2e1e4bf7a17a7c7fbcdadeb042b01fc4606cd4f2cfe49469",
+      "entry": "Find Action > Open CodePerch Analysis",
+      "observed": "No saved questions\n\nSelect lines in a Java editor. Open the context menu and choose “Analyze with CodePerch”.",
+      "installMethod": "Settings > Plugins > Install Plugin from Disk",
+      "language": {
+        "firstUse": "No saved questions\n\nSelect lines in a Java editor. Open the context menu and choose “Analyze with CodePerch”.",
+        "englishIDE": true,
+        "pluginPreferenceAfterRestart": "en",
+        "upgradeFrom": "CodePerch-Analysis-0.1.57-CI-21c9cae.zip",
+        "previousVersion": "0.1.57",
+        "historyFiles": {
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/00000000-0000-4000-8000-000000000056/455df4e372cc3f0eb0146e88d07de8a99a13b958a02acaf730dbf34dc556a1a4.json": "455df4e372cc3f0eb0146e88d07de8a99a13b958a02acaf730dbf34dc556a1a4",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/00000000-0000-4000-8000-000000000056/ab9f07c0699f6fdcd61e7251f9726cd6fbf4714aea638c4dc807d700d3102d0c.json": "ab9f07c0699f6fdcd61e7251f9726cd6fbf4714aea638c4dc807d700d3102d0c",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/00000000-0000-4000-8000-000000000056/ab9f07c0699f6fdcd61e7251f9726cd6fbf4714aea638c4dc807d700d3102d0c.parent": "f9fd3d1f991abd9caa52d9a0dcf20c671cdbae7b6e6575ab94dbb25a14e901aa",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/00000000-0000-4000-8000-000000000056/current": "675417139cb6d45a84586a5d11dee14dbe5a801b6d3f20d99011f586199f0e75",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/00000000-0000-4000-8000-000000000056/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/00000000-0000-4000-8000-000000000056/selected.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/64ec300a-efac-4c76-b2f9-adba4513ee86/2b2ae9d209bc7151e3bc09f742e7f860b54d48582a00d0c247da4464faea2ec5.json": "2b2ae9d209bc7151e3bc09f742e7f860b54d48582a00d0c247da4464faea2ec5",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/64ec300a-efac-4c76-b2f9-adba4513ee86/current": "d0b74ba664f46e80ed7f575e524fe2a65c4f57ab4afc7db24923aef0d0c55a76",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/64ec300a-efac-4c76-b2f9-adba4513ee86/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "48b8cbef854fe40774a841b63ff3b2d37b70dc0673fb7362857e303c174ede66/analyses/64ec300a-efac-4c76-b2f9-adba4513ee86/selected.txt": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a"
+        },
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "sourceClipboardSha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+        "codeBlockSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "screens": [
+          {
+            "file": "00-window-action.png",
+            "sha256": "662969c4734f716abeecf8674231efbe503c8eb957866ccebfde33ecbc7bb666",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "01-first-use.png",
+            "sha256": "b557d0af1bfa1de79a6f27ce3e7cf8a40fbe688642c3e3ed70430b862a96f095",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-en-old-find-action.png",
+            "sha256": "47d281abdb3d2ed9ab439e0bf23893ac9cae5c968ad6260a44c23af113eb225e",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-en-old-editor-menu.png",
+            "sha256": "0d820d46698a2459c3b13d0b3f43a646ef7102c4cfb965288877e8aec1747527",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "03-before-upgrade.png",
+            "sha256": "1e52efaacbdc716861d8be51d940bdfa5ffa2c6c89862f645744fd0e6891074a",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "upgrade-zh-find-action.png",
+            "sha256": "5f6fc91252d01b7cac40637d3eb6756d03154817e59986c1cd19e895443e89e9",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "upgrade-zh-editor-menu.png",
+            "sha256": "bc678f6d8418c96177e590f76196920c04cae615606a5f25c03e8aa86df52759",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "zh-narrow.png",
+            "sha256": "74acf8697c08563d9bf2f2c3c7057199e170c667de374e4f3d6b4ab921def9de",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "zh-copy.png",
+            "sha256": "4ea20c66c1569846b76f4ebdbb620baddca306eab0d1e8c4daae1921030a79a1",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "04-language-settings.png",
+            "sha256": "c4432728b9ec9f52985792030f82f6fcd460cd39da9e7029c35e7988b8f0b3fc",
+            "width": 900,
+            "height": 700
+          },
+          {
+            "file": "05-en-find-action.png",
+            "sha256": "1c9b1132893eafa97eef8ade188405f416ea059caa18eb170bf357e91f600071",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "05-en-editor-menu.png",
+            "sha256": "0b5b2be9879bd2a8682cebab87cc78555128edb005f5af75c27a89a7921ee468",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "en-narrow.png",
+            "sha256": "e0b562864c023a7af343876f533660bc3411c951149598360ac95847c1d6620e",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "en-copy.png",
+            "sha256": "fb9a10f9b5cd68f57e7a27d84b4ec5b8c4b2fe6c9bf6f589dc32f7735774c359",
+            "width": 1040,
+            "height": 680
+          }
+        ]
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.59.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.59.jar": "209d330d9899f02f9bf22d87e2a35ab5f361fd81848006650f99aaaf30524f80",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "focusTrace": false,
+      "package": "CodePerch-Analysis-0.1.59-CI-7991f29.zip"
+    },
+    "min-saved": {
+      "realIDE": true,
+      "build": "IU-261.25134.95",
+      "zipSha256": "eade276469d1da7d2e1e4bf7a17a7c7fbcdadeb042b01fc4606cd4f2cfe49469",
+      "entry": "Find Action > Open CodePerch Analysis",
+      "observed": "暂无已保存的问题\n\n在 Java 编辑器中选中源码行，打开右键菜单，选择“用 CodePerch 分析”。",
+      "installMethod": "Settings > Plugins > Install Plugin from Disk",
+      "language": {
+        "firstUse": "暂无已保存的问题\n\n在 Java 编辑器中选中源码行，打开右键菜单，选择“用 CodePerch 分析”。",
+        "englishIDE": true,
+        "pluginPreferenceAfterRestart": "en",
+        "upgradeFrom": "CodePerch-Analysis-0.1.58-CI-51a6597.zip",
+        "previousVersion": "0.1.58",
+        "historyFiles": {
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/00000000-0000-4000-8000-000000000056/13d8359e16bb68d7abffaa59e78568cc433b38d7be29a0d535e849f0413de4e6.json": "13d8359e16bb68d7abffaa59e78568cc433b38d7be29a0d535e849f0413de4e6",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/00000000-0000-4000-8000-000000000056/22c01a6c39f882945422ba83096bd579341edc2a2d18c452d3ea5cab7a8f4783.json": "22c01a6c39f882945422ba83096bd579341edc2a2d18c452d3ea5cab7a8f4783",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/00000000-0000-4000-8000-000000000056/22c01a6c39f882945422ba83096bd579341edc2a2d18c452d3ea5cab7a8f4783.parent": "153a880e945e6edfaf7cc97fdba75ba21cec9cac801f832914bd94fbf10a4a41",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/00000000-0000-4000-8000-000000000056/current": "ae50b98c767f2eef033bdcf7d69ed5445d19de51713d729cbb7abc273a30c2c3",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/00000000-0000-4000-8000-000000000056/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/00000000-0000-4000-8000-000000000056/selected.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/74df3e71-da79-432b-9d14-140f0ef8e6ff/290892803d7fdc353b8e31116eaafcfe8cb9a11694defb819d84cc05cc88a231.json": "290892803d7fdc353b8e31116eaafcfe8cb9a11694defb819d84cc05cc88a231",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/74df3e71-da79-432b-9d14-140f0ef8e6ff/current": "2dbd39c59c4f5ada534724a42ea9572d1f4ccfbccb0449aabae73f9c361d5640",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/74df3e71-da79-432b-9d14-140f0ef8e6ff/lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "963688f7261e0cc8820fdba3909cb409d94dd384f5d241ba6307cfa3c1929f25/analyses/74df3e71-da79-432b-9d14-140f0ef8e6ff/selected.txt": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a"
+        },
+        "sourceSha256": "8a976d2289b439334f7116d48feb4072aab6c5a2b7467ef03a566b6be864abeb",
+        "sourceClipboardSha256": "06e06fca60b37734df93ecce057a695ade9d87e3a6a3fc28d8dc9fcc3abfca6a",
+        "codeBlockSha256": [
+          "a4628ed284979c1d3bd7fa21cd232d9d96a34ee26fb996023493d13488f9fd41",
+          "389624fb06128adb703349a5c356dae99f6fe1218da0008b84e5838b5203ff96"
+        ],
+        "screens": [
+          {
+            "file": "00-window-action.png",
+            "sha256": "7d1b9ee15631fc31cd7d3d4e625d0398051e6a8a3ba629dca45d18c8718e1879",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "01-first-use.png",
+            "sha256": "00f7b653c92723a908cc5e295a3570952a89cdab2390d960f3c124edaef8e4a7",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-zh-find-action.png",
+            "sha256": "c063009a9a54ac62dc342878ccc881573631743dbac4160d891972d8400c85a0",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "02-zh-editor-menu.png",
+            "sha256": "299ee021e88d7c61003ec883c740c0c4212cfa2644948c1755a4ccc28fa8af55",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "zh-narrow.png",
+            "sha256": "4a911636a1c3f94cdd1e58638b76dbc07da97179388fc17cd0ef1d80bbd86d03",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "zh-copy.png",
+            "sha256": "9a668ef1e6f17813c94673042f6991c35ee682912602c87e7408be4d2df0c1ed",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "04-language-settings.png",
+            "sha256": "b29e4577fc81ff4dbb03af893c237171e5f555cea65c9ba014db717d4c146d2a",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "05-en-find-action.png",
+            "sha256": "f9d29ebb5210be8c33c9174bc07ff10f0e9795d3d481dd637c5ab22ff7bac47e",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "05-en-editor-menu.png",
+            "sha256": "505cfc0204422fd6b11a9b181d063f17cede8388e28f7c9e2cd694fdc98738fe",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "en-narrow.png",
+            "sha256": "c2bbdc7f47b478ccb7dd3d9b8aab1ec2045345cc7ee4564b4808c2b90aa322b8",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "en-copy.png",
+            "sha256": "1291db9dafb516ce18c49a0b5820b16a5e9eb21dbe03c09fa5795872dd64a342",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "06-before-preferred-upgrade.png",
+            "sha256": "435a0a554b1dab4afe660c1f120a760a6d8524ed2c0880e9ebfb65d252a2d6bf",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "07-en-upgrade-find-action.png",
+            "sha256": "f987c9ccae28ec4b9276a7edbc51002dbae1f842a5b3296709358ba15f97e7e0",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "07-en-upgrade-editor-menu.png",
+            "sha256": "505cfc0204422fd6b11a9b181d063f17cede8388e28f7c9e2cd694fdc98738fe",
+            "width": 1400,
+            "height": 860
+          },
+          {
+            "file": "upgraded-en-narrow.png",
+            "sha256": "c2bbdc7f47b478ccb7dd3d9b8aab1ec2045345cc7ee4564b4808c2b90aa322b8",
+            "width": 1040,
+            "height": 680
+          },
+          {
+            "file": "upgraded-en-copy.png",
+            "sha256": "1291db9dafb516ce18c49a0b5820b16a5e9eb21dbe03c09fa5795872dd64a342",
+            "width": 1040,
+            "height": 680
+          }
+        ]
+      },
+      "installedJars": {
+        "CodePerch-Analysis/lib/analysis-core-0.1.59.jar": "d1edab9e303788c9043aece01d3a1556170e6c37303cc6317674a0febe90ee12",
+        "CodePerch-Analysis/lib/idea-plugin-0.1.59.jar": "209d330d9899f02f9bf22d87e2a35ab5f361fd81848006650f99aaaf30524f80",
+        "CodePerch-Analysis/lib/jackson-annotations-2.18.6.jar": "face5c37bee1f0768f5f198d077fc29d163becca95de9e0f13962c84d1047662",
+        "CodePerch-Analysis/lib/jackson-core-2.18.6.jar": "e7e1bfa50f0a79db37e6aa37db111cf03aebf4a484b359d21127ab43ab2398c6",
+        "CodePerch-Analysis/lib/jackson-databind-2.18.6.jar": "45d124736ea29dc374171fc1a8a9958e0f44407c1e0aae0297d8eee267fb592e",
+        "CodePerch-Analysis/lib/sqlite-jdbc-3.54.1.0.jar": "f8dce420a6016278497f4f0560f65602b9db858de141b541cf91a4644ebe4639"
+      },
+      "focusTrace": false,
+      "package": "CodePerch-Analysis-0.1.59-CI-7991f29.zip"
+    }
+  },
+  "publicScreens": {
+    "261-default-zh.png": {
+      "original": "min-ci/02-zh-find-action.png",
+      "sha256": "283dd88cc598c4734c0a3fbbffddafa987ef24e3cecee804a6e45e07e304b9e2"
+    },
+    "263-upgrade-zh.png": {
+      "original": "new-upgrade/upgrade-zh-editor-menu.png",
+      "sha256": "bc678f6d8418c96177e590f76196920c04cae615606a5f25c03e8aa86df52759"
+    },
+    "261-upgrade-en.png": {
+      "original": "min-saved/07-en-upgrade-find-action.png",
+      "sha256": "f987c9ccae28ec4b9276a7edbc51002dbae1f842a5b3296709358ba15f97e7e0"
+    },
+    "261-light-zh.png": {
+      "original": "min-saved/zh-CN-light-narrow.png",
+      "sha256": "e4564b851057cc870940b6175c673cc3614f37a168f2425c43dd126484924589"
+    },
+    "261-history-en.png": {
+      "original": "min-ci/ci-en-history.png",
+      "sha256": "e196af21d9c997abc9a61dfd05d465ca2efd2910eeb79ae43b1f93691f14c1b5"
+    }
+  }
+}

@@ -30,6 +30,20 @@ CodePerch 默认使用简体中文，包括英文 IDEA 中的首次安装，以�
 
 261 的 0.1.59 本地候选包从干净配置完成整轮验收。原生 Find Action 中，中文设置项显示“CodePerch · 界面语言 / Language”，重启后的英文项显示“CodePerch · Interface language”。10 个审查与历史文件的摘要在语言切换前后一致。[中文搜索实拍](language-058/261-local-search-zh.png) · [英文搜索实拍](language-058/261-local-search-en.png)
 
+## 0.1.59 CI 原包验收
+
+GitHub Actions 从 `main` 提交 `7991f2903482bdec1638aaf062be68d2cb59624f` 构建。四个英文 Linux IDEA 配置从磁盘安装，最终六个 JAR 的字节均与下载包一致。安装 ZIP 的 SHA-256 为 `eade276469d1da7d2e1e4bf7a17a7c7fbcdadeb042b01fc4606cd4f2cfe49469`。本地有 93 项 JUnit 和 13 项 Python 测试通过。[CI 工作流](https://github.com/weilhuang/code-perch/actions/runs/47026340782) · [CI 工件](https://github.com/weilhuang/code-perch/actions/runs/47026340782/artifacts/15681568820) · [四组原始回执及逐项摘要](language-059/ci-7991f29.json)
+
+| IDEA build | 安装与结果 |
+|---|---|
+| 261.25134.95 和 263.7307.353 | 全新安装后默认中文，从原生查找动作和编辑器右键打开插件。两版都在插件设置手选 English 后重启，核对英文入口。[261 中文首次搜索](language-059/261-default-zh.png) |
+| 263.7307.353 | 在 0.1.57 中保存问题和修订，再安装 0.1.59。重启后默认中文，原记录仍可读。[升级后的中文右键菜单](language-059/263-upgrade-zh.png) |
+| 261.25134.95 | 在 0.1.58 设置中手选英文并重启，再升级到 0.1.59。新版本保留了该选择。[升级后的英文搜索](language-059/261-upgrade-en.png) |
+
+各场景均在 1040×680 窄窗用键盘关闭、重开复制菜单。两段 Java 保留 CRLF 或 LF、制表符和行尾空格。每组测试的 10 个审查及历史文件在语言切换或升级前后摘要一致。最低版另从已保存的发现展开引用依据，打开修订 2 并从历史窗口复制原代码。[历史修订实拍](language-059/261-history-en.png)
+
+深色窗口使用上述原生安装流程。在最低版的同一安装中，另用夹具配置 Islands Light 和中英文两种插件语言，复核浅色背景像素、窄窗和两段代码的剪贴板字节。首轮英文补测在重开时未找到工程窗口，等待真实窗口就绪后两种语言均完成。[中文浅色窄窗](language-059/261-light-zh.png)
+
 ## 复测
 
 `PluginLanguageTest` 核对无设置、未知值、手动选择、跨会话恢复，以及两份资源的原始键和格式化参数集合。它也检查未知键及含大括号、引号、表情和换行的用户文本。
