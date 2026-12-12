@@ -2,10 +2,13 @@ package org.codeperch.analysis.idea;
 
 import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
-import com.intellij.openapi.ui.ComboBox;
-import com.intellij.ui.ColoredListCellRenderer;
-import com.intellij.ui.SimpleTextAttributes;
+import com.intellij.ui.ListSpeedSearch;
+import com.intellij.ui.components.JBLabel;
+import com.intellij.ui.components.JBList;
 import com.intellij.util.ui.JBUI;
+import com.intellij.util.ui.UIUtil;
+import java.awt.*;
+import java.awt.event.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,12 +16,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.JList;
+import javax.swing.*;
 import org.codeperch.analysis.core.Review;
 
-/** 下拉项以根问题区分，读取及保存始终使用原记录 ID。 */
-final class SavedReviewPicker extends ComboBox<SavedReviewPicker.Item> {
+/** 审查列表以根问题区分，读取及保存始终使用原记录 ID。 */
+final class SavedReviewPicker extends JBList<SavedReviewPicker.Item> {
     record Summary(String question, String location) {
         String shortLocation() {
             return location.substring(location.lastIndexOf('/') + 1);
@@ -57,9 +59,9 @@ final class SavedReviewPicker extends ComboBox<SavedReviewPicker.Item> {
         }
     }
 
-    private static final class Rows extends DefaultComboBoxModel<Item> {
+    private static final class Rows extends DefaultListModel<Item> {
         Rows(Item[] items) {
-            super(items);
+            addAll(List.of(items));
         }
 
         void updated() {
@@ -71,47 +73,88 @@ final class SavedReviewPicker extends ComboBox<SavedReviewPicker.Item> {
     private final Map<String, Item> items = new HashMap<>();
     private final HashSet<Summary> duplicates = new HashSet<>();
 
-    SavedReviewPicker(AnalysisSession session) {
-        super(JBUI.scale(140));
+    private boolean replacing;
+
+    SavedReviewPicker(AnalysisSession session, Runnable select, Runnable open) {
         this.session = session;
         setModel(new Rows(new Item[0]));
+        setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         getAccessibleContext().setAccessibleName(msg("reviews"));
-        setRenderer(
-                new ColoredListCellRenderer<>() {
+        setCellRenderer(new RowRenderer());
+        ListSpeedSearch.installOn(this);
+        addListSelectionListener(
+                e -> {
+                    if (!replacing && !e.getValueIsAdjusting() && getSelectedValue() != null)
+                        select.run();
+                });
+        registerKeyboardAction(
+                e -> open.run(), KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), WHEN_FOCUSED);
+        addMouseListener(
+                new MouseAdapter() {
                     @Override
-                    protected void customizeCellRenderer(
-                            JList<? extends Item> list,
-                            Item item,
-                            int index,
-                            boolean selected,
-                            boolean focused) {
-                        setToolTipText(null);
-                        if (item == null) return;
-                        // 始终绘制纯文本，问题里合法的 HTML 字样也按原文显示。
-                        append(item.toString());
-                        if (index >= 0 && item.summary != null) {
-                            setToolTipText(item.id + " · " + item.summary.location());
-                            String detail =
-                                    duplicates.contains(item.summary)
-                                            ? item.id
-                                            : item.summary.shortLocation();
-                            append("  " + detail, SimpleTextAttributes.GRAYED_ATTRIBUTES);
+                    public void mouseClicked(MouseEvent e) {
+                        int row = locationToIndex(e.getPoint());
+                        if (SwingUtilities.isLeftMouseButton(e)
+                                && row >= 0
+                                && getCellBounds(row, row).contains(e.getPoint())) {
+                            open.run();
                         }
                     }
                 });
     }
 
+    private final class RowRenderer extends JPanel implements ListCellRenderer<Item> {
+        private final JBLabel title = new JBLabel();
+        private final JBLabel origin = new JBLabel();
+
+        RowRenderer() {
+            super(new BorderLayout(0, JBUI.scale(3)));
+            setBorder(JBUI.Borders.empty(7, 10));
+            title.putClientProperty("html.disable", true);
+            origin.putClientProperty("html.disable", true);
+            add(title, BorderLayout.NORTH);
+            add(origin);
+        }
+
+        @Override
+        public Component getListCellRendererComponent(
+                JList<? extends Item> list,
+                Item item,
+                int index,
+                boolean selected,
+                boolean focused) {
+            var summary = item.summary;
+            String source = summary == null ? " " : summary.shortLocation();
+            if (summary != null && duplicates.contains(summary)) source += " · " + item.id;
+            title.setText(item.toString());
+            origin.setText(source);
+            var foreground = UIUtil.getListForeground(selected, list.hasFocus());
+            setBackground(UIUtil.getListBackground(selected, list.hasFocus()));
+            title.setForeground(foreground);
+            origin.setForeground(selected ? foreground : UIUtil.getContextHelpForeground());
+            setToolTipText(summary == null ? null : item.id + " · " + summary.location());
+            getAccessibleContext().setAccessibleName(item + " · " + source);
+            return this;
+        }
+    }
+
     String selectedId() {
-        return getSelectedItem() instanceof Item item ? item.id : null;
+        var item = getSelectedValue();
+        return item == null ? null : item.id;
     }
 
     void replaceIds(List<String> ids, String selected) {
         items.keySet().retainAll(new HashSet<>(ids));
         var rows =
                 ids.stream().map(id -> items.computeIfAbsent(id, Item::new)).toArray(Item[]::new);
-        var model = new Rows(rows);
-        if (items.containsKey(selected)) model.setSelectedItem(items.get(selected));
-        setModel(model);
+        replacing = true;
+        try {
+            setModel(new Rows(rows));
+            if (rows.length > 0) setSelectedValue(items.getOrDefault(selected, rows[0]), true);
+        } finally {
+            replacing = false;
+        }
+        labelsChanged();
         requestLabels(List.of(rows));
     }
 
@@ -119,7 +162,8 @@ final class SavedReviewPicker extends ComboBox<SavedReviewPicker.Item> {
         if (items.containsKey(id)) return;
         var item = new Item(id);
         items.put(id, item);
-        addItem(item);
+        ((Rows) getModel()).addElement(item);
+        if (getSelectedIndex() < 0) setSelectedIndex(0);
         requestLabels(List.of(item));
     }
 

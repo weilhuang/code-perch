@@ -93,13 +93,18 @@ def plugin_version(archive):
     return xml.findtext('version')
 
 
+def workspace(package):
+    return tuple(map(int, plugin_version(package).split('.'))) >= (0, 1, 61)
+
+
 def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive, *, check_picker=False):
     from review_picker_test import FIRST, SECOND, check_questions
     question = FIRST if check_picker else QUESTION
     imported_question = SECOND if check_picker else QUESTION
     config = run / 'config'
     previous = plugin_version(first_archive) if first_archive != archive else None
-    assert previous in (None, '0.1.57', '0.1.58')
+    assert previous in (None, '0.1.57', '0.1.58', '0.1.60', '0.1.61')
+    modern = workspace(first_archive)
     legacy = previous == '0.1.57'
     screenshots = []
     def shot(name):
@@ -114,18 +119,33 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     assert saved_choice(config) is None and host_language(config).lower().startswith('en')
     assert 'File' in screen() or 'Project' in screen()
     empty = EMPTY_EN if legacy else EMPTY_ZH
-    # 重启后的紧凑工具栏可能收起主菜单。从原生查找动作打开窗口。
-    xdo('key','Escape','Escape','ctrl+shift+a')
-    time.sleep(.7)
-    xdo('type','CodePerch')
+    def find_actions():
+        xdo('key','ctrl+shift+a')
+        # 首次动态安装插件后，查找动作窗口有时晚于键盘事件出现。
+        wait_for(lambda: locate(run, 'Actions', (361,170,713,70)), 20, 'Find Action not ready')
+        xdo('type','--delay','70','CodePerch')
+    xdo('key','Escape','Escape','ctrl+alt+shift+F9')
+    find_actions()
     open_label = 'Open CodePerch Analysis' if legacy else '打开 CodePerch 分析'
     results = (370,240,697,420)
     wait_for(lambda: locate(run, open_label, results), 35, 'Open window action missing')
     shot('00-window-action')
     click_label(run,xdo,wait_for,open_label,results)
     xdo('key','Return')
-    read(empty)
+    if modern:
+        empty = '从源码开始审查'
+        wait_for(lambda: locate(run, empty, (962,338,385,270)), 25, 'Missing selection entry')
+    else:
+        read(empty)
     shot('01-first-use')
+    if modern:
+        xdo('key','space')
+        time.sleep(.85)
+        xdo('type','ReceiptPolicy.java')
+        wait_for(lambda: 'receiptpolicy' in screen().lower(), 20, 'Find file from selection entry missing')
+        shot('01-select-source')
+        xdo('key','Return')
+        time.sleep(.9)
     src = project / 'src/main/java/demo/ReceiptPolicy.java'
     source_hash = hashlib.sha256(src.read_bytes()).hexdigest()
     def editor_action(chinese, name, create, check_settings=True):
@@ -138,9 +158,7 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         wait_for(select, 30, 'Source editor Ctrl+C changed')
         label = '用 CodePerch 分析' if chinese else 'Analyze with CodePerch'
         # 搜索词仅含产品名。完整本地化名称只可能出现在原生 Find Action 结果行中。
-        xdo('key', 'ctrl+shift+a')
-        time.sleep(.6)
-        xdo('type', 'CodePerch')
+        find_actions()
         results = (370,240,697,420)
         wait_for(lambda: locate(run, label, results), 30, 'Find Action missing ' + label)
         if check_settings:
@@ -198,6 +216,11 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     saved = history()
     def choose_review():
         enter_window()
+        if modern:
+            time.sleep(.7)
+            xdo('key','Home' if MOCK_ID < original.parent.name else 'End','Return')
+            read(INTRO)
+            return
         if INTRO in body(xdo):
             return
         _, g = frame(xdo)
@@ -208,6 +231,8 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
             xdo('key','End','Return')
         read(INTRO)
     def upgrade():
+        nonlocal modern
+        modern = workspace(archive)
         shutil.copyfile(archive, project / 'Perch.zip')
         install(archive, config / 'plugins', run, xdo, screen, wait_for, upgrade=True)
         restart()
@@ -236,7 +261,11 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     picker_results = {}
     def check_list(language):
         if check_picker:
-            picker_results[language] = check_questions(run, xdo, wait_for, original.parent.name, MOCK_ID, language, shot)
+            if modern:
+                from workspace_test import verify_workspace
+                picker_results[language] = verify_workspace(run, xdo, wait_for, original, ptr, language, shot)
+            else:
+                picker_results[language] = check_questions(run, xdo, wait_for, original.parent.name, MOCK_ID, language, shot)
     check_list('zh')
     chinese_copies = narrow('zh')
     action(xdo, 'settings')
@@ -283,12 +312,13 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     check_list('en')
     english_copies = narrow('en')
     assert chinese_copies == english_copies and history() == saved
-    if previous == '0.1.58':
+    if previous in ('0.1.58', '0.1.60', '0.1.61'):
         shot('06-before-preferred-upgrade')
         upgrade()
         assert saved_choice(config) == 'en' and saved == history()
         editor_action(False, '07-en-upgrade', False)
         choose_review()
+        check_list('en-upgraded')
         assert narrow('en', 'upgraded-en') == english_copies and history() == saved
     assert host_language(config).lower().startswith('en') and saved_choice(config) == 'en'
     assert not (run / 'focus-logging.properties').exists()

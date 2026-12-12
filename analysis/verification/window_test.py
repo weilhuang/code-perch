@@ -23,6 +23,8 @@ zip_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 scenario = sys.argv[4] if len(sys.argv) > 4 else "window"
 language_test = scenario in {"language", "language-upgrade", "review-picker"}
 first_archive = Path(sys.argv[5]).resolve() if scenario == "language-upgrade" else archive
+from language_test import plugin_version, workspace
+empty_label = "Start a source review" if workspace(first_archive) else "No saved questions"
 if not language_test:
     from presentation_test import set_plugin_language
     set_plugin_language(config, "en")
@@ -377,11 +379,11 @@ with (run / "startup.txt").open("w") as log:
                 wait_for(project_window, 150, "Project did not reopen after plugin installation")
             install_test.verify_install(first_archive, plugins)
         if not language_test:
-            open_window("No saved questions")
+            open_window(empty_label)
         record = {
             "realIDE": True, "build": (sdk / "build.txt").read_text().strip(),
             "zipSha256": zip_digest,
-            "entry": "View > Tool Windows > CodePerch", "observed": "No saved questions",
+            "entry": "View > Tool Windows > CodePerch", "observed": empty_label,
         }
         if disk_install:
             record["installMethod"] = "Settings > Plugins > Install Plugin from Disk"
@@ -390,12 +392,17 @@ with (run / "startup.txt").open("w") as log:
             def restart():
                 global process
                 stop_ide(process)
+                if scenario in ("review-picker", "language-upgrade"):
+                    (config / "options/laf.xml").write_text(
+                        '<application><component name="LafManager"><laf themeId="Islands Light"/></component></application>')
+                    (config / "options/colors.scheme.xml").write_text(
+                        '<application><component name="EditorColorsManagerImpl"><global_color_scheme name="Islands Light"/></component></application>')
                 process = launch(project, log)
                 wait_for(project_window, 150, "Project did not reopen")
                 xdo("key", reading_audit.FOCUS_OPEN)
             record["language"] = language_ui.verify(
                 sdk, project, run, env, xdo, screen, wait_for, restart, first_archive, archive,
-                check_picker=scenario == "review-picker")
+                check_picker=scenario == "review-picker" or (scenario == "language-upgrade" and plugin_version(first_archive) in ("0.1.60", "0.1.61")))
             record["entry"] = "Find Action > Open CodePerch Analysis"
             record["observed"] = record["language"]["firstUse"]
         if scenario in ("method-calls", "watch-window"):
@@ -788,7 +795,7 @@ with (run / "startup.txt").open("w") as log:
                 stop_ide(process)
                 rebound = shared_library_test.copy_checkout(project, run)
                 process = launch(rebound, log)
-                open_window("No saved questions")
+                open_window(empty_label)
                 record["rebound"] = shared_library_test.import_review(run, xdo, screen, wait_for)
         if scenario == "library-follow":
             record["linked"] = library_follow_test.capture(sdk, project, run, env, xdo, screen, wait_for, baseline)
@@ -850,7 +857,7 @@ with (run / "startup.txt").open("w") as log:
             rebound = run / "order-review-rebound"
             shutil.copytree(project / "src", rebound / "src")
             process = launch(rebound, log)
-            open_window("No saved questions")
+            open_window(empty_label)
             verify_import(run, xdo, screen, wait_for)
             verify_navigation(run, xdo, wait_for)
             record["review"] = ["capture", "pin", "redacted-export", "restart", "original-range", "rebound-import", "imported-range"]

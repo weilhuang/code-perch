@@ -107,13 +107,18 @@ def copy_menu_visible(xdo):
     _, geo = frame(xdo)
     x, y, w, h = (geo[key] for key in ('X','Y','WIDTH','HEIGHT'))
     # 只有弹出菜单会在同一行显示编号和夹具第二段的首行。正文中二者分行显示。
+    # 长问题会让整栏 OCR 把菜单和正文合并。先取右上角弹出菜单，再兼容旧版宽区域。
+    header = f"399x156+{x+w-418}+{y+78}"
     rect = f"{w-w//2}x{int(h*.58)}+{x+w//2}+{y+int(h*.09)}"
-    pic = subprocess.check_output(['import','-window','root','-crop',rect,'+repage',
-                                   '-resize','200%','-colorspace','Gray','png:-'])
-    text = subprocess.run(['tesseract','stdin','stdout','--psm','11'],input=pic,
-                          capture_output=True,check=True).stdout.decode()
-    return any(re.search(r'\b2\s*[-·•:.–—]?\s*return\s+false\b', line, re.I)
-               for line in text.splitlines())
+    for region, scale in ((header, '250%'), (rect, '200%')):
+        pic = subprocess.check_output(['import','-window','root','-crop',region,'+repage',
+                                       '-resize',scale,'-colorspace','Gray','-auto-level','png:-'])
+        text = subprocess.run(['tesseract','stdin','stdout','--psm','11'],input=pic,
+                              capture_output=True,check=True).stdout.decode()
+        if any(re.search(r'\b2\s*[-·•:.–—]?\s*return\s+false\b', line, re.I)
+               for line in text.splitlines()):
+            return True
+    return False
 
 
 def focus_backward(run, xdo, wait_for, target, name):

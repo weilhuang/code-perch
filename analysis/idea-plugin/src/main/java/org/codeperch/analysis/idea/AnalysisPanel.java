@@ -2,10 +2,14 @@ package org.codeperch.analysis.idea;
 
 import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
+import com.intellij.icons.AllIcons;
+import com.intellij.openapi.actionSystem.CommonShortcuts;
 import com.intellij.openapi.options.ConfigurableWithId;
 import com.intellij.openapi.options.ShowSettingsUtil;
+import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
+import com.intellij.ui.components.ActionLink;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
 import java.awt.*;
@@ -24,17 +28,22 @@ final class AnalysisPanel extends JPanel {
     private final ReviewReader detail;
     private final SelectionDeclaration declaration;
     private final CitationDetails citations;
-    private final JButton source = new JButton();
+    private final ReviewWorkspace workspace;
+    private final ActionLink source = new ActionLink(msg("open.source"));
+    private final ActionLink revisions = new ActionLink();
+    private final ActionLink latest = new ActionLink(msg("reviews.latest"));
+    private Review savedVersion;
+    private Review.Anchor savedAnchor;
     private final ReviewCopy copy = new ReviewCopy();
     private final SavedSourceStatus location = new SavedSourceStatus();
-    private final JButton actions = new JButton(msg("review.actions"));
+    private final ActionLink actions = new ActionLink(msg("review.actions"));
     private final JPopupMenu menu = new JPopupMenu();
     private Review review;
     private final Timer leaseExpiry =
             new Timer(
                     1,
                     e -> {
-                        if (review != null && isShowing()) render();
+                        if (review != null && savedVersion == null && isShowing()) render();
                     });
     private String selectedText = "";
     private long generation;
@@ -50,52 +59,69 @@ final class AnalysisPanel extends JPanel {
         this.session = session;
         this.inspectRow = inspectRow;
         leaseExpiry.setRepeats(false);
-        setBorder(JBUI.Borders.empty(8));
-        entries = new SavedReviewPicker(session);
-        entries.addActionListener(event -> loadSelection());
+        entries = new SavedReviewPicker(session, this::selectFromList, this::openSelection);
         declaration = new SelectionDeclaration(project);
         detail = new ReviewReader(project);
-        source.addActionListener(
-                e -> {
-                    if (review == null) importFile();
-                    else navigate();
-                });
+        source.setIcon(AllIcons.Actions.EditSource, false);
+        source.addActionListener(e -> navigate());
+        revisions.setIcon(AllIcons.General.History, false);
+        revisions.setToolTipText(msg("history"));
+        revisions.addActionListener(e -> history());
+        latest.addActionListener(e -> loadSelection());
+        actions.setDropDownLinkIcon();
         actions.addActionListener(e -> showActions());
-        var tools = new JPanel(new BorderLayout(JBUI.scale(4), 0));
-        var trailing = new JPanel(new FlowLayout(FlowLayout.TRAILING, 0, 0));
+        var tools = new JPanel(new BorderLayout());
+        var lead =
+                new JPanel(
+                        new com.intellij.util.ui.WrapLayout(FlowLayout.LEADING, 0, JBUI.scale(4)));
+        lead.add(source);
+        revisions.setBorder(JBUI.Borders.emptyLeft(12));
+        lead.add(revisions);
+        var trailing = new JPanel(new FlowLayout(FlowLayout.TRAILING, JBUI.scale(4), 0));
         trailing.add(copy);
         trailing.add(actions);
-        tools.add(source, BorderLayout.CENTER);
+        tools.add(lead, BorderLayout.CENTER);
         tools.add(trailing, BorderLayout.LINE_END);
-        var header = new JPanel(new BorderLayout(0, JBUI.scale(2)));
-        header.add(entries, BorderLayout.NORTH);
-        var origin = new JPanel();
-        origin.setLayout(new BoxLayout(origin, BoxLayout.Y_AXIS));
-        origin.add(declaration);
-        origin.add(location);
-        header.add(origin, BorderLayout.CENTER);
-        header.add(tools, BorderLayout.SOUTH);
-        add(header, BorderLayout.NORTH);
+        var header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        for (var control : List.of(tools, latest, declaration, location)) {
+            control.setAlignmentX(LEFT_ALIGNMENT);
+            header.add(control);
+        }
+        header.setBorder(JBUI.Borders.emptyBottom(5));
         citations = new CitationDetails(() -> render(true), this::openCitation);
-        var content = new JPanel(new BorderLayout(0, 2));
-        content.add(detail, BorderLayout.CENTER);
-        content.add(citations, BorderLayout.SOUTH);
-        add(content, BorderLayout.CENTER);
-        showEmpty();
+        workspace =
+                new ReviewWorkspace(
+                        entries,
+                        detail,
+                        header,
+                        citations,
+                        () -> AnalyzeSelection.start(project, this),
+                        this::importFile,
+                        this::retryRead,
+                        this::settings);
+        add(workspace);
+        DumbAwareAction.create(e -> navigate())
+                .registerCustomShortcutSet(CommonShortcuts.getEditSource(), detail);
         buttons();
     }
 
-    private void showEmpty() {
-        detail.display(
-                msg("window.empty", msg("action.CodePerch.Analysis.Selection.text")),
-                -1,
-                "",
-                List.of(),
-                0);
+    private void selectFromList() {
+        activeQuestion = null;
+        loadSelection();
+    }
+
+    private void openSelection() {
+        workspace.openSelection();
+    }
+
+    private void retryRead() {
+        if (entries.selectedId() == null) reload(null);
+        else loadSelection();
     }
 
     JComponent readingFocus() {
-        return detail.getFocusTarget();
+        return workspace.focusTarget();
     }
 
     void addIfMissing(String id) {
@@ -104,12 +130,18 @@ final class AnalysisPanel extends JPanel {
 
     void reload(String id) {
         long ticket = ++generation;
+        if (id != null) workspace.showSelected();
+        workspace.loading(entries.selectedId() != null);
         session.work(
                 () -> session.store().ids(),
                 ids -> {
                     if (ticket != generation) return;
                     entries.replaceIds(ids, id);
+                    if (ids.size() == 1) workspace.showSelected();
                     loadSelection();
+                },
+                error -> {
+                    if (ticket == generation) workspace.failed(error);
                 });
     }
 
@@ -119,16 +151,25 @@ final class AnalysisPanel extends JPanel {
         long ticket = ++generation;
         String id = entries.selectedId();
         review = null;
+        leaseExpiry.stop();
+        savedVersion = null;
+        savedAnchor = null;
         declaration.clear();
         location.clear();
         copy.updateContent("", List.of());
         citations.clear();
         selectedText = "";
-        showEmpty();
         buttons();
-        if (id == null) return;
+        if (id == null) {
+            workspace.empty();
+            return;
+        }
+        workspace.loading(true);
         session.work(
-                () -> new Loaded(session.store().snapshot(id), session.store().excerpt(id)),
+                () -> {
+                    var store = session.store();
+                    return new Loaded(store.snapshot(id), store.excerpt(id));
+                },
                 loaded -> {
                     if (ticket != generation) return;
                     review = loaded.snapshot.review();
@@ -138,11 +179,17 @@ final class AnalysisPanel extends JPanel {
                     if (review.questions().stream().noneMatch(q -> q.id().equals(activeQuestion)))
                         activeQuestion = review.rootQuestionId();
                     render();
+                    workspace.ready();
+                },
+                error -> {
+                    if (ticket == generation) workspace.failed(error);
                 });
     }
 
     AnalysisSession.QuestionTarget target() {
-        return review == null ? null : new AnalysisSession.QuestionTarget(review, activeQuestion);
+        return review == null || savedVersion != null
+                ? null
+                : new AnalysisSession.QuestionTarget(review, activeQuestion);
     }
 
     void showFollowUp(Review saved) {
@@ -151,7 +198,7 @@ final class AnalysisPanel extends JPanel {
     }
 
     void refreshIfSelected(String id) {
-        if (id.equals(entries.selectedId())) loadSelection();
+        if (savedVersion == null && id.equals(entries.selectedId())) loadSelection();
     }
 
     @Override
@@ -163,7 +210,10 @@ final class AnalysisPanel extends JPanel {
     @Override
     public void addNotify() {
         super.addNotify();
-        if (review != null) render();
+        if (review != null
+                && savedVersion == null
+                && activeRequest() != null
+                && activeRequest().state() == ReviewStore.RequestState.CLAIMED) render();
     }
 
     private void render() {
@@ -194,12 +244,7 @@ final class AnalysisPanel extends JPanel {
             codeStart = body.length();
             body.append(selectedText);
         }
-        body.append("\n\n")
-                .append(msg("source.basis", anchor.contentBasis()))
-                .append(" · SHA-256 ")
-                .append(anchor.sha256())
-                .append("\n")
-                .append(msg("revision", review.revision()));
+        body.append("\n\n").append(msg("revision", review.revision()));
         var request = activeRequest();
         if (request != null) {
             String state;
@@ -239,6 +284,10 @@ final class AnalysisPanel extends JPanel {
             }
         }
         if (limited) body.append("\n\n").append(msg("reply.limit", ReplyBlocks.MAX_BLOCKS));
+        body.append("\n\n")
+                .append(msg("source.basis", anchor.contentBasis()))
+                .append(" · SHA-256 ")
+                .append(anchor.sha256());
         copy.updateContent(hasExcerpt() ? selectedText : "", blocks);
         int evidenceStart = body.length();
         citations.update(review, activeQuestion, body);
@@ -435,8 +484,18 @@ final class AnalysisPanel extends JPanel {
 
     private void buttons() {
         menu.setVisible(false);
-        source.setText(msg(review == null ? "import" : "open.source"));
-        copy.setVisible(review != null);
+        source.setEnabled(review != null);
+        boolean historical = savedVersion != null;
+        latest.setVisible(historical);
+        actions.setVisible(!historical);
+        revisions.setVisible(review != null && review.revision() > 1);
+        if (review != null) {
+            revisions.setText(
+                    msg("revision", historical ? savedVersion.revision() : review.revision()));
+            source.setToolTipText(
+                    (historical ? savedAnchor : review.anchorFor(activeQuestion)).path());
+        }
+        copy.setVisible(copy.isEnabled());
     }
 
     private void showActions() {
@@ -445,21 +504,21 @@ final class AnalysisPanel extends JPanel {
             reviewActions();
             menu.addSeparator();
         }
-        button(
-                "settings.language",
-                () ->
-                        ShowSettingsUtil.getInstance()
-                                .showSettingsDialog(
-                                        project,
-                                        page ->
-                                                page instanceof ConfigurableWithId item
-                                                        && LanguageConfigurable.ID.equals(
-                                                                item.getId()),
-                                        null));
+        button("settings.language", this::settings);
         actions.requestFocusInWindow();
         menu.show(actions, actions.getWidth() - menu.getPreferredSize().width, actions.getHeight());
         MenuSelectionManager.defaultManager()
                 .setSelectedPath(new MenuElement[] {menu, (JMenuItem) menu.getComponent(0)});
+    }
+
+    private void settings() {
+        ShowSettingsUtil.getInstance()
+                .showSettingsDialog(
+                        project,
+                        page ->
+                                page instanceof ConfigurableWithId item
+                                        && LanguageConfigurable.ID.equals(item.getId()),
+                        null);
     }
 
     private void reviewActions() {
@@ -550,7 +609,8 @@ final class AnalysisPanel extends JPanel {
     }
 
     private void navigate() {
-        navigate(review.anchorFor(activeQuestion));
+        if (review != null)
+            navigate(savedVersion == null ? review.anchorFor(activeQuestion) : savedAnchor);
     }
 
     private void openCitation(CitationDetails.Citation citation) {
@@ -563,8 +623,9 @@ final class AnalysisPanel extends JPanel {
     private void navigate(Review.Anchor a) {
         var item = review;
         String question = activeQuestion;
+        var version = savedVersion;
         java.util.function.BooleanSupplier current =
-                () -> review == item && question.equals(activeQuestion);
+                () -> review == item && version == savedVersion && question.equals(activeQuestion);
         if (a.diff() != null) {
             HistoricalDiff.open(project, session, a, current);
             return;
@@ -755,10 +816,11 @@ final class AnalysisPanel extends JPanel {
 
     private void history() {
         var item = review;
+        var current = savedVersion;
         session.work(
                 () -> session.store().history(item.analysisId()),
                 versions -> {
-                    if (review != item) return;
+                    if (review != item || savedVersion != current) return;
                     var choices =
                             versions.stream()
                                     .map(v -> new Choice<>(msg("revision", v.revision()), v))
@@ -772,48 +834,28 @@ final class AnalysisPanel extends JPanel {
                                     null,
                                     choices,
                                     null);
-                    if (!(selected instanceof Choice<?> c)) return;
+                    if (!(selected instanceof Choice<?> c)
+                            || review != item
+                            || savedVersion != current) return;
                     var version = (Review) c.value();
-                    showSavedRevision(version, c.title());
+                    if (version.revision() == versions.getFirst().revision()) loadSelection();
+                    else showSavedRevision(version);
                 });
     }
 
-    private void showSavedRevision(Review version, String title) {
+    private void showSavedRevision(Review version) {
         var question =
                 version.questions().stream()
                         .filter(q -> q.id().equals(activeQuestion))
                         .findFirst()
                         .orElse(version.questions().getFirst());
-        var anchor = version.anchorFor(question.id());
-        if (!"WORKTREE".equals(anchor.type())) {
-            displaySavedRevision(version, title, null);
-            return;
-        }
-        var item = review;
-        String currentQuestion = activeQuestion;
-        SourceNavigation.verify(
-                project,
-                session,
-                anchor,
-                () -> review == item && currentQuestion.equals(activeQuestion),
-                ignored -> displaySavedRevision(version, title, null),
-                error ->
-                        displaySavedRevision(
-                                version,
-                                title,
-                                SavedSourceStatus.message(error)
-                                        + "\n"
-                                        + msg(
-                                                "saved.location",
-                                                anchor.path(),
-                                                anchor.fromLine(),
-                                                anchor.toLine(),
-                                                error)));
-    }
-
-    private void displaySavedRevision(Review version, String title, String unavailable) {
+        leaseExpiry.stop();
+        savedVersion = version;
+        savedAnchor = version.anchorFor(question.id());
+        declaration.clear();
+        location.check(project, session, version.analysisId(), savedAnchor, true);
+        citations.clear();
         var text = new StringBuilder(msg("history.saved", version.revision()));
-        if (unavailable != null) text.append('\n').append(unavailable);
         var blocks = new java.util.ArrayList<ReplyBlocks.Block>();
         boolean limited = false;
         for (var q : version.questions()) {
@@ -825,30 +867,20 @@ final class AnalysisPanel extends JPanel {
                     .append(" · ")
                     .append(anchor.fromLine())
                     .append("–")
-                    .append(anchor.toLine())
-                    .append("\nSHA-256 ")
-                    .append(anchor.sha256());
+                    .append(anchor.toLine());
             for (var f : version.findings()) {
                 if (q.id().equals(f.questionId())) {
                     text.append("\n\n");
                     limited |= appendFinding(text, blocks, version, f);
                 }
             }
+            text.append("\n\nSHA-256 ").append(anchor.sha256());
         }
         if (limited) text.append("\n").append(msg("reply.limit", ReplyBlocks.MAX_BLOCKS));
-        var reader = new ReviewReader(project);
-        reader.display(text.toString(), -1, "", blocks, 0);
-        var content = new JPanel(new BorderLayout(0, JBUI.scale(4)));
-        content.setPreferredSize(JBUI.size(480, 320));
-        if (!blocks.isEmpty()) {
-            var bar = new JPanel(new FlowLayout(FlowLayout.TRAILING, 0, 0));
-            var copySaved = new ReviewCopy();
-            copySaved.updateContent("", blocks);
-            bar.add(copySaved);
-            content.add(bar, BorderLayout.NORTH);
-        }
-        content.add(reader);
-        JOptionPane.showMessageDialog(this, content, title, JOptionPane.PLAIN_MESSAGE);
+        detail.display(text.toString(), -1, "", blocks, 0);
+        copy.updateContent("", blocks);
+        buttons();
+        detail.getFocusTarget().requestFocusInWindow();
     }
 
     private void importFile() {

@@ -153,6 +153,12 @@ def verify_navigation(run, xdo, wait_for):
 
 def verify_import(run, xdo, screen, wait_for):
     def open_import():
+        if "start a source review" in screen().lower():
+            # 新版的“导入”是始终可用的原生文件夹图标，位于工具栏设置左侧。
+            from reading_audit import frame
+            _, geo = frame(xdo)
+            xdo("mousemove", str(geo['X'] + geo['WIDTH'] - 90), str(geo['Y'] + 84), "click", "1")
+            return True
         if click_command(run, xdo, "Import review"):
             return True
         if any(label in screen().lower() for label in ("cannot update plugin", "automatic error reporting")):

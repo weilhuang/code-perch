@@ -4,18 +4,19 @@ import static org.codeperch.analysis.idea.AnalysisWindow.msg;
 
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.ide.CopyPasteManager;
+import com.intellij.ui.components.ActionLink;
 import java.awt.datatransfer.StringSelection;
 import java.util.List;
 import javax.swing.*;
 
 /** 单一复制入口区分原始选区与解释中的各个代码块。 */
-final class ReviewCopy extends JButton {
+final class ReviewCopy extends ActionLink {
     private String source = "";
     private List<ReplyBlocks.Block> blocks = List.of();
     private final JPopupMenu popup = new JPopupMenu();
 
     ReviewCopy() {
-        super(AllIcons.Actions.Copy);
+        setIcon(AllIcons.Actions.Copy, true);
         addActionListener(e -> copy());
         updateContent("", List.of());
     }
@@ -24,7 +25,7 @@ final class ReviewCopy extends JButton {
         this.source = source;
         this.blocks = List.copyOf(blocks);
         popup.setVisible(false);
-        setText(blocks.isEmpty() ? "" : msg("reply.copy"));
+        setText("");
         String name = msg(blocks.isEmpty() ? "review.copy" : "reply.copy.choose");
         setToolTipText(name);
         getAccessibleContext().setAccessibleName(name);

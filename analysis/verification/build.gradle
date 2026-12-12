@@ -33,7 +33,7 @@ tasks.register('isolatedIdeTest', Exec) {
             file('window_test.py'), sdk.get(), distribution, layout.buildDirectory.dir('real-ide').get().asFile, scenario.get()
         if (scenario.get() == 'language-upgrade') {
             def previous = providers.gradleProperty('previousArchive')
-            if (!previous.isPresent()) throw new GradleException('Set previousArchive to the 0.1.57 or 0.1.58 release ZIP.')
+            if (!previous.isPresent()) throw new GradleException('Set previousArchive to a supported older release ZIP.')
             args file(previous.get())
         }
     }

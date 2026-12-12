@@ -2,6 +2,8 @@ package org.codeperch.analysis.idea;
 
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.fileEditor.FileDocumentManager;
+import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
@@ -58,6 +60,41 @@ public final class AnalyzeSelection extends DumbAwareAction {
                 selection.getSelectionStart(),
                 selection.getSelectionEnd(),
                 AnalysisWindow.msg("question"));
+    }
+
+    /** 工具窗口有焦点时只使用当前项目真正选中的文件编辑器。 */
+    static void start(Project project, java.awt.Component owner) {
+        var editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
+        if (editor != null) {
+            var doc = editor.getDocument();
+            var file = FileDocumentManager.getInstance().getFile(doc);
+            if (file != null
+                    && file.isInLocalFileSystem()
+                    && "java".equalsIgnoreCase(file.getExtension())) {
+                var selection = editor.getSelectionModel();
+                if (selection.hasSelection()) {
+                    askRange(
+                            project,
+                            file,
+                            doc,
+                            selection.getSelectionStart(),
+                            selection.getSelectionEnd(),
+                            AnalysisWindow.msg("question"));
+                } else {
+                    editor.getContentComponent().requestFocusInWindow();
+                    com.intellij
+                            .codeInsight
+                            .hint
+                            .HintManager
+                            .getInstance()
+                            .showInformationHint(editor, AnalysisWindow.msg("reviews.hint"));
+                }
+                return;
+            }
+        }
+        var manager = ActionManager.getInstance();
+        manager.tryToExecute(
+                manager.getAction("GotoFile"), null, owner, "CodePerch.SavedReviews", true);
     }
 
     static void askRange(
