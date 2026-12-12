@@ -82,6 +82,6 @@ def verify(run, xdo, screen, wait_for, prepared):
                 return result.stdout == sample["sourceText"]
             wait_for(selected, 25, "Recorded submission line was not selected in the Java editor")
     files = list((run / "config/codeperch-analysis/projects").glob("*/imports/OTLP_JSON-*.json"))
-    assert len(files) == 3 and all(json.loads(p.read_bytes())["schema"] == 5 for p in files)
+    assert len(files) == 3 and all(json.loads(p.read_bytes())["schema"] in (5, 6) for p in files)
     return {**sample, "digests": digests, "worker": facts["linked"], "queue": facts["queueSpan"],
             "checked": ["mixed-clock unknown", "changed-source refused", "compiled submission line selected"]}

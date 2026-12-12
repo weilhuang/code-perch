@@ -40,6 +40,8 @@ final class OtlpTraceReader {
                 } else p.skipChildren();
             }
             need(resource && p.currentToken() == END_OBJECT && p.nextToken() == null);
+        } catch (JsonProcessingException malformed) {
+            throw new IOException("INVALID_OTLP_TRACE", malformed);
         }
         return List.copyOf(reader.spans.values());
     }

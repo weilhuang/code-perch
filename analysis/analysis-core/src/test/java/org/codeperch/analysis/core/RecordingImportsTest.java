@@ -125,6 +125,44 @@ class RecordingImportsTest {
     }
 
     @Test
+    void malformedJsonNeverOverwritesAnExistingRecording() throws Exception {
+        var file = dir.resolve("trace.json");
+        var imports = new RecordingImports(dir, dir);
+        var valid = Files.writeString(file, "{\"resourceSpans\":[]}");
+        var saved = imports.importFile(valid);
+        Files.writeString(file, "\\n", StandardOpenOption.APPEND);
+        var error = assertThrows(IOException.class, () -> imports.importFile(file));
+        assertEquals("INVALID_OTLP_TRACE", error.getMessage());
+        assertEquals(List.of(saved.importId()), imports.ids());
+        assertEquals(saved, imports.load(saved.importId()));
+    }
+
+    @Test
+    void aChangedCallLineInvalidatesTheLocalProjectionAndReimportRestoresIt() throws Exception {
+        var reports = dir.resolve("reports");
+        OrderTelemetry.generate(reports, true);
+        var file = reports.resolve("C.json");
+        var imports = new RecordingImports(dir, dir);
+        var saved = imports.importFile(file);
+        var projection =
+                dir.resolve("codeperch-analysis/projects")
+                        .resolve(SourceAnchor.digest(dir.toRealPath().toString()))
+                        .resolve("imports")
+                        .resolve(saved.importId() + ".json");
+        var changed = ReviewFile.JSON.readTree(projection.toFile());
+        var line =
+                (com.fasterxml.jackson.databind.node.ObjectNode) changed.at("/spans/0/fixtureSite");
+        assertTrue(line.get("line").asInt() > 1);
+        line.put("line", 1);
+        Files.write(projection, ReviewFile.JSON.writeValueAsBytes(changed));
+        var error = assertThrows(IOException.class, () -> imports.load(saved.importId()));
+        assertEquals("CORRUPT_RECORDING", error.getMessage());
+        assertEquals(saved, imports.importFile(file));
+        assertEquals(saved, imports.load(saved.importId()));
+        assertEquals(List.of(saved.importId()), imports.ids());
+    }
+
+    @Test
     void aMissingExportBatchMakesTheFirstDifferenceUnknown() throws Exception {
         var reports = dir.resolve("reports");
         OrderTelemetry.generate(reports, true);
@@ -140,6 +178,7 @@ class RecordingImportsTest {
                 (com.fasterxml.jackson.databind.node.ObjectNode)
                         ReviewFile.JSON.readTree(projection.toFile());
         old.put("schema", 1);
+        old.remove("projectionSha256");
         old.get("spans")
                 .forEach(
                         span ->

@@ -246,6 +246,22 @@ public final class ReviewStore {
                 new RunLedger(privateConfig, projectRoot));
     }
 
+    /** 只在点击时重新核对刚才显示的单次运行、整份录制和所选 span。 */
+    public SourceAnchor recordedSite(
+            RuntimeRecording shown, RecordingSource witness, RuntimeRecording.Span selected)
+            throws IOException {
+        if (!shown.hasCheckedTrace() || !shown.importId().equals(witness.importId()))
+            throw new IOException("UNVERIFIED_RUNTIME_SOURCE");
+        var reloaded = new RecordingImports(privateConfig, projectRoot).load(shown.importId());
+        if (!shown.projectionSha256().equals(reloaded.projectionSha256())
+                || selected.fixtureSite() == null
+                || !reloaded.spans().contains(selected))
+            throw new IOException("OBSERVATION_MISMATCH");
+        var sources = new RunLedger(privateConfig, projectRoot).sources(shown.importId());
+        if (!sources.equals(List.of(witness))) throw new IOException("UNVERIFIED_RUNTIME_SOURCE");
+        return selected.fixtureSite().anchor();
+    }
+
     public SourceAnchor fixtureSite(ComparisonReference.Side side) throws IOException {
         return ComparisonReference.fixtureSite(
                 side,

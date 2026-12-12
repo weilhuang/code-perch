@@ -20,6 +20,9 @@ final class RecordingPanel extends JPanel {
     private final JComboBox<String> files = new JComboBox<>(), traces = new JComboBox<>();
     private final JTextArea body = new JTextArea();
     private final JButton compare = new JButton(msg("recordings.compare"));
+    private final JButton openCall = new JButton(msg("recordings.call.open"));
+    private List<CallChoice> callChoices = List.of();
+    private long callGeneration;
     private final JButton follow = new JButton(msg("recordings.openLink"));
     private final JButton openSubmission = new JButton(msg("recordings.openSubmission"));
     private final JButton openCondition = new JButton(msg("recordings.branch.open"));
@@ -42,6 +45,22 @@ final class RecordingPanel extends JPanel {
     private record LinkChoice(RuntimeRecording.SpanLink link, String operation) {
         public String toString() {
             return operation + " · " + link.traceId() + " / " + link.spanId();
+        }
+    }
+
+    private record CallChoice(RuntimeRecording.Span span) {
+        @Override
+        public String toString() {
+            String rows =
+                    span.rows() == null
+                            ? ""
+                            : " · " + msg("recordings.call.rows", Long.toString(span.rows()));
+            return span.operation()
+                    + rows
+                    + " · OrderTelemetry.java:"
+                    + span.fixtureSite().line()
+                    + " · "
+                    + span.spanId();
         }
     }
 
@@ -85,6 +104,7 @@ final class RecordingPanel extends JPanel {
                             () -> store().importFile(input), saved -> reload(saved.importId()));
                 });
         compare.addActionListener(e -> compare());
+        openCall.addActionListener(e -> chooseCall(project));
         follow.addActionListener(e -> openLink());
         openSubmission.addActionListener(e -> openSubmission(project));
         openCondition.addActionListener(e -> openCondition(project));
@@ -180,10 +200,24 @@ final class RecordingPanel extends JPanel {
                     linkedSpans = loaded.linkedSpans();
                     traces.setModel(new DefaultComboBoxModel<>(traces(recording)));
                     showSelected();
+                },
+                error -> {
+                    if (token != generation) return;
+                    body.setText(
+                            msg(
+                                    switch (error) {
+                                        case "INVALID_RECORDING", "CORRUPT_RECORDING" ->
+                                                "recordings.readError";
+                                        default -> "error";
+                                    },
+                                    error));
+                    body.setCaretPosition(0);
                 });
     }
 
     private void showSelected() {
+        callGeneration++;
+        callChoices = List.of();
         branchChoices = List.of();
         var r = current;
         String trace = (String) traces.getSelectedItem();
@@ -247,11 +281,22 @@ final class RecordingPanel extends JPanel {
                         .filter(s -> focused.spanId().equals(s.spanId()))
                         .findFirst()
                         .ifPresent(displayed::add);
+            var sites =
+                    displayed.stream()
+                            .filter(s -> s.fixtureSite() != null)
+                            .map(CallChoice::new)
+                            .toList();
+            if (!sites.isEmpty() && origins.size() == 1) {
+                if (r.hasCheckedTrace()) callChoices = sites;
+                else text.append(msg("recordings.call.legacy")).append("\n");
+            }
             for (var s : displayed) {
                 boolean selected = focused != null && focused.spanId().equals(s.spanId());
                 if (selected) start = text.length();
                 text.append(s.operation()).append(" · ").append(s.spanId());
                 if (selected) end = text.length();
+                if (!callChoices.isEmpty() && s.fixtureSite() != null)
+                    text.append(" · OrderTelemetry.java:").append(s.fixtureSite().line());
                 if (s.parentSpanId() != null) text.append(" ← ").append(s.parentSpanId());
                 text.append("\n")
                         .append(s.startUnixNano())
@@ -325,6 +370,7 @@ final class RecordingPanel extends JPanel {
 
     private void linkChoices(List<LinkChoice> available) {
         choices = available;
+        updateButton(openCall, !callChoices.isEmpty());
         updateButton(openCondition, !branchChoices.isEmpty());
         updateButton(follow, !choices.isEmpty());
         var target = focused == null ? null : linkedSpans.get(focused);
@@ -343,25 +389,62 @@ final class RecordingPanel extends JPanel {
         controls.repaint();
     }
 
+    private void chooseCall(Project project) {
+        if (callChoices.isEmpty()) return;
+        var shown = current;
+        var witness = origins.getFirst();
+        long ticket = ++callGeneration;
+        java.util.function.BooleanSupplier active = () -> ticket == callGeneration && isShowing();
+        java.util.function.Consumer<CallChoice> open =
+                choice -> {
+                    if (!active.getAsBoolean()) return;
+                    session.work(
+                            () -> session.store().recordedSite(shown, witness, choice.span()),
+                            site -> {
+                                if (active.getAsBoolean())
+                                    SourceNavigation.open(
+                                            project, session, siteAnchor(site), active);
+                            },
+                            error -> {
+                                if (!active.getAsBoolean()) return;
+                                load();
+                                com.intellij.openapi.ui.Messages.showInfoMessage(
+                                        project,
+                                        msg("recordings.call.changed", error),
+                                        "CodePerch");
+                            });
+                };
+        if (callChoices.size() == 1) open.accept(callChoices.getFirst());
+        else
+            JBPopupFactory.getInstance()
+                    .createPopupChooserBuilder(callChoices)
+                    .setTitle(msg("recordings.call.choose"))
+                    .setItemChosenCallback(open::accept)
+                    .createPopup()
+                    .showInCenterOf(this);
+    }
+
+    private static Review.Anchor siteAnchor(SourceAnchor site) {
+        return new Review.Anchor(
+                "site",
+                "WORKTREE",
+                "project",
+                site.path(),
+                "DISK_BYTES",
+                site.sha256(),
+                site.fromLine(),
+                site.toLine(),
+                null,
+                null);
+    }
+
     private void openSubmission(Project project) {
         var link = focused;
         var span = link == null ? null : linkedSpans.get(link);
         if (span == null
                 || span.asyncSample() == null
                 || !"demo.AsyncOrders.enqueue".equals(span.operation())) return;
-        var source = span.asyncSample().anchor();
-        var anchor =
-                new Review.Anchor(
-                        "submission",
-                        "WORKTREE",
-                        "project",
-                        source.path(),
-                        "DISK_BYTES",
-                        source.sha256(),
-                        source.fromLine(),
-                        source.toLine(),
-                        null,
-                        null);
+        var anchor = siteAnchor(span.asyncSample().anchor());
         long ticket = generation;
         SourceNavigation.open(
                 project, session, anchor, () -> ticket == generation && link.equals(focused));

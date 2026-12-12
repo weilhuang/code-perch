@@ -11,7 +11,12 @@ public record RuntimeRecording(
         String source,
         String fileSha256,
         List<Span> spans,
-        List<EventType> eventTypes) {
+        List<EventType> eventTypes,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String projectionSha256) {
+    public boolean hasCheckedTrace() {
+        return "OTLP_JSON".equals(source) && schema == 6 && projectionSha256 != null;
+    }
+
     public record Span(
             String traceId,
             String spanId,

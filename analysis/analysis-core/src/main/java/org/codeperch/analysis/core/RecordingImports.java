@@ -11,7 +11,7 @@ public final class RecordingImports {
     private static final int MAX_PROJECTION = 16 * 1024 * 1024;
 
     private static int schema(String source) {
-        return "JFR".equals(source) ? 12 : 5;
+        return "JFR".equals(source) ? 12 : 6;
     }
 
     private final Path directory;
@@ -47,19 +47,25 @@ public final class RecordingImports {
             }
             String hash = HexFormat.of().formatHex(digest.digest());
             String id = source + "-" + hash;
-            if (Files.exists(directory.resolve(id + ".json"))) {
+            // OTLP 原件可以重新生成丢失或损坏的本地副本，保留相同导入 ID。
+            if (source.equals("JFR") && Files.exists(directory.resolve(id + ".json"))) {
                 var saved = load(id);
                 if (saved.schema() == schema(source)) return saved;
                 // 用户重新提供相同原件时，才有依据补读旧投影没有记录的覆盖信息。
             }
+            var spans =
+                    source.equals("OTLP_JSON")
+                            ? OtlpTraceReader.read(fixed)
+                            : List.<RuntimeRecording.Span>of();
             var recording =
                     new RuntimeRecording(
                             schema(source),
                             id,
                             source,
                             hash,
-                            source.equals("OTLP_JSON") ? OtlpTraceReader.read(fixed) : List.of(),
-                            source.equals("JFR") ? JfrSummary.read(fixed) : List.of());
+                            spans,
+                            source.equals("JFR") ? JfrSummary.read(fixed) : List.of(),
+                            source.equals("OTLP_JSON") ? traceDigest(id, spans) : null);
             var projected = ReviewFile.JSON.writeValueAsBytes(recording);
             if (projected.length > MAX_PROJECTION)
                 throw new IOException("RECORDING_PROJECTION_LIMIT");
@@ -97,14 +103,37 @@ public final class RecordingImports {
         try (var input = Files.newInputStream(directory.resolve(id + ".json"))) {
             byte[] data = input.readNBytes(MAX_PROJECTION + 1);
             if (data.length > MAX_PROJECTION) throw new IOException("RECORDING_PROJECTION_LIMIT");
-            var value = ReviewFile.JSON.readValue(data, RuntimeRecording.class);
-            if (value.schema() < 1
+            RuntimeRecording value;
+            try {
+                value = ReviewFile.JSON.readValue(data, RuntimeRecording.class);
+            } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
+                throw new IOException("CORRUPT_RECORDING", malformed);
+            }
+            if (value == null
+                    || value.spans() == null
+                    || value.eventTypes() == null
+                    || value.schema() < 1
                     || value.schema() > schema(value.source())
                     || !id.equals(value.importId())
                     || !id.equals(value.source() + "-" + value.fileSha256()))
                 throw new IOException("INVALID_RECORDING");
+            if ("OTLP_JSON".equals(value.source()) && value.schema() == 6) {
+                if (!value.eventTypes().isEmpty()
+                        || !traceDigest(id, value.spans()).equals(value.projectionSha256()))
+                    throw new IOException("CORRUPT_RECORDING");
+            } else if (value.projectionSha256() != null) throw new IOException("CORRUPT_RECORDING");
             return value;
         }
+    }
+
+    // 原件摘要标识导入文件。另核对本地保存的字段，避免把改动后的行号当作运行时报告。
+    private static String traceDigest(String id, List<RuntimeRecording.Span> spans)
+            throws IOException {
+        var digest = sha256();
+        try (var sink = new DigestOutputStream(OutputStream.nullOutputStream(), digest)) {
+            ReviewFile.JSON.writeValue(sink, List.of(id, spans));
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     private static MessageDigest sha256() {

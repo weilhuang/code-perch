@@ -31,12 +31,12 @@ if not language_test:
 partial_frame_info = {"exception-file-only":"source", "exception-line-only":"lines", "exception-no-location":"none"}
 frame_scenarios = {"frame", "frame-menu", "frame-overload", "frame-loaders", "exception-all", "exception-thread", *partial_frame_info}
 reply_audit = scenario in {"reply-audit", "reply-baseline", "focus-audit", "focus-baseline"}
-if not language_test and not reply_audit and scenario not in frame_scenarios and scenario not in {"probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
+if not language_test and not reply_audit and scenario not in frame_scenarios and scenario not in {"trace-site", "probe-hotswap", "reading-audit", "reconnect-experiment", "coverage-window", "coverage-window-duplicate", "linked-window", "method-calls", "frame-reconnect", "frame-hotswap", "watch-window", "paused-experiment", "route-experiment", "manual-experiment", "test-run-results", "test-caller", "branch-recording", "async-timing", "replica-recording", "boundary-recording", "async-links", "pooled-recording", "pooled-unsupported", "transaction-recording", "method-recording", "receipt-replay", "update-to-database", "fixture-database", "database-unavailable", "cited-presentation", "citation-details", "branch-pair", "revision-interval", "selection-index", "selection-index-drift", "git-history", "git-rename", "git-delete", "merge-first", "merge-second", "merge-parents", "window", "disk", "review", "branch", "no-mcp", "method", "relations", "presentation",
                     "shared-library", "shared-rebind", "reviewed-calls", "library-follow", "mcp", "routing", "host", "selection-performance", "document", "runtime-review",
                     "comparison-sites", "recording-coverage", "provenance", "recordings", "local-run", "java", "diff", "diff-index", "diff-unsaved", "diff-left",
                     "binary", "binary-symbols", "missing-batch", "library-recovery", "runtime-site", "diff-multiroot", "missing-counts", "multi-release"}:
     raise SystemExit(f"Unknown IDE verification scenario: {scenario}")
-disk_install = language_test or reply_audit or scenario in ("branch", "cited-presentation", "probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
+disk_install = language_test or reply_audit or scenario in ("trace-site", "branch", "cited-presentation", "probe-hotswap", "reading-audit", "disk", "watch-window", "selection-performance", "reconnect-experiment", "frame-hotswap", "frame-reconnect", "method-calls", "linked-window", "coverage-window", "coverage-window-duplicate")
 if not disk_install:
     with zipfile.ZipFile(archive) as package:
         package.extractall(plugins)
@@ -46,7 +46,7 @@ if disk_install:
     # 启动前备好一份短名副本，原生选择器能从项目目录直接选到它。
     shutil.copyfile(first_archive, project / "Perch.zip")
     assert hashlib.sha256((project / "Perch.zip").read_bytes()).hexdigest() == hashlib.sha256(first_archive.read_bytes()).hexdigest()
-if scenario in ("review", "branch", "no-mcp", "method", "route-experiment", "reconnect-experiment") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+if scenario in ("trace-site", "review", "branch", "no-mcp", "method", "route-experiment", "reconnect-experiment") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
     # 为原生“关闭全部通知”配置测试快捷键，避免首次启动的通知遮挡面板。
     options = config / "options"
     options.mkdir(exist_ok=True)
@@ -171,6 +171,9 @@ if scenario == "transaction-recording":
 if scenario == "receipt-replay":
     import receipt_replay_test
     replay_root = receipt_replay_test.prepare(project, config)
+if scenario == "trace-site":
+    import trace_site_test
+    fixture_recordings = trace_site_test.prepare(project, config)
 if scenario in ("provenance", "runtime-review", "runtime-site", "recording-coverage", "comparison-sites"):
     import provenance_test
     fixture_recordings = provenance_test.prepare(project, config)
@@ -218,11 +221,12 @@ if scenario in ("diff", "diff-left", "diff-index", "diff-multiroot", "diff-unsav
         options = config / "options"
         options.mkdir(exist_ok=True)
         (options / "git.xml").write_text('<application><component name="Git.Application.Settings"><option name="STAGING_AREA_ENABLED" value="true"/></component></application>')
+confirm_project = reply_audit or language_test or scenario == "trace-site"
 properties = run / "idea.properties"
 properties.write_text("\n".join([
     f"idea.config.path={config}", f"idea.system.path={run / 'system'}",
     f"idea.log.path={run / 'log'}", f"idea.plugins.path={plugins}",
-    *([] if reply_audit or language_test else ["idea.trust.all.projects=true"]), "idea.initially.ask.config=false",
+    *([] if confirm_project else ["idea.trust.all.projects=true"]), "idea.initially.ask.config=false",
     "jb.consents.confirmation.enabled=false", "ide.show.tips.on.startup.default.value=false",
 ]))
 if scenario in ("selection-index", "selection-index-drift"):
@@ -265,7 +269,7 @@ def project_window():
     if "Islands Theme" in visible or "Quick Tour" in visible:
         xdo("mousemove", "720", "650", "click", "1")
         return False
-    if (reply_audit or language_test) and "preview in safe mode" in visible.lower() and "order-review" in visible.lower():
+    if confirm_project and "preview in safe mode" in visible.lower() and "order-review" in visible.lower():
         # 两版 1440×900 实拍中的单项目按钮。父目录的信任选项保持默认未选。
         xdo("mousemove", "675", "518", "click", "1")
         return False
@@ -295,7 +299,7 @@ def menu_word(label, x_min, x_max):
 
 def panel_visible(expected):
     visible = screen()
-    if (scenario in ("review", "branch", "no-mcp", "method")
+    if (scenario in ("trace-site", "review", "branch", "no-mcp", "method")
             and (sdk / "build.txt").read_text().strip().startswith("IU-263.")
             and any(label in visible.lower() for label in ("cannot update plugin", "automatic error reporting is now on",
                                                            "unable to identify where codeperch"))):
@@ -320,7 +324,7 @@ def open_window(expected):
     time.sleep(5)
     if "Islands Theme" in screen() or "Quick Tour" in screen():
         xdo("mousemove", "720", "650", "click", "1")
-    if scenario in ("review", "branch", "no-mcp", "method", "route-experiment") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
+    if scenario in ("trace-site", "review", "branch", "no-mcp", "method", "route-experiment") and (sdk / "build.txt").read_text().strip().startswith("IU-263."):
         xdo("key", "ctrl+alt+shift+F9")
     if panel_visible(expected):
         return
@@ -359,7 +363,7 @@ with (run / "startup.txt").open("w") as log:
         if disk_install:
             import install_test
             wait_for(project_window, 180, "Project window missing")
-            if reply_audit or language_test:
+            if confirm_project:
                 # 项目标题可能先于单项目信任提示出现，待真实工程树加载后再打开设置。
                 def fixture_tree():
                     if not project_window():
@@ -658,6 +662,12 @@ with (run / "startup.txt").open("w") as log:
             open_window("CodePerch")
             open_tool_tab(run, xdo, wait_for, "Source review")
             record["linkedDatabase"] = database_test.linked(run, order_database, xdo, screen, wait_for, source, current)
+        if scenario == "trace-site":
+            record["traceSite"] = trace_site_test.verify(project, fixture_recordings, run, xdo, screen, wait_for)
+            stop_ide(process)
+            process = launch(project, log)
+            open_window("CodePerch")
+            trace_site_test.reopen(project, fixture_recordings, run, xdo, screen, wait_for, record["traceSite"])
         if scenario in ("runtime-review", "runtime-site"):
             from selection_test import capture_question, click_text, click_command
             current = capture_question(sdk, project, run, env, xdo, screen, wait_for, "Why did the receipt path change?")

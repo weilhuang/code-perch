@@ -100,6 +100,7 @@ class SpanLinksTest {
                         .resolve(recording.importId() + ".json");
         var old = (ObjectNode) ReviewFile.JSON.readTree(file.toFile());
         old.put("schema", 3);
+        old.remove("projectionSha256");
         old.withArray("spans").forEach(s -> ((ObjectNode) s).remove(List.of("links", "moreLinks")));
         Files.write(file, ReviewFile.JSON.writeValueAsBytes(old));
         assertTrue(
