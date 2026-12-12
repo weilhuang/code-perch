@@ -112,7 +112,7 @@ def copy_menu_visible(xdo):
     rect = f"{w-w//2}x{int(h*.58)}+{x+w//2}+{y+int(h*.09)}"
     for region, scale in ((header, '250%'), (rect, '200%')):
         pic = subprocess.check_output(['import','-window','root','-crop',region,'+repage',
-                                       '-resize',scale,'-colorspace','Gray','-auto-level','png:-'])
+                                       '-resize',scale,'-colorspace','Gray','png:-'])
         text = subprocess.run(['tesseract','stdin','stdout','--psm','11'],input=pic,
                               capture_output=True,check=True).stdout.decode()
         if any(re.search(r'\b2\s*[-·•:.–—]?\s*return\s+false\b', line, re.I)
@@ -165,7 +165,8 @@ def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=Fal
             capture(run, xdo, name + '-space-failure')
             raise
     if reactivate:
-        xdo('key', FOCUS_OPEN, 'ctrl+End')
+        xdo('key', '--delay', '160', FOCUS_OPEN, 'ctrl+End')
+        time.sleep(.35)
     # 从正在阅读的编辑器出发，完全使用键盘操作和系统剪贴板。
     if observe_focus:
         if not history:
@@ -176,7 +177,9 @@ def copy_blocks(run, xdo, wait_for, screens, name, history=False, reactivate=Fal
     else:
         if not history:
             xdo('key', 'shift+Tab')
+            time.sleep(.25)
         xdo('key', 'shift+Tab')
+        time.sleep(.25)
         press_space()
     def menu(expected):
         try:

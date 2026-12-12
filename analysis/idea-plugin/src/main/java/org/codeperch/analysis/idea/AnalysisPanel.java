@@ -840,6 +840,11 @@ final class AnalysisPanel extends JPanel {
                     var version = (Review) c.value();
                     if (version.revision() == versions.getFirst().revision()) loadSelection();
                     else showSavedRevision(version);
+                },
+                error -> {
+                    if (review != item || savedVersion != current) return;
+                    Messages.showErrorDialog(
+                            project, msg("reviews.history.error", error), msg("history"));
                 });
     }
 

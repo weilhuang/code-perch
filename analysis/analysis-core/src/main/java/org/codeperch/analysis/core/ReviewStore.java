@@ -17,6 +17,7 @@ public final class ReviewStore {
         void replace(Path temporary, Path target) throws IOException;
     }
 
+    private static final int MAX_SELECTION = 16384;
     private final PointerMove pointerMove;
     private final java.time.Clock clock;
     private final Path analyses, privateConfig, projectRoot;
@@ -140,10 +141,16 @@ public final class ReviewStore {
         return snapshot(dir, LocalHead.read(dir));
     }
 
-    private static Snapshot snapshot(Path dir, LocalHead head) throws IOException {
-        var review = ReviewFile.read(dir.resolve(head.reviewHash() + ".json"));
+    private static Review revision(Path dir, String hash) throws IOException {
+        if (!digest(hash)) throw new IOException("CORRUPT_SNAPSHOT");
+        var review = ReviewFile.read(dir.resolve(hash + ".json"), hash);
         if (!dir.getFileName().toString().equals(review.analysisId()))
             throw new IOException("CORRUPT_SNAPSHOT");
+        return review;
+    }
+
+    private static Snapshot snapshot(Path dir, LocalHead head) throws IOException {
+        var review = revision(dir, head.reviewHash());
         var questions =
                 review.questions().stream()
                         .map(Review.Question::id)
@@ -155,7 +162,15 @@ public final class ReviewStore {
 
     public String excerpt(String id) throws IOException {
         Path file = directory(id).resolve("selected.txt");
-        return Files.exists(file) ? Files.readString(file) : "";
+        if (Files.notExists(file)) return "";
+        try (var input = Files.newInputStream(file)) {
+            // 每个 UTF-16 代码单元至多占三个 UTF-8 字节，仍按采集时的字符上限复核。
+            var bytes = input.readNBytes(MAX_SELECTION * 3 + 1);
+            if (bytes.length > MAX_SELECTION * 3) throw new IOException("LIMIT_EXCEEDED");
+            var text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes));
+            if (text.length() > MAX_SELECTION) throw new IOException("LIMIT_EXCEEDED");
+            return text.toString();
+        }
     }
 
     public record Created(String analysisId, int revision) {}
@@ -309,10 +324,11 @@ public final class ReviewStore {
                                 folder.resolve(next.evidence().getLast().id() + ".json"),
                                 ReviewFile.JSON.writeValueAsBytes(privateBasis));
                     }
-                    String hash = SourceAnchor.digest(new String(data, StandardCharsets.UTF_8));
+                    String hash = SourceAnchor.digestBytes(data);
                     writeAtomic(dir.resolve(hash + ".json"), data);
                     if (baseRevision == 0) {
-                        if (selectedText.length() > 16384) throw new IOException("LIMIT_EXCEEDED");
+                        if (selectedText.length() > MAX_SELECTION)
+                            throw new IOException("LIMIT_EXCEEDED");
                         // 首次提交的回执和快照共用 current 提交点。导入会清理中断遗留的回执。
                         if (createFingerprint == null)
                             Files.deleteIfExists(dir.resolve("create.sha256"));
@@ -552,7 +568,7 @@ public final class ReviewStore {
                                     old.lease(),
                                     applied);
                     byte[] data = ReviewFile.encode(next);
-                    String hash = SourceAnchor.digest(new String(data, StandardCharsets.UTF_8));
+                    String hash = SourceAnchor.digestBytes(data);
                     writeAtomic(dir.resolve(hash + ".json"), data);
                     writeAtomic(
                             dir.resolve(hash + ".parent"),
@@ -597,14 +613,20 @@ public final class ReviewStore {
         Path dir = directory(id);
         String hash = LocalHead.read(dir).reviewHash();
         var reviews = new java.util.ArrayList<Review>();
-        var seen = new java.util.HashSet<String>();
         while (reviews.size() < 20) {
-            if (!hash.matches("[0-9a-f]{64}") || !seen.add(hash))
+            var version = revision(dir, hash);
+            if (!reviews.isEmpty() && version.revision() != reviews.getLast().revision() - 1)
                 throw new IOException("CORRUPT_SNAPSHOT");
-            reviews.add(ReviewFile.read(dir.resolve(hash + ".json")));
+            reviews.add(version);
+            if (reviews.size() == 20) break;
+            // 导入的第一份记录可能不是修订 1。只有存在父指针时才要求连续。
             var parent = dir.resolve(hash + ".parent");
-            if (!Files.isRegularFile(parent)) break;
-            hash = Files.readString(parent);
+            if (Files.notExists(parent, LinkOption.NOFOLLOW_LINKS)) break;
+            if (!Files.isRegularFile(parent, LinkOption.NOFOLLOW_LINKS))
+                throw new IOException("CORRUPT_SNAPSHOT");
+            try (var input = Files.newInputStream(parent, LinkOption.NOFOLLOW_LINKS)) {
+                hash = new String(input.readNBytes(65), StandardCharsets.US_ASCII);
+            }
         }
         return List.copyOf(reviews);
     }

@@ -21,4 +21,18 @@
 
 在 analysis 下使用 `:verification:isolatedIdeTest -PreviewScenario=review-picker`，指定 `-PtestIdeaHome` 和 `-PtestArchive` 的绝对路径。旧包升级改用 `-PreviewScenario=language-upgrade` 并传入 `-PpreviousArchive`。两者使用隔离的 Xvfb 桌面。测试配置为“打开 CodePerch 分析”和关闭通知设置了测试快捷键，保留默认的 F4、Esc、后退与复制映射。运行结果和截屏在 verification/build/real-ide 对应目录。
 
-本地候选包的 SHA-256 为 `d4226fe70382a161c02c46586b8f32c8d75f4de68f710ed9b66e0f0f2790f431`。在最低版重启切换英文后，十个历史文件字节保持一致，逐段核对了 CRLF、LF、制表符和行尾空格。本轮在 Java 21 和 Gradle 9.5.0 上通过 Spotless、95 项 Java 测试、13 项 Python 测试、构建和插件结构检查。CI 原包验收另记。
+本地候选包的 SHA-256 为 `d4226fe70382a161c02c46586b8f32c8d75f4de68f710ed9b66e0f0f2790f431`。在最低版重启切换英文后，十个历史文件字节保持一致，逐段核对了 CRLF、LF、制表符和行尾空格。本轮在 Java 21 和 Gradle 9.5.0 上通过 Spotless、95 项 Java 测试、13 项 Python 测试、构建和插件结构检查。
+
+## CI 原包验收
+
+[提交 b14d5b7](https://github.com/weilhuang/code-perch/commit/b14d5b7df35af6b69963701827bfe190632d3c55) 的 [Actions](https://github.com/weilhuang/code-perch/actions/runs/48932464666) 成功。解开[工作流产物](https://github.com/weilhuang/code-perch/actions/runs/48932464666/artifacts/16598124720)，选择内部的 CodePerch-Analysis-0.1.61.zip 从磁盘安装。安装包 SHA-256 为 `10503857f303237b886672b812fce52b7ebd6984315bbdb916a3ac969c344c15`，每次安装后都核对了全部六个 JAR。
+
+| 英文 IDEA · Linux | 实际回归 |
+|---|---|
+| 261.25134.95 和 263.7307.353，新配置 | 从空态进入文件搜索。中文深色和英文浅色各验证两条问题、方向键和 Enter、IDEA 后退、F4、Esc。先在编辑器改选首字符，再从正文用 F4 返回第 4–9 行。 |
+| 两版的历史与异常 | 两次改变宽度，选中内容仍为同一段 64 位摘要。旧修订不含后来追加的发现。延迟读取和文件错误分别走到加载页和重试页，恢复后返回正确记录。 |
+| 261.25134.95 原地升级 | 从 0.1.60 原包创建两条审查、固定发现、改英文并重启。再从磁盘升级到 0.1.61，语言保持英文，历史十个文件逐个核对 SHA-256，修订 2 与 3 可以来回切换。 |
+
+[浅色宽窗](workspace-061/ci-light.png) · [读取中的选中项](workspace-061/ci-loading.png) · [升级后的旧修订](workspace-061/ci-upgraded.png)
+
+长中英问题另在 263 的本地候选包通过。自动化曾在窗口未就绪时输入、用过旧的截图识别区域，快速连续按键还曾打开错误菜单。复测时等待查找动作窗口出现，按菜单位置识别并留出焦点交接时间，仍用原始剪贴板字节判定通过。未测 macOS 和系统级高 DPI。

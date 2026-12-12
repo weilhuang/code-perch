@@ -62,7 +62,8 @@ def dialog(xdo, name):
 def action(xdo, command, legacy=False):
     # 正文前一个焦点是“操作”。菜单首项固定发现，尾部是导入和界面语言。
     body(xdo)
-    xdo('key','ctrl+End','shift+Tab')
+    xdo('key','--delay','170','ctrl+End','shift+Tab')
+    time.sleep(.2)
     xdo('keydown','space','sleep','.12','keyup','space')
     time.sleep(.3)
     keys = {'pin':[], 'settings':['Up'], 'import':['Up'] if legacy else ['Up','Up']}
@@ -187,7 +188,10 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
     anchor = source_review['anchors'][0]
     assert (anchor['fromLine'],anchor['toLine'],anchor['sha256']) == (4,9,source_hash)
     read(question)
-    xdo('key', FOCUS_OPEN, 'ctrl+End', 'shift+Tab', 'shift+Tab')
+    xdo('key', FOCUS_OPEN)
+    time.sleep(.5)
+    xdo('key', '--delay', '185', 'ctrl+End', 'shift+Tab', 'shift+Tab')
+    time.sleep(.25)
     xdo('keydown','space','sleep','.12','keyup','space')
     wait_for(lambda: raw_clipboard() == CODE.encode(), 15, 'Plugin source copy changed')
     path = run / 'reply.json'
@@ -263,7 +267,10 @@ def verify(sdk, project, run, env, xdo, screen, wait_for, restart, first_archive
         if check_picker:
             if modern:
                 from workspace_test import verify_workspace
-                picker_results[language] = verify_workspace(run, xdo, wait_for, original, ptr, language, shot)
+                version = plugin_version(archive if language.endswith('-upgraded') or legacy else first_archive)
+                picker_results[language] = verify_workspace(
+                    run, xdo, wait_for, original, ptr, language, shot,
+                    check_digest=tuple(map(int, version.split('.'))) >= (0, 1, 62))
             else:
                 picker_results[language] = check_questions(run, xdo, wait_for, original.parent.name, MOCK_ID, language, shot)
     check_list('zh')

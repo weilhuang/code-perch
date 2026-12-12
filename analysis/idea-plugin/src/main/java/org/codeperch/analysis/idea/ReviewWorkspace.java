@@ -193,13 +193,18 @@ final class ReviewWorkspace extends JPanel {
         hasEntries = withEntries;
         status.setText(msg("reviews.loading"));
         status.setIcon(null);
+        status.setToolTipText(null);
         retry.setVisible(false);
         showPage("status");
         if (awaitingFocus) focusTarget().requestFocusInWindow();
     }
 
     void failed(String code) {
-        status.setText(msg("reviews.failed", code));
+        status.setText(
+                "CORRUPT_SNAPSHOT".equals(code)
+                        ? msg("reviews.damaged")
+                        : msg("reviews.failed", code));
+        status.setToolTipText(code);
         status.setIcon(AllIcons.General.Warning);
         retry.setVisible(true);
         showPage("status");

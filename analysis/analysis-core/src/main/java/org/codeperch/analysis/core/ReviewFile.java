@@ -38,9 +38,16 @@ public final class ReviewFile {
     private ReviewFile() {}
 
     public static Review read(Path file) throws IOException {
+        return read(file, null);
+    }
+
+    // 本机修订按写入时的原始字节寻址。导入文件沿用协议校验，不要求文件名为摘要。
+    static Review read(Path file, String expectedHash) throws IOException {
         try (InputStream input = Files.newInputStream(file)) {
             byte[] data = input.readNBytes(MAX_SIZE + 1);
             if (data.length > MAX_SIZE) throw new IOException("LIMIT_EXCEEDED");
+            if (expectedHash != null && !SourceAnchor.digestBytes(data).equals(expectedHash))
+                throw new IOException("CORRUPT_SNAPSHOT");
             var node = JSON.readTree(data);
             if (node == null
                     || !node.path("schemaVersion").isInt()

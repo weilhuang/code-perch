@@ -1,16 +1,17 @@
 """自建双问题项目，使用 IDEA 当前按键映射、真实分隔条和系统剪贴板。"""
 import errno
 import hashlib
+import json
 import os
 import time
 
 from library_follow_test import selection
 from reading_audit import CODE, FOCUS_OPEN, frame
-from reply_audit_test import INTRO, NOTE, body
+from reply_audit_test import BLOCKS, INTRO, NOTE, body, raw_clipboard
 from review_picker_test import FIRST, SECOND
 
 
-def verify_workspace(run, xdo, wait_for, original, imported, lang, shot):
+def verify_workspace(run, xdo, wait_for, original, imported, lang, shot, *, check_digest=False):
     _, bounds = frame(xdo)
     right, top = bounds['X'] + bounds['WIDTH'], bounds['Y']
     narrow, wide = right - 495, right - 830
@@ -35,6 +36,15 @@ def verify_workspace(run, xdo, wait_for, original, imported, lang, shot):
         return matches(SECOND, (INTRO, NOTE), (FIRST,))
 
     wait_for(current, 20, 'Current question missing')
+    keys('ctrl+End', 'Tab', 'space')
+    evidence = '依据 e1' if lang == 'zh' else 'Evidence e1'
+    wait_for(lambda: matches(SECOND, (INTRO, evidence), (FIRST,)), 20, 'Cited source missing')
+    keys('ctrl+End')
+    shot('evidence-' + lang)
+    keys('Tab', 'Tab', 'space')
+    wait_for(lambda: selection(xdo).rstrip('\n') == CODE, 18, 'Citation opened a different range')
+    keys(FOCUS_OPEN)
+    wait_for(current, 15, 'Could not resume the review from source')
     keys('ctrl+Home', 'ctrl+alt+Left')
     shot('list-' + lang)
     keys(first, 'Return')
@@ -89,13 +99,22 @@ def verify_workspace(run, xdo, wait_for, original, imported, lang, shot):
             held.replace(original)
         time.sleep(.8)
         assert current(), 'A appeared after B'
+        target, contents, altered = original, saved, b'broken fixture'
+        if check_digest:
+            # 文件名和 current 均不改，只替换仍符合协议的根问题，检验从磁盘读出的原始字节。
+            digest = json.loads(saved)['reviewHash'] if saved.startswith(b'{') else saved.decode('ascii')
+            target = original.with_name(digest + '.json')
+            contents = target.read_bytes()
+            assert hashlib.sha256(contents).hexdigest() == digest
+            altered = contents.replace(FIRST.encode(), SECOND.encode())
+            assert json.loads(altered)['questions'][0]['text'] == SECOND
         try:
-            original.write_bytes(b'broken fixture')
+            target.write_bytes(altered)
             keys('ctrl+Home', 'ctrl+alt+Left', first, 'Return')
             time.sleep(.6)
             shot('error-' + lang)
         finally:
-            original.write_bytes(saved)
+            target.write_bytes(contents)
         keys('space')
         wait_for(lambda: matches(FIRST, (CODE,), (SECOND, INTRO)), 15, 'Retry failed')
         keys('ctrl+Home', 'ctrl+alt+Left', second, 'Return')
@@ -112,9 +131,15 @@ def verify_workspace(run, xdo, wait_for, original, imported, lang, shot):
         assert selection(xdo) == token, 'Resizing lost selection'
         shot('history-' + view + '-' + lang)
     assert matches(SECOND, (INTRO,), (FIRST, NOTE))
+    keys('ctrl+Home', 'shift+Tab', 'shift+Tab', 'space')
+    shot('history-copy-' + lang)
+    keys('Return')
+    wait_for(lambda: raw_clipboard() == BLOCKS[0].encode(), 15, 'History copy changed')
+    assert matches(SECOND, (INTRO,), (FIRST, NOTE))
     keys('ctrl+Home', 'shift+Tab', 'space')
     wait_for(current, 20, 'Could not return to latest')
     keys('ctrl+Home')
     return {'rootQuestions': [FIRST, SECOND], 'originalId': original.parent.name,
             'importedId': imported.parent.name, 'historyRevision': 2, 'currentRevision': 3,
-            'selectionAfterResize': token, 'sourceClipboardSha256': hashlib.sha256(CODE.encode()).hexdigest()}
+            'selectionAfterResize': token, 'changedSnapshotRetried': check_digest and lang == 'zh',
+            'sourceClipboardSha256': hashlib.sha256(CODE.encode()).hexdigest()}

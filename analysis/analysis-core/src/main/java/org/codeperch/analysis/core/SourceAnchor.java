@@ -55,7 +55,10 @@ public record SourceAnchor(String path, String sha256, int fromLine, int toLine)
 
     public static String digest(String document) {
         if (document.length() > MAX_BYTES) throw new IllegalArgumentException("LIMIT_EXCEEDED");
-        byte[] bytes = document.getBytes(StandardCharsets.UTF_8);
+        return digestBytes(document.getBytes(StandardCharsets.UTF_8));
+    }
+
+    static String digestBytes(byte[] bytes) {
         if (bytes.length > MAX_BYTES) throw new IllegalArgumentException("LIMIT_EXCEEDED");
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
